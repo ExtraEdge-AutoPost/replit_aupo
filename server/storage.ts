@@ -1,39 +1,164 @@
-import { users, type User, type InsertUser } from "@shared/schema";
-
-// modify the interface with any CRUD methods
-// you might need
+import { 
+  users, 
+  type User, 
+  type InsertUser,
+  instagramAccounts,
+  type InstagramAccount,
+  type InsertInstagramAccount,
+  contentTemplates,
+  type ContentTemplate,
+  type InsertContentTemplate,
+  posts,
+  type Post,
+  type InsertPost,
+  postStatusEnum,
+} from "@shared/schema";
+import { db } from "./db";
+import { eq, and } from "drizzle-orm";
 
 export interface IStorage {
+  // User operations
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  
+  // Instagram Account operations
+  getInstagramAccount(id: number): Promise<InstagramAccount | undefined>;
+  getInstagramAccountsByUserId(userId: number): Promise<InstagramAccount[]>;
+  createInstagramAccount(account: InsertInstagramAccount): Promise<InstagramAccount>;
+  updateInstagramAccount(id: number, account: Partial<InsertInstagramAccount>): Promise<InstagramAccount>;
+  deleteInstagramAccount(id: number): Promise<void>;
+  
+  // Content Templates operations
+  getContentTemplate(id: number): Promise<ContentTemplate | undefined>;
+  getContentTemplatesByUserId(userId: number): Promise<ContentTemplate[]>;
+  createContentTemplate(template: InsertContentTemplate): Promise<ContentTemplate>;
+  updateContentTemplate(id: number, template: Partial<InsertContentTemplate>): Promise<ContentTemplate>;
+  deleteContentTemplate(id: number): Promise<void>;
+  
+  // Posts operations
+  getPost(id: number): Promise<Post | undefined>;
+  getPostsByUserId(userId: number): Promise<Post[]>;
+  getPostsByInstagramAccountId(accountId: number): Promise<Post[]>;
+  createPost(post: InsertPost): Promise<Post>;
+  updatePost(id: number, post: Partial<InsertPost>): Promise<Post>;
+  updatePostStatus(id: number, status: "queued" | "processing" | "published" | "failed"): Promise<Post>;
+  deletePost(id: number): Promise<void>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<number, User>;
-  currentId: number;
-
-  constructor() {
-    this.users = new Map();
-    this.currentId = 1;
-  }
-
+export class DatabaseStorage implements IStorage {
+  // User operations
   async getUser(id: number): Promise<User | undefined> {
-    return this.users.get(id);
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = this.currentId++;
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
+    const [user] = await db.insert(users).values(insertUser).returning();
     return user;
+  }
+  
+  // Instagram Account operations
+  async getInstagramAccount(id: number): Promise<InstagramAccount | undefined> {
+    const [account] = await db.select().from(instagramAccounts).where(eq(instagramAccounts.id, id));
+    return account;
+  }
+  
+  async getInstagramAccountsByUserId(userId: number): Promise<InstagramAccount[]> {
+    return await db.select().from(instagramAccounts).where(eq(instagramAccounts.userId, userId));
+  }
+  
+  async createInstagramAccount(account: InsertInstagramAccount): Promise<InstagramAccount> {
+    const [newAccount] = await db.insert(instagramAccounts).values(account).returning();
+    return newAccount;
+  }
+  
+  async updateInstagramAccount(id: number, account: Partial<InsertInstagramAccount>): Promise<InstagramAccount> {
+    const [updatedAccount] = await db
+      .update(instagramAccounts)
+      .set(account)
+      .where(eq(instagramAccounts.id, id))
+      .returning();
+    return updatedAccount;
+  }
+  
+  async deleteInstagramAccount(id: number): Promise<void> {
+    await db.delete(instagramAccounts).where(eq(instagramAccounts.id, id));
+  }
+  
+  // Content Templates operations
+  async getContentTemplate(id: number): Promise<ContentTemplate | undefined> {
+    const [template] = await db.select().from(contentTemplates).where(eq(contentTemplates.id, id));
+    return template;
+  }
+  
+  async getContentTemplatesByUserId(userId: number): Promise<ContentTemplate[]> {
+    return await db.select().from(contentTemplates).where(eq(contentTemplates.userId, userId));
+  }
+  
+  async createContentTemplate(template: InsertContentTemplate): Promise<ContentTemplate> {
+    const [newTemplate] = await db.insert(contentTemplates).values(template).returning();
+    return newTemplate;
+  }
+  
+  async updateContentTemplate(id: number, template: Partial<InsertContentTemplate>): Promise<ContentTemplate> {
+    const [updatedTemplate] = await db
+      .update(contentTemplates)
+      .set(template)
+      .where(eq(contentTemplates.id, id))
+      .returning();
+    return updatedTemplate;
+  }
+  
+  async deleteContentTemplate(id: number): Promise<void> {
+    await db.delete(contentTemplates).where(eq(contentTemplates.id, id));
+  }
+  
+  // Posts operations
+  async getPost(id: number): Promise<Post | undefined> {
+    const [post] = await db.select().from(posts).where(eq(posts.id, id));
+    return post;
+  }
+  
+  async getPostsByUserId(userId: number): Promise<Post[]> {
+    return await db.select().from(posts).where(eq(posts.userId, userId));
+  }
+  
+  async getPostsByInstagramAccountId(accountId: number): Promise<Post[]> {
+    return await db.select().from(posts).where(eq(posts.instagramAccountId, accountId));
+  }
+  
+  async createPost(post: InsertPost): Promise<Post> {
+    const [newPost] = await db.insert(posts).values(post).returning();
+    return newPost;
+  }
+  
+  async updatePost(id: number, post: Partial<InsertPost>): Promise<Post> {
+    const [updatedPost] = await db
+      .update(posts)
+      .set(post)
+      .where(eq(posts.id, id))
+      .returning();
+    return updatedPost;
+  }
+  
+  async updatePostStatus(id: number, status: "queued" | "processing" | "published" | "failed"): Promise<Post> {
+    const [updatedPost] = await db
+      .update(posts)
+      .set({ status })
+      .where(eq(posts.id, id))
+      .returning();
+    return updatedPost;
+  }
+  
+  async deletePost(id: number): Promise<void> {
+    await db.delete(posts).where(eq(posts.id, id));
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
