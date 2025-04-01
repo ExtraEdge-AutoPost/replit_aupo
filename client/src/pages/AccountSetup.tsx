@@ -1,0 +1,191 @@
+import { useState } from "react";
+import { useLocation } from "wouter";
+import { motion } from "framer-motion";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
+
+interface UploadedImage {
+  originalName: string;
+  fileName: string;
+  width: number;
+  height: number;
+  url: string;
+}
+
+const AccountSetup = () => {
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  
+  // Get images from state passed through navigation
+  const location = window.location;
+  const params = new URLSearchParams(location.search);
+  const imagesParam = params.get("images");
+  const uploadedImages: UploadedImage[] = imagesParam 
+    ? JSON.parse(decodeURIComponent(imagesParam)) 
+    : [];
+
+  const [accountName, setAccountName] = useState("");
+  const [accountBio, setAccountBio] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!accountName.trim()) {
+      toast({
+        title: "Account name required",
+        description: "Please enter your Instagram account name to continue.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (uploadedImages.length === 0) {
+      toast({
+        title: "No images available",
+        description: "Please go back and upload at least one image.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
+    
+    try {
+      const response = await fetch('/api/setup-account', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          accountName,
+          accountBio,
+          images: uploadedImages
+        }),
+      });
+      
+      const data = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to set up account');
+      }
+      
+      toast({
+        title: "Success!",
+        description: "Your account has been set up and images scheduled for posting."
+      });
+      
+      // Redirect to home after a short delay
+      setTimeout(() => {
+        setLocation("/");
+      }, 2000);
+      
+    } catch (error) {
+      console.error("Error setting up account:", error);
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "There was a problem setting up your account. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <section className="py-16 px-6 md:px-12 max-w-4xl mx-auto">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+      >
+        <h1 className="text-3xl md:text-4xl font-light text-center mb-2">
+          Set Up Your <span className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent font-normal">Instagram Account</span>
+        </h1>
+        <p className="text-gray-500 text-center mb-8">
+          We'll use this information to schedule your posts.
+        </p>
+
+        {uploadedImages.length > 0 ? (
+          <>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 mb-8">
+              {uploadedImages.map((image, index) => (
+                <div 
+                  key={index}
+                  className="aspect-[4/5] rounded-lg overflow-hidden bg-gray-100"
+                >
+                  <img 
+                    src={image.url} 
+                    alt={`Uploaded ${index + 1}`} 
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              ))}
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div>
+                <label htmlFor="accountName" className="block text-sm font-medium text-gray-700 mb-1">
+                  Instagram Account Name
+                </label>
+                <Input
+                  id="accountName"
+                  placeholder="@youraccount"
+                  value={accountName}
+                  onChange={e => setAccountName(e.target.value)}
+                  className="w-full"
+                  required
+                />
+              </div>
+              
+              <div>
+                <label htmlFor="accountBio" className="block text-sm font-medium text-gray-700 mb-1">
+                  Account Bio (Optional)
+                </label>
+                <Textarea
+                  id="accountBio"
+                  placeholder="Tell us about your account or the style of content you want..."
+                  value={accountBio}
+                  onChange={e => setAccountBio(e.target.value)}
+                  className="w-full min-h-[100px]"
+                />
+              </div>
+
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full py-6 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:opacity-90"
+              >
+                {isSubmitting ? (
+                  <span className="flex items-center gap-2">
+                    <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Setting Up Account...
+                  </span>
+                ) : (
+                  "Complete Setup"
+                )}
+              </Button>
+            </form>
+          </>
+        ) : (
+          <div className="text-center py-10">
+            <p className="text-gray-500 mb-4">No images were uploaded.</p>
+            <Button
+              onClick={() => setLocation("/")}
+              className="px-6 py-2 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:opacity-90"
+            >
+              Go Back to Upload
+            </Button>
+          </div>
+        )}
+      </motion.div>
+    </section>
+  );
+};
+
+export default AccountSetup;

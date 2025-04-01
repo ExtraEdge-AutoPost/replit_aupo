@@ -53,8 +53,12 @@ const Hero = () => {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.1 }}
-          className="max-w-4xl mx-auto mb-8"
+          className="max-w-4xl mx-auto mb-12 border-2 border-gray-200 shadow-lg rounded-xl p-6 bg-white"
         >
+          <div className="mb-6 text-left">
+            <h2 className="text-xl font-medium mb-2">Upload Your Photos</h2>
+            <p className="text-gray-500">Drag & drop up to 10 pictures or click to browse. We'll process them for Instagram.</p>
+          </div>
           <ImageCropper onImagesChange={handleImagesChange} maxImages={10} />
         </motion.div>
 
@@ -64,20 +68,6 @@ const Hero = () => {
           transition={{ duration: 0.8, delay: 0.2 }}
           className="flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-6"
         >
-          <Button 
-            asChild
-            className="px-8 py-6 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:opacity-90 hover:scale-105 transition-all duration-200 w-full sm:w-auto"
-          >
-            <a href="#pricing" onClick={(e) => {
-              e.preventDefault();
-              const element = document.querySelector("#pricing");
-              if (element) {
-                element.scrollIntoView({ behavior: "smooth" });
-              }
-            }}>
-              Try Free
-            </a>
-          </Button>
           <Button
             asChild
             variant="outline"

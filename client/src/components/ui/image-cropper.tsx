@@ -2,6 +2,7 @@ import { useCallback, useState, useRef, useEffect } from "react";
 import { Button } from "./button";
 import { X, Upload, ImageIcon } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useLocation } from "wouter";
 
 interface ImageCropperProps {
   onImagesChange: (images: File[]) => void;
@@ -17,6 +18,7 @@ export function ImageCropper({
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [, setLocation] = useLocation();
   const { toast } = useToast();
 
   const handleFileChange = useCallback((files: FileList | null) => {
@@ -124,6 +126,11 @@ export function ImageCropper({
         prev.forEach(url => URL.revokeObjectURL(url));
         return [];
       });
+      
+      // Store the images data in state and navigate to account setup page
+      const imagesParam = encodeURIComponent(JSON.stringify(data.images));
+      setLocation(`/account-setup?images=${imagesParam}`);
+      
       setImages([]);
       onImagesChange([]);
       
@@ -137,7 +144,7 @@ export function ImageCropper({
     } finally {
       setIsUploading(false);
     }
-  }, [images, onImagesChange, toast]);
+  }, [images, onImagesChange, toast, setLocation]);
 
   // Clean up URL objects when component unmounts
   useEffect(() => {
