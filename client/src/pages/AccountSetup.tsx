@@ -102,26 +102,27 @@ const AccountSetup = () => {
   };
 
   return (
-    <section className="py-16 px-6 md:px-12 max-w-4xl mx-auto">
+    <section className="py-8 sm:py-12 md:py-16 px-4 sm:px-6 md:px-8 max-w-4xl mx-auto">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
+        className="w-full"
       >
-        <h1 className="text-3xl md:text-4xl font-light text-center mb-2">
+        <h1 className="text-2xl sm:text-3xl md:text-4xl font-light text-center mb-2">
           Set Up Your <span className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent font-normal">Instagram Account</span>
         </h1>
-        <p className="text-gray-500 text-center mb-8">
+        <p className="text-gray-500 text-sm sm:text-base text-center mb-6 md:mb-8">
           We'll use this information to schedule your posts.
         </p>
 
         {uploadedImages.length > 0 ? (
           <>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 mb-8">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 sm:gap-3 md:gap-4 mb-6 md:mb-8">
               {uploadedImages.map((image, index) => (
                 <div 
                   key={index}
-                  className="aspect-[4/5] rounded-lg overflow-hidden bg-gray-100"
+                  className="aspect-[4/5] rounded-lg overflow-hidden bg-gray-100 shadow-sm"
                 >
                   <img 
                     src={image.url} 
@@ -132,7 +133,7 @@ const AccountSetup = () => {
               ))}
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5 md:space-y-6 max-w-xl mx-auto">
               <div>
                 <label htmlFor="accountName" className="block text-sm font-medium text-gray-700 mb-1">
                   Instagram Account Name
@@ -142,7 +143,7 @@ const AccountSetup = () => {
                   placeholder="@youraccount"
                   value={accountName}
                   onChange={e => setAccountName(e.target.value)}
-                  className="w-full"
+                  className="w-full h-10 md:h-11 text-sm md:text-base"
                   required
                 />
               </div>
@@ -156,17 +157,17 @@ const AccountSetup = () => {
                   placeholder="Tell us about your account or the style of content you want..."
                   value={accountBio}
                   onChange={e => setAccountBio(e.target.value)}
-                  className="w-full min-h-[100px]"
+                  className="w-full min-h-[80px] sm:min-h-[100px] text-sm md:text-base"
                 />
               </div>
 
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-6 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:opacity-90"
+                className="w-full h-12 sm:h-14 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:opacity-90 text-sm md:text-base mt-4"
               >
                 {isSubmitting ? (
-                  <span className="flex items-center gap-2">
+                  <span className="flex items-center justify-center gap-2">
                     <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
@@ -180,11 +181,11 @@ const AccountSetup = () => {
             </form>
           </>
         ) : (
-          <div className="text-center py-10">
-            <p className="text-gray-500 mb-4">No images were uploaded.</p>
+          <div className="text-center py-8 sm:py-10">
+            <p className="text-gray-500 text-sm md:text-base mb-4">No images were uploaded.</p>
             <Button
               onClick={() => setLocation("/")}
-              className="px-6 py-2 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:opacity-90"
+              className="px-5 sm:px-6 py-2 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:opacity-90 text-sm md:text-base"
             >
               Go Back to Upload
             </Button>

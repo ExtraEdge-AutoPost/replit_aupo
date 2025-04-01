@@ -139,13 +139,16 @@ export default function PostPreview() {
   const iconComponents = [FiCamera, FiStar, FiAward, FiThumbsUp, FiSmile, FiCoffee, FiMusic];
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-4xl">
-      <h1 className="text-3xl font-bold mb-6 text-center">Instagram Posts Preview</h1>
-      <p className="text-center text-gray-600 mb-8">
+    <div className="container mx-auto px-4 py-6 md:py-8 max-w-4xl">
+      <h1 className="text-2xl md:text-3xl font-bold mb-3 md:mb-6 text-center">Instagram Posts Preview</h1>
+      <p className="text-center text-gray-600 text-sm md:text-base mb-6 md:mb-8">
         Here's a preview of your {images.length} individual Instagram posts
       </p>
       
-      <div className="grid gap-8 mb-10">
+      {/* Mobile view (single column) for small screens, 
+          2 columns for medium screens, 
+          3 columns for large screens */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 lg:gap-8 mb-8 md:mb-10">
         {images.map((image, index) => {
           const { caption, hashtags } = generateContentForImage(image.fileName, index);
           const postDate = generatePostDate(index);
@@ -155,47 +158,47 @@ export default function PostPreview() {
           const likeCount = Math.floor(Math.random() * 995) + 5;
           
           return (
-            <Card key={index} className="overflow-hidden">
+            <Card key={index} className="overflow-hidden h-full flex flex-col">
               {/* Post Header */}
-              <div className="p-3 flex items-center justify-between">
+              <div className="p-2 md:p-3 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 bg-gradient-to-r from-pink-500 to-orange-500 rounded-full flex items-center justify-center">
-                    <div className="w-7 h-7 bg-white rounded-full flex items-center justify-center">
+                  <div className="w-7 h-7 md:w-8 md:h-8 bg-gradient-to-r from-pink-500 to-orange-500 rounded-full flex items-center justify-center">
+                    <div className="w-6 h-6 md:w-7 md:h-7 bg-white rounded-full flex items-center justify-center">
                       {index % 2 === 0 ? (
                         <span className="text-xs font-bold">{accountName.charAt(0).toUpperCase()}</span>
                       ) : (
-                        <IconComponent className="w-4 h-4 text-gray-700" />
+                        <IconComponent className="w-3 h-3 md:w-4 md:h-4 text-gray-700" />
                       )}
                     </div>
                   </div>
-                  <span className="font-semibold">{accountName}</span>
+                  <span className="font-semibold text-sm md:text-base">{accountName}</span>
                 </div>
-                <FiMoreHorizontal />
+                <FiMoreHorizontal className="w-5 h-5 md:w-6 md:h-6" />
               </div>
               
               {/* Image */}
-              <div>
+              <div className="flex-shrink-0">
                 <img 
                   src={`/uploads/${image.fileName}`} 
                   alt={image.originalName}
-                  className="w-full h-auto"
+                  className="w-full h-auto aspect-[4/5] object-cover"
                 />
               </div>
               
               {/* Action Buttons */}
-              <div className="p-3">
+              <div className="p-2 md:p-3 flex-grow">
                 <div className="flex justify-between mb-2">
-                  <div className="flex gap-4">
-                    <FiHeart className="w-6 h-6" />
-                    <FiMessageCircle className="w-6 h-6" />
-                    <FiSend className="w-6 h-6" />
+                  <div className="flex gap-3 md:gap-4">
+                    <FiHeart className="w-5 h-5 md:w-6 md:h-6" />
+                    <FiMessageCircle className="w-5 h-5 md:w-6 md:h-6" />
+                    <FiSend className="w-5 h-5 md:w-6 md:h-6" />
                   </div>
-                  <FiBookmark className="w-6 h-6" />
+                  <FiBookmark className="w-5 h-5 md:w-6 md:h-6" />
                 </div>
                 
-                <p className="font-semibold text-sm">{likeCount} likes</p>
+                <p className="font-semibold text-xs md:text-sm">{likeCount} likes</p>
                 
-                <div className="mt-1 text-sm">
+                <div className="mt-1 text-xs md:text-sm line-clamp-3 md:line-clamp-none">
                   <span className="font-semibold mr-1">{accountName}</span>
                   {formatCaption(caption, hashtags)}
                 </div>
@@ -204,7 +207,7 @@ export default function PostPreview() {
               </div>
               
               {/* Individual Post Publish Button */}
-              <div className="px-3 pb-3">
+              <div className="px-2 md:px-3 pb-2 md:pb-3 mt-auto">
                 <Button 
                   onClick={() => {
                     toast({
@@ -212,7 +215,7 @@ export default function PostPreview() {
                       description: `Post #${index + 1} has been successfully published!`,
                     });
                   }}
-                  className="w-full"
+                  className="w-full text-xs md:text-sm h-8 md:h-9"
                   variant="outline"
                   size="sm"
                 >
@@ -224,9 +227,19 @@ export default function PostPreview() {
         })}
       </div>
       
-      <div className="flex flex-col sm:flex-row justify-between gap-4 max-w-md mx-auto">
-        <Button variant="outline" onClick={() => setLocation("/")}>Back to Home</Button>
-        <Button onClick={publishAllPosts} className="bg-gradient-to-r from-pink-500 to-purple-500">
+      {/* Buttons at the bottom */}
+      <div className="flex flex-col sm:flex-row justify-between gap-3 max-w-xs sm:max-w-md mx-auto">
+        <Button 
+          variant="outline" 
+          onClick={() => setLocation("/")}
+          className="text-sm md:text-base h-10 md:h-11"
+        >
+          Back to Home
+        </Button>
+        <Button 
+          onClick={publishAllPosts} 
+          className="bg-gradient-to-r from-pink-500 to-purple-500 text-sm md:text-base h-10 md:h-11"
+        >
           Publish All Posts
         </Button>
       </div>

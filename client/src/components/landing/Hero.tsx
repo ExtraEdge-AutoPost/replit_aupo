@@ -20,50 +20,53 @@ const Hero = () => {
   };
 
   return (
-    <section className="pt-32 pb-20 md:pt-40 md:pb-28 px-6 md:px-12 max-w-7xl mx-auto">
+    <section className="pt-20 sm:pt-24 md:pt-32 lg:pt-40 pb-16 sm:pb-20 md:pb-24 px-4 sm:px-6 md:px-8 lg:px-12 max-w-7xl mx-auto">
       <div className="max-w-5xl mx-auto text-center">
         <motion.h1 
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 1 }}
-          className="text-4xl md:text-6xl lg:text-7xl font-light tracking-tight mb-8"
+          className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-light tracking-tight mb-4 sm:mb-6 md:mb-8"
         >
-          10 posts.{" "}
+          <span className="block sm:inline">10 posts.{" "}</span>
           <span className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent font-normal">
             5 seconds.
           </span>
-          <br />
-          Instagram{" "}
+          <br className="hidden xs:block" />
+          <span className="block sm:inline">Instagram{" "}</span>
           <span className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent font-normal">
             automated.
           </span>
         </motion.h1>
 
         <motion.p
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
-          className="text-gray-500 text-lg md:text-xl max-w-2xl mx-auto mb-6"
+          className="text-gray-500 text-base sm:text-lg md:text-xl max-w-xs sm:max-w-lg md:max-w-2xl mx-auto mb-4 sm:mb-6"
         >
           We generate stunning Instagram content for you. No hassle, no more thinking. 
           Just beautiful posts that connect with your audience, automatically.
         </motion.p>
 
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.1 }}
-          className="max-w-4xl mx-auto mb-12 border-2 border-gray-200 shadow-lg rounded-xl p-6 bg-white"
+          className="max-w-full sm:max-w-2xl md:max-w-3xl lg:max-w-4xl mx-auto mb-8 sm:mb-10 md:mb-12 
+            border border-gray-200 shadow-lg rounded-lg sm:rounded-xl p-3 sm:p-4 md:p-6 bg-white"
         >
-          <div className="mb-6 text-left">
-            <h2 className="text-xl font-medium mb-2">Upload Your Photos</h2>
-            <p className="text-gray-500">Drag & drop up to 10 pictures or click to browse. We'll process them for Instagram.</p>
+          <div className="mb-3 sm:mb-4 md:mb-6 text-left">
+            <h2 className="text-lg sm:text-xl font-medium mb-1 sm:mb-2">Upload Your Photos</h2>
+            <p className="text-gray-500 text-sm sm:text-base">
+              Drag & drop up to 10 pictures or click to browse. We'll process them for Instagram.
+            </p>
           </div>
           <ImageCropper onImagesChange={handleImagesChange} maxImages={10} />
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.2 }}
           className="flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-6"
@@ -71,7 +74,9 @@ const Hero = () => {
           <Button
             asChild
             variant="outline"
-            className="px-8 py-6 rounded-full border border-gray-300 hover:border-black hover:scale-105 transition-all duration-200 w-full sm:w-auto"
+            className="px-6 sm:px-8 py-4 sm:py-6 rounded-full border border-gray-300 
+              hover:border-black hover:scale-105 transition-all duration-200 
+              w-full sm:w-auto text-sm sm:text-base"
           >
             <a href="#features" onClick={(e) => {
               e.preventDefault();
@@ -87,15 +92,16 @@ const Hero = () => {
       </div>
 
       <motion.div
-        initial={{ opacity: 0, y: 30 }}
+        initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, delay: 0.4 }}
-        className="mt-20 overflow-hidden rounded-2xl shadow-2xl"
+        className="mt-12 sm:mt-16 md:mt-20 overflow-hidden rounded-xl sm:rounded-2xl shadow-xl sm:shadow-2xl"
       >
         <img
           src="https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?ixlib=rb-4.0.3&auto=format&fit=crop&w=2069&q=80"
           alt="Instagram automation showcase"
           className="w-full h-auto object-cover"
+          loading="lazy"
         />
       </motion.div>
     </section>

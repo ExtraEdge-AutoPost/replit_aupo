@@ -163,7 +163,7 @@ export function ImageCropper({
         onDragOver={handleDragOver}
         onDrop={handleDrop}
         className={`
-          relative w-full h-40 border-2 border-dashed rounded-lg p-4 text-center
+          relative w-full h-32 sm:h-36 md:h-40 border-2 border-dashed rounded-lg p-3 sm:p-4 text-center
           cursor-pointer transition-colors duration-200 flex items-center justify-center
           ${isDragging ? 'border-pink-500 bg-pink-50' : 'border-gray-300 hover:border-pink-500 hover:bg-gray-50'}
         `}
@@ -177,12 +177,12 @@ export function ImageCropper({
           className="hidden"
         />
         
-        <div className="flex flex-col items-center justify-center gap-2">
-          <Upload className="w-8 h-8 text-gray-400" />
-          <p className="text-gray-500">
+        <div className="flex flex-col items-center justify-center gap-1 sm:gap-2">
+          <Upload className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 text-gray-400" />
+          <p className="text-gray-500 text-sm sm:text-base">
             Drop your images here, or click to browse
           </p>
-          <p className="text-gray-400 text-sm">
+          <p className="text-gray-400 text-xs sm:text-sm">
             {maxImages - images.length} of {maxImages} images remaining
           </p>
         </div>
@@ -190,12 +190,12 @@ export function ImageCropper({
 
       {/* Image Previews */}
       {previews.length > 0 && (
-        <div className="mt-6">
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+        <div className="mt-4 sm:mt-5 md:mt-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-3 md:gap-4">
             {previews.map((preview, index) => (
               <div 
                 key={index} 
-                className="relative w-full h-40 bg-gray-100 rounded-lg overflow-hidden group"
+                className="relative w-full aspect-square bg-gray-100 rounded-lg overflow-hidden group"
               >
                 <img 
                   src={preview} 
@@ -207,10 +207,24 @@ export function ImageCropper({
                     e.stopPropagation();
                     handleRemoveImage(index);
                   }}
-                  className="absolute top-2 right-2 bg-red-500 text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="absolute top-1 right-1 sm:top-2 sm:right-2 bg-red-500 text-white p-1 rounded-full 
+                    opacity-70 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-3 h-3 sm:w-4 sm:h-4" />
                 </button>
+                {/* Mobile-friendly remove button that's always visible on small screens */}
+                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent 
+                  h-8 sm:hidden flex items-center justify-end px-2">
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleRemoveImage(index);
+                    }}
+                    className="text-white text-xs"
+                  >
+                    Remove
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -220,7 +234,8 @@ export function ImageCropper({
             <Button
               onClick={handleUpload}
               disabled={isUploading}
-              className="px-8 py-2 bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:opacity-90"
+              className="px-6 sm:px-8 py-2 bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:opacity-90
+                text-sm sm:text-base h-10 sm:h-11 rounded-full"
             >
               {isUploading ? (
                 <span className="flex items-center gap-2">
@@ -228,12 +243,12 @@ export function ImageCropper({
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                   </svg>
-                  Uploading...
+                  <span className="inline-block">Uploading...</span>
                 </span>
               ) : (
                 <span className="flex items-center gap-2">
                   <ImageIcon className="w-4 h-4" />
-                  Process Images
+                  <span className="inline-block">Process Images</span>
                 </span>
               )}
             </Button>
