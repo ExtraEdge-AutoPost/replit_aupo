@@ -5,12 +5,14 @@ import { Toaster } from "@/components/ui/toaster";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
 import AccountSetup from "@/pages/AccountSetup";
+import PostPreview from "@/pages/PostPreview";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/account-setup" component={AccountSetup} />
+      <Route path="/post-preview" component={PostPreview} />
       <Route component={NotFound} />
     </Switch>
   );

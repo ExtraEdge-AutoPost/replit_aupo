@@ -72,15 +72,22 @@ const AccountSetup = () => {
         throw new Error(data.error || 'Failed to set up account');
       }
       
+      // Save the data in session storage for the preview page
+      sessionStorage.setItem("uploadedImages", JSON.stringify(uploadedImages));
+      sessionStorage.setItem("accountInfo", JSON.stringify({
+        username: accountName,
+        bio: accountBio
+      }));
+      
       toast({
         title: "Success!",
-        description: "Your account has been set up and images scheduled for posting."
+        description: "Your account has been set up. Redirecting to post preview..."
       });
       
-      // Redirect to home after a short delay
+      // Redirect to the post preview page
       setTimeout(() => {
-        setLocation("/");
-      }, 2000);
+        setLocation("/post-preview");
+      }, 1500);
       
     } catch (error) {
       console.error("Error setting up account:", error);
