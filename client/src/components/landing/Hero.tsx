@@ -11,14 +11,14 @@ const Hero = () => {
           transition={{ duration: 1 }}
           className="text-4xl md:text-6xl lg:text-7xl font-light tracking-tight mb-8"
         >
-          Designed for{" "}
-          <span className="bg-gradient-to-r from-blue-500 to-purple-500 bg-clip-text text-transparent font-normal">
-            innovation.
+          10 posts.{" "}
+          <span className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent font-normal">
+            5 seconds.
           </span>
           <br />
-          Built for{" "}
-          <span className="bg-gradient-to-r from-blue-500 to-purple-500 bg-clip-text text-transparent font-normal">
-            tomorrow.
+          Instagram{" "}
+          <span className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent font-normal">
+            automated.
           </span>
         </motion.h1>
 
@@ -28,8 +28,8 @@ const Hero = () => {
           transition={{ duration: 0.8 }}
           className="text-gray-500 text-lg md:text-xl max-w-2xl mx-auto mb-12"
         >
-          Introducing our groundbreaking product that combines elegant design with cutting-edge 
-          technology to transform the way you experience the digital world.
+          We generate stunning Instagram content for you. No hassle, no more thinking. 
+          Just beautiful posts that connect with your audience, automatically.
         </motion.p>
 
         <motion.div
@@ -40,16 +40,16 @@ const Hero = () => {
         >
           <Button 
             asChild
-            className="px-8 py-6 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 text-white hover:opacity-90 hover:scale-105 transition-all duration-200 w-full sm:w-auto"
+            className="px-8 py-6 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:opacity-90 hover:scale-105 transition-all duration-200 w-full sm:w-auto"
           >
-            <a href="#buy" onClick={(e) => {
+            <a href="#pricing" onClick={(e) => {
               e.preventDefault();
-              const element = document.querySelector("#buy");
+              const element = document.querySelector("#pricing");
               if (element) {
                 element.scrollIntoView({ behavior: "smooth" });
               }
             }}>
-              Buy Now
+              Try Free
             </a>
           </Button>
           <Button
@@ -64,7 +64,7 @@ const Hero = () => {
                 element.scrollIntoView({ behavior: "smooth" });
               }
             }}>
-              Learn More
+              How It Works
             </a>
           </Button>
         </motion.div>
@@ -77,8 +77,8 @@ const Hero = () => {
         className="mt-20 overflow-hidden rounded-2xl shadow-2xl"
       >
         <img
-          src="https://images.unsplash.com/photo-1595303526913-c7037797ebe7?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2069&q=80"
-          alt="Product showcase"
+          src="https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?ixlib=rb-4.0.3&auto=format&fit=crop&w=2069&q=80"
+          alt="Instagram automation showcase"
           className="w-full h-auto object-cover"
         />
       </motion.div>

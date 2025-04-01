@@ -29,8 +29,8 @@ const Navbar = () => {
 
   const navLinks = [
     { href: "#features", label: "Features" },
-    { href: "#design", label: "Design" },
-    { href: "#tech", label: "Technology" },
+    { href: "#how", label: "How It Works" },
+    { href: "#examples", label: "Examples" },
     { href: "#contact", label: "Contact" },
   ];
 
@@ -44,16 +44,16 @@ const Navbar = () => {
     >
       <nav className="px-6 md:px-12 py-6 flex justify-between items-center max-w-7xl mx-auto">
         <Link href="/">
-          <a className="text-2xl font-semibold flex items-center">
+          <div className="text-2xl font-semibold flex items-center">
             <motion.span
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.5 }}
-              className="bg-gradient-to-r from-blue-500 to-purple-500 bg-clip-text text-transparent"
+              className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent"
             >
-              Innovate
+              InstaAuto
             </motion.span>
-          </a>
+          </div>
         </Link>
 
         <div className="hidden md:flex space-x-10 text-sm">
@@ -77,19 +77,19 @@ const Navbar = () => {
 
         <Button
           asChild
-          className="hidden md:flex rounded-full bg-gradient-to-r from-blue-500 to-purple-500 text-white hover:opacity-90 hover:scale-105 transition-all duration-200"
+          className="hidden md:flex rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:opacity-90 hover:scale-105 transition-all duration-200"
         >
           <a
-            href="#buy"
+            href="#pricing"
             onClick={(e) => {
               e.preventDefault();
-              const element = document.querySelector("#buy");
+              const element = document.querySelector("#pricing");
               if (element) {
                 element.scrollIntoView({ behavior: "smooth" });
               }
             }}
           >
-            Buy Now
+            Try Free
           </a>
         </Button>
 
@@ -131,20 +131,20 @@ const Navbar = () => {
             ))}
             <Button
               asChild
-              className="w-full rounded-full bg-gradient-to-r from-blue-500 to-purple-500 text-white hover:opacity-90"
+              className="w-full rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:opacity-90"
             >
               <a
-                href="#buy"
+                href="#pricing"
                 onClick={(e) => {
                   e.preventDefault();
-                  const element = document.querySelector("#buy");
+                  const element = document.querySelector("#pricing");
                   if (element) {
                     element.scrollIntoView({ behavior: "smooth" });
                     closeMenu();
                   }
                 }}
               >
-                Buy Now
+                Try Free
               </a>
             </Button>
           </div>

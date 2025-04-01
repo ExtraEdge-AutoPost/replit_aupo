@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { motion } from "framer-motion";
-import { Twitter, Instagram, Linkedin } from "lucide-react";
+import { Twitter, Instagram, Facebook } from "lucide-react";
 
 const Footer = () => {
   const footerLinks = [
@@ -8,8 +8,8 @@ const Footer = () => {
       title: "Product",
       links: [
         { name: "Features", href: "#features" },
-        { name: "Pricing", href: "#buy" },
-        { name: "Specifications", href: "#tech" },
+        { name: "Pricing", href: "#pricing" },
+        { name: "Examples", href: "#examples" },
       ],
     },
     {
@@ -25,7 +25,7 @@ const Footer = () => {
       links: [
         { name: "Blog", href: "#" },
         { name: "Support", href: "#" },
-        { name: "Documentation", href: "#" },
+        { name: "Tutorials", href: "#" },
       ],
     },
     {
@@ -40,18 +40,18 @@ const Footer = () => {
 
   const socialLinks = [
     {
-      name: "Twitter",
-      icon: <Twitter className="h-6 w-6" />,
-      href: "#",
-    },
-    {
       name: "Instagram",
       icon: <Instagram className="h-6 w-6" />,
       href: "#",
     },
     {
-      name: "LinkedIn",
-      icon: <Linkedin className="h-6 w-6" />,
+      name: "Twitter",
+      icon: <Twitter className="h-6 w-6" />,
+      href: "#",
+    },
+    {
+      name: "Facebook",
+      icon: <Facebook className="h-6 w-6" />,
       href: "#",
     },
   ];
@@ -82,11 +82,11 @@ const Footer = () => {
         <div className="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center">
           <div className="mb-4 md:mb-0">
             <Link href="/">
-              <a className="text-2xl font-semibold flex items-center">
-                <span className="bg-gradient-to-r from-blue-500 to-purple-500 bg-clip-text text-transparent">
-                  Innovate
+              <div className="text-2xl font-semibold flex items-center">
+                <span className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">
+                  InstaAuto
                 </span>
-              </a>
+              </div>
             </Link>
           </div>
 
@@ -104,7 +104,7 @@ const Footer = () => {
           </div>
 
           <p className="text-gray-400 text-sm mt-4 md:mt-0">
-            &copy; {new Date().getFullYear()} Innovate. All rights reserved.
+            &copy; {new Date().getFullYear()} InstaAuto. All rights reserved.
           </p>
         </div>
       </div>

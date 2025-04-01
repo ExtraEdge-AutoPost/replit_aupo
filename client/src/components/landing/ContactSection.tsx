@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Mail, Phone, MapPin } from "lucide-react";
+import { Mail, Phone, Instagram } from "lucide-react";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -54,17 +54,17 @@ const ContactSection = () => {
     {
       icon: <Mail className="h-5 w-5 text-white" />,
       title: "Email Us",
-      details: "support@innovate.com",
+      details: "hello@instaauto.com",
     },
     {
       icon: <Phone className="h-5 w-5 text-white" />,
       title: "Call Us",
-      details: "+1 (800) 123-4567",
+      details: "+1 (888) 456-7890",
     },
     {
-      icon: <MapPin className="h-5 w-5 text-white" />,
-      title: "Visit Us",
-      details: "1 Infinite Loop, Cupertino, CA",
+      icon: <Instagram className="h-5 w-5 text-white" />,
+      title: "Follow Us",
+      details: "@instaauto",
     },
   ];
 
@@ -79,14 +79,14 @@ const ContactSection = () => {
             transition={{ duration: 0.6 }}
           >
             <h2 className="text-3xl md:text-5xl font-light mb-6">
-              Let's stay{" "}
-              <span className="bg-gradient-to-r from-blue-500 to-purple-500 bg-clip-text text-transparent font-normal">
-                connected
+              Questions?{" "}
+              <span className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent font-normal">
+                We're here
               </span>
             </h2>
             <p className="text-gray-500 text-lg mb-8">
-              Have questions or need support? We're here to help you get the most
-              from your experience.
+              Want to know more about how InstaAuto can transform your Instagram presence?
+              Our team is ready to help.
             </p>
 
             <div className="space-y-6">
@@ -99,7 +99,7 @@ const ContactSection = () => {
                   transition={{ duration: 0.5, delay: 0.1 * index }}
                   className="flex items-center"
                 >
-                  <div className="h-12 w-12 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center mr-4">
+                  <div className="h-12 w-12 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 flex items-center justify-center mr-4">
                     {item.icon}
                   </div>
                   <div>
@@ -170,7 +170,7 @@ const ContactSection = () => {
                         <FormLabel>Message</FormLabel>
                         <FormControl>
                           <Textarea 
-                            placeholder="How can we help you?" 
+                            placeholder="Tell us about your Instagram needs" 
                             className="px-4 py-3 rounded-lg border" 
                             rows={4} 
                             {...field} 
@@ -184,7 +184,7 @@ const ContactSection = () => {
                   <Button 
                     type="submit" 
                     disabled={isSubmitting}
-                    className="w-full px-6 py-4 rounded-lg bg-gradient-to-r from-blue-500 to-purple-500 text-white hover:opacity-90 hover:scale-105 transition-all duration-200"
+                    className="w-full px-6 py-4 rounded-lg bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:opacity-90 hover:scale-105 transition-all duration-200"
                   >
                     {isSubmitting ? "Sending..." : "Send Message"}
                   </Button>

@@ -3,29 +3,29 @@ import { motion } from "framer-motion";
 const TechSpecs = () => {
   const specs = [
     {
-      title: "Powerful Performance",
+      title: "AI-Generated Images",
       description:
-        "Advanced processing capabilities that handle complex tasks with ease.",
+        "Stunning visuals created specifically for your brand by our advanced AI system.",
     },
     {
-      title: "All-Day Battery",
+      title: "Copywriting Engine",
       description:
-        "Intelligent power management for extended use without compromise.",
+        "Compelling captions and hashtags that engage your audience and boost reach.",
     },
     {
-      title: "Next-Gen Connectivity",
+      title: "Analytics Integration",
       description:
-        "Seamless integration with your digital ecosystem and devices.",
+        "See exactly how your content performs and gain insights for future posts.",
     },
     {
-      title: "Advanced AI",
+      title: "Smart Scheduling",
       description:
-        "Intelligent features that learn and adapt to your preferences.",
+        "Posts at optimal times based on when your audience is most active.",
     },
   ];
 
   return (
-    <section id="tech" className="py-24 px-6 md:px-12 bg-black text-white">
+    <section id="examples" className="py-24 px-6 md:px-12 bg-black text-white">
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-20">
           <motion.h2
@@ -35,9 +35,9 @@ const TechSpecs = () => {
             transition={{ duration: 0.6 }}
             className="text-3xl md:text-5xl font-light mb-6"
           >
-            Powered by{" "}
-            <span className="bg-gradient-to-r from-blue-500 to-purple-500 bg-clip-text text-transparent font-normal">
-              innovation
+            Your content{" "}
+            <span className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent font-normal">
+              gallery
             </span>
           </motion.h2>
           <motion.p
@@ -47,8 +47,8 @@ const TechSpecs = () => {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="text-gray-400 text-lg max-w-2xl mx-auto"
           >
-            Cutting-edge technology meets elegant design to deliver an
-            uncompromising experience.
+            Here's what we can create for you. Ten beautiful posts in just five seconds,
+            ready to capture your audience's attention.
           </motion.p>
         </div>
 
@@ -60,8 +60,8 @@ const TechSpecs = () => {
             transition={{ duration: 0.6 }}
           >
             <img
-              src="https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1964&q=80"
-              alt="Product technology"
+              src="https://images.unsplash.com/photo-1560179707-f14e90ef3623?ixlib=rb-4.0.3&auto=format&fit=crop&w=1964&q=80"
+              alt="Instagram content gallery"
               className="rounded-2xl w-full h-96 object-cover"
             />
           </motion.div>
