@@ -1,7 +1,24 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
+import { useState } from "react";
+import { ImageCropper } from "@/components/ui/image-cropper";
+import { useToast } from "@/hooks/use-toast";
 
 const Hero = () => {
+  const [selectedImages, setSelectedImages] = useState<File[]>([]);
+  const [processedImages, setProcessedImages] = useState<Array<{
+    originalName: string;
+    fileName: string;
+    width: number;
+    height: number;
+    url: string;
+  }>>([]);
+  const { toast } = useToast();
+
+  const handleImagesChange = (images: File[]) => {
+    setSelectedImages(images);
+  };
+
   return (
     <section className="pt-32 pb-20 md:pt-40 md:pb-28 px-6 md:px-12 max-w-7xl mx-auto">
       <div className="max-w-5xl mx-auto text-center">
@@ -26,11 +43,20 @@ const Hero = () => {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
-          className="text-gray-500 text-lg md:text-xl max-w-2xl mx-auto mb-12"
+          className="text-gray-500 text-lg md:text-xl max-w-2xl mx-auto mb-6"
         >
           We generate stunning Instagram content for you. No hassle, no more thinking. 
           Just beautiful posts that connect with your audience, automatically.
         </motion.p>
+
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.1 }}
+          className="max-w-4xl mx-auto mb-8"
+        >
+          <ImageCropper onImagesChange={handleImagesChange} maxImages={10} />
+        </motion.div>
 
         <motion.div
           initial={{ opacity: 0, y: 30 }}

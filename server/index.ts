@@ -2,10 +2,25 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { initializeDatabase, runMigrations } from "./db";
+import path from 'path';
+import fs from 'fs';
+
+// Ensure uploads directory exists
+const UPLOADS_DIR = path.join(process.cwd(), 'uploads');
+if (!fs.existsSync(UPLOADS_DIR)) {
+  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+}
 
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
+
+// Serve uploaded files statically
+app.use('/uploads', (req, res, next) => {
+  // Set cache control headers for better performance
+  res.setHeader('Cache-Control', 'public, max-age=86400'); // Cache for 1 day
+  next();
+}, express.static(UPLOADS_DIR));
 
 app.use((req, res, next) => {
   const start = Date.now();
