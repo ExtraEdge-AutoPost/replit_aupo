@@ -1,0 +1,25 @@
+import Navbar from "@/components/landing/Navbar";
+import Hero from "@/components/landing/Hero";
+import Features from "@/components/landing/Features";
+import DesignShowcase from "@/components/landing/DesignShowcase";
+import TechSpecs from "@/components/landing/TechSpecs";
+import Testimonials from "@/components/landing/Testimonials";
+import CtaSection from "@/components/landing/CtaSection";
+import ContactSection from "@/components/landing/ContactSection";
+import Footer from "@/components/landing/Footer";
+
+export default function Home() {
+  return (
+    <div className="min-h-screen bg-background">
+      <Navbar />
+      <Hero />
+      <Features />
+      <DesignShowcase />
+      <TechSpecs />
+      <Testimonials />
+      <CtaSection />
+      <ContactSection />
+      <Footer />
+    </div>
+  );
+}
