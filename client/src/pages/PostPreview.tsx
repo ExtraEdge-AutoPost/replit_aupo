@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { FiHeart, FiMessageCircle, FiSend, FiBookmark, FiMoreHorizontal } from "react-icons/fi";
 import { FiThumbsUp, FiAward, FiStar, FiCamera, FiSmile, FiCoffee, FiMusic } from "react-icons/fi";
+import { useAuth } from "@/context/AuthContext";
 
 interface ImageData {
   originalName: string;
@@ -67,9 +68,12 @@ const generatePostDate = (index: number): string => {
 export default function PostPreview() {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
+  const { isAuthenticated, isLoading: authLoading, login } = useAuth();
   const [images, setImages] = useState<ImageData[]>([]);
   const [accountName, setAccountName] = useState<string>("");
   const [loading, setLoading] = useState(true);
+  const [publishingAll, setPublishingAll] = useState(false);
+  const [publishingIndices, setPublishingIndices] = useState<number[]>([]);
   const [imageTitles, setImageTitles] = useState<string[]>([]);
 
   // Fetch account data and images from session storage (set during account setup)
@@ -113,18 +117,46 @@ export default function PostPreview() {
   };
 
   const publishAllPosts = async () => {
-    try {
+    if (!isAuthenticated) {
       toast({
-        title: "Posts Published",
-        description: `All ${images.length} posts have been successfully published!`,
+        title: "Authentication Required",
+        description: "Please log in with Google to publish posts",
+        variant: "destructive",
       });
-      // Can implement actual publishing logic here in the future
+      login();
+      return;
+    }
+
+    setPublishingAll(true);
+    
+    try {
+      // Make API call to publish all posts
+      const response = await fetch('/api/publish-all-posts', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        toast({
+          title: "Posts Published",
+          description: `All ${images.length} posts have been successfully published!`,
+        });
+      } else {
+        throw new Error('Failed to publish posts');
+      }
     } catch (error) {
+      console.error('Error publishing posts:', error);
       toast({
         title: "Error",
         description: "Failed to publish posts. Please try again.",
         variant: "destructive",
       });
+    } finally {
+      setPublishingAll(false);
     }
   };
 
@@ -239,16 +271,62 @@ export default function PostPreview() {
               <div className="px-2 md:px-3 pb-2 md:pb-3 mt-auto">
                 <Button 
                   onClick={() => {
-                    toast({
-                      title: "Post Published",
-                      description: `Post #${index + 1} has been successfully published!`,
-                    });
+                    if (!isAuthenticated) {
+                      toast({
+                        title: "Authentication Required",
+                        description: "Please log in with Google to publish posts",
+                        variant: "destructive",
+                      });
+                      login();
+                    } else {
+                      // Add to publishing indices to show loading state
+                      setPublishingIndices(prev => [...prev, index]);
+                      
+                      // Make API call to publish the post
+                      fetch(`/api/publish-post/${index}`, {
+                        method: 'POST',
+                        headers: {
+                          'Content-Type': 'application/json',
+                        },
+                        credentials: 'include',
+                      })
+                      .then(response => {
+                        if (response.ok) {
+                          toast({
+                            title: "Post Published",
+                            description: `Post #${index + 1} has been successfully published!`,
+                          });
+                        } else {
+                          throw new Error('Failed to publish post');
+                        }
+                      })
+                      .catch(error => {
+                        console.error('Error publishing post:', error);
+                        toast({
+                          title: "Error",
+                          description: "Failed to publish post. Please try again.",
+                          variant: "destructive",
+                        });
+                      })
+                      .finally(() => {
+                        // Remove from publishing indices when done
+                        setPublishingIndices(prev => prev.filter(i => i !== index));
+                      });
+                    }
                   }}
                   className="w-full text-xs md:text-sm h-8 md:h-9"
                   variant="outline"
                   size="sm"
+                  disabled={publishingIndices.includes(index) || publishingAll}
                 >
-                  Publish This Post
+                  {publishingIndices.includes(index) ? (
+                    <span className="flex items-center justify-center">
+                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                      Publishing...
+                    </span>
+                  ) : (
+                    "Publish This Post"
+                  )}
                 </Button>
               </div>
             </Card>
@@ -268,8 +346,16 @@ export default function PostPreview() {
         <Button 
           onClick={publishAllPosts} 
           className="bg-gradient-to-r from-pink-500 to-purple-500 text-sm md:text-base h-10 md:h-11"
+          disabled={publishingAll || publishingIndices.length > 0}
         >
-          Publish All Posts
+          {publishingAll ? (
+            <span className="flex items-center justify-center">
+              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+              Publishing...
+            </span>
+          ) : (
+            "Publish All Posts"
+          )}
         </Button>
       </div>
     </div>

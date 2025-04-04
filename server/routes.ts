@@ -1,9 +1,17 @@
-import { type Express, Request, Response } from "express";
+import { type Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { upload } from "./utils/multer-config";
 import { processImage, getImagePath } from "./utils/image-processor";
 import { insertUserSchema, insertInstagramAccountSchema, insertPostSchema } from "../shared/schema";
+
+// Authentication middleware
+function ensureAuthenticated(req: Request, res: Response, next: NextFunction) {
+  if (req.isAuthenticated()) {
+    return next();
+  }
+  res.status(401).json({ error: "Authentication required" });
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
 
@@ -115,6 +123,79 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error('Error in setup account route:', error);
       res.status(500).json({
         error: 'Failed to set up account',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // API route for publishing a post - protected by authentication
+  app.post('/api/publish-post/:id', ensureAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const postId = parseInt(req.params.id, 10);
+      if (isNaN(postId)) {
+        return res.status(400).json({ error: 'Invalid post ID' });
+      }
+
+      // Get the post
+      const post = await storage.getPost(postId);
+      if (!post) {
+        return res.status(404).json({ error: 'Post not found' });
+      }
+
+      // Check if user owns this post
+      const user = req.user as any;
+      if (post.userId !== user.id) {
+        return res.status(403).json({ error: 'You do not have permission to publish this post' });
+      }
+
+      // Update the post status
+      const updatedPost = await storage.updatePostStatus(postId, "published");
+      
+      // In a real app, you would send the post to Instagram API here
+      
+      res.status(200).json({
+        success: true,
+        post: updatedPost
+      });
+    } catch (error) {
+      console.error('Error publishing post:', error);
+      res.status(500).json({
+        error: 'Failed to publish post',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // API route for publishing all posts - protected by authentication
+  app.post('/api/publish-all-posts', ensureAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const user = req.user as any;
+      const posts = await storage.getPostsByUserId(user.id);
+      
+      if (!posts || posts.length === 0) {
+        return res.status(404).json({ error: 'No posts found' });
+      }
+
+      // Update all posts to published
+      const updatedPosts = await Promise.all(
+        posts.map(async (post) => {
+          if (post.status !== 'published') {
+            return await storage.updatePostStatus(post.id, "published");
+          }
+          return post;
+        })
+      );
+      
+      // In a real app, you would send the posts to Instagram API here
+      
+      res.status(200).json({
+        success: true,
+        postsPublished: updatedPosts.length
+      });
+    } catch (error) {
+      console.error('Error publishing all posts:', error);
+      res.status(500).json({
+        error: 'Failed to publish posts',
         details: error instanceof Error ? error.message : 'Unknown error'
       });
     }
