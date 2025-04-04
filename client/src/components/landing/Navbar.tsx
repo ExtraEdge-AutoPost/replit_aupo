@@ -1,26 +1,13 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Link, useLocation } from "wouter";
-import { Menu, X, User } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useQuery } from "@tanstack/react-query";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [, setLocation] = useLocation();
-
-  // Get authentication status
-  const { data: authData } = useQuery({
-    queryKey: ['auth-status'],
-    queryFn: async () => {
-      const response = await fetch('/api/auth/status');
-      return response.json();
-    }
-  });
-
-  const isAuthenticated = authData?.authenticated;
-  const user = authData?.user;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -47,14 +34,6 @@ const Navbar = () => {
     { href: "#examples", label: "Examples" },
     { href: "#contact", label: "Contact" },
   ];
-  
-  const handleLogin = () => {
-    window.location.href = '/auth/google';
-  };
-  
-  const handleLogout = () => {
-    window.location.href = '/auth/logout';
-  };
 
   return (
     <header
@@ -97,29 +76,7 @@ const Navbar = () => {
           ))}
         </div>
 
-        <div className="hidden md:flex items-center space-x-4">
-          {isAuthenticated ? (
-            <div className="flex items-center space-x-3">
-              <span className="text-sm">{user?.fullName || "User"}</span>
-              <Button 
-                size="sm" 
-                variant="outline"
-                onClick={handleLogout}
-              >
-                Logout
-              </Button>
-            </div>
-          ) : (
-            <Button 
-              size="sm" 
-              variant="outline" 
-              className="mr-2"
-              onClick={handleLogin}
-            >
-              <User className="h-4 w-4 mr-2" /> Login
-            </Button>
-          )}
-
+        <div className="hidden md:flex items-center">
           <Button
             asChild
             className="rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:opacity-90 hover:scale-105 transition-all duration-200"
@@ -175,35 +132,6 @@ const Navbar = () => {
                 {link.label}
               </a>
             ))}
-            
-            {isAuthenticated ? (
-              <div className="py-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium">{user?.fullName || "User"}</span>
-                  <Button 
-                    size="sm" 
-                    variant="outline"
-                    onClick={() => {
-                      handleLogout();
-                      closeMenu();
-                    }}
-                  >
-                    Logout
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <Button 
-                variant="outline" 
-                className="w-full mb-2 justify-start"
-                onClick={() => {
-                  handleLogin();
-                  closeMenu();
-                }}
-              >
-                <User className="h-4 w-4 mr-2" /> Login with Google
-              </Button>
-            )}
             
             <Button
               asChild

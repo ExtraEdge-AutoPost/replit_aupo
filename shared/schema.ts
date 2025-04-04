@@ -11,6 +11,7 @@ export const users = pgTable("users", {
   fullName: varchar("full_name", { length: 255 }),
   email: varchar("email", { length: 255 }),
   profilePicture: varchar("profile_picture", { length: 1024 }),
+  googleId: varchar("google_id", { length: 255 }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -86,16 +87,18 @@ export const postsRelations = relations(posts, ({ one }) => ({
   }),
 }));
 
-// User schema
+// User schema for both regular and OAuth logins
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
   fullName: true,
   email: true,
   profilePicture: true,
+  googleId: true,
 }).partial({
-  password: true,
+  password: true, // Make password optional for OAuth logins
   profilePicture: true,
+  googleId: true,
 });
 
 // Schema for inserting Instagram accounts
