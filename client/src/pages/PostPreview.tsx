@@ -70,6 +70,7 @@ export default function PostPreview() {
   const [images, setImages] = useState<ImageData[]>([]);
   const [accountName, setAccountName] = useState<string>("");
   const [loading, setLoading] = useState(true);
+  const [imageTitles, setImageTitles] = useState<string[]>([]);
 
   // Fetch account data and images from session storage (set during account setup)
   useEffect(() => {
@@ -77,7 +78,10 @@ export default function PostPreview() {
     const savedAccount = sessionStorage.getItem("accountInfo");
 
     if (savedImages) {
-      setImages(JSON.parse(savedImages));
+      const parsedImages = JSON.parse(savedImages);
+      setImages(parsedImages);
+      // Initialize titles with default values based on image count
+      setImageTitles(parsedImages.map((_: any, index: number) => `Photo ${index + 1}`));
     }
     
     if (savedAccount) {
@@ -99,6 +103,13 @@ export default function PostPreview() {
         </div>
       </>
     );
+  };
+  
+  // Function to handle title text changes
+  const handleTitleChange = (index: number, newTitle: string) => {
+    const newTitles = [...imageTitles];
+    newTitles[index] = newTitle;
+    setImageTitles(newTitles);
   };
 
   const publishAllPosts = async () => {
@@ -141,8 +152,11 @@ export default function PostPreview() {
   return (
     <div className="container mx-auto px-4 py-6 md:py-8 max-w-4xl">
       <h1 className="text-2xl md:text-3xl font-bold mb-3 md:mb-6 text-center">Instagram Posts Preview</h1>
-      <p className="text-center text-gray-600 text-sm md:text-base mb-6 md:mb-8">
+      <p className="text-center text-gray-600 text-sm md:text-base mb-2">
         Here's a preview of your {images.length} individual Instagram posts
+      </p>
+      <p className="text-center text-pink-600 text-xs md:text-sm mb-6 md:mb-8 font-medium">
+        Click on the text at the bottom of each image to customize the title
       </p>
       
       {/* Mobile view (single column) for small screens, 
@@ -176,13 +190,28 @@ export default function PostPreview() {
                 <FiMoreHorizontal className="w-5 h-5 md:w-6 md:h-6" />
               </div>
               
-              {/* Image */}
-              <div className="flex-shrink-0">
+              {/* Image with Title Overlay */}
+              <div className="flex-shrink-0 relative">
                 <img 
                   src={`/uploads/${image.fileName}`} 
                   alt={image.originalName}
                   className="w-full h-auto aspect-[4/5] object-cover"
                 />
+                {/* Title text with opaque background */}
+                <div className="absolute bottom-0 left-0 right-0 flex justify-center mb-2 sm:mb-3 md:mb-4 px-2">
+                  <div className="bg-black/70 px-2 sm:px-3 py-1 rounded max-w-[90%]">
+                    <input
+                      type="text"
+                      value={imageTitles[index]}
+                      onChange={(e) => handleTitleChange(index, e.target.value)}
+                      className="bg-transparent text-white text-center text-xs sm:text-sm md:text-base font-medium 
+                        focus:outline-none w-full placeholder-white/70"
+                      placeholder="Add title text"
+                      aria-label={`Title for image ${index + 1}`}
+                      spellCheck="false"
+                    />
+                  </div>
+                </div>
               </div>
               
               {/* Action Buttons */}
