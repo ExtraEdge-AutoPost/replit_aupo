@@ -2,6 +2,7 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { initializeDatabase, runMigrations } from "./db";
+import { setupAuth } from "./auth";
 import path from 'path';
 import fs from 'fs';
 
@@ -62,6 +63,9 @@ app.use((req, res, next) => {
     log(`Error initializing database: ${error instanceof Error ? error.message : String(error)}`);
     log("The application will continue, but database functionality may be limited");
   }
+  
+  // Setup authentication
+  setupAuth(app);
   
   const server = await registerRoutes(app);
 
