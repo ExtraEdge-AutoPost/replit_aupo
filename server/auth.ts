@@ -79,15 +79,67 @@ export function setupAuth(app: Express) {
   app.use(passport.session());
 
   // Configure passport with Google Strategy
-  // Determine the base URL for callback
-  const baseUrl = process.env.BASE_URL || 
-                  (process.env.REPL_SLUG && process.env.REPL_OWNER 
-                    ? `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co`
-                    : 'https://localhost:5000');
+  // Determine the current host and protocol
+  const getBaseUrl = (req: Request | null = null) => {
+    // Priority 1: Use BASE_URL environment variable if set
+    if (process.env.BASE_URL) {
+      return process.env.BASE_URL;
+    }
+    
+    // Priority 2: Use current request information if available
+    if (req) {
+      const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+      const host = req.headers.host || 'localhost:5000';
+      return `${protocol}://${host}`;
+    }
+    
+    // Priority 3: Detect Replit environment and use its URL patterns
+    // For Replit workspace URLs
+    if (process.env.REPL_ID) {
+      // This covers both Replit workspace URLs and Replit ID URLs
+      const workspaceUrl = `https://${process.env.REPL_ID}.id.repl.co`;
+      const kirkUrl = `https://${process.env.REPL_ID}-00-1smqf3ttnvnen.kirk.replit.dev`;
+      
+      // Log both URLs since we don't know which one will be used
+      console.log('Possible Replit workspace URLs:', { workspaceUrl, kirkUrl });
+      
+      // Return the standard ID URL, but we'll handle both in the strategy config
+      return workspaceUrl;
+    }
+    
+    // Priority 4: Use the slug-based URL if available
+    if (process.env.REPL_SLUG && process.env.REPL_OWNER) {
+      return `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co`;
+    }
+    
+    // Default fallback for local development
+    return 'http://localhost:5000';
+  };
+  
+  const baseUrl = getBaseUrl();
+  
+  // Get all possible callback URLs to make the strategy more flexible
+  const possibleCallbackUrls = [
+    // Standard callback based on baseUrl
+    `${baseUrl}/api/auth/google/callback`,
+    
+    // Additional Replit workspace URLs if in Replit environment
+    process.env.REPL_ID ? `https://${process.env.REPL_ID}-00-1smqf3ttnvnen.kirk.replit.dev/api/auth/google/callback` : null,
+    process.env.REPL_ID ? `https://${process.env.REPL_ID}.id.repl.co/api/auth/google/callback` : null,
+    
+    // Add slug-based URL if available
+    process.env.REPL_SLUG && process.env.REPL_OWNER 
+      ? `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co/api/auth/google/callback` 
+      : null,
+    
+    // Local development fallback
+    'http://localhost:5000/api/auth/google/callback'
+  ].filter(Boolean) as string[];
   
   console.log('==== IMPORTANT: Google Auth Configuration ====');
   console.log('Current server URL (add this to Google Cloud Console authorized origins):', baseUrl);
-  console.log('Callback URL (add this to authorized redirect URIs):', `${baseUrl}/api/auth/google/callback`);
+  console.log('Primary callback URL (use this in authorized redirect URIs):', possibleCallbackUrls[0]);
+  console.log('Additional callback URLs to add (optional):', possibleCallbackUrls.slice(1));
   console.log('Google client credentials status:', {
     clientID: process.env.GOOGLE_CLIENT_ID ? 'Set (✓)' : 'Missing (✗)',
     clientSecret: process.env.GOOGLE_CLIENT_SECRET ? 'Set (✓)' : 'Missing (✗)',
@@ -97,7 +149,7 @@ export function setupAuth(app: Express) {
   passport.use(new GoogleStrategy({
     clientID: process.env.GOOGLE_CLIENT_ID || '',
     clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
-    callbackURL: `${baseUrl}/api/auth/google/callback`,
+    callbackURL: possibleCallbackUrls[0], // Use the primary callback URL
     scope: ['profile', 'email']
   }, async (accessToken, refreshToken, profile, done) => {
     try {
