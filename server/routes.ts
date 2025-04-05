@@ -201,6 +201,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Route to display environment information for debugging Google Auth
+  app.get('/api/auth/env-info', (req, res) => {
+    const baseUrl = process.env.BASE_URL || 
+                   (process.env.REPL_SLUG && process.env.REPL_OWNER 
+                     ? `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co`
+                     : 'https://localhost:5000');
+    
+    res.json({
+      message: "Add these URLs to your Google Cloud Console for OAuth to work",
+      currentUrl: baseUrl,
+      authConfigInfo: {
+        authorizedJavaScriptOrigins: [baseUrl],
+        authorizedRedirectUri: `${baseUrl}/api/auth/google/callback`
+      },
+      clientIdStatus: process.env.GOOGLE_CLIENT_ID ? 'configured' : 'missing',
+      clientSecretStatus: process.env.GOOGLE_CLIENT_SECRET ? 'configured' : 'missing',
+      requestInfo: {
+        host: req.headers.host,
+        origin: req.headers.origin,
+        referer: req.headers.referer
+      }
+    });
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;

@@ -1,0 +1,72 @@
+The "403. That's an error. We're sorry, but you do not have access to this page." message typically indicates there's an issue with permissions or configuration in your Google Cloud project.
+Here are the potential issues and solutions:
+1. Google Cloud Project Configuration Issues
+Looking at your auth.ts file, I notice:
+typescriptCopy// Configure passport with Google Strategy
+passport.use(new GoogleStrategy({
+  clientID: process.env.GOOGLE_CLIENT_ID || '',
+  clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
+  callbackURL: 'https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/api/auth/google/callback',
+  scope: ['profile', 'email']
+},...
+The hardcoded callback URL might be causing problems. This URL should:
+
+Match exactly what's configured in your Google Cloud Console
+Be accessible from the internet
+Be authorized in your Google Cloud Project
+
+2. Client ID Issues
+In your React component:
+typescriptCopy<div 
+  id="g_id_onload"
+  data-client_id={import.meta.env.VITE_GOOGLE_CLIENT_ID}
+  data-callback="onGoogleSignIn"
+  data-auto_prompt="false"
+/>
+Make sure that:
+
+The VITE_GOOGLE_CLIENT_ID environment variable exists and is correctly set
+You're using the same client ID in both frontend and backend
+The client ID is authorized for the domain you're using
+
+3. Authorized Domain Configuration
+For the Google Sign-In button to work, your domain must be added to the "Authorized JavaScript origins" in Google Cloud Console.
+How to Fix:
+
+Check your Google Cloud Console configuration:
+
+Go to Google Cloud Console → APIs & Services → Credentials
+Find your OAuth 2.0 Client ID
+Ensure the following are properly configured:
+
+Authorized JavaScript origins includes your development URL
+Authorized redirect URIs includes your callback URL
+
+
+
+
+Verify environment variables:
+
+Make sure GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are properly set on the backend
+Make sure VITE_GOOGLE_CLIENT_ID is properly set for your frontend
+
+
+Check for any mismatches:
+
+The callback URL in your code must exactly match what's in Google Cloud Console
+Make sure you're using the correct Client ID for your application type
+
+
+For development in Replit environment:
+
+Replit URLs might change between sessions, so you might need to update your authorized redirect URIs whenever your Replit URL changes
+
+
+Add console logs:
+
+Add logging for environment variables to make sure they're correctly loaded
+If the error persists, try adding more detailed error logging in your Google authentication handler
+
+
+
+Let me know if you need help with any specific part of the configuration or if this helps resolve your issue!

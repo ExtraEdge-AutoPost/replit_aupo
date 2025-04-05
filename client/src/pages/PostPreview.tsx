@@ -410,12 +410,6 @@ export default function PostPreview() {
             >
               Login with Google
             </AlertDialogAction>
-            <AlertDialogAction
-              onClick={() => devLogin()}
-              className="bg-gray-600 hover:bg-gray-700"
-            >
-              Developer Login
-            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

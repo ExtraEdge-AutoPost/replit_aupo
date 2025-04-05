@@ -13,14 +13,50 @@ const googleClient = new OAuth2Client(
 
 // Function to verify Google ID token
 async function verifyGoogleToken(token: string) {
+  console.log('Verifying Google token...');
+  console.log('Using Client ID:', process.env.GOOGLE_CLIENT_ID ? 'Present (hidden)' : 'Missing');
+  
   try {
+    if (!process.env.GOOGLE_CLIENT_ID) {
+      console.error('GOOGLE_CLIENT_ID environment variable is not set');
+      return null;
+    }
+    
+    // Debug info about the token without revealing sensitive data
+    console.log('Token format check:', {
+      isString: typeof token === 'string',
+      length: token ? token.length : 0,
+      startsWithEyJh: token ? token.startsWith('eyJ') : false, // JWT tokens typically start with 'eyJ'
+    });
+    
     const ticket = await googleClient.verifyIdToken({
       idToken: token,
       audience: process.env.GOOGLE_CLIENT_ID
     });
+    
+    console.log('Token verification successful');
+    
+    // Debug information about the verified payload (omitting sensitive details)
+    const payload = ticket.getPayload();
+    if (payload) {
+      console.log('Payload information:', {
+        hasSubject: !!payload.sub,
+        hasEmail: !!payload.email,
+        emailVerified: payload.email_verified,
+        hasName: !!payload.name,
+        hasPicture: !!payload.picture,
+      });
+    }
+    
     return ticket;
   } catch (error) {
     console.error('Error verifying Google token:', error);
+    // Log more details about the error for debugging
+    if (error instanceof Error) {
+      console.error('Error name:', error.name);
+      console.error('Error message:', error.message);
+      console.error('Error stack:', error.stack);
+    }
     return null;
   }
 }
@@ -43,10 +79,25 @@ export function setupAuth(app: Express) {
   app.use(passport.session());
 
   // Configure passport with Google Strategy
+  // Determine the base URL for callback
+  const baseUrl = process.env.BASE_URL || 
+                  (process.env.REPL_SLUG && process.env.REPL_OWNER 
+                    ? `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co`
+                    : 'https://localhost:5000');
+  
+  console.log('==== IMPORTANT: Google Auth Configuration ====');
+  console.log('Current server URL (add this to Google Cloud Console authorized origins):', baseUrl);
+  console.log('Callback URL (add this to authorized redirect URIs):', `${baseUrl}/api/auth/google/callback`);
+  console.log('Google client credentials status:', {
+    clientID: process.env.GOOGLE_CLIENT_ID ? 'Set (✓)' : 'Missing (✗)',
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET ? 'Set (✓)' : 'Missing (✗)',
+  });
+  console.log('==============================================');
+  
   passport.use(new GoogleStrategy({
     clientID: process.env.GOOGLE_CLIENT_ID || '',
     clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
-    callbackURL: 'https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/api/auth/google/callback',
+    callbackURL: `${baseUrl}/api/auth/google/callback`,
     scope: ['profile', 'email']
   }, async (accessToken, refreshToken, profile, done) => {
     try {
@@ -156,32 +207,42 @@ export function setupAuth(app: Express) {
   
   // Google token validation endpoint
   app.post('/api/auth/google/token', async (req, res) => {
+    console.log('Received token validation request');
+    
     try {
       const { token } = req.body;
       
       if (!token) {
+        console.log('Token missing in request');
         return res.status(400).json({ error: 'Token is required' });
       }
+      
+      console.log('Token received, verifying with Google...');
       
       // Verify the token with Google
       const ticket = await verifyGoogleToken(token);
       
       if (!ticket) {
+        console.log('Token verification failed - invalid token');
         return res.status(401).json({ error: 'Invalid token' });
       }
       
       const payload = ticket.getPayload();
       
       if (!payload) {
+        console.log('Token verification failed - invalid payload');
         return res.status(401).json({ error: 'Invalid token payload' });
       }
       
+      console.log('Token verified successfully');
       const { sub: googleId, email, name, picture } = payload;
+      console.log('User info from token:', { googleId, email: email || 'not provided', name: name || 'not provided' });
       
       // Find or create user
       let user = await storage.getUserByGoogleId(googleId);
       
       if (!user) {
+        console.log('Creating new user with Google ID:', googleId);
         // Create username from email (before @)
         let username = email?.split('@')[0] || `user_${Math.floor(Math.random() * 10000)}`;
         
@@ -202,13 +263,18 @@ export function setupAuth(app: Express) {
           googleId,
           profilePicture: picture || null
         });
+        console.log('New user created:', { id: user.id, username: user.username });
+      } else {
+        console.log('Existing user found:', { id: user.id, username: user.username });
       }
       
       // Log the user in
       req.login(user, (err) => {
         if (err) {
+          console.error('Login error:', err);
           return res.status(500).json({ error: 'Failed to log in user' });
         }
+        console.log('User successfully logged in');
         return res.json({ success: true, user });
       });
     } catch (error) {
