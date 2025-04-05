@@ -119,12 +119,18 @@ export function setupAuth(app: Express) {
   const baseUrl = getBaseUrl();
   
   // Get all possible callback URLs to make the strategy more flexible
+  // Known working Replit URL (from user's Google Cloud Console configuration)
+  const knownWorkingUrl = `https://${process.env.REPL_ID}-00-1smqf3ttnvnen.kirk.replit.dev/api/auth/google/callback`;
+  
   const possibleCallbackUrls = [
+    // PRIMARY: Use the known working Replit URL pattern that's authorized in Google console
+    knownWorkingUrl,
+    
+    // FALLBACKS: Include other possible URLs for flexibility
     // Standard callback based on baseUrl
     `${baseUrl}/api/auth/google/callback`,
     
-    // Additional Replit workspace URLs if in Replit environment
-    process.env.REPL_ID ? `https://${process.env.REPL_ID}-00-1smqf3ttnvnen.kirk.replit.dev/api/auth/google/callback` : null,
+    // Other Replit URL format
     process.env.REPL_ID ? `https://${process.env.REPL_ID}.id.repl.co/api/auth/google/callback` : null,
     
     // Add slug-based URL if available
