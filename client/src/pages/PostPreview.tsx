@@ -6,6 +6,16 @@ import { useToast } from "@/hooks/use-toast";
 import { FiHeart, FiMessageCircle, FiSend, FiBookmark, FiMoreHorizontal } from "react-icons/fi";
 import { FiThumbsUp, FiAward, FiStar, FiCamera, FiSmile, FiCoffee, FiMusic } from "react-icons/fi";
 import { useAuth } from "@/context/AuthContext";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface ImageData {
   originalName: string;
@@ -68,13 +78,15 @@ const generatePostDate = (index: number): string => {
 export default function PostPreview() {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
-  const { isAuthenticated, isLoading: authLoading, login } = useAuth();
+  const { isAuthenticated, isLoading: authLoading, login, devLogin } = useAuth();
   const [images, setImages] = useState<ImageData[]>([]);
   const [accountName, setAccountName] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [publishingAll, setPublishingAll] = useState(false);
   const [publishingIndices, setPublishingIndices] = useState<number[]>([]);
   const [imageTitles, setImageTitles] = useState<string[]>([]);
+  const [authDialogOpen, setAuthDialogOpen] = useState(false);
+  const [selectedPostIndex, setSelectedPostIndex] = useState<number | null>(null);
 
   // Fetch account data and images from session storage (set during account setup)
   useEffect(() => {
@@ -95,6 +107,19 @@ export default function PostPreview() {
     
     setLoading(false);
   }, []);
+  
+  // Effect to check if user has been authenticated and proceed with publishing
+  useEffect(() => {
+    // Only run when isAuthenticated changes to true and we have a selected post to publish
+    if (isAuthenticated && !authLoading && authDialogOpen) {
+      setAuthDialogOpen(false);
+      if (selectedPostIndex !== null) {
+        publishSinglePost(selectedPostIndex);
+      } else {
+        publishAllPosts();
+      }
+    }
+  }, [isAuthenticated, authLoading]);
 
   const formatCaption = (text: string, hashtags: string[]) => {
     return (
@@ -116,14 +141,60 @@ export default function PostPreview() {
     setImageTitles(newTitles);
   };
 
-  const publishAllPosts = async () => {
-    if (!isAuthenticated) {
+  // Function to show authentication dialog
+  const showAuthDialog = (postIndex?: number) => {
+    setSelectedPostIndex(postIndex !== undefined ? postIndex : null);
+    setAuthDialogOpen(true);
+  };
+  
+  // Handle publishing after auth
+  const handlePublishAfterAuth = (index?: number) => {
+    if (index !== undefined) {
+      publishSinglePost(index);
+    } else {
+      publishAllPosts();
+    }
+  };
+  
+  // Function to publish a single post
+  const publishSinglePost = async (index: number) => {
+    // Add to publishing indices to show loading state
+    setPublishingIndices(prev => [...prev, index]);
+    
+    try {
+      // Make API call to publish the post
+      const response = await fetch(`/api/publish-post/${index}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+      });
+      
+      if (response.ok) {
+        toast({
+          title: "Post Published",
+          description: `Post #${index + 1} has been successfully published!`,
+        });
+      } else {
+        throw new Error('Failed to publish post');
+      }
+    } catch (error) {
+      console.error('Error publishing post:', error);
       toast({
-        title: "Authentication Required",
-        description: "Please log in with Google to publish posts",
+        title: "Error",
+        description: "Failed to publish post. Please try again.",
         variant: "destructive",
       });
-      login();
+    } finally {
+      // Remove from publishing indices when done
+      setPublishingIndices(prev => prev.filter(i => i !== index));
+    }
+  };
+
+  const publishAllPosts = async () => {
+    if (!isAuthenticated) {
+      showAuthDialog();
       return;
     }
 
@@ -272,46 +343,9 @@ export default function PostPreview() {
                 <Button 
                   onClick={() => {
                     if (!isAuthenticated) {
-                      toast({
-                        title: "Authentication Required",
-                        description: "Please log in with Google to publish posts",
-                        variant: "destructive",
-                      });
-                      login();
+                      showAuthDialog(index);
                     } else {
-                      // Add to publishing indices to show loading state
-                      setPublishingIndices(prev => [...prev, index]);
-                      
-                      // Make API call to publish the post
-                      fetch(`/api/publish-post/${index}`, {
-                        method: 'POST',
-                        headers: {
-                          'Content-Type': 'application/json',
-                        },
-                        credentials: 'include',
-                      })
-                      .then(response => {
-                        if (response.ok) {
-                          toast({
-                            title: "Post Published",
-                            description: `Post #${index + 1} has been successfully published!`,
-                          });
-                        } else {
-                          throw new Error('Failed to publish post');
-                        }
-                      })
-                      .catch(error => {
-                        console.error('Error publishing post:', error);
-                        toast({
-                          title: "Error",
-                          description: "Failed to publish post. Please try again.",
-                          variant: "destructive",
-                        });
-                      })
-                      .finally(() => {
-                        // Remove from publishing indices when done
-                        setPublishingIndices(prev => prev.filter(i => i !== index));
-                      });
+                      publishSinglePost(index);
                     }
                   }}
                   className="w-full text-xs md:text-sm h-8 md:h-9"
@@ -358,6 +392,33 @@ export default function PostPreview() {
           )}
         </Button>
       </div>
+      
+      {/* Authentication Selection Dialog */}
+      <AlertDialog open={authDialogOpen} onOpenChange={setAuthDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Authentication Required</AlertDialogTitle>
+            <AlertDialogDescription>
+              Please select an authentication method to publish {selectedPostIndex !== null ? `post #${selectedPostIndex + 1}` : 'all posts'}.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex-col sm:flex-row gap-2">
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => login()}
+              className="bg-blue-600 hover:bg-blue-700"
+            >
+              Login with Google
+            </AlertDialogAction>
+            <AlertDialogAction
+              onClick={() => devLogin()}
+              className="bg-gray-600 hover:bg-gray-700"
+            >
+              Developer Login
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

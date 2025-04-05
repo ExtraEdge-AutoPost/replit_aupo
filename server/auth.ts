@@ -1,6 +1,7 @@
 import { Express, Request, Response, NextFunction } from 'express';
 import passport from 'passport';
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
+import { Strategy as LocalStrategy } from 'passport-local';
 import expressSession from 'express-session';
 import { storage } from './storage';
 
@@ -61,6 +62,31 @@ export function setupAuth(app: Express) {
     }
   }));
 
+  // Configure passport with Local Strategy for development
+  passport.use(new LocalStrategy({
+    usernameField: 'username',
+  }, async (username, password, done) => {
+    try {
+      // For development, just create or fetch a test user
+      let user = await storage.getUserByUsername(username);
+      
+      if (!user) {
+        // Create a new dev user if it doesn't exist
+        user = await storage.createUser({
+          username,
+          fullName: `${username} (Dev)`,
+          email: `${username}@example.com`,
+          googleId: null,
+          profilePicture: null
+        });
+      }
+      
+      return done(null, user);
+    } catch (error) {
+      return done(error as Error);
+    }
+  }));
+
   // Serialize user into the session
   passport.serializeUser((user: any, done) => {
     done(null, user.id);
@@ -97,6 +123,17 @@ export function setupAuth(app: Express) {
     });
   });
 
+  // Development login route
+  app.post('/api/auth/dev-login', 
+    passport.authenticate('local'),
+    (req, res) => {
+      res.json({ 
+        authenticated: true,
+        user: req.user
+      });
+    }
+  );
+  
   // API route to check authentication status
   app.get('/api/auth/status', (req, res) => {
     res.json({ 
