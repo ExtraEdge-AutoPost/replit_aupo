@@ -191,10 +191,59 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   };
 
-  // Check auth status on mount
+  // Check auth status on mount and handle potential Google OAuth redirects
   useEffect(() => {
-    checkAuthStatus();
-  }, []);
+    const checkAuth = async () => {
+      await checkAuthStatus();
+      setIsLoading(false);
+    };
+    
+    // Run the initial auth check
+    checkAuth();
+    
+    // Check if we're returning from a Google OAuth redirect flow
+    const checkForOAuthRedirect = () => {
+      // Parse the current URL to see if we're coming back from an OAuth flow
+      const url = new URL(window.location.href);
+      const hasAuthCode = url.searchParams.has('code');
+      const hasAuthError = url.searchParams.has('error');
+      
+      if (hasAuthCode || hasAuthError) {
+        console.log('Detected potential OAuth redirect return');
+        
+        // If we have an error, show a toast
+        if (hasAuthError) {
+          const errorMessage = url.searchParams.get('error');
+          toast({
+            title: 'Authentication Error',
+            description: `Google sign-in failed: ${errorMessage || 'Unknown error'}`,
+            variant: 'destructive',
+          });
+        }
+        
+        // If we have a code, it may already be processed by the server
+        if (hasAuthCode) {
+          // Wait a bit to allow server-side processing to complete
+          setTimeout(async () => {
+            const isAuth = await checkAuthStatus();
+            if (isAuth) {
+              toast({
+                title: 'Authentication Successful',
+                description: 'You have been signed in with Google',
+              });
+            }
+          }, 1000);
+        }
+        
+        // Clean up the URL to remove OAuth parameters
+        const cleanUrl = window.location.pathname;
+        window.history.replaceState({}, document.title, cleanUrl);
+      }
+    };
+    
+    // Check for OAuth redirect
+    checkForOAuthRedirect();
+  }, [checkAuthStatus, toast]);
 
   // Context value
   const value = {

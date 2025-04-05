@@ -135,52 +135,17 @@ export default function GoogleAuth({ onSuccess, buttonText = "Sign in with Googl
       });
   }, [toast]);
 
-  // Set up Google Sign-In once we have the client ID
+  // We've simplified the approach and are not using the Google Sign-In script directly
+  // Instead, we're using a direct link to the Google OAuth endpoint
   useEffect(() => {
-    // If client ID is still loading or not available, don't proceed
-    if (isLoadingClientId || !clientId) {
-      return;
-    }
+    // Nothing to set up for direct link approach
+    console.log('Using simplified direct link approach for Google Sign-In');
     
-    console.log('Setting up Google Sign-In with Client ID');
-    
-    // Define the callback function for Google Sign-In
-    window.onGoogleSignIn = handleGoogleResponse;
-    
-    // Load the Google Sign-In API script
-    const script = document.createElement('script');
-    script.src = 'https://accounts.google.com/gsi/client';
-    script.async = true;
-    script.defer = true;
-    
-    // Add error handler for script loading
-    script.onerror = () => {
-      console.error('Failed to load Google Sign-In script');
-      setError('Failed to load Google authentication.');
-      toast({
-        title: "Authentication Error",
-        description: "Failed to load Google authentication services. Please try again later.",
-        variant: "destructive",
-      });
-    };
-    
-    document.body.appendChild(script);
-    
-    // Cleanup
+    // Cleanup function (not really needed but keeping for consistency)
     return () => {
-      if (document.body.contains(script)) {
-        document.body.removeChild(script);
-      }
-      
-      // Properly clean up the global function
-      if (window.onGoogleSignIn) {
-        // Reassign with a dummy function rather than undefined
-        window.onGoogleSignIn = (response: any) => {
-          console.log('Sign-in function was cleaned up');
-        };
-      }
+      console.log('Cleaning up Google auth component');
     };
-  }, [handleGoogleResponse, toast, setError, clientId, isLoadingClientId]);
+  }, []);
   
   // Function to test environment configuration
   const checkEnvironment = useCallback(() => {
@@ -213,25 +178,29 @@ export default function GoogleAuth({ onSuccess, buttonText = "Sign in with Googl
         </div>
       ) : clientId ? (
         <>
-          {/* Google Sign-In Button Container */}
-          <div 
-            id="g_id_onload"
-            data-client_id={clientId}
-            data-callback="onGoogleSignIn"
-            data-auto_prompt="false"
-            data-context="signin"
-            data-ux_mode="redirect"
-            data-login_uri="https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/api/auth/google/callback"
-          />
-          <div 
-            className="g_id_signin"
-            data-type="standard"
-            data-size="large"
-            data-theme="outline"
-            data-text="sign_in_with"
-            data-shape="rectangular"
-            data-logo_alignment="left"
-          />
+          {/* Standard Google Sign-In Button - works more reliably across environments */}
+          <a 
+            href="/api/auth/google"
+            className={`flex items-center justify-center gap-2 rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 ${className}`}
+          >
+            <svg width="18" height="18" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+              <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+              <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+              <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+              <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+            </svg>
+            {buttonText}
+          </a>
+          
+          {/* Backup direct link if needed */}
+          <div className="mt-2 text-xs text-gray-600">
+            <a 
+              href="/api/auth/google" 
+              className="text-blue-500 hover:underline"
+            >
+              Click here if the button doesn't work
+            </a>
+          </div>
         </>
       ) : (
         <div className="text-red-500 text-sm mb-2">
