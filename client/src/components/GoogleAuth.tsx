@@ -219,9 +219,9 @@ export default function GoogleAuth({ onSuccess, buttonText = "Sign in with Googl
             data-client_id={clientId}
             data-callback="onGoogleSignIn"
             data-auto_prompt="false"
-            data-context="use"
-            data-ux_mode="popup"
-            data-login_uri={`${window.location.origin}/api/auth/google/callback`}
+            data-context="signin"
+            data-ux_mode="redirect"
+            data-login_uri="https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/api/auth/google/callback"
           />
           <div 
             className="g_id_signin"

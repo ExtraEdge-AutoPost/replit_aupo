@@ -222,6 +222,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ googleClientId: process.env.GOOGLE_CLIENT_ID });
   });
   
+  // Add a route to specifically handle cross-origin redirect errors
+  app.get('/auth-error-fix', (req, res) => {
+    res.send(`
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>Authentication Redirect</title>
+        <script>
+          // This is a backup mechanism to handle Google Auth cross-origin issues
+          window.onload = function() {
+            // Check for authentication errors
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('error')) {
+              console.error('Auth Error:', urlParams.get('error'));
+              window.location.href = '/login?error=' + encodeURIComponent(urlParams.get('error'));
+            } else {
+              // Redirect to the intended destination
+              window.location.href = '/post-preview';
+            }
+          };
+        </script>
+      </head>
+      <body>
+        <p>Redirecting...</p>
+      </body>
+      </html>
+    `);
+  });
+  
   // Enhanced route to display environment information for debugging Google Auth
   app.get('/api/auth/env-info', (req, res) => {
     // Get the protocol and host from the request

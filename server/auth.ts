@@ -119,26 +119,21 @@ export function setupAuth(app: Express) {
   const baseUrl = getBaseUrl();
   
   // Get all possible callback URLs to make the strategy more flexible
-  // Known working Replit URL (from user's Google Cloud Console configuration)
-  const knownWorkingUrl = `https://${process.env.REPL_ID}-00-1smqf3ttnvnen.kirk.replit.dev/api/auth/google/callback`;
+  // IMPORTANT: This exact URL must match what's configured in Google Cloud Console
+  // We use a hardcoded value here to ensure it matches exactly what's in the console
+  const callbackUrl = 'https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/api/auth/google/callback';
   
+  // For debugging purposes only
   const possibleCallbackUrls = [
-    // PRIMARY: Use the known working Replit URL pattern that's authorized in Google console
-    knownWorkingUrl,
+    // PRIMARY: Use the hardcoded URL that's authorized in Google console (this is what we'll actually use)
+    callbackUrl,
     
-    // FALLBACKS: Include other possible URLs for flexibility
-    // Standard callback based on baseUrl
+    // These are just for reference/debugging and won't be used
     `${baseUrl}/api/auth/google/callback`,
-    
-    // Other Replit URL format
     process.env.REPL_ID ? `https://${process.env.REPL_ID}.id.repl.co/api/auth/google/callback` : null,
-    
-    // Add slug-based URL if available
     process.env.REPL_SLUG && process.env.REPL_OWNER 
       ? `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co/api/auth/google/callback` 
       : null,
-    
-    // Local development fallback
     'http://localhost:5000/api/auth/google/callback'
   ].filter(Boolean) as string[];
   
