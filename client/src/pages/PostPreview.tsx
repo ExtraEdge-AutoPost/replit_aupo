@@ -6,6 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 import { FiHeart, FiMessageCircle, FiSend, FiBookmark, FiMoreHorizontal } from "react-icons/fi";
 import { FiThumbsUp, FiAward, FiStar, FiCamera, FiSmile, FiCoffee, FiMusic } from "react-icons/fi";
 import { useAuth } from "@/context/AuthContext";
+import GoogleAuth from "../components/GoogleAuth";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -398,18 +399,58 @@ export default function PostPreview() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Authentication Required</AlertDialogTitle>
-            <AlertDialogDescription>
-              Please select an authentication method to publish {selectedPostIndex !== null ? `post #${selectedPostIndex + 1}` : 'all posts'}.
+            <AlertDialogDescription className="mb-4">
+              Please sign in with Google to publish {selectedPostIndex !== null ? `post #${selectedPostIndex + 1}` : 'all posts'}.
+              Your authentication is required to ensure only you can publish to your Instagram account.
             </AlertDialogDescription>
           </AlertDialogHeader>
+          
+          {/* Show Google Sign-In Button */}
+          <div className="flex justify-center mb-4">
+            <div className="w-full max-w-xs">
+              {/* Import GoogleAuth component to render the actual Google sign-in button */}
+              <div id="googleAuthContainer" className="flex justify-center">
+                <GoogleAuth 
+                  onSuccess={() => {
+                    // This will be called after successful authentication
+                    setAuthDialogOpen(false);
+                    toast({
+                      title: "Authentication Success",
+                      description: "You've been successfully signed in.",
+                    });
+                    
+                    // Proceed with publishing
+                    if (selectedPostIndex !== null) {
+                      publishSinglePost(selectedPostIndex);
+                    } else {
+                      publishAllPosts();
+                    }
+                  }}
+                />
+              </div>
+              
+              <p className="text-xs text-gray-500 text-center mt-2">
+                This will only be used to authenticate your session.
+              </p>
+            </div>
+          </div>
+          
           <AlertDialogFooter className="flex-col sm:flex-row gap-2">
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => login()}
-              className="bg-blue-600 hover:bg-blue-700"
+            <Button
+              variant="secondary"
+              onClick={() => {
+                window.open('/api/auth/env-info', '_blank');
+                toast({
+                  title: "Debug Info",
+                  description: "Authentication configuration info opened in a new tab.",
+                });
+              }}
+              size="sm"
+              className="text-xs"
             >
-              Login with Google
-            </AlertDialogAction>
+              Debug Auth Config
+            </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
