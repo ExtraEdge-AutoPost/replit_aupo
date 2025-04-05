@@ -22,6 +22,8 @@ export default function GoogleAuth({ onSuccess, buttonText = "Sign in with Googl
   const { toast } = useToast();
   const { checkAuthStatus } = useAuth();
   const [error, setError] = useState<string | null>(null);
+  const [clientId, setClientId] = useState<string | null>(null);
+  const [isLoadingClientId, setIsLoadingClientId] = useState<boolean>(true);
   
   // Function to handle token validation on the server
   const handleGoogleResponse = useCallback(async (response: any) => {
@@ -92,14 +94,59 @@ export default function GoogleAuth({ onSuccess, buttonText = "Sign in with Googl
     }
   }, [toast, setError, checkAuthStatus, onSuccess]);
 
+  // Fetch the client ID from the server
   useEffect(() => {
+    if (import.meta.env.VITE_GOOGLE_CLIENT_ID) {
+      // If the client ID is set via env var, use it directly
+      setClientId(import.meta.env.VITE_GOOGLE_CLIENT_ID as string);
+      setIsLoadingClientId(false);
+      return;
+    }
+
+    // Otherwise, fetch from API
+    setIsLoadingClientId(true);
+    fetch('/api/auth/google-client-id')
+      .then(res => {
+        if (!res.ok) {
+          throw new Error(`Failed to fetch Google client ID: ${res.status}`);
+        }
+        return res.json();
+      })
+      .then(data => {
+        if (data.googleClientId) {
+          console.log('Fetched Google Client ID from server');
+          setClientId(data.googleClientId);
+        } else {
+          console.error('No Google Client ID provided by server');
+          setError('Authentication configuration error: No Google Client ID available');
+        }
+      })
+      .catch(err => {
+        console.error('Error fetching Google Client ID:', err);
+        setError('Failed to load authentication configuration. Please try again later.');
+        toast({
+          title: "Configuration Error",
+          description: "Failed to load Google authentication configuration.",
+          variant: "destructive",
+        });
+      })
+      .finally(() => {
+        setIsLoadingClientId(false);
+      });
+  }, [toast]);
+
+  // Set up Google Sign-In once we have the client ID
+  useEffect(() => {
+    // If client ID is still loading or not available, don't proceed
+    if (isLoadingClientId || !clientId) {
+      return;
+    }
+    
+    console.log('Setting up Google Sign-In with Client ID');
+    
     // Define the callback function for Google Sign-In
     window.onGoogleSignIn = handleGoogleResponse;
     
-    // Debug Google client ID from environment
-    console.log('Google Client ID status:', 
-      import.meta.env.VITE_GOOGLE_CLIENT_ID ? 'Present (value hidden)' : 'Missing');
-      
     // Load the Google Sign-In API script
     const script = document.createElement('script');
     script.src = 'https://accounts.google.com/gsi/client';
@@ -133,7 +180,7 @@ export default function GoogleAuth({ onSuccess, buttonText = "Sign in with Googl
         };
       }
     };
-  }, [handleGoogleResponse, toast, setError]);
+  }, [handleGoogleResponse, toast, setError, clientId, isLoadingClientId]);
   
   // Function to test environment configuration
   const checkEnvironment = useCallback(() => {
@@ -159,22 +206,35 @@ export default function GoogleAuth({ onSuccess, buttonText = "Sign in with Googl
 
   return (
     <div className={className}>
-      {/* Google Sign-In Button Container */}
-      <div 
-        id="g_id_onload"
-        data-client_id={import.meta.env.VITE_GOOGLE_CLIENT_ID}
-        data-callback="onGoogleSignIn"
-        data-auto_prompt="false"
-      />
-      <div 
-        className="g_id_signin"
-        data-type="standard"
-        data-size="large"
-        data-theme="outline"
-        data-text="sign_in_with"
-        data-shape="rectangular"
-        data-logo_alignment="left"
-      />
+      {isLoadingClientId ? (
+        <div className="flex items-center justify-center h-10 w-full mb-2">
+          <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-gray-900"></div>
+          <span className="ml-2 text-sm text-gray-600">Loading authentication...</span>
+        </div>
+      ) : clientId ? (
+        <>
+          {/* Google Sign-In Button Container */}
+          <div 
+            id="g_id_onload"
+            data-client_id={clientId}
+            data-callback="onGoogleSignIn"
+            data-auto_prompt="false"
+          />
+          <div 
+            className="g_id_signin"
+            data-type="standard"
+            data-size="large"
+            data-theme="outline"
+            data-text="sign_in_with"
+            data-shape="rectangular"
+            data-logo_alignment="left"
+          />
+        </>
+      ) : (
+        <div className="text-red-500 text-sm mb-2">
+          Google authentication is unavailable. Please try again later.
+        </div>
+      )}
       
       {/* Error message */}
       {error && (

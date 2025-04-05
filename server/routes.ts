@@ -214,6 +214,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
+  // Add a route to serve the Google Client ID for frontend
+  app.get('/api/auth/google-client-id', (req, res) => {
+    if (!process.env.GOOGLE_CLIENT_ID) {
+      return res.status(500).json({ error: 'Google Client ID not configured on the server' });
+    }
+    res.json({ googleClientId: process.env.GOOGLE_CLIENT_ID });
+  });
+  
   // Enhanced route to display environment information for debugging Google Auth
   app.get('/api/auth/env-info', (req, res) => {
     // Get the protocol and host from the request
