@@ -3,7 +3,27 @@ import passport from 'passport';
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
 import { Strategy as LocalStrategy } from 'passport-local';
 import expressSession from 'express-session';
+import { OAuth2Client } from 'google-auth-library';
 import { storage } from './storage';
+
+// Create a Google OAuth client for token verification
+const googleClient = new OAuth2Client(
+  process.env.GOOGLE_CLIENT_ID
+);
+
+// Function to verify Google ID token
+async function verifyGoogleToken(token: string) {
+  try {
+    const ticket = await googleClient.verifyIdToken({
+      idToken: token,
+      audience: process.env.GOOGLE_CLIENT_ID
+    });
+    return ticket;
+  } catch (error) {
+    console.error('Error verifying Google token:', error);
+    return null;
+  }
+}
 
 // Setup auth middleware for Express
 export function setupAuth(app: Express) {
@@ -133,6 +153,69 @@ export function setupAuth(app: Express) {
       });
     }
   );
+  
+  // Google token validation endpoint
+  app.post('/api/auth/google/token', async (req, res) => {
+    try {
+      const { token } = req.body;
+      
+      if (!token) {
+        return res.status(400).json({ error: 'Token is required' });
+      }
+      
+      // Verify the token with Google
+      const ticket = await verifyGoogleToken(token);
+      
+      if (!ticket) {
+        return res.status(401).json({ error: 'Invalid token' });
+      }
+      
+      const payload = ticket.getPayload();
+      
+      if (!payload) {
+        return res.status(401).json({ error: 'Invalid token payload' });
+      }
+      
+      const { sub: googleId, email, name, picture } = payload;
+      
+      // Find or create user
+      let user = await storage.getUserByGoogleId(googleId);
+      
+      if (!user) {
+        // Create username from email (before @)
+        let username = email?.split('@')[0] || `user_${Math.floor(Math.random() * 10000)}`;
+        
+        // Check if username exists, and if so, add a random number
+        while (await storage.getUserByUsername(username)) {
+          // Safely extract email prefix or use default
+          const emailPrefix = typeof email === 'string' && email.includes('@') 
+            ? email.split('@')[0] 
+            : 'user';
+          username = emailPrefix + Math.floor(Math.random() * 10000);
+        }
+        
+        // Create new user
+        user = await storage.createUser({
+          username,
+          fullName: name || username,
+          email: email || null,
+          googleId,
+          profilePicture: picture || null
+        });
+      }
+      
+      // Log the user in
+      req.login(user, (err) => {
+        if (err) {
+          return res.status(500).json({ error: 'Failed to log in user' });
+        }
+        return res.json({ success: true, user });
+      });
+    } catch (error) {
+      console.error('Google token validation error:', error);
+      return res.status(500).json({ error: 'Failed to validate Google token' });
+    }
+  });
   
   // API route to check authentication status
   app.get('/api/auth/status', (req, res) => {
