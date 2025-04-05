@@ -182,6 +182,16 @@ export default function GoogleAuth({ onSuccess, buttonText = "Sign in with Googl
           <a 
             href="/api/auth/google"
             className={`flex items-center justify-center gap-2 rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 ${className}`}
+            onClick={(e) => {
+              // Log that the button was clicked
+              console.log('Google sign-in button clicked');
+              
+              // Show the user that something is happening
+              toast({
+                title: "Redirecting to Google",
+                description: "You'll be redirected to Google to sign in.",
+              });
+            }}
           >
             <svg width="18" height="18" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
               <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
@@ -192,14 +202,24 @@ export default function GoogleAuth({ onSuccess, buttonText = "Sign in with Googl
             {buttonText}
           </a>
           
-          {/* Backup direct link if needed */}
-          <div className="mt-2 text-xs text-gray-600">
-            <a 
-              href="/api/auth/google" 
-              className="text-blue-500 hover:underline"
+          {/* Debug buttons to help troubleshoot */}
+          <div className="mt-4 space-y-2">
+            <button 
+              onClick={checkEnvironment}
+              className="text-xs text-blue-500 underline block w-full text-left"
             >
-              Click here if the button doesn't work
-            </a>
+              Check Google Auth Environment
+            </button>
+            
+            <div className="text-xs text-gray-600">
+              <p className="font-semibold">Troubleshooting Info:</p>
+              <p>Current Google Client ID: {clientId ? `${clientId.substring(0, 12)}...` : 'Not loaded'}</p>
+              <p>If authentication fails, please ensure your Google Cloud Console is configured with:</p>
+              <ul className="list-disc pl-5 mt-1">
+                <li>Authorized JavaScript origin: <span className="font-mono text-[10px]">https://autopo.replit.app</span></li>
+                <li>Authorized redirect URI: <span className="font-mono text-[10px]">https://autopo.replit.app/api/auth/google/callback</span></li>
+              </ul>
+            </div>
           </div>
         </>
       ) : (
