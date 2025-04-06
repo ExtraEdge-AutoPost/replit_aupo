@@ -121,6 +121,15 @@ export default function PostPreview() {
       }
     }
   }, [isAuthenticated, authLoading]);
+  
+  // Effect to auto-resize textareas when they are first rendered or when titles change
+  useEffect(() => {
+    const textareas = document.querySelectorAll('textarea');
+    textareas.forEach(textarea => {
+      textarea.style.height = 'auto';
+      textarea.style.height = `${textarea.scrollHeight}px`;
+    });
+  }, [imageTitles]);
 
   const formatCaption = (text: string, hashtags: string[]) => {
     return (
@@ -259,8 +268,11 @@ export default function PostPreview() {
       <p className="text-center text-gray-600 text-sm md:text-base mb-2">
         Here's a preview of your {images.length} individual Instagram posts
       </p>
-      <p className="text-center text-pink-600 text-xs md:text-sm mb-6 md:mb-8 font-medium">
+      <p className="text-center text-pink-600 text-xs md:text-sm mb-1 font-medium">
         Click on the text at the bottom of each image to customize the title
+      </p>
+      <p className="text-center text-gray-600 text-xs mb-6 md:mb-8">
+        Press Enter to add multiple lines to your title text
       </p>
       
       {/* Mobile view (single column) for small screens, 
@@ -295,24 +307,32 @@ export default function PostPreview() {
               </div>
               
               {/* Image with Title Overlay */}
-              <div className="flex-shrink-0 relative">
+              <div className="flex-shrink-0 relative flex justify-center bg-gray-100" style={{ minHeight: "200px", maxHeight: "450px" }}>
                 <img 
                   src={`/uploads/${image.fileName}`} 
                   alt={image.originalName}
-                  className="w-full h-auto aspect-[4/5] object-cover"
+                  className="w-auto h-auto object-contain max-w-full max-h-full"
+                  style={{ maxHeight: "450px" }}
                 />
                 {/* Title text with opaque background */}
                 <div className="absolute bottom-0 left-0 right-0 flex justify-center mb-2 sm:mb-3 md:mb-4 px-2">
                   <div className="bg-black/70 px-2 sm:px-3 py-1 rounded max-w-[90%]">
-                    <input
-                      type="text"
+                    <textarea
                       value={imageTitles[index]}
                       onChange={(e) => handleTitleChange(index, e.target.value)}
-                      className="bg-transparent text-white text-center text-xs sm:text-sm md:text-base font-medium 
+                      className="bg-transparent text-white text-center font-medium resize-none overflow-hidden
                         focus:outline-none w-full placeholder-white/70"
+                      style={{ fontSize: '15px', lineHeight: '1.3' }}
                       placeholder="Add title text"
                       aria-label={`Title for image ${index + 1}`}
                       spellCheck="false"
+                      rows={2}
+                      onInput={(e) => {
+                        // Auto-resize the textarea to fit content
+                        const target = e.target as HTMLTextAreaElement;
+                        target.style.height = 'auto';
+                        target.style.height = `${target.scrollHeight}px`;
+                      }}
                     />
                   </div>
                 </div>

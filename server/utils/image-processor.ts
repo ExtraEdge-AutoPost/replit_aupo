@@ -16,7 +16,7 @@ if (!fs.existsSync(UPLOADS_DIR)) {
 }
 
 /**
- * Processes an uploaded image by cropping it to Instagram dimensions
+ * Processes an uploaded image while keeping its original dimensions
  * and saving it to the uploads directory
  */
 export async function processImage(
@@ -26,14 +26,13 @@ export async function processImage(
   const fileName = `${uuidv4()}.jpg`;
   const destinationPath = path.join(UPLOADS_DIR, fileName);
 
-  // Use sharp to resize and crop the image to Instagram dimensions
+  // Get image metadata to preserve original dimensions
+  const metadata = await sharp(sourcePath).metadata();
+  const originalWidth = metadata.width || INSTAGRAM_WIDTH;
+  const originalHeight = metadata.height || INSTAGRAM_HEIGHT;
+
+  // Use sharp to process the image while maintaining original dimensions
   await sharp(sourcePath)
-    .resize({
-      width: INSTAGRAM_WIDTH,
-      height: INSTAGRAM_HEIGHT,
-      fit: 'cover', // This will crop the image to the target dimensions
-      position: 'center' // Center the crop
-    })
     .toFormat('jpeg', { quality: 90 })
     .toFile(destinationPath);
 
@@ -46,8 +45,8 @@ export async function processImage(
 
   return {
     fileName,
-    width: INSTAGRAM_WIDTH,
-    height: INSTAGRAM_HEIGHT
+    width: originalWidth,
+    height: originalHeight
   };
 }
 
