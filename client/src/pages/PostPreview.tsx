@@ -98,7 +98,7 @@ export default function PostPreview() {
       const parsedImages = JSON.parse(savedImages);
       setImages(parsedImages);
       // Initialize titles with default values based on image count
-      setImageTitles(parsedImages.map((_: any, index: number) => `Photo ${index + 1}`));
+      setImageTitles(parsedImages.map((_: any, index: number) => `Add your\ncreative title\nhere`));
     }
     
     if (savedAccount) {
@@ -303,16 +303,27 @@ export default function PostPreview() {
                 />
                 {/* Title text with opaque background */}
                 <div className="absolute bottom-0 left-0 right-0 flex justify-center mb-2 sm:mb-3 md:mb-4 px-2">
-                  <div className="bg-black/70 px-2 sm:px-3 py-1 rounded max-w-[90%]">
-                    <input
-                      type="text"
+                  <div className="bg-black/80 px-2 sm:px-3 py-2 rounded-lg max-w-[90%] shadow-lg">
+                    <textarea
                       value={imageTitles[index]}
                       onChange={(e) => handleTitleChange(index, e.target.value)}
-                      className="bg-transparent text-white text-center text-xs sm:text-sm md:text-base font-medium 
-                        focus:outline-none w-full placeholder-white/70"
+                      className="bg-transparent text-white text-center text-sm sm:text-base md:text-lg lg:text-xl font-bold 
+                        focus:outline-none w-full placeholder-white/70 resize-none overflow-hidden leading-tight"
                       placeholder="Add title text"
                       aria-label={`Title for image ${index + 1}`}
                       spellCheck="false"
+                      rows={5}
+                      style={{ 
+                        minHeight: "20px", 
+                        maxHeight: "160px", 
+                        lineHeight: "1.3"
+                      }}
+                      onInput={(e) => {
+                        // Auto-resize textarea to content
+                        const target = e.target as HTMLTextAreaElement;
+                        target.style.height = 'auto';
+                        target.style.height = Math.min(target.scrollHeight, 160) + 'px';
+                      }}
                     />
                   </div>
                 </div>
