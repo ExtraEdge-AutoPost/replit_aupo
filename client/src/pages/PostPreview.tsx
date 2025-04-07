@@ -160,6 +160,7 @@ export default function PostPreview() {
   const [editingDateIndex, setEditingDateIndex] = useState<number | null>(null);
   const [deleteConfirmIndex, setDeleteConfirmIndex] = useState<number | null>(null);
   const [editingImageIndex, setEditingImageIndex] = useState<number | null>(null);
+  const [menuOpenIndex, setMenuOpenIndex] = useState<number | null>(null);
 
   // Fetch account data and images from session storage (set during account setup)
   useEffect(() => {
@@ -499,7 +500,39 @@ export default function PostPreview() {
                     {accountName}
                   </span>
                 </div>
-                <FiMoreHorizontal className="w-5 h-5 md:w-6 md:h-6" />
+                
+                {/* More menu with delete option */}
+                <div className="relative">
+                  <button 
+                    onClick={() => {
+                      // Toggle the menu open state
+                      if (menuOpenIndex === index) {
+                        setMenuOpenIndex(null);
+                      } else {
+                        setMenuOpenIndex(index);
+                      }
+                    }}
+                    className="hover:bg-gray-100 rounded-full p-1"
+                  >
+                    <FiMoreHorizontal className="w-5 h-5 md:w-6 md:h-6" />
+                  </button>
+                  
+                  {/* Menu popover */}
+                  {menuOpenIndex === index && (
+                    <div className="absolute right-0 top-full mt-1 bg-white shadow-md rounded-md py-1 z-20 w-32">
+                      <button
+                        onClick={() => {
+                          setMenuOpenIndex(null);
+                          setDeleteConfirmIndex(index);
+                        }}
+                        className="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-gray-100 flex items-center gap-2"
+                      >
+                        <FiTrash2 className="w-4 h-4" />
+                        Delete post
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
 
               {/* Image with Title Overlay */}
@@ -513,6 +546,16 @@ export default function PostPreview() {
                   className="w-auto h-auto object-contain max-w-full max-h-full"
                   style={{ maxHeight: "450px" }}
                 />
+                
+                {/* Edit image button in top right corner */}
+                <button 
+                  onClick={() => setEditingImageIndex(index)}
+                  className="absolute top-2 right-2 bg-white/80 hover:bg-white text-blue-500 hover:text-blue-700 rounded-full p-2 shadow-md"
+                  aria-label="Change image"
+                >
+                  <FiEdit className="w-4 h-4" />
+                </button>
+                
                 {/* Title text with opaque background */}
                 <div className="absolute bottom-0 left-0 right-0 flex justify-center mb-2 sm:mb-3 md:mb-4 px-2">
                   <div className="bg-black/70 px-2 sm:px-3 py-1 rounded max-w-[90%]">
@@ -578,24 +621,6 @@ export default function PostPreview() {
                         <FiCalendar className="w-3 h-3" />
                       </button>
                     )}
-                  </div>
-                  
-                  {/* Action buttons: edit image and delete */}
-                  <div className="flex items-center gap-2">
-                    <button 
-                      onClick={() => setEditingImageIndex(index)}
-                      className="text-gray-500 hover:text-blue-600 p-1 rounded-full"
-                      aria-label="Change image"
-                    >
-                      <FiEdit className="w-3 h-3" />
-                    </button>
-                    <button 
-                      onClick={() => setDeleteConfirmIndex(index)}
-                      className="text-gray-500 hover:text-red-600 p-1 rounded-full"
-                      aria-label="Delete post"
-                    >
-                      <FiTrash2 className="w-3 h-3" />
-                    </button>
                   </div>
                 </div>
                 
