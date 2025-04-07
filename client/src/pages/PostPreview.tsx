@@ -1,14 +1,20 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { Calendar } from "@/components/ui/calendar";
+import { ImageCropper } from "@/components/ui/image-cropper";
 import {
   FiHeart,
   FiMessageCircle,
   FiSend,
   FiBookmark,
   FiMoreHorizontal,
+  FiCalendar,
+  FiEdit,
+  FiTrash2,
+  FiX,
 } from "react-icons/fi";
 import {
   FiThumbsUp,
@@ -147,9 +153,13 @@ export default function PostPreview() {
   const [publishingIndices, setPublishingIndices] = useState<number[]>([]);
   const [imageTitles, setImageTitles] = useState<string[]>([]);
   const [authDialogOpen, setAuthDialogOpen] = useState(false);
-  const [selectedPostIndex, setSelectedPostIndex] = useState<number | null>(
-    null,
-  );
+  const [selectedPostIndex, setSelectedPostIndex] = useState<number | null>(null);
+  
+  // New state variables for editing features
+  const [postDates, setPostDates] = useState<Date[]>([]);
+  const [editingDateIndex, setEditingDateIndex] = useState<number | null>(null);
+  const [deleteConfirmIndex, setDeleteConfirmIndex] = useState<number | null>(null);
+  const [editingImageIndex, setEditingImageIndex] = useState<number | null>(null);
 
   // Fetch account data and images from session storage (set during account setup)
   useEffect(() => {
@@ -163,6 +173,14 @@ export default function PostPreview() {
       setImageTitles(
         parsedImages.map((_: any, index: number) => `Photo ${index + 1}`),
       );
+      
+      // Initialize post dates (each one day apart from today)
+      const initialDates = parsedImages.map((_: any, index: number) => {
+        const date = new Date();
+        date.setDate(date.getDate() + index);
+        return date;
+      });
+      setPostDates(initialDates);
     }
 
     if (savedAccount) {
@@ -215,6 +233,101 @@ export default function PostPreview() {
     const newTitles = [...imageTitles];
     newTitles[index] = newTitle;
     setImageTitles(newTitles);
+  };
+  
+  // Function to handle date changes
+  const handleDateChange = (index: number, date: Date | undefined) => {
+    if (date) {
+      const newDates = [...postDates];
+      newDates[index] = date;
+      setPostDates(newDates);
+      setEditingDateIndex(null);
+      
+      toast({
+        title: "Date Updated",
+        description: `Post #${index + 1} is now scheduled for ${date.toLocaleDateString()}.`,
+      });
+    }
+  };
+  
+  // Function to delete a post
+  const handleDeletePost = (index: number) => {
+    // Remove the post from state
+    const newImages = [...images];
+    newImages.splice(index, 1);
+    setImages(newImages);
+    
+    const newTitles = [...imageTitles];
+    newTitles.splice(index, 1);
+    setImageTitles(newTitles);
+    
+    const newDates = [...postDates];
+    newDates.splice(index, 1);
+    setPostDates(newDates);
+    
+    // Update session storage
+    sessionStorage.setItem('uploadedImages', JSON.stringify(newImages));
+    
+    toast({
+      title: "Post Deleted",
+      description: `Post #${index + 1} has been removed.`,
+    });
+    
+    setDeleteConfirmIndex(null);
+  };
+  
+  // Function to handle image replacement
+  const handleImageChange = (index: number, newImages: File[]) => {
+    if (newImages && newImages.length > 0) {
+      // Upload the new image
+      const formData = new FormData();
+      formData.append('images', newImages[0]);
+      
+      // Show loading state
+      toast({
+        title: "Uploading Image",
+        description: "Please wait while we process your new image...",
+      });
+      
+      fetch('/api/upload-images', {
+        method: 'POST',
+        body: formData,
+      })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success && data.images.length > 0) {
+            // Replace the image at the specified index
+            const newImagesArray = [...images];
+            newImagesArray[index] = data.images[0];
+            setImages(newImagesArray);
+            
+            // Update session storage
+            sessionStorage.setItem('uploadedImages', JSON.stringify(newImagesArray));
+            
+            toast({
+              title: "Image Updated",
+              description: `Image for post #${index + 1} has been replaced.`,
+            });
+          } else {
+            toast({
+              title: "Error",
+              description: "Failed to process the new image.",
+              variant: "destructive",
+            });
+          }
+        })
+        .catch(error => {
+          console.error('Error uploading new image:', error);
+          toast({
+            title: "Error",
+            description: "Failed to upload the image. Please try again.",
+            variant: "destructive",
+          });
+        })
+        .finally(() => {
+          setEditingImageIndex(null);
+        });
+    }
   };
 
   // Function to show authentication dialog
@@ -444,8 +557,117 @@ export default function PostPreview() {
                   {formatCaption(caption, hashtags)}
                 </div>
 
-                <p className="text-gray-500 text-xs mt-1">{postDate}</p>
+                {/* Post Date with Edit Button */}
+                <div className="flex items-center justify-between mt-1">
+                  <div className="flex items-center gap-1">
+                    <p className="text-gray-500 text-xs">
+                      {editingDateIndex === index 
+                        ? "Select a new date:" 
+                        : postDates[index]?.toLocaleDateString("en-US", {
+                            month: "long",
+                            day: "numeric",
+                            year: "numeric",
+                          }).toUpperCase() || postDate}
+                    </p>
+                    {editingDateIndex !== index && (
+                      <button 
+                        onClick={() => setEditingDateIndex(index)}
+                        className="text-blue-500 hover:text-blue-700 p-1 rounded-full"
+                        aria-label="Edit schedule date"
+                      >
+                        <FiCalendar className="w-3 h-3" />
+                      </button>
+                    )}
+                  </div>
+                  
+                  {/* Action buttons: edit image and delete */}
+                  <div className="flex items-center gap-2">
+                    <button 
+                      onClick={() => setEditingImageIndex(index)}
+                      className="text-gray-500 hover:text-blue-600 p-1 rounded-full"
+                      aria-label="Change image"
+                    >
+                      <FiEdit className="w-3 h-3" />
+                    </button>
+                    <button 
+                      onClick={() => setDeleteConfirmIndex(index)}
+                      className="text-gray-500 hover:text-red-600 p-1 rounded-full"
+                      aria-label="Delete post"
+                    >
+                      <FiTrash2 className="w-3 h-3" />
+                    </button>
+                  </div>
+                </div>
+                
+                {/* Date Picker */}
+                {editingDateIndex === index && (
+                  <div className="mt-2 bg-white rounded-md shadow-md p-1">
+                    <div className="flex justify-between items-center mb-1">
+                      <p className="text-xs font-medium">Select Post Date</p>
+                      <button 
+                        onClick={() => setEditingDateIndex(null)}
+                        className="text-gray-500 hover:text-gray-700 p-1"
+                      >
+                        <FiX className="w-3 h-3" />
+                      </button>
+                    </div>
+                    <Calendar
+                      mode="single"
+                      selected={postDates[index]}
+                      onSelect={(date) => handleDateChange(index, date)}
+                      className="rounded border p-1"
+                      disabled={(date) => date < new Date()}
+                    />
+                  </div>
+                )}
+                
+                {/* Image Editor */}
+                {editingImageIndex === index && (
+                  <div className="mt-2 bg-white rounded-md shadow-md p-3">
+                    <div className="flex justify-between items-center mb-2">
+                      <p className="text-xs font-medium">Change Image</p>
+                      <button 
+                        onClick={() => setEditingImageIndex(null)}
+                        className="text-gray-500 hover:text-gray-700 p-1"
+                      >
+                        <FiX className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <ImageCropper 
+                      onImagesChange={(images) => handleImageChange(index, images)}
+                      maxImages={1}
+                    />
+                  </div>
+                )}
               </div>
+
+              {/* Confirm Delete Dialog */}
+              {deleteConfirmIndex === index && (
+                <div className="absolute inset-0 bg-black/80 flex items-center justify-center z-10 p-4">
+                  <div className="bg-white rounded-lg p-4 max-w-xs w-full">
+                    <h3 className="font-bold text-lg mb-2">Delete Post?</h3>
+                    <p className="text-sm text-gray-600 mb-4">
+                      Are you sure you want to delete this post? This action cannot be undone.
+                    </p>
+                    <div className="flex justify-end gap-2">
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        onClick={() => setDeleteConfirmIndex(null)}
+                      >
+                        Cancel
+                      </Button>
+                      <Button 
+                        variant="destructive" 
+                        size="sm"
+                        onClick={() => handleDeletePost(index)}
+                      >
+                        Delete
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {/* Individual Post Publish Button */}
               <div className="px-2 md:px-3 pb-2 md:pb-3 mt-auto">
