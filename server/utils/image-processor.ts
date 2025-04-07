@@ -32,7 +32,9 @@ export async function processImage(
   const originalHeight = metadata.height || INSTAGRAM_HEIGHT;
 
   // Use sharp to process the image while maintaining original dimensions
+  // The rotate() function with no parameters will auto-rotate based on EXIF orientation data
   await sharp(sourcePath)
+    .rotate() // Auto-rotate based on EXIF orientation
     .toFormat('jpeg', { quality: 90 })
     .toFile(destinationPath);
 
