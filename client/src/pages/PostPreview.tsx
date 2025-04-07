@@ -277,58 +277,76 @@ export default function PostPreview() {
     setDeleteConfirmIndex(null);
   };
   
-  // Function to handle image replacement
-  const handleImageChange = (index: number, newImages: File[]) => {
+  // Function to handle temporary image change
+  const [pendingImages, setPendingImages] = useState<{index: number, files: File[]}[]>([]);
+  const [isProcessingImage, setIsProcessingImage] = useState(false);
+  
+  const handleImageSelect = (newImages: File[]) => {
     if (newImages && newImages.length > 0) {
-      // Upload the new image
-      const formData = new FormData();
-      formData.append('images', newImages[0]);
-      
-      // Show loading state
-      toast({
-        title: "Uploading Image",
-        description: "Please wait while we process your new image...",
-      });
-      
-      fetch('/api/upload-images', {
-        method: 'POST',
-        body: formData,
-      })
-        .then(response => response.json())
-        .then(data => {
-          if (data.success && data.images.length > 0) {
-            // Replace the image at the specified index
-            const newImagesArray = [...images];
-            newImagesArray[index] = data.images[0];
-            setImages(newImagesArray);
-            
-            // Update session storage
-            sessionStorage.setItem('uploadedImages', JSON.stringify(newImagesArray));
-            
-            toast({
-              title: "Image Updated",
-              description: `Image for post #${index + 1} has been replaced.`,
-            });
-          } else {
-            toast({
-              title: "Error",
-              description: "Failed to process the new image.",
-              variant: "destructive",
-            });
-          }
-        })
-        .catch(error => {
-          console.error('Error uploading new image:', error);
+      setPendingImages([{ index: editingImageIndex as number, files: newImages }]);
+    }
+  };
+  
+  // Function to process and replace the image
+  const handleImageChange = (index: number) => {
+    // Find pending image for this index
+    const pendingImage = pendingImages.find(p => p.index === index);
+    if (!pendingImage || !pendingImage.files.length) return;
+    
+    setIsProcessingImage(true);
+    
+    // Upload the new image
+    const formData = new FormData();
+    formData.append('images', pendingImage.files[0]);
+    
+    // Show loading state
+    toast({
+      title: "Processing Image",
+      description: "Please wait while we process your new image...",
+    });
+    
+    fetch('/api/upload-images', {
+      method: 'POST',
+      body: formData,
+    })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success && data.images.length > 0) {
+          // Replace the image at the specified index
+          const newImagesArray = [...images];
+          newImagesArray[index] = data.images[0];
+          setImages(newImagesArray);
+          
+          // Update session storage
+          sessionStorage.setItem('uploadedImages', JSON.stringify(newImagesArray));
+          
+          toast({
+            title: "Image Updated",
+            description: `Image for post #${index + 1} has been replaced.`,
+          });
+          
+          // Clear the pending image
+          setPendingImages(pendingImages.filter(p => p.index !== index));
+        } else {
           toast({
             title: "Error",
-            description: "Failed to upload the image. Please try again.",
+            description: "Failed to process the new image.",
             variant: "destructive",
           });
-        })
-        .finally(() => {
-          setEditingImageIndex(null);
+        }
+      })
+      .catch(error => {
+        console.error('Error uploading new image:', error);
+        toast({
+          title: "Error",
+          description: "Failed to upload the image. Please try again.",
+          variant: "destructive",
         });
-    }
+      })
+      .finally(() => {
+        setIsProcessingImage(false);
+        setEditingImageIndex(null);
+      });
   };
 
   // Function to show authentication dialog
@@ -685,7 +703,11 @@ export default function PostPreview() {
                     <div className="flex justify-between items-center mb-2">
                       <h3 className="font-semibold text-base">Change Image</h3>
                       <button 
-                        onClick={() => setEditingImageIndex(null)}
+                        onClick={() => {
+                          setEditingImageIndex(null);
+                          // Clear any pending image for this index
+                          setPendingImages(pendingImages.filter(p => p.index !== index));
+                        }}
                         className="text-gray-500 hover:text-gray-700 p-1 rounded-full"
                       >
                         <FiX className="w-4 h-4" />
@@ -695,18 +717,40 @@ export default function PostPreview() {
                       Upload a new image to replace the current one.
                     </p>
                     <ImageCropper 
-                      onImagesChange={(images) => handleImageChange(index, images)}
+                      onImagesChange={handleImageSelect}
                       maxImages={1}
                     />
-                    <div className="flex justify-end mt-3">
+                    <div className="flex justify-end mt-3 gap-2">
                       <Button 
                         variant="outline" 
                         size="sm" 
-                        onClick={() => setEditingImageIndex(null)}
+                        onClick={() => {
+                          setEditingImageIndex(null);
+                          // Clear any pending image for this index
+                          setPendingImages(pendingImages.filter(p => p.index !== index));
+                        }}
                         className="text-xs"
                       >
                         Cancel
                       </Button>
+                      {pendingImages.some(p => p.index === index && p.files.length > 0) && (
+                        <Button 
+                          variant="default" 
+                          size="sm"
+                          onClick={() => handleImageChange(index)}
+                          className="text-xs"
+                          disabled={isProcessingImage}
+                        >
+                          {isProcessingImage ? (
+                            <span className="flex items-center gap-1">
+                              <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin mr-1"></span>
+                              Processing...
+                            </span>
+                          ) : (
+                            "Process Image"
+                          )}
+                        </Button>
+                      )}
                     </div>
                   </div>
                 </div>
