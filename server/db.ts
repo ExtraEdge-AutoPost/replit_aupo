@@ -10,10 +10,12 @@ console.log("Database URL check:",
     "DATABASE_URL is not defined"
 );
 
-// Fix database URL if necessary - this is a workaround for the "database macbook does not exist" error
-const dbUrl = process.env.DATABASE_URL?.includes('autopo') 
-  ? process.env.DATABASE_URL 
-  : 'postgres://macbook@localhost:5432/autopo';
+// Use the DATABASE_URL environment variable provided by Replit
+const dbUrl = process.env.DATABASE_URL;
+if (!dbUrl) {
+  console.error("DATABASE_URL environment variable is not defined");
+  throw new Error("DATABASE_URL is required");
+}
 
 // For migrations
 const migrationClient = postgres(dbUrl, { max: 1 });
