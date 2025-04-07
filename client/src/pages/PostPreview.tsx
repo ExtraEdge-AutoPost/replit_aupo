@@ -175,10 +175,21 @@ export default function PostPreview() {
         parsedImages.map((_: any, index: number) => `Photo ${index + 1}`),
       );
       
-      // Initialize post dates (each one day apart from today)
+      // Initialize post dates (each one day apart from today, at 10 AM KST)
       const initialDates = parsedImages.map((_: any, index: number) => {
         const date = new Date();
         date.setDate(date.getDate() + index);
+        
+        // Set time to 10:00 AM KST
+        // KST is UTC+9
+        const kstOffset = 9 * 60; // KST offset in minutes
+        const localOffset = date.getTimezoneOffset(); // Local offset in minutes
+        const totalOffsetMinutes = kstOffset + localOffset; // Total offset to add
+        
+        // Set to 10:00 AM KST
+        date.setHours(10, 0, 0, 0); // Set to 10:00:00.000
+        date.setMinutes(date.getMinutes() + totalOffsetMinutes);
+        
         return date;
       });
       setPostDates(initialDates);
@@ -213,6 +224,17 @@ export default function PostPreview() {
       textarea.style.height = `${textarea.scrollHeight}px`;
     });
   }, [imageTitles]);
+  
+  // Effect to set editingTime when editingDateIndex changes
+  useEffect(() => {
+    if (editingDateIndex !== null && postDates[editingDateIndex]) {
+      const currentDate = postDates[editingDateIndex];
+      setEditingTime({
+        hour: currentDate.getHours().toString().padStart(2, '0'),
+        minute: currentDate.getMinutes().toString().padStart(2, '0')
+      });
+    }
+  }, [editingDateIndex, postDates]);
 
   const formatCaption = (text: string, hashtags: string[]) => {
     return (
@@ -236,19 +258,60 @@ export default function PostPreview() {
     setImageTitles(newTitles);
   };
   
+  // State to store temporary time values while editing
+  const [editingTime, setEditingTime] = useState<{hour: string, minute: string}>({
+    hour: "10",
+    minute: "00"
+  });
+  
   // Function to handle date changes
   const handleDateChange = (index: number, date: Date | undefined) => {
     if (date) {
       const newDates = [...postDates];
+      
+      // Keep the time from the original date if it exists
+      if (postDates[index]) {
+        date.setHours(postDates[index].getHours());
+        date.setMinutes(postDates[index].getMinutes());
+      }
+      
       newDates[index] = date;
       setPostDates(newDates);
-      setEditingDateIndex(null);
       
-      toast({
-        title: "Date Updated",
-        description: `Post #${index + 1} is now scheduled for ${date.toLocaleDateString()}.`,
+      // Set the editing time to match the selected date's time
+      setEditingTime({
+        hour: date.getHours().toString().padStart(2, '0'),
+        minute: date.getMinutes().toString().padStart(2, '0')
       });
     }
+  };
+  
+  // Function to handle time changes
+  const handleTimeChange = (index: number) => {
+    const hour = parseInt(editingTime.hour, 10);
+    const minute = parseInt(editingTime.minute, 10);
+    
+    if (isNaN(hour) || hour < 0 || hour > 23 || isNaN(minute) || minute < 0 || minute > 59) {
+      toast({
+        title: "Invalid Time",
+        description: "Please enter a valid time (00-23 for hour, 00-59 for minute).",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    const newDates = [...postDates];
+    const date = new Date(postDates[index]);
+    date.setHours(hour);
+    date.setMinutes(minute);
+    newDates[index] = date;
+    setPostDates(newDates);
+    setEditingDateIndex(null);
+    
+    toast({
+      title: "Schedule Updated",
+      description: `Post #${index + 1} is now scheduled for ${date.toLocaleDateString()} at ${date.toLocaleTimeString([], {hour: 'numeric', minute:'2-digit', hour12: true})} KST.`,
+    });
   };
   
   // Function to delete a post
@@ -628,12 +691,26 @@ export default function PostPreview() {
                   <div className="flex items-center gap-1">
                     <p className="text-gray-500 text-xs">
                       {editingDateIndex === index 
-                        ? "Select a new date:" 
-                        : postDates[index]?.toLocaleDateString("en-US", {
-                            month: "long",
-                            day: "numeric",
-                            year: "numeric",
-                          }).toUpperCase() || postDate}
+                        ? "Select a new date and time:" 
+                        : postDates[index] ? (
+                            <>
+                              <span className="uppercase">
+                                {postDates[index].toLocaleDateString("en-US", {
+                                  month: "long",
+                                  day: "numeric",
+                                  year: "numeric",
+                                })}
+                              </span>
+                              <span className="ml-1">
+                                at {postDates[index].toLocaleTimeString("en-US", {
+                                  hour: "numeric",
+                                  minute: "2-digit",
+                                  hour12: true,
+                                })}
+                              </span>
+                              <span className="ml-1 text-xs text-blue-500">(KST)</span>
+                            </>
+                          ) : postDate}
                     </p>
                     {editingDateIndex !== index && (
                       <button 
@@ -652,7 +729,7 @@ export default function PostPreview() {
                   <div className="absolute inset-0 bg-black/70 flex items-center justify-center z-10">
                     <div className="bg-white rounded-md p-3 w-[90%] max-w-xs">
                       <div className="flex justify-between items-center mb-2">
-                        <h3 className="font-semibold text-base">Select Post Date</h3>
+                        <h3 className="font-semibold text-base">Schedule Post</h3>
                         <button 
                           onClick={() => setEditingDateIndex(null)}
                           className="text-gray-500 hover:text-gray-700 p-1 rounded-full"
@@ -661,15 +738,54 @@ export default function PostPreview() {
                         </button>
                       </div>
                       <p className="text-xs text-gray-600 mb-2">
-                        Choose when your post will be published:
+                        Choose date and time for publishing (KST):
                       </p>
                       <Calendar
                         mode="single"
                         selected={postDates[index]}
                         onSelect={(date) => handleDateChange(index, date)}
-                        className="rounded border p-1"
+                        className="rounded border p-1 mb-3"
                         disabled={(date) => date < new Date()}
                       />
+                      
+                      {/* Time Picker */}
+                      <div className="mb-3">
+                        <label className="block text-sm font-medium mb-1 text-gray-700">
+                          Time (24-hour format, KST)
+                        </label>
+                        <div className="flex items-center gap-2">
+                          <div className="relative">
+                            <input 
+                              type="text"
+                              value={editingTime.hour}
+                              onChange={(e) => setEditingTime({...editingTime, hour: e.target.value})}
+                              className="w-16 p-2 border rounded-md text-center"
+                              placeholder="HH"
+                              maxLength={2}
+                              aria-label="Hour"
+                            />
+                            <span className="text-xs text-gray-500 absolute -bottom-5 left-0 right-0 text-center">Hour</span>
+                          </div>
+                          <span className="text-xl">:</span>
+                          <div className="relative">
+                            <input 
+                              type="text"
+                              value={editingTime.minute}
+                              onChange={(e) => setEditingTime({...editingTime, minute: e.target.value})}
+                              className="w-16 p-2 border rounded-md text-center"
+                              placeholder="MM"
+                              maxLength={2}
+                              aria-label="Minute"
+                            />
+                            <span className="text-xs text-gray-500 absolute -bottom-5 left-0 right-0 text-center">Minute</span>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div className="text-xs text-gray-600 mt-4 mb-2 pt-2 border-t">
+                        <span className="font-medium text-blue-500">Note:</span> All times are in Korean Standard Time (KST).
+                      </div>
+                      
                       <div className="flex justify-end mt-3 gap-2">
                         <Button 
                           variant="outline" 
@@ -682,16 +798,10 @@ export default function PostPreview() {
                         <Button 
                           variant="default" 
                           size="sm"
-                          onClick={() => {
-                            if (postDates[index]) {
-                              handleDateChange(index, postDates[index]);
-                            } else {
-                              setEditingDateIndex(null);
-                            }
-                          }}
+                          onClick={() => handleTimeChange(index)}
                           className="text-xs"
                         >
-                          Confirm
+                          Save Schedule
                         </Button>
                       </div>
                     </div>
