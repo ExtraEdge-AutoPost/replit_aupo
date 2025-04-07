@@ -646,32 +646,56 @@ export default function PostPreview() {
                   </div>
                 )}
                 
-                {/* Image Editor */}
-                {editingImageIndex === index && (
-                  <div className="mt-2 bg-white rounded-md shadow-md p-3">
+                {/* Image Editor - Now displayed as an overlay */}
+              </div>
+
+              {/* Image Editor Overlay */}
+              {editingImageIndex === index && (
+                <div className="absolute inset-0 bg-black/80 flex items-center justify-center z-10 p-4">
+                  <div className="bg-white rounded-lg p-4 max-w-xs w-full">
                     <div className="flex justify-between items-center mb-2">
-                      <p className="text-xs font-medium">Change Image</p>
+                      <h3 className="font-bold text-lg">Change Image</h3>
                       <button 
                         onClick={() => setEditingImageIndex(null)}
-                        className="text-gray-500 hover:text-gray-700 p-1"
+                        className="text-gray-500 hover:text-gray-700 p-1 rounded-full"
                       >
-                        <FiX className="w-4 h-4" />
+                        <FiX className="w-5 h-5" />
                       </button>
                     </div>
+                    <p className="text-sm text-gray-600 mb-3">
+                      Upload a new image to replace the current one.
+                    </p>
                     <ImageCropper 
                       onImagesChange={(images) => handleImageChange(index, images)}
                       maxImages={1}
                     />
+                    <div className="flex justify-end mt-3">
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        onClick={() => setEditingImageIndex(null)}
+                      >
+                        Cancel
+                      </Button>
+                    </div>
                   </div>
-                )}
-              </div>
+                </div>
+              )}
 
               {/* Confirm Delete Dialog */}
               {deleteConfirmIndex === index && (
                 <div className="absolute inset-0 bg-black/80 flex items-center justify-center z-10 p-4">
                   <div className="bg-white rounded-lg p-4 max-w-xs w-full">
-                    <h3 className="font-bold text-lg mb-2">Delete Post?</h3>
-                    <p className="text-sm text-gray-600 mb-4">
+                    <div className="flex justify-between items-center">
+                      <h3 className="font-bold text-lg">Delete Post?</h3>
+                      <button 
+                        onClick={() => setDeleteConfirmIndex(null)}
+                        className="text-gray-500 hover:text-gray-700 p-1 rounded-full"
+                      >
+                        <FiX className="w-5 h-5" />
+                      </button>
+                    </div>
+                    <p className="text-sm text-gray-600 my-4">
                       Are you sure you want to delete this post? This action cannot be undone.
                     </p>
                     <div className="flex justify-end gap-2">
