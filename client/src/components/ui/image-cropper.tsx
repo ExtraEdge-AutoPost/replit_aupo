@@ -96,6 +96,15 @@ export function ImageCropper({
   const handleUpload = useCallback(async () => {
     if (images.length === 0) return;
     
+    // If we're in the PostPreview context (window.location.pathname includes 'preview')
+    // and we're in the Change Image popup (which means onImagesChange will be handleImageSelect)
+    if (window.location.pathname.includes('preview')) {
+      // Just call onImagesChange directly instead of uploading
+      onImagesChange(images);
+      return;
+    }
+    
+    // Default behavior for other contexts (like account setup)
     setIsUploading(true);
     
     try {

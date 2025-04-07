@@ -284,6 +284,11 @@ export default function PostPreview() {
   const handleImageSelect = (newImages: File[]) => {
     if (newImages && newImages.length > 0) {
       setPendingImages([{ index: editingImageIndex as number, files: newImages }]);
+      
+      // Auto-process the image when selected
+      if (editingImageIndex !== null) {
+        handleImageChange(editingImageIndex);
+      }
     }
   };
   
@@ -720,38 +725,7 @@ export default function PostPreview() {
                       onImagesChange={handleImageSelect}
                       maxImages={1}
                     />
-                    <div className="flex justify-end mt-3 gap-2">
-                      <Button 
-                        variant="outline" 
-                        size="sm" 
-                        onClick={() => {
-                          setEditingImageIndex(null);
-                          // Clear any pending image for this index
-                          setPendingImages(pendingImages.filter(p => p.index !== index));
-                        }}
-                        className="text-xs"
-                      >
-                        Cancel
-                      </Button>
-                      {pendingImages.some(p => p.index === index && p.files.length > 0) && (
-                        <Button 
-                          variant="default" 
-                          size="sm"
-                          onClick={() => handleImageChange(index)}
-                          className="text-xs"
-                          disabled={isProcessingImage}
-                        >
-                          {isProcessingImage ? (
-                            <span className="flex items-center gap-1">
-                              <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin mr-1"></span>
-                              Processing...
-                            </span>
-                          ) : (
-                            "Process Image"
-                          )}
-                        </Button>
-                      )}
-                    </div>
+                    {/* Buttons removed as requested */}
                   </div>
                 </div>
               )}
