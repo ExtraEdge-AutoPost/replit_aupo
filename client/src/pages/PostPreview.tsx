@@ -157,9 +157,7 @@ export default function PostPreview() {
   
   // New state variables for editing features
   const [postDates, setPostDates] = useState<Date[]>([]);
-  const [postCaptions, setPostCaptions] = useState<{caption: string; hashtags: string[]}[]>([]);
   const [editingDateIndex, setEditingDateIndex] = useState<number | null>(null);
-  const [editingCaptionIndex, setEditingCaptionIndex] = useState<number | null>(null);
   const [deleteConfirmIndex, setDeleteConfirmIndex] = useState<number | null>(null);
   const [editingImageIndex, setEditingImageIndex] = useState<number | null>(null);
   const [menuOpenIndex, setMenuOpenIndex] = useState<number | null>(null);
@@ -195,12 +193,6 @@ export default function PostPreview() {
         return date;
       });
       setPostDates(initialDates);
-      
-      // Initialize post captions
-      const initialCaptions = parsedImages.map((image: ImageData, index: number) => {
-        return generateContentForImage(image.fileName, index);
-      });
-      setPostCaptions(initialCaptions);
     }
 
     if (savedAccount) {
@@ -292,42 +284,6 @@ export default function PostPreview() {
         minute: date.getMinutes().toString().padStart(2, '0')
       });
     }
-  };
-  
-  // Function to handle caption edit
-  const handleCaptionChange = (index: number, newCaption: string) => {
-    const newCaptions = [...postCaptions];
-    newCaptions[index] = {
-      ...newCaptions[index],
-      caption: newCaption
-    };
-    setPostCaptions(newCaptions);
-  };
-  
-  // Function to handle hashtag edit
-  const handleHashtagsChange = (index: number, newHashtags: string) => {
-    // Convert comma-separated string to array and trim whitespace
-    const hashtagArray = newHashtags.split(',')
-      .map(tag => tag.trim())
-      .filter(tag => tag.length > 0)
-      .map(tag => tag.startsWith('#') ? tag : `#${tag}`);
-    
-    const newCaptions = [...postCaptions];
-    newCaptions[index] = {
-      ...newCaptions[index],
-      hashtags: hashtagArray
-    };
-    setPostCaptions(newCaptions);
-  };
-  
-  // Function to save caption edits
-  const saveCaptionEdit = (index: number) => {
-    setEditingCaptionIndex(null);
-    
-    toast({
-      title: "Caption Updated",
-      description: `Caption for post #${index + 1} has been updated.`,
-    });
   };
   
   // Function to handle time changes
@@ -591,14 +547,8 @@ export default function PostPreview() {
       <p className="text-center text-pink-600 text-xs md:text-sm mb-1 font-medium">
         Click on the text at the bottom of each image to customize the title
       </p>
-      <p className="text-center text-gray-600 text-xs mb-1">
-        Press Enter to add multiple lines to your title text
-      </p>
-      <p className="text-center text-pink-600 text-xs md:text-sm mb-1 font-medium">
-        Click on the edit icon next to captions or use the menu to edit post content
-      </p>
       <p className="text-center text-gray-600 text-xs mb-6 md:mb-8">
-        You can edit captions, hashtags, dates, and images before publishing
+        Press Enter to add multiple lines to your title text
       </p>
 
       {/* Mobile view (single column) for small screens, 
@@ -606,8 +556,7 @@ export default function PostPreview() {
           3 columns for large screens */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 lg:gap-8 mb-8 md:mb-10">
         {images.map((image, index) => {
-          // Use postCaptions if available, otherwise generate content
-          const { caption, hashtags } = postCaptions[index] || generateContentForImage(
+          const { caption, hashtags } = generateContentForImage(
             image.fileName,
             index,
           );
@@ -656,17 +605,7 @@ export default function PostPreview() {
                   
                   {/* Menu popover */}
                   {menuOpenIndex === index && (
-                    <div className="absolute right-0 top-full mt-1 bg-white shadow-md rounded-md py-1 z-20 w-40">
-                      <button
-                        onClick={() => {
-                          setMenuOpenIndex(null);
-                          setEditingCaptionIndex(index);
-                        }}
-                        className="w-full text-left px-3 py-2 text-sm text-blue-600 hover:bg-gray-100 flex items-center gap-2"
-                      >
-                        <FiEdit className="w-4 h-4" />
-                        Edit caption
-                      </button>
+                    <div className="absolute right-0 top-full mt-1 bg-white shadow-md rounded-md py-1 z-20 w-32">
                       <button
                         onClick={() => {
                           setMenuOpenIndex(null);
@@ -744,56 +683,7 @@ export default function PostPreview() {
 
                 <div className="mt-1 text-xs md:text-sm line-clamp-3 md:line-clamp-none">
                   <span className="font-semibold mr-1">{accountName}</span>
-                  {editingCaptionIndex === index ? (
-                    <div className="mt-1 p-2 border rounded-md bg-gray-50">
-                      <textarea
-                        value={postCaptions[index]?.caption || caption}
-                        onChange={(e) => handleCaptionChange(index, e.target.value)}
-                        className="w-full text-xs bg-white border rounded-md p-2 mb-2"
-                        placeholder="Enter your caption"
-                        rows={3}
-                      />
-                      <label className="block text-xs font-medium mb-1">Hashtags (comma-separated)</label>
-                      <input
-                        type="text"
-                        value={postCaptions[index]?.hashtags.join(', ') || hashtags.join(', ')}
-                        onChange={(e) => handleHashtagsChange(index, e.target.value)}
-                        className="w-full text-xs bg-white border rounded-md p-2 mb-2"
-                        placeholder="#travel, #nature, #photography"
-                      />
-                      <div className="flex justify-end gap-2 mt-2">
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          onClick={() => setEditingCaptionIndex(null)}
-                          className="text-xs h-7 px-2"
-                        >
-                          Cancel
-                        </Button>
-                        <Button 
-                          variant="default" 
-                          size="sm"
-                          onClick={() => saveCaptionEdit(index)}
-                          className="text-xs h-7 px-2"
-                        >
-                          Save
-                        </Button>
-                      </div>
-                    </div>
-                  ) : (
-                    <>
-                      {formatCaption(
-                        postCaptions[index]?.caption || caption, 
-                        postCaptions[index]?.hashtags || hashtags
-                      )}
-                      <button 
-                        onClick={() => setEditingCaptionIndex(index)}
-                        className="ml-1 inline-flex items-center text-xs text-blue-500 hover:text-blue-700"
-                      >
-                        <FiEdit className="w-3 h-3 inline ml-1" />
-                      </button>
-                    </>
-                  )}
+                  {formatCaption(caption, hashtags)}
                 </div>
 
                 {/* Post Date with Edit Button */}
