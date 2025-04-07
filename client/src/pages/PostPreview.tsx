@@ -161,6 +161,8 @@ export default function PostPreview() {
   const [deleteConfirmIndex, setDeleteConfirmIndex] = useState<number | null>(null);
   const [editingImageIndex, setEditingImageIndex] = useState<number | null>(null);
   const [menuOpenIndex, setMenuOpenIndex] = useState<number | null>(null);
+  const [editingCaptionIndex, setEditingCaptionIndex] = useState<number | null>(null);
+  const [editedCaptions, setEditedCaptions] = useState<{[key: number]: string}>({});
 
   // Fetch account data and images from session storage (set during account setup)
   useEffect(() => {
@@ -236,18 +238,43 @@ export default function PostPreview() {
     }
   }, [editingDateIndex, postDates]);
 
-  const formatCaption = (text: string, hashtags: string[]) => {
+  const formatCaption = (text: string, hashtags: string[], index: number) => {
+    // If this caption is being edited, show a textarea instead
+    if (editingCaptionIndex === index) {
+      const currentCaption = editedCaptions[index] !== undefined 
+        ? editedCaptions[index] 
+        : `${text} ${hashtags.join(' ')}`;
+        
+      return (
+        <textarea
+          value={currentCaption}
+          onChange={(e) => handleCaptionChange(index, e.target.value)}
+          className="w-full bg-gray-50 text-xs md:text-sm p-1 resize-none focus:outline-none focus:ring-1 focus:ring-blue-500 rounded mt-1"
+          rows={3}
+          onBlur={() => setEditingCaptionIndex(null)}
+          autoFocus
+          onFocus={(e) => {
+            // Move cursor to end of text when focused
+            const val = e.target.value;
+            e.target.value = '';
+            e.target.value = val;
+          }}
+        />
+      );
+    }
+    
+    // Otherwise show the formatted caption with merged hashtags
+    const displayText = editedCaptions[index] !== undefined
+      ? editedCaptions[index]
+      : `${text} ${hashtags.join(' ')}`;
+      
     return (
-      <>
-        {text}
-        <div className="mt-1">
-          {hashtags.map((tag, index) => (
-            <span key={index} className="text-blue-500 mr-1">
-              {tag}
-            </span>
-          ))}
-        </div>
-      </>
+      <div 
+        className="cursor-pointer" 
+        onClick={() => setEditingCaptionIndex(index)}
+      >
+        {displayText}
+      </div>
     );
   };
 
@@ -256,6 +283,13 @@ export default function PostPreview() {
     const newTitles = [...imageTitles];
     newTitles[index] = newTitle;
     setImageTitles(newTitles);
+  };
+
+  // Function to handle caption text changes
+  const handleCaptionChange = (index: number, newCaption: string) => {
+    const updatedCaptions = {...editedCaptions};
+    updatedCaptions[index] = newCaption;
+    setEditedCaptions(updatedCaptions);
   };
   
   // State to store temporary time values while editing
@@ -547,9 +581,27 @@ export default function PostPreview() {
       <p className="text-center text-pink-600 text-xs md:text-sm mb-1 font-medium">
         Click on the text at the bottom of each image to customize the title
       </p>
-      <p className="text-center text-gray-600 text-xs mb-6 md:mb-8">
+      <p className="text-center text-gray-600 text-xs mb-3">
         Press Enter to add multiple lines to your title text
       </p>
+        
+      {/* Publish All Posts button - moved to top */}
+      <div className="flex justify-center mb-6 md:mb-8">
+        <Button
+          onClick={publishAllPosts}
+          className="bg-gradient-to-r from-pink-500 to-purple-500 text-sm md:text-base h-10 md:h-11 w-full max-w-xs"
+          disabled={publishingAll || publishingIndices.length > 0}
+        >
+          {publishingAll ? (
+            <span className="flex items-center justify-center">
+              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+              Publishing...
+            </span>
+          ) : (
+            "Publish All Posts"
+          )}
+        </Button>
+      </div>
 
       {/* Mobile view (single column) for small screens, 
           2 columns for medium screens, 
@@ -677,13 +729,9 @@ export default function PostPreview() {
                   <FiBookmark className="w-5 h-5 md:w-6 md:h-6" />
                 </div>
 
-                <p className="font-semibold text-xs md:text-sm">
-                  {likeCount} likes
-                </p>
-
                 <div className="mt-1 text-xs md:text-sm line-clamp-3 md:line-clamp-none">
                   <span className="font-semibold mr-1">{accountName}</span>
-                  {formatCaption(caption, hashtags)}
+                  {formatCaption(caption, hashtags, index)}
                 </div>
 
                 {/* Post Date with Edit Button */}
@@ -913,28 +961,14 @@ export default function PostPreview() {
         })}
       </div>
 
-      {/* Buttons at the bottom */}
-      <div className="flex flex-col sm:flex-row justify-between gap-3 max-w-xs sm:max-w-md mx-auto">
+      {/* Back to Home button */}
+      <div className="flex justify-center max-w-xs mx-auto">
         <Button
           variant="outline"
           onClick={() => setLocation("/")}
-          className="text-sm md:text-base h-10 md:h-11"
+          className="text-sm md:text-base h-10 md:h-11 w-full"
         >
           Back to Home
-        </Button>
-        <Button
-          onClick={publishAllPosts}
-          className="bg-gradient-to-r from-pink-500 to-purple-500 text-sm md:text-base h-10 md:h-11"
-          disabled={publishingAll || publishingIndices.length > 0}
-        >
-          {publishingAll ? (
-            <span className="flex items-center justify-center">
-              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
-              Publishing...
-            </span>
-          ) : (
-            "Publish All Posts"
-          )}
         </Button>
       </div>
 
