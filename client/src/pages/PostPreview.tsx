@@ -3,8 +3,22 @@ import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { FiHeart, FiMessageCircle, FiSend, FiBookmark, FiMoreHorizontal } from "react-icons/fi";
-import { FiThumbsUp, FiAward, FiStar, FiCamera, FiSmile, FiCoffee, FiMusic } from "react-icons/fi";
+import {
+  FiHeart,
+  FiMessageCircle,
+  FiSend,
+  FiBookmark,
+  FiMoreHorizontal,
+} from "react-icons/fi";
+import {
+  FiThumbsUp,
+  FiAward,
+  FiStar,
+  FiCamera,
+  FiSmile,
+  FiCoffee,
+  FiMusic,
+} from "react-icons/fi";
 import { useAuth } from "@/context/AuthContext";
 import GoogleAuth from "../components/GoogleAuth";
 import {
@@ -27,40 +41,79 @@ interface ImageData {
 }
 
 // Function to generate related content based on the image filename and index
-const generateContentForImage = (fileName: string, index: number): { caption: string, hashtags: string[] } => {
+const generateContentForImage = (
+  fileName: string,
+  index: number,
+): { caption: string; hashtags: string[] } => {
   // Extract categories based on file names
   const categories = [
-    "travel", "food", "fashion", "nature", "lifestyle", "fitness", "technology"
+    "travel",
+    "food",
+    "fashion",
+    "nature",
+    "lifestyle",
+    "fitness",
+    "technology",
   ];
-  
+
   // Select a category based on the index
   const category = categories[index % categories.length];
-  
+
   // Generate captions based on the category
   const captions = {
-    travel: "Exploring new horizons and creating unforgettable memories. The journey is the destination!",
+    travel:
+      "Exploring new horizons and creating unforgettable memories. The journey is the destination!",
     food: "Savoring the flavors of life. Good food, good mood!",
-    fashion: "Style is a way to say who you are without having to speak. Express yourself!",
-    nature: "Connecting with nature's beauty. The earth has music for those who listen.",
-    lifestyle: "Living my best life, one day at a time. Embracing every moment!",
-    fitness: "The only bad workout is the one that didn't happen. Pushing limits!",
-    technology: "Embracing innovation and the future of technology. The possibilities are endless!"
+    fashion:
+      "Style is a way to say who you are without having to speak. Express yourself!",
+    nature:
+      "Connecting with nature's beauty. The earth has music for those who listen.",
+    lifestyle:
+      "Living my best life, one day at a time. Embracing every moment!",
+    fitness:
+      "The only bad workout is the one that didn't happen. Pushing limits!",
+    technology:
+      "Embracing innovation and the future of technology. The possibilities are endless!",
   };
-  
+
   // Generate hashtags based on the category
   const hashtagsByCategory = {
-    travel: ["#wanderlust", "#travelgram", "#adventure", "#explore", "#journey"],
+    travel: [
+      "#wanderlust",
+      "#travelgram",
+      "#adventure",
+      "#explore",
+      "#journey",
+    ],
     food: ["#foodie", "#tasty", "#instafood", "#delicious", "#healthyeating"],
-    fashion: ["#style", "#fashionista", "#ootd", "#trendsetter", "#fashionweek"],
-    nature: ["#naturelover", "#outdoors", "#earthfocus", "#natureshot", "#wilderness"],
-    lifestyle: ["#lifegoals", "#mindfulness", "#inspiration", "#dailylife", "#positive"],
+    fashion: [
+      "#style",
+      "#fashionista",
+      "#ootd",
+      "#trendsetter",
+      "#fashionweek",
+    ],
+    nature: [
+      "#naturelover",
+      "#outdoors",
+      "#earthfocus",
+      "#natureshot",
+      "#wilderness",
+    ],
+    lifestyle: [
+      "#lifegoals",
+      "#mindfulness",
+      "#inspiration",
+      "#dailylife",
+      "#positive",
+    ],
     fitness: ["#fitfam", "#workout", "#active", "#strong", "#fitness"],
-    technology: ["#tech", "#innovation", "#digital", "#future", "#gadgets"]
+    technology: ["#tech", "#innovation", "#digital", "#future", "#gadgets"],
   };
-  
+
   return {
     caption: captions[category as keyof typeof captions],
-    hashtags: hashtagsByCategory[category as keyof typeof hashtagsByCategory]
+    hashtags: hashtagsByCategory[category as keyof typeof hashtagsByCategory],
   };
 };
 
@@ -68,18 +121,25 @@ const generateContentForImage = (fileName: string, index: number): { caption: st
 const generatePostDate = (index: number): string => {
   const date = new Date();
   date.setDate(date.getDate() + index); // Each post is one day apart
-  
-  return date.toLocaleDateString('en-US', {
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric'
-  }).toUpperCase();
+
+  return date
+    .toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    })
+    .toUpperCase();
 };
 
 export default function PostPreview() {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
-  const { isAuthenticated, isLoading: authLoading, login, devLogin } = useAuth();
+  const {
+    isAuthenticated,
+    isLoading: authLoading,
+    login,
+    devLogin,
+  } = useAuth();
   const [images, setImages] = useState<ImageData[]>([]);
   const [accountName, setAccountName] = useState<string>("");
   const [loading, setLoading] = useState(true);
@@ -87,7 +147,9 @@ export default function PostPreview() {
   const [publishingIndices, setPublishingIndices] = useState<number[]>([]);
   const [imageTitles, setImageTitles] = useState<string[]>([]);
   const [authDialogOpen, setAuthDialogOpen] = useState(false);
-  const [selectedPostIndex, setSelectedPostIndex] = useState<number | null>(null);
+  const [selectedPostIndex, setSelectedPostIndex] = useState<number | null>(
+    null,
+  );
 
   // Fetch account data and images from session storage (set during account setup)
   useEffect(() => {
@@ -98,17 +160,19 @@ export default function PostPreview() {
       const parsedImages = JSON.parse(savedImages);
       setImages(parsedImages);
       // Initialize titles with default values based on image count
-      setImageTitles(parsedImages.map((_: any, index: number) => `Photo ${index + 1}`));
+      setImageTitles(
+        parsedImages.map((_: any, index: number) => `Photo ${index + 1}`),
+      );
     }
-    
+
     if (savedAccount) {
       const accountInfo = JSON.parse(savedAccount);
       setAccountName(accountInfo.username || "");
     }
-    
+
     setLoading(false);
   }, []);
-  
+
   // Effect to check if user has been authenticated and proceed with publishing
   useEffect(() => {
     // Only run when isAuthenticated changes to true and we have a selected post to publish
@@ -121,12 +185,12 @@ export default function PostPreview() {
       }
     }
   }, [isAuthenticated, authLoading]);
-  
+
   // Effect to auto-resize textareas when they are first rendered or when titles change
   useEffect(() => {
-    const textareas = document.querySelectorAll('textarea');
-    textareas.forEach(textarea => {
-      textarea.style.height = 'auto';
+    const textareas = document.querySelectorAll("textarea");
+    textareas.forEach((textarea) => {
+      textarea.style.height = "auto";
       textarea.style.height = `${textarea.scrollHeight}px`;
     });
   }, [imageTitles]);
@@ -137,13 +201,15 @@ export default function PostPreview() {
         {text}
         <div className="mt-1">
           {hashtags.map((tag, index) => (
-            <span key={index} className="text-blue-500 mr-1">{tag}</span>
+            <span key={index} className="text-blue-500 mr-1">
+              {tag}
+            </span>
           ))}
         </div>
       </>
     );
   };
-  
+
   // Function to handle title text changes
   const handleTitleChange = (index: number, newTitle: string) => {
     const newTitles = [...imageTitles];
@@ -156,7 +222,7 @@ export default function PostPreview() {
     setSelectedPostIndex(postIndex !== undefined ? postIndex : null);
     setAuthDialogOpen(true);
   };
-  
+
   // Handle publishing after auth
   const handlePublishAfterAuth = (index?: number) => {
     if (index !== undefined) {
@@ -165,32 +231,32 @@ export default function PostPreview() {
       publishAllPosts();
     }
   };
-  
+
   // Function to publish a single post
   const publishSinglePost = async (index: number) => {
     // Add to publishing indices to show loading state
-    setPublishingIndices(prev => [...prev, index]);
-    
+    setPublishingIndices((prev) => [...prev, index]);
+
     try {
       // Make API call to publish the post
       const response = await fetch(`/api/publish-post/${index}`, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
-        credentials: 'include',
+        credentials: "include",
       });
-      
+
       if (response.ok) {
         toast({
           title: "Post Published",
           description: `Post #${index + 1} has been successfully published!`,
         });
       } else {
-        throw new Error('Failed to publish post');
+        throw new Error("Failed to publish post");
       }
     } catch (error) {
-      console.error('Error publishing post:', error);
+      console.error("Error publishing post:", error);
       toast({
         title: "Error",
         description: "Failed to publish post. Please try again.",
@@ -198,7 +264,7 @@ export default function PostPreview() {
       });
     } finally {
       // Remove from publishing indices when done
-      setPublishingIndices(prev => prev.filter(i => i !== index));
+      setPublishingIndices((prev) => prev.filter((i) => i !== index));
     }
   };
 
@@ -209,17 +275,17 @@ export default function PostPreview() {
     }
 
     setPublishingAll(true);
-    
+
     try {
       // Make API call to publish all posts
-      const response = await fetch('/api/publish-all-posts', {
-        method: 'POST',
+      const response = await fetch("/api/publish-all-posts", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
-        credentials: 'include',
+        credentials: "include",
       });
-      
+
       if (response.ok) {
         const data = await response.json();
         toast({
@@ -227,10 +293,10 @@ export default function PostPreview() {
           description: `All ${images.length} posts have been successfully published!`,
         });
       } else {
-        throw new Error('Failed to publish posts');
+        throw new Error("Failed to publish posts");
       }
     } catch (error) {
-      console.error('Error publishing posts:', error);
+      console.error("Error publishing posts:", error);
       toast({
         title: "Error",
         description: "Failed to publish posts. Please try again.",
@@ -260,11 +326,21 @@ export default function PostPreview() {
   }
 
   // Icons to use for the user avatar backgrounds
-  const iconComponents = [FiCamera, FiStar, FiAward, FiThumbsUp, FiSmile, FiCoffee, FiMusic];
+  const iconComponents = [
+    FiCamera,
+    FiStar,
+    FiAward,
+    FiThumbsUp,
+    FiSmile,
+    FiCoffee,
+    FiMusic,
+  ];
 
   return (
     <div className="container mx-auto px-4 py-6 md:py-8 max-w-4xl">
-      <h1 className="text-2xl md:text-3xl font-bold mb-3 md:mb-6 text-center">Instagram Posts Preview</h1>
+      <h1 className="text-2xl md:text-3xl font-bold mb-3 md:mb-6 text-center">
+        Instagram Posts Preview
+      </h1>
       <p className="text-center text-gray-600 text-sm md:text-base mb-2">
         Here's a preview of your {images.length} individual Instagram posts
       </p>
@@ -274,19 +350,22 @@ export default function PostPreview() {
       <p className="text-center text-gray-600 text-xs mb-6 md:mb-8">
         Press Enter to add multiple lines to your title text
       </p>
-      
+
       {/* Mobile view (single column) for small screens, 
           2 columns for medium screens, 
           3 columns for large screens */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 lg:gap-8 mb-8 md:mb-10">
         {images.map((image, index) => {
-          const { caption, hashtags } = generateContentForImage(image.fileName, index);
+          const { caption, hashtags } = generateContentForImage(
+            image.fileName,
+            index,
+          );
           const postDate = generatePostDate(index);
           const IconComponent = iconComponents[index % iconComponents.length];
-          
+
           // Generate random like count between 5 and 1000
           const likeCount = Math.floor(Math.random() * 995) + 5;
-          
+
           return (
             <Card key={index} className="overflow-hidden h-full flex flex-col">
               {/* Post Header */}
@@ -295,21 +374,28 @@ export default function PostPreview() {
                   <div className="w-7 h-7 md:w-8 md:h-8 bg-gradient-to-r from-pink-500 to-orange-500 rounded-full flex items-center justify-center">
                     <div className="w-6 h-6 md:w-7 md:h-7 bg-white rounded-full flex items-center justify-center">
                       {index % 2 === 0 ? (
-                        <span className="text-xs font-bold">{accountName.charAt(0).toUpperCase()}</span>
+                        <span className="text-xs font-bold">
+                          {accountName.charAt(0).toUpperCase()}
+                        </span>
                       ) : (
                         <IconComponent className="w-3 h-3 md:w-4 md:h-4 text-gray-700" />
                       )}
                     </div>
                   </div>
-                  <span className="font-semibold text-sm md:text-base">{accountName}</span>
+                  <span className="font-semibold text-sm md:text-base">
+                    {accountName}
+                  </span>
                 </div>
                 <FiMoreHorizontal className="w-5 h-5 md:w-6 md:h-6" />
               </div>
-              
+
               {/* Image with Title Overlay */}
-              <div className="flex-shrink-0 relative flex justify-center bg-gray-100" style={{ minHeight: "200px", maxHeight: "450px" }}>
-                <img 
-                  src={`/uploads/${image.fileName}`} 
+              <div
+                className="flex-shrink-0 relative flex justify-center bg-gray-100"
+                style={{ minHeight: "200px", maxHeight: "450px" }}
+              >
+                <img
+                  src={`/uploads/${image.fileName}`}
                   alt={image.originalName}
                   className="w-auto h-auto object-contain max-w-full max-h-full"
                   style={{ maxHeight: "450px" }}
@@ -322,22 +408,22 @@ export default function PostPreview() {
                       onChange={(e) => handleTitleChange(index, e.target.value)}
                       className="bg-transparent text-white text-center font-medium resize-none overflow-hidden
                         focus:outline-none w-full placeholder-white/70"
-                      style={{ fontSize: '15px', lineHeight: '1.3' }}
+                      style={{ fontSize: "20px", lineHeight: "1.3" }}
                       placeholder="Add title text"
                       aria-label={`Title for image ${index + 1}`}
                       spellCheck="false"
-                      rows={2}
+                      rows={1} // Start with a single row
                       onInput={(e) => {
                         // Auto-resize the textarea to fit content
                         const target = e.target as HTMLTextAreaElement;
-                        target.style.height = 'auto';
+                        target.style.height = "auto";
                         target.style.height = `${target.scrollHeight}px`;
                       }}
                     />
                   </div>
                 </div>
               </div>
-              
+
               {/* Action Buttons */}
               <div className="p-2 md:p-3 flex-grow">
                 <div className="flex justify-between mb-2">
@@ -348,20 +434,22 @@ export default function PostPreview() {
                   </div>
                   <FiBookmark className="w-5 h-5 md:w-6 md:h-6" />
                 </div>
-                
-                <p className="font-semibold text-xs md:text-sm">{likeCount} likes</p>
-                
+
+                <p className="font-semibold text-xs md:text-sm">
+                  {likeCount} likes
+                </p>
+
                 <div className="mt-1 text-xs md:text-sm line-clamp-3 md:line-clamp-none">
                   <span className="font-semibold mr-1">{accountName}</span>
                   {formatCaption(caption, hashtags)}
                 </div>
-                
+
                 <p className="text-gray-500 text-xs mt-1">{postDate}</p>
               </div>
-              
+
               {/* Individual Post Publish Button */}
               <div className="px-2 md:px-3 pb-2 md:pb-3 mt-auto">
-                <Button 
+                <Button
                   onClick={() => {
                     if (!isAuthenticated) {
                       showAuthDialog(index);
@@ -388,18 +476,18 @@ export default function PostPreview() {
           );
         })}
       </div>
-      
+
       {/* Buttons at the bottom */}
       <div className="flex flex-col sm:flex-row justify-between gap-3 max-w-xs sm:max-w-md mx-auto">
-        <Button 
-          variant="outline" 
+        <Button
+          variant="outline"
           onClick={() => setLocation("/")}
           className="text-sm md:text-base h-10 md:h-11"
         >
           Back to Home
         </Button>
-        <Button 
-          onClick={publishAllPosts} 
+        <Button
+          onClick={publishAllPosts}
           className="bg-gradient-to-r from-pink-500 to-purple-500 text-sm md:text-base h-10 md:h-11"
           disabled={publishingAll || publishingIndices.length > 0}
         >
@@ -413,24 +501,28 @@ export default function PostPreview() {
           )}
         </Button>
       </div>
-      
+
       {/* Authentication Selection Dialog */}
       <AlertDialog open={authDialogOpen} onOpenChange={setAuthDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Authentication Required</AlertDialogTitle>
             <AlertDialogDescription className="mb-4">
-              Please sign in with Google to publish {selectedPostIndex !== null ? `post #${selectedPostIndex + 1}` : 'all posts'}.
-              Your authentication is required to ensure only you can publish to your Instagram account.
+              Please sign in with Google to publish{" "}
+              {selectedPostIndex !== null
+                ? `post #${selectedPostIndex + 1}`
+                : "all posts"}
+              . Your authentication is required to ensure only you can publish
+              to your Instagram account.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          
+
           {/* Show Google Sign-In Button */}
           <div className="flex justify-center mb-4">
             <div className="w-full max-w-xs">
               {/* Import GoogleAuth component to render the actual Google sign-in button */}
               <div id="googleAuthContainer" className="flex justify-center">
-                <GoogleAuth 
+                <GoogleAuth
                   onSuccess={() => {
                     // This will be called after successful authentication
                     setAuthDialogOpen(false);
@@ -438,7 +530,7 @@ export default function PostPreview() {
                       title: "Authentication Success",
                       description: "You've been successfully signed in.",
                     });
-                    
+
                     // Proceed with publishing
                     if (selectedPostIndex !== null) {
                       publishSinglePost(selectedPostIndex);
@@ -448,22 +540,23 @@ export default function PostPreview() {
                   }}
                 />
               </div>
-              
+
               <p className="text-xs text-gray-500 text-center mt-2">
                 This will only be used to authenticate your session.
               </p>
             </div>
           </div>
-          
+
           <AlertDialogFooter className="flex-col sm:flex-row gap-2">
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <Button
               variant="secondary"
               onClick={() => {
-                window.open('/api/auth/env-info', '_blank');
+                window.open("/api/auth/env-info", "_blank");
                 toast({
                   title: "Debug Info",
-                  description: "Authentication configuration info opened in a new tab.",
+                  description:
+                    "Authentication configuration info opened in a new tab.",
                 });
               }}
               size="sm"
