@@ -4,6 +4,13 @@ import { X, Upload, ImageIcon } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 
+// Extend the Window interface to include our global property
+declare global {
+  interface Window {
+    processedImageData?: any[];
+  }
+}
+
 interface ImageCropperProps {
   onImagesChange: (images: File[]) => void;
   maxImages?: number;
@@ -127,12 +134,25 @@ export function ImageCropper({
         return [];
       });
       
-      // Store the images data in state and navigate to account setup page
-      const imagesParam = encodeURIComponent(JSON.stringify(data.images));
-      setLocation(`/account-setup?images=${imagesParam}`);
-      
-      setImages([]);
-      onImagesChange([]);
+      // Just call the callback with the processed images and let the parent component handle what to do with them
+      if (data.images && data.images.length > 0) {
+        // Pass the processed image data to the parent component
+        setImages([]);
+        setPreviews([]);
+        
+        // Return the processed image data to the parent component
+        // This will trigger the parent's callback that should update the UI
+        const processedData = data.images;
+        onImagesChange([]); // Signal processing is complete with empty array
+        
+        // Store the processed image data in a global variable for the parent to access
+        window.processedImageData = processedData;
+      } else {
+        // We're in setup mode - navigate to account setup
+        const imagesParam = encodeURIComponent(JSON.stringify(data.images));
+        setLocation(`/account-setup?images=${imagesParam}`);
+        setImages([]);
+      }
       
     } catch (error) {
       console.error('Upload error:', error);
