@@ -28,6 +28,7 @@ export async function processImage(
 
   // Use sharp to resize and crop the image to Instagram dimensions
   await sharp(sourcePath)
+    .rotate() // This will automatically rotate images based on EXIF orientation
     .resize({
       width: INSTAGRAM_WIDTH,
       height: INSTAGRAM_HEIGHT,

@@ -63,6 +63,36 @@ async function verifyGoogleToken(token: string) {
 
 // Setup auth middleware for Express
 export function setupAuth(app: Express) {
+  // Skip auth setup for local development if SKIP_AUTH is set
+  if (process.env.SKIP_AUTH === 'true' && process.env.NODE_ENV === 'development') {
+    console.log('⚠️ Authentication is DISABLED for local development');
+    
+    // Add a simple middleware to provide a mock authenticated user
+    app.use((req: any, res, next) => {
+      // Add a mock user to the request
+      req.isAuthenticated = function() { return true; };
+      req.user = {
+        id: 1,
+        username: 'devuser',
+        fullName: 'Development User',
+        email: 'dev@example.com',
+        googleId: null
+      };
+      next();
+    });
+    
+    // Add mock auth routes
+    app.get('/api/auth/google', (req, res) => {
+      res.redirect('/post-preview');
+    });
+    
+    app.get('/api/auth/logout', (req, res) => {
+      res.redirect('/');
+    });
+    
+    return;
+  }
+  
   // Setup session
   app.use(expressSession({
     secret: process.env.SESSION_SECRET || 'instagram-app-session-secret',
