@@ -695,8 +695,9 @@ export default function PostPreview() {
                       Upload a new image to replace the current one.
                     </p>
                     <ImageCropper 
-                      onImagesChange={(images) => handleImageChange(index, images)}
+                      onImagesSelected={(images) => handleImageChange(index, images)}
                       maxImages={1}
+                      requireConfirmation={true}
                     />
                     <div className="flex justify-end mt-3">
                       <Button 

@@ -5,13 +5,17 @@ import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 
 interface ImageCropperProps {
-  onImagesChange: (images: File[]) => void;
+  onImagesSelected?: (images: File[]) => void;
   maxImages?: number;
+  className?: string;
+  requireConfirmation?: boolean;
 }
 
 export function ImageCropper({ 
-  onImagesChange, 
-  maxImages = 10
+  onImagesSelected, 
+  maxImages = 10, 
+  className = "",
+  requireConfirmation = false 
 }: ImageCropperProps) {
   const [images, setImages] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
@@ -24,13 +28,9 @@ export function ImageCropper({
   const handleFileChange = useCallback((files: FileList | null) => {
     if (!files) return;
 
-    // Convert FileList to Array for easier handling
     const filesArray = Array.from(files);
-
-    // Filter out non-image files
     const imageFiles = filesArray.filter(file => file.type.startsWith('image/'));
 
-    // Check if we'd exceed the maximum allowed images
     if (images.length + imageFiles.length > maxImages) {
       toast({
         title: "Too many images",
@@ -40,32 +40,26 @@ export function ImageCropper({
       return;
     }
 
-    // Create previews for the valid images
     const newPreviews = imageFiles.map(file => URL.createObjectURL(file));
-    
-    // Update the state
     setImages(prev => [...prev, ...imageFiles]);
     setPreviews(prev => [...prev, ...newPreviews]);
-    
-    // Call the parent component callback with the new images
-    onImagesChange([...images, ...imageFiles]);
-  }, [images, maxImages, onImagesChange, toast]);
+
+    // Call onImagesSelected instead of onImagesChange
+    onImagesSelected?.([...images, ...imageFiles]);
+  }, [images, maxImages, onImagesSelected, toast]);
 
   const handleRemoveImage = useCallback((index: number) => {
-    // Create a copy of the images array and remove the image at the specified index
     const newImages = [...images];
     newImages.splice(index, 1);
     setImages(newImages);
-    
-    // Do the same for the previews
+
     const newPreviews = [...previews];
-    URL.revokeObjectURL(newPreviews[index]); // Clean up the URL object
+    URL.revokeObjectURL(newPreviews[index]);
     newPreviews.splice(index, 1);
     setPreviews(newPreviews);
-    
-    // Call the parent component callback with the updated images
-    onImagesChange(newImages);
-  }, [images, previews, onImagesChange]);
+
+    onImagesSelected?.(newImages);
+  }, [images, previews, onImagesSelected]);
 
   const handleDragEnter = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -88,65 +82,50 @@ export function ImageCropper({
     e.preventDefault();
     e.stopPropagation();
     setIsDragging(false);
-    
+
     const { files } = e.dataTransfer;
     handleFileChange(files);
   }, [handleFileChange]);
 
-  const handleUpload = useCallback(async () => {
-    if (images.length === 0) return;
-    
-    setIsUploading(true);
-    
-    try {
-      const formData = new FormData();
-      images.forEach(image => {
-        formData.append('images', image);
-      });
-      
-      const response = await fetch('/api/upload-images', {
-        method: 'POST',
-        body: formData,
-      });
-      
-      const data = await response.json();
-      
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to upload images');
-      }
-      
+  const handleUpload = async () => {
+    if (images.length === 0) {
       toast({
-        title: "Upload complete",
-        description: `Successfully uploaded ${data.count} ${data.count === 1 ? 'image' : 'images'}.`,
+        title: "No images selected",
+        description: "Please select at least one image to process",
+        variant: "destructive",
       });
-      
-      // Reset state after successful upload
-      setPreviews(prev => {
-        // Clean up URL objects
-        prev.forEach(url => URL.revokeObjectURL(url));
-        return [];
-      });
-      
-      // Store the images data in state and navigate to account setup page
-      const imagesParam = encodeURIComponent(JSON.stringify(data.images));
-      setLocation(`/account-setup?images=${imagesParam}`);
-      
-      setImages([]);
-      onImagesChange([]);
-      
+      return;
+    }
+
+    setIsUploading(true);
+
+    try {
+      // If confirmation is required, just notify callback about selected files
+      if (onImagesSelected) {
+        onImagesSelected(images);
+      }
+
+      // Only clear if not requiring confirmation
+      if (!requireConfirmation) {
+        setImages([]);
+        setPreviews(prev => {
+          prev.forEach(url => URL.revokeObjectURL(url));
+          return [];
+        });
+      }
+
     } catch (error) {
-      console.error('Upload error:', error);
+      console.error('Error handling upload:', error);
       toast({
         title: "Upload failed",
-        description: error instanceof Error ? error.message : 'Something went wrong during upload',
-        variant: "destructive"
+        description: "There was an error processing your images",
+        variant: "destructive",
       });
     } finally {
       setIsUploading(false);
     }
-  }, [images, onImagesChange, toast, setLocation]);
+  };
 
-  // Clean up URL objects when component unmounts
   useEffect(() => {
     return () => {
       previews.forEach(url => URL.revokeObjectURL(url));
@@ -155,7 +134,6 @@ export function ImageCropper({
 
   return (
     <div className="w-full">
-      {/* Drag & Drop Area */}
       <div 
         onClick={() => fileInputRef.current?.click()}
         onDragEnter={handleDragEnter}
@@ -176,7 +154,7 @@ export function ImageCropper({
           onChange={e => handleFileChange(e.target.files)}
           className="hidden"
         />
-        
+
         <div className="flex flex-col items-center justify-center gap-1 sm:gap-2">
           <Upload className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 text-gray-400" />
           <p className="text-gray-500 text-sm sm:text-base">
@@ -188,7 +166,6 @@ export function ImageCropper({
         </div>
       </div>
 
-      {/* Image Previews */}
       {previews.length > 0 && (
         <div className="mt-4 sm:mt-5 md:mt-6">
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-3 md:gap-4">
@@ -212,7 +189,6 @@ export function ImageCropper({
                 >
                   <X className="w-3 h-3 sm:w-4 sm:h-4" />
                 </button>
-                {/* Mobile-friendly remove button that's always visible on small screens */}
                 <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent 
                   h-8 sm:hidden flex items-center justify-end px-2">
                   <button
@@ -229,7 +205,6 @@ export function ImageCropper({
             ))}
           </div>
 
-          {/* Upload Button */}
           <div className="mt-4 flex justify-center">
             <Button
               onClick={handleUpload}
