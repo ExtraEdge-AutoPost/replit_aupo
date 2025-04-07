@@ -54,11 +54,53 @@ const DesignShowcase = () => {
             transition={{ duration: 0.6 }}
             className="md:w-1/2"
           >
-            <img
-              src="https://images.unsplash.com/photo-1585103814968-cd29f409d3ca?ixlib=rb-4.0.3&auto=format&fit=crop&w=900&q=60"
-              alt="Instagram automation interface"
-              className="rounded-2xl shadow-xl w-full"
-            />
+            <div className="rounded-2xl shadow-xl overflow-hidden border border-gray-200">
+              <div className="bg-white p-4">
+                <div className="flex items-center space-x-3 mb-4">
+                  <div className="h-3 w-3 rounded-full bg-red-500"></div>
+                  <div className="h-3 w-3 rounded-full bg-yellow-500"></div>
+                  <div className="h-3 w-3 rounded-full bg-green-500"></div>
+                  <div className="ml-2 text-sm text-gray-500">Instagram Automation Dashboard</div>
+                </div>
+                
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="bg-gray-50 p-4 rounded-lg">
+                    <div className="text-sm font-medium mb-2">Content Queue</div>
+                    <div className="flex items-center text-sm text-gray-500 mb-1">
+                      <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                      <div>10 posts scheduled</div>
+                    </div>
+                    <div className="flex items-center text-sm text-gray-500">
+                      <div className="w-2 h-2 bg-blue-500 rounded-full mr-2"></div>
+                      <div>3 drafts in progress</div>
+                    </div>
+                  </div>
+                  
+                  <div className="bg-gray-50 p-4 rounded-lg">
+                    <div className="text-sm font-medium mb-2">Analytics</div>
+                    <div className="flex items-center text-sm text-gray-500 mb-1">
+                      <div className="w-2 h-2 bg-purple-500 rounded-full mr-2"></div>
+                      <div>+24% engagement</div>
+                    </div>
+                    <div className="flex items-center text-sm text-gray-500">
+                      <div className="w-2 h-2 bg-pink-500 rounded-full mr-2"></div>
+                      <div>752 new followers</div>
+                    </div>
+                  </div>
+                </div>
+                
+                <div className="mt-4 bg-gray-50 p-4 rounded-lg">
+                  <div className="text-sm font-medium mb-2">Recent Posts</div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[1, 2, 3].map((item) => (
+                      <div key={item} className="aspect-square bg-gray-200 rounded-md flex items-center justify-center">
+                        <div className="text-xs text-gray-400">Post {item}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
           </motion.div>
         </div>
       </div>

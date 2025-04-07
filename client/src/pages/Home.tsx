@@ -2,6 +2,7 @@ import Navbar from "@/components/landing/Navbar";
 import Hero from "@/components/landing/Hero";
 import Features from "@/components/landing/Features";
 import DesignShowcase from "@/components/landing/DesignShowcase";
+import InstagramInterface from "@/components/landing/InstagramInterface";
 import TechSpecs from "@/components/landing/TechSpecs";
 import Testimonials from "@/components/landing/Testimonials";
 import CtaSection from "@/components/landing/CtaSection";
@@ -15,6 +16,7 @@ export default function Home() {
       <Hero />
       <Features />
       <DesignShowcase />
+      <InstagramInterface />
       <TechSpecs />
       <Testimonials />
       <CtaSection />
