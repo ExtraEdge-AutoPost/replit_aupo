@@ -118,19 +118,10 @@ const AccountSetup = () => {
 
         {uploadedImages.length > 0 ? (
           <>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 sm:gap-3 md:gap-4 mb-6 md:mb-8">
-              {uploadedImages.map((image, index) => (
-                <div 
-                  key={index}
-                  className="aspect-[4/5] rounded-lg overflow-hidden bg-gray-100 shadow-sm"
-                >
-                  <img 
-                    src={image.url} 
-                    alt={`Uploaded ${index + 1}`} 
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-              ))}
+            <div className="text-center text-sm sm:text-base mb-6 md:mb-8">
+              <p className="text-gray-600">
+                {uploadedImages.length} {uploadedImages.length === 1 ? 'image' : 'images'} uploaded successfully
+              </p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5 md:space-y-6 max-w-xl mx-auto">
@@ -175,7 +166,7 @@ const AccountSetup = () => {
                     Setting Up Account...
                   </span>
                 ) : (
-                  "Complete Setup"
+                  "Let's Do Some Magic ✨"
                 )}
               </Button>
             </form>
