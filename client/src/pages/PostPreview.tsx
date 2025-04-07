@@ -481,7 +481,7 @@ export default function PostPreview() {
           const likeCount = Math.floor(Math.random() * 995) + 5;
 
           return (
-            <Card key={index} className="overflow-hidden h-full flex flex-col">
+            <Card key={index} className="overflow-hidden h-full flex flex-col relative">
               {/* Post Header */}
               <div className="p-2 md:p-3 flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -624,25 +624,54 @@ export default function PostPreview() {
                   </div>
                 </div>
                 
-                {/* Date Picker */}
+                {/* Date Picker Overlay */}
                 {editingDateIndex === index && (
-                  <div className="mt-2 bg-white rounded-md shadow-md p-1">
-                    <div className="flex justify-between items-center mb-1">
-                      <p className="text-xs font-medium">Select Post Date</p>
-                      <button 
-                        onClick={() => setEditingDateIndex(null)}
-                        className="text-gray-500 hover:text-gray-700 p-1"
-                      >
-                        <FiX className="w-3 h-3" />
-                      </button>
+                  <div className="absolute inset-0 bg-black/70 flex items-center justify-center z-10">
+                    <div className="bg-white rounded-md p-3 w-[90%] max-w-xs">
+                      <div className="flex justify-between items-center mb-2">
+                        <h3 className="font-semibold text-base">Select Post Date</h3>
+                        <button 
+                          onClick={() => setEditingDateIndex(null)}
+                          className="text-gray-500 hover:text-gray-700 p-1 rounded-full"
+                        >
+                          <FiX className="w-4 h-4" />
+                        </button>
+                      </div>
+                      <p className="text-xs text-gray-600 mb-2">
+                        Choose when your post will be published:
+                      </p>
+                      <Calendar
+                        mode="single"
+                        selected={postDates[index]}
+                        onSelect={(date) => handleDateChange(index, date)}
+                        className="rounded border p-1"
+                        disabled={(date) => date < new Date()}
+                      />
+                      <div className="flex justify-end mt-3 gap-2">
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          onClick={() => setEditingDateIndex(null)}
+                          className="text-xs"
+                        >
+                          Cancel
+                        </Button>
+                        <Button 
+                          variant="default" 
+                          size="sm"
+                          onClick={() => {
+                            if (postDates[index]) {
+                              handleDateChange(index, postDates[index]);
+                            } else {
+                              setEditingDateIndex(null);
+                            }
+                          }}
+                          className="text-xs"
+                        >
+                          Confirm
+                        </Button>
+                      </div>
                     </div>
-                    <Calendar
-                      mode="single"
-                      selected={postDates[index]}
-                      onSelect={(date) => handleDateChange(index, date)}
-                      className="rounded border p-1"
-                      disabled={(date) => date < new Date()}
-                    />
                   </div>
                 )}
                 
@@ -651,18 +680,18 @@ export default function PostPreview() {
 
               {/* Image Editor Overlay */}
               {editingImageIndex === index && (
-                <div className="absolute inset-0 bg-black/80 flex items-center justify-center z-10 p-4">
-                  <div className="bg-white rounded-lg p-4 max-w-xs w-full">
+                <div className="absolute inset-0 bg-black/70 flex items-center justify-center z-10">
+                  <div className="bg-white rounded-md p-3 w-[90%] max-w-xs">
                     <div className="flex justify-between items-center mb-2">
-                      <h3 className="font-bold text-lg">Change Image</h3>
+                      <h3 className="font-semibold text-base">Change Image</h3>
                       <button 
                         onClick={() => setEditingImageIndex(null)}
                         className="text-gray-500 hover:text-gray-700 p-1 rounded-full"
                       >
-                        <FiX className="w-5 h-5" />
+                        <FiX className="w-4 h-4" />
                       </button>
                     </div>
-                    <p className="text-sm text-gray-600 mb-3">
+                    <p className="text-xs text-gray-600 mb-2">
                       Upload a new image to replace the current one.
                     </p>
                     <ImageCropper 
@@ -674,6 +703,7 @@ export default function PostPreview() {
                         variant="outline" 
                         size="sm" 
                         onClick={() => setEditingImageIndex(null)}
+                        className="text-xs"
                       >
                         Cancel
                       </Button>
@@ -684,18 +714,18 @@ export default function PostPreview() {
 
               {/* Confirm Delete Dialog */}
               {deleteConfirmIndex === index && (
-                <div className="absolute inset-0 bg-black/80 flex items-center justify-center z-10 p-4">
-                  <div className="bg-white rounded-lg p-4 max-w-xs w-full">
+                <div className="absolute inset-0 bg-black/70 flex items-center justify-center z-10">
+                  <div className="bg-white rounded-md p-3 w-[90%] max-w-xs">
                     <div className="flex justify-between items-center">
-                      <h3 className="font-bold text-lg">Delete Post?</h3>
+                      <h3 className="font-semibold text-base">Delete Post?</h3>
                       <button 
                         onClick={() => setDeleteConfirmIndex(null)}
                         className="text-gray-500 hover:text-gray-700 p-1 rounded-full"
                       >
-                        <FiX className="w-5 h-5" />
+                        <FiX className="w-4 h-4" />
                       </button>
                     </div>
-                    <p className="text-sm text-gray-600 my-4">
+                    <p className="text-xs text-gray-600 my-3">
                       Are you sure you want to delete this post? This action cannot be undone.
                     </p>
                     <div className="flex justify-end gap-2">
@@ -703,6 +733,7 @@ export default function PostPreview() {
                         variant="outline" 
                         size="sm" 
                         onClick={() => setDeleteConfirmIndex(null)}
+                        className="text-xs"
                       >
                         Cancel
                       </Button>
@@ -710,6 +741,7 @@ export default function PostPreview() {
                         variant="destructive" 
                         size="sm"
                         onClick={() => handleDeletePost(index)}
+                        className="text-xs"
                       >
                         Delete
                       </Button>
