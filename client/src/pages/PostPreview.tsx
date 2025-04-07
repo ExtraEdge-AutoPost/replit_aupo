@@ -279,80 +279,55 @@ export default function PostPreview() {
   
   // Function to handle image replacement
   const handleImageChange = (index: number, newImages: File[]) => {
-    setEditingImageIndex(null);
-    
-    if (!newImages || newImages.length === 0) return;
-
-    // Store the image temporarily
-    const tempImage = {
-      file: newImages[0],
-      index: index
-    };
-
-    // Show confirmation dialog
-    toast({
-      title: "Image Selected",
-      description: "Click 'Process Image' to apply the changes",
-    });
-
-    // Store reference to the new image
-    const fileReader = new FileReader();
-    fileReader.onload = (e) => {
-      const newImagesArray = [...images];
-      newImagesArray[index] = {
-        ...newImagesArray[index],
-        tempFile: tempImage.file,
-        tempPreview: e.target?.result as string
-      };
-      setImages(newImagesArray);
-    };
-    fileReader.readAsDataURL(tempImage.file);
-  };
-
-  // Function to process the image
-  const processImage = async (index: number) => {
-    const image = images[index];
-    if (!image.tempFile) return;
-
-    const formData = new FormData();
-    formData.append('images', image.tempFile);
-
-    try {
+    if (newImages && newImages.length > 0) {
+      // Upload the new image
+      const formData = new FormData();
+      formData.append('images', newImages[0]);
+      
+      // Show loading state
       toast({
-        title: "Processing Image",
-        description: "Please wait while we process your image...",
+        title: "Uploading Image",
+        description: "Please wait while we process your new image...",
       });
-
-      const response = await fetch('/api/upload-images', {
+      
+      fetch('/api/upload-images', {
         method: 'POST',
         body: formData,
-      });
-      const data = await response.json();
-
-      if (data.success && data.images.length > 0) {
-        const newImagesArray = [...images];
-        newImagesArray[index] = {
-          ...data.images[0],
-          tempFile: null,
-          tempPreview: null
-        };
-        setImages(newImagesArray);
-        sessionStorage.setItem('uploadedImages', JSON.stringify(newImagesArray));
-
-        toast({
-          title: "Success",
-          description: `Image for post #${index + 1} has been processed.`,
+      })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success && data.images.length > 0) {
+            // Replace the image at the specified index
+            const newImagesArray = [...images];
+            newImagesArray[index] = data.images[0];
+            setImages(newImagesArray);
+            
+            // Update session storage
+            sessionStorage.setItem('uploadedImages', JSON.stringify(newImagesArray));
+            
+            toast({
+              title: "Image Updated",
+              description: `Image for post #${index + 1} has been replaced.`,
+            });
+          } else {
+            toast({
+              title: "Error",
+              description: "Failed to process the new image.",
+              variant: "destructive",
+            });
+          }
+        })
+        .catch(error => {
+          console.error('Error uploading new image:', error);
+          toast({
+            title: "Error",
+            description: "Failed to upload the image. Please try again.",
+            variant: "destructive",
+          });
+        })
+        .finally(() => {
+          setEditingImageIndex(null);
         });
-      } else {
-        throw new Error('Failed to process image');
-      }
-    } catch (error) {
-      console.error('Error processing image:', error);
-      toast({
-        title: "Error",
-        description: "Failed to process the image. Please try again.",
-        variant: "destructive",
-      });
     }
   };
 
@@ -566,19 +541,11 @@ export default function PostPreview() {
                 style={{ minHeight: "200px", maxHeight: "450px" }}
               >
                 <img
-                  src={image.tempPreview || `/uploads/${image.fileName}`}
+                  src={`/uploads/${image.fileName}`}
                   alt={image.originalName}
                   className="w-auto h-auto object-contain max-w-full max-h-full"
                   style={{ maxHeight: "450px" }}
                 />
-                {image.tempFile && (
-                  <button
-                    onClick={() => processImage(index)}
-                    className="absolute bottom-2 right-2 bg-blue-500 hover:bg-blue-700 text-white rounded-full px-4 py-2 text-sm shadow-md"
-                  >
-                    Process Image
-                  </button>
-                )}
                 
                 {/* Edit image button in top right corner */}
                 <button 
