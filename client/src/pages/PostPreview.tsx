@@ -5,13 +5,6 @@ import { Card } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { Calendar } from "@/components/ui/calendar";
 import { ImageCropper } from "@/components/ui/image-cropper";
-
-// Extend the Window interface to include our global property
-declare global {
-  interface Window {
-    processedImageData?: any[];
-  }
-}
 import {
   FiHeart,
   FiMessageCircle,
@@ -294,34 +287,66 @@ export default function PostPreview() {
     }
   };
   
-  // Function to check for processed image data and update UI
+  // Function to process and replace the image
   const handleImageChange = (index: number) => {
-    // No need to upload here as the Process Images button in ImageCropper already did that
-    // We just need to check if there's processed image data available
-    if (window.processedImageData && window.processedImageData.length > 0) {
-      // Replace the image at the specified index
-      const newImagesArray = [...images];
-      newImagesArray[index] = window.processedImageData[0];
-      setImages(newImagesArray);
-      
-      // Update session storage
-      sessionStorage.setItem('uploadedImages', JSON.stringify(newImagesArray));
-      
-      toast({
-        title: "Image Updated",
-        description: `Image for post #${index + 1} has been replaced.`,
-      });
-      
-      // Clean up the global object
-      window.processedImageData = undefined;
-      
-      // Clear any pending image data
-      setPendingImages([]);
-    }
+    // Find pending image for this index
+    const pendingImage = pendingImages.find(p => p.index === index);
+    if (!pendingImage || !pendingImage.files.length) return;
     
-    // Close the edit dialog
-    setEditingImageIndex(null);
-    setIsProcessingImage(false);
+    setIsProcessingImage(true);
+    
+    // Upload the new image
+    const formData = new FormData();
+    formData.append('images', pendingImage.files[0]);
+    
+    // Show loading state
+    toast({
+      title: "Processing Image",
+      description: "Please wait while we process your new image...",
+    });
+    
+    fetch('/api/upload-images', {
+      method: 'POST',
+      body: formData,
+    })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success && data.images.length > 0) {
+          // Replace the image at the specified index
+          const newImagesArray = [...images];
+          newImagesArray[index] = data.images[0];
+          setImages(newImagesArray);
+          
+          // Update session storage
+          sessionStorage.setItem('uploadedImages', JSON.stringify(newImagesArray));
+          
+          toast({
+            title: "Image Updated",
+            description: `Image for post #${index + 1} has been replaced.`,
+          });
+          
+          // Clear the pending image
+          setPendingImages(pendingImages.filter(p => p.index !== index));
+        } else {
+          toast({
+            title: "Error",
+            description: "Failed to process the new image.",
+            variant: "destructive",
+          });
+        }
+      })
+      .catch(error => {
+        console.error('Error uploading new image:', error);
+        toast({
+          title: "Error",
+          description: "Failed to upload the image. Please try again.",
+          variant: "destructive",
+        });
+      })
+      .finally(() => {
+        setIsProcessingImage(false);
+        setEditingImageIndex(null);
+      });
   };
 
   // Function to show authentication dialog
@@ -692,18 +717,41 @@ export default function PostPreview() {
                       Upload a new image to replace the current one.
                     </p>
                     <ImageCropper 
-                      onImagesChange={(files) => {
-                        if (files.length > 0) {
-                          // We got files from upload - just process them
-                          handleImageSelect(files);
-                        } else {
-                          // This is a callback after processing - close the dialog
-                          handleImageChange(index);
-                          setEditingImageIndex(null);
-                        }
-                      }}
+                      onImagesChange={handleImageSelect}
                       maxImages={1}
                     />
+                    <div className="flex justify-end mt-3 gap-2">
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        onClick={() => {
+                          setEditingImageIndex(null);
+                          // Clear any pending image for this index
+                          setPendingImages(pendingImages.filter(p => p.index !== index));
+                        }}
+                        className="text-xs"
+                      >
+                        Cancel
+                      </Button>
+                      {pendingImages.some(p => p.index === index && p.files.length > 0) && (
+                        <Button 
+                          variant="default" 
+                          size="sm"
+                          onClick={() => handleImageChange(index)}
+                          className="text-xs"
+                          disabled={isProcessingImage}
+                        >
+                          {isProcessingImage ? (
+                            <span className="flex items-center gap-1">
+                              <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin mr-1"></span>
+                              Processing...
+                            </span>
+                          ) : (
+                            "Process Image"
+                          )}
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 </div>
               )}
