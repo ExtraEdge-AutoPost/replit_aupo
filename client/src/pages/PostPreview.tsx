@@ -688,37 +688,42 @@ export default function PostPreview() {
 
                 {/* Post Date with Edit Button */}
                 <div className="flex items-center justify-between mt-1">
-                  <div className="flex items-center gap-1">
-                    <p className="text-gray-500 text-xs">
-                      {editingDateIndex === index 
-                        ? "Select a new date and time:" 
-                        : postDates[index] ? (
-                            <>
-                              <span className="uppercase">
-                                {postDates[index].toLocaleDateString("en-US", {
-                                  month: "long",
-                                  day: "numeric",
-                                  year: "numeric",
-                                })}
-                              </span>
-                              <span className="ml-1">
-                                at {postDates[index].toLocaleTimeString("en-US", {
-                                  hour: "numeric",
-                                  minute: "2-digit",
-                                  hour12: true,
-                                })}
-                              </span>
-                              <span className="ml-1 text-xs text-blue-500">(KST)</span>
-                            </>
-                          ) : postDate}
-                    </p>
-                    {editingDateIndex !== index && (
-                      <button 
+                  <div className="flex items-center gap-1 w-full">
+                    {editingDateIndex === index ? (
+                      <p className="text-gray-500 text-xs">
+                        Select a new date and time:
+                      </p>
+                    ) : (
+                      <button
                         onClick={() => setEditingDateIndex(index)}
-                        className="text-blue-500 hover:text-blue-700 p-1 rounded-full"
+                        className="text-gray-500 hover:text-gray-700 hover:bg-gray-50 text-xs text-left flex items-center group w-full rounded px-1 py-0.5 transition-colors"
                         aria-label="Edit schedule date"
                       >
-                        <FiCalendar className="w-3 h-3" />
+                        {postDates[index] ? (
+                          <div className="flex items-center flex-wrap">
+                            <span className="uppercase">
+                              {postDates[index].toLocaleDateString("en-US", {
+                                month: "long",
+                                day: "numeric",
+                                year: "numeric",
+                              })}
+                            </span>
+                            <span className="ml-1">
+                              at {postDates[index].toLocaleTimeString("en-US", {
+                                hour: "numeric",
+                                minute: "2-digit",
+                                hour12: true,
+                              })}
+                            </span>
+                            <span className="ml-1 text-xs text-blue-500">(KST)</span>
+                            <FiCalendar className="w-3 h-3 ml-1 text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+                          </div>
+                        ) : (
+                          <div className="flex items-center">
+                            <span>{postDate}</span>
+                            <FiCalendar className="w-3 h-3 ml-1 text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+                          </div>
+                        )}
                       </button>
                     )}
                   </div>
