@@ -149,8 +149,7 @@ export function setupAuth(app: Express) {
   const baseUrl = getBaseUrl();
   
   // IMPORTANT: The exact redirect URI to match Google Cloud Console settings
-  // Based on the error, our current redirect URI doesn't match what's in your Google Cloud Console
-  const callbackUrl = 'https://autopo.replit.app/api/auth/google/callback';
+  const callbackUrl = `${process.env.BASE_URL || 'https://autopo.replit.app'}/api/auth/google/callback`;
   
   // For debugging purposes only
   const possibleCallbackUrls = [
