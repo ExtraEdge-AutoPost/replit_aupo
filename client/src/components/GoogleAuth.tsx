@@ -94,14 +94,8 @@ export default function GoogleAuth({ onSuccess, buttonText = "Sign in with Googl
     }
   }, [toast, setError, checkAuthStatus, onSuccess]);
 
-  // Fetch the client ID from the server
+  // Always fetch the client ID from the server
   useEffect(() => {
-    if (import.meta.env.VITE_GOOGLE_CLIENT_ID) {
-      // If the client ID is set via env var, use it directly
-      setClientId(import.meta.env.VITE_GOOGLE_CLIENT_ID as string);
-      setIsLoadingClientId(false);
-      return;
-    }
 
     // Otherwise, fetch from API
     setIsLoadingClientId(true);
