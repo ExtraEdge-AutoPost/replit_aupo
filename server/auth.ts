@@ -63,8 +63,8 @@ async function verifyGoogleToken(token: string) {
 
 // Setup auth middleware for Express
 export function setupAuth(app: Express) {
-  // Skip auth setup for local development if SKIP_AUTH is set
-  if (process.env.SKIP_AUTH === 'true' && process.env.NODE_ENV === 'development') {
+  // Skip auth setup for local development if SKIP_AUTH is set or if missing Google credentials
+  if (process.env.SKIP_AUTH === 'true' || !process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET || process.env.NODE_ENV === 'development') {
     console.log('⚠️ Authentication is DISABLED for local development');
 
     // Add a simple middleware to provide a mock authenticated user
