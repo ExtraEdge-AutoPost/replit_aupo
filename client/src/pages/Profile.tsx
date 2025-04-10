@@ -57,21 +57,29 @@ export default function Profile() {
       return;
     }
     
-    // Update the user data in session storage
+    // Update just the username in user data
     const updatedUserData = {
       ...userData,
-      username: editedUsername,
-      instagramAccountName: editedAccountName
+      username: editedUsername
     };
     
+    // Update the username in userInfo
     setUserData(updatedUserData);
     sessionStorage.setItem("userInfo", JSON.stringify(updatedUserData));
+    
+    // Also update the username in accountInfo if it exists
+    if (sessionStorage.getItem("accountInfo")) {
+      const accountInfo = JSON.parse(sessionStorage.getItem("accountInfo") || "{}");
+      accountInfo.username = editedUsername;
+      // Note: bio is already updated directly during editing
+      sessionStorage.setItem("accountInfo", JSON.stringify(accountInfo));
+    }
     
     setIsEditing(false);
     
     toast({
-      title: "Profile Updated",
-      description: "Your profile information has been updated"
+      title: "Account Setup Updated",
+      description: "Your username and bio have been updated"
     });
   };
 
@@ -151,7 +159,7 @@ export default function Profile() {
           {isEditing ? (
             <div className="bg-gray-50 p-4 rounded-lg">
               <div className="flex justify-between items-center mb-3">
-                <h3 className="text-sm font-medium text-gray-500">Edit Profile</h3>
+                <h3 className="text-sm font-medium text-gray-500">Edit Account Setup</h3>
                 <div className="flex space-x-2">
                   <Button 
                     variant="ghost" 
@@ -174,52 +182,39 @@ export default function Profile() {
               </div>
               
               <div className="space-y-4">
-                <div>
-                  <label className="text-sm font-medium text-gray-700 mb-1 block">
-                    Username
-                  </label>
-                  <Input
-                    value={editedUsername}
-                    onChange={(e) => setEditedUsername(e.target.value)}
-                    placeholder="Your username"
-                    className="max-w-md"
-                  />
-                </div>
-                
-                <div>
-                  <label className="text-sm font-medium text-gray-700 mb-1 block">
-                    Instagram Account Name
-                  </label>
-                  <Input
-                    value={editedAccountName}
-                    onChange={(e) => setEditedAccountName(e.target.value)}
-                    placeholder="Your Instagram account name"
-                    className="max-w-md"
-                  />
-                </div>
-                
-                {/* Account setup data display and edit */}
+                {/* Only edit username and bio from account setup */}
                 {sessionStorage.getItem("accountInfo") && (
                   <div>
-                    <h4 className="text-sm font-medium text-gray-700 mb-1">Account Setup Information</h4>
-                    <div className="bg-gray-100 p-3 rounded text-xs text-gray-600">
-                      {Object.entries(JSON.parse(sessionStorage.getItem("accountInfo") || "{}")).map(([key, value]) => (
-                        <div key={key} className="mb-2">
-                          <label className="font-medium block mb-1">{key}: </label>
+                    <div className="bg-gray-100 p-3 rounded text-xs text-gray-600 space-y-4">
+                      {/* Username field */}
+                      <div className="mb-2">
+                        <label className="font-medium block mb-1">Username: </label>
+                        <Input
+                          value={editedUsername}
+                          onChange={(e) => setEditedUsername(e.target.value)}
+                          placeholder="Your username"
+                          className="text-xs h-8 py-1"
+                        />
+                      </div>
+                      
+                      {/* Bio field - only if it exists in accountInfo */}
+                      {Object.keys(JSON.parse(sessionStorage.getItem("accountInfo") || "{}")).includes("bio") && (
+                        <div className="mb-2">
+                          <label className="font-medium block mb-1">Bio: </label>
                           <Input
-                            value={String(value)}
+                            value={JSON.parse(sessionStorage.getItem("accountInfo") || "{}").bio || ""}
                             onChange={(e) => {
                               const accountInfo = JSON.parse(sessionStorage.getItem("accountInfo") || "{}");
-                              accountInfo[key] = e.target.value;
+                              accountInfo.bio = e.target.value;
                               sessionStorage.setItem("accountInfo", JSON.stringify(accountInfo));
-                              // Force update
+                              // Force refresh
                               setEditedUsername(editedUsername + " ");
                               setEditedUsername(editedUsername);
                             }}
-                            className="text-xs h-7 py-1"
+                            className="text-xs h-8 py-1"
                           />
                         </div>
-                      ))}
+                      )}
                     </div>
                   </div>
                 )}
