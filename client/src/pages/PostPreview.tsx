@@ -25,6 +25,7 @@ import {
   FiSmile,
   FiCoffee,
   FiMusic,
+  FiPlus,
 } from "react-icons/fi";
 import {
   AlertDialog,
@@ -595,18 +596,29 @@ export default function PostPreview() {
           </div>
         </Link>
         
-        {userInfo && (
-          <Link href="/profile">
-            <div className="flex items-center space-x-2 group cursor-pointer">
-              <div className="w-8 h-8 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full flex items-center justify-center transition-transform group-hover:scale-110">
-                <FiUser className="text-white" />
+        <div className="flex items-center gap-4">
+          {/* Create New Posts Button */}
+          <Button
+            onClick={() => setLocation("/account-setup")}
+            className="bg-gradient-to-r from-pink-500 to-purple-500 text-white text-sm h-9 flex items-center gap-1"
+          >
+            <FiPlus className="h-4 w-4" />
+            Create New Posts
+          </Button>
+          
+          {userInfo && (
+            <Link href="/profile">
+              <div className="flex items-center space-x-2 group cursor-pointer">
+                <div className="w-8 h-8 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full flex items-center justify-center transition-transform group-hover:scale-110">
+                  <FiUser className="text-white" />
+                </div>
+                <span className="text-sm font-medium group-hover:text-pink-600">
+                  {userInfo.username || "Profile"}
+                </span>
               </div>
-              <span className="text-sm font-medium group-hover:text-pink-600">
-                {userInfo.username || "Profile"}
-              </span>
-            </div>
-          </Link>
-        )}
+            </Link>
+          )}
+        </div>
       </div>
       
       <h1 className="text-2xl md:text-3xl font-bold mb-3 md:mb-6 text-center">
