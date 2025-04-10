@@ -278,6 +278,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     }
   });
+  
+  // API route for deleting a draft post
+  app.delete('/api/draft-posts/:postId', async (req: Request, res: Response) => {
+    try {
+      const postId = parseInt(req.params.postId, 10);
+      if (isNaN(postId)) {
+        return res.status(400).json({ error: 'Invalid post ID' });
+      }
+      
+      // First check if the post exists
+      const post = await storage.getPost(postId);
+      if (!post) {
+        return res.status(404).json({ error: 'Post not found' });
+      }
+      
+      // Delete the post
+      await storage.deletePost(postId);
+      
+      res.status(200).json({
+        success: true,
+        message: 'Post deleted successfully'
+      });
+    } catch (error) {
+      console.error('Error deleting draft post:', error);
+      res.status(500).json({
+        error: 'Failed to delete draft post',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
 
   // API route for getting draft posts by user ID
   app.get('/api/draft-posts/:userId', async (req: Request, res: Response) => {
