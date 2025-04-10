@@ -621,17 +621,17 @@ export default function PostPreview() {
         </div>
       </div>
       
-      <h1 className="text-2xl md:text-3xl font-bold mb-3 md:mb-6 text-center">
-        Instagram Posts Preview
+      <h1 className="text-2xl md:text-3xl font-bold mb-3 md:mb-6 text-center bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">
+        ✨ Your Instagram Magic Gallery ✨
       </h1>
       <p className="text-center text-gray-600 text-sm md:text-base mb-2">
-        Here's a preview of your {images.length} individual Instagram posts
+        {images.length} dazzling creations ready to enchant your followers!
       </p>
       <p className="text-center text-pink-600 text-xs md:text-sm mb-1 font-medium">
-        Click on the text at the bottom of each image to customize the title
+        Sprinkle some stardust! Tap any caption to add your personal sparkle ✍️
       </p>
       <p className="text-center text-gray-600 text-xs mb-3">
-        Press Enter to add multiple lines to your title text
+        Press Enter for multi-line spells that captivate your audience ✨
       </p>
         
       {/* Publish All Posts button - moved to top */}
