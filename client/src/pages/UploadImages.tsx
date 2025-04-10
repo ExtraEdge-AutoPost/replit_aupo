@@ -213,7 +213,8 @@ export default function UploadImages() {
               },
               body: JSON.stringify({
                 userId,
-                instagramAccountId: instagramAccountId || userId, // Fallback to userId if no account ID
+                // Instagram account will be created on the server if needed
+                instagramAccountId: instagramAccountId,
                 posts
               })
             });

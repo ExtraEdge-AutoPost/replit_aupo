@@ -196,18 +196,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { userId, instagramAccountId, posts } = req.body;
       
-      if (!userId || !instagramAccountId || !Array.isArray(posts) || posts.length === 0) {
-        return res.status(400).json({ error: 'User ID, Instagram account ID, and posts array are required.' });
+      if (!userId || !Array.isArray(posts) || posts.length === 0) {
+        return res.status(400).json({ error: 'User ID and posts array are required.' });
       }
       
-      // Create each draft post
+      // Check if the user exists
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ error: 'User not found' });
+      }
+      
+      // Check if the user has an Instagram account
+      // If not, create one with the same name as the username
+      let accountId = instagramAccountId;
+      if (!accountId) {
+        // Check if user already has Instagram accounts
+        const accounts = await storage.getInstagramAccountsByUserId(userId);
+        
+        if (accounts && accounts.length > 0) {
+          // Use the first account if available
+          accountId = accounts[0].id;
+        } else {
+          // Create a new Instagram account for this user
+          try {
+            const accountData = insertInstagramAccountSchema.parse({
+              userId: userId,
+              accountName: user.username || `user_${userId}`,
+              accountType: "business",
+            });
+            
+            const newAccount = await storage.createInstagramAccount(accountData);
+            accountId = newAccount.id;
+            console.log(`Created new Instagram account ${accountId} for user ${userId}`);
+          } catch (error) {
+            console.error('Error creating Instagram account:', error);
+            return res.status(500).json({
+              error: 'Failed to create Instagram account',
+              details: error instanceof Error ? error.message : 'Unknown error'
+            });
+          }
+        }
+      }
+      
+      // Create each draft post with the account ID
       const createdPosts = await Promise.all(
         posts.map(async (postData: any) => {
           try {
             // Validate with zod schema
             const validPostData = insertPostSchema.parse({
               userId,
-              instagramAccountId,
+              instagramAccountId: accountId,
               imageUrl: postData.imageUrl,
               caption: postData.caption || "",
               hashtags: postData.hashtags || "",
