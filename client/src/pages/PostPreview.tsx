@@ -216,6 +216,17 @@ export default function PostPreview() {
         setUserId(accountInfo.userId);
       }
     }
+    
+    // Get user info from session storage
+    const userInfoString = sessionStorage.getItem("userInfo");
+    if (userInfoString) {
+      try {
+        const parsedUserInfo = JSON.parse(userInfoString);
+        setUserInfo(parsedUserInfo);
+      } catch (error) {
+        console.error("Error parsing user info", error);
+      }
+    }
   }, []);
   
   // Effect to set editingTime when editingDateIndex changes
@@ -963,7 +974,7 @@ export default function PostPreview() {
       {/* User Profile and Navigation */}
       <div className="flex flex-col md:flex-row justify-center items-center gap-3 max-w-md mx-auto mt-8 mb-4">
         {/* User Profile Display */}
-        {sessionStorage.getItem("userInfo") ? (
+        {userInfo ? (
           <div className="flex items-center gap-2 mb-3 md:mb-0">
             <Link href="/profile">
               <div className="flex items-center space-x-2 group cursor-pointer">
@@ -971,7 +982,7 @@ export default function PostPreview() {
                   <FiUser className="text-white" />
                 </div>
                 <span className="text-sm font-medium group-hover:text-pink-600">
-                  My Profile
+                  {userInfo.username || "My Profile"}
                 </span>
               </div>
             </Link>
