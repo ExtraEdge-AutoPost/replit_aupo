@@ -169,15 +169,29 @@ export default function UploadImages() {
       if (data.success) {
         setUploadedImages(data.images);
         
-        // Store uploaded images in session storage for post preview
-        sessionStorage.setItem("uploadedImages", JSON.stringify(data.images));
+        // Get existing images from session storage
+        const existingImagesJson = sessionStorage.getItem("uploadedImages");
+        let existingImages = [];
+        if (existingImagesJson) {
+          try {
+            existingImages = JSON.parse(existingImagesJson);
+          } catch (e) {
+            console.error("Error parsing existing images", e);
+          }
+        }
+        
+        // Combine existing images with new images
+        const combinedImages = [...existingImages, ...data.images];
+        
+        // Store combined images in session storage
+        sessionStorage.setItem("uploadedImages", JSON.stringify(combinedImages));
         
         toast({
           title: "Upload Successful",
-          description: `Successfully uploaded ${data.images.length} images.`,
+          description: `Successfully added ${data.images.length} new images. Total: ${combinedImages.length} images.`,
         });
         
-        // Redirect to post preview to see the uploaded images
+        // Redirect to post preview to see all images
         setLocation("/post-preview");
       } else {
         throw new Error(data.message || "Failed to upload images");

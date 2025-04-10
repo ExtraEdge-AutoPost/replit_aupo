@@ -155,6 +155,9 @@ export default function PostPreview() {
   const [editingCaptionIndex, setEditingCaptionIndex] = useState<number | null>(null);
   const [editedCaptions, setEditedCaptions] = useState<{[key: number]: string}>({});
 
+  // State for pagination
+  const [visibleImageCount, setVisibleImageCount] = useState<number>(6);
+  
   // Fetch account data and images from session storage (set during account setup)
   useEffect(() => {
     const savedImages = sessionStorage.getItem("uploadedImages");
@@ -653,8 +656,8 @@ export default function PostPreview() {
       {/* Mobile view (single column) for small screens, 
           2 columns for medium screens, 
           3 columns for large screens */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 lg:gap-8 mb-8 md:mb-10">
-        {images.map((image, index) => {
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 lg:gap-8 mb-4 md:mb-6">
+        {images.slice(0, visibleImageCount).map((image, index) => {
           const { caption, hashtags } = generateContentForImage(
             image.fileName,
             index,
