@@ -16,8 +16,7 @@ import {
   FiTrash2,
   FiX,
   FiUser,
-} from "react-icons/fi";
-import {
+  FiPlus,
   FiThumbsUp,
   FiAward,
   FiStar,
@@ -25,7 +24,6 @@ import {
   FiSmile,
   FiCoffee,
   FiMusic,
-  FiPlus,
 } from "react-icons/fi";
 import {
   AlertDialog,
