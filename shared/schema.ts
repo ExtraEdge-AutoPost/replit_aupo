@@ -9,6 +9,7 @@ export const users = pgTable("users", {
   username: text("username").notNull().unique(),
   fullName: varchar("full_name", { length: 255 }),
   email: varchar("email", { length: 255 }),
+  password: varchar("password", { length: 255 }),
   profilePicture: varchar("profile_picture", { length: 1024 }),
   currentStreak: integer("current_streak").default(0).notNull(),
   longestStreak: integer("longest_streak").default(0).notNull(),
@@ -133,8 +134,10 @@ export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   fullName: true,
   email: true,
+  password: true,
   profilePicture: true,
 }).partial({
+  fullName: true,
   profilePicture: true,
 });
 

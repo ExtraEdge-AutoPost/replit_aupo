@@ -236,6 +236,83 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // User authentication routes
+  app.post('/api/login', async (req: Request, res: Response) => {
+    try {
+      const { email, password } = req.body;
+      
+      if (!email || !password) {
+        return res.status(400).json({ error: 'Email and password are required' });
+      }
+      
+      // Find user by email
+      const users = await storage.getAllUsers();
+      const user = users.find(u => u.email === email);
+      
+      if (!user) {
+        return res.status(401).json({ error: 'Invalid email or password' });
+      }
+      
+      // In a real app, you would check the password hash here
+      // For now, we'll just check if the passwords match
+      if (user.password !== password) {
+        return res.status(401).json({ error: 'Invalid email or password' });
+      }
+      
+      // Return user data (excluding password)
+      const { password: _, ...userWithoutPassword } = user;
+      res.status(200).json({ 
+        success: true, 
+        user: userWithoutPassword 
+      });
+    } catch (error) {
+      console.error('Login error:', error);
+      res.status(500).json({ 
+        error: 'An error occurred during login',
+        details: error instanceof Error ? error.message : 'Unknown error' 
+      });
+    }
+  });
+  
+  app.post('/api/signup', async (req: Request, res: Response) => {
+    try {
+      const { email, password } = req.body;
+      
+      if (!email || !password) {
+        return res.status(400).json({ error: 'Email and password are required' });
+      }
+      
+      // Check if user already exists
+      const users = await storage.getAllUsers();
+      const existingUser = users.find(u => u.email === email);
+      
+      if (existingUser) {
+        return res.status(409).json({ error: 'User with this email already exists' });
+      }
+      
+      // Create new user
+      // In a real app, you would hash the password before storing it
+      const newUser = await storage.createUser({
+        username: email.split('@')[0], // Generate a username from email
+        email,
+        password,
+      });
+      
+      // Return user data (excluding password)
+      const { password: _, ...userWithoutPassword } = newUser;
+      res.status(201).json({ 
+        success: true, 
+        user: userWithoutPassword 
+      });
+    } catch (error) {
+      console.error('Signup error:', error);
+      res.status(500).json({ 
+        error: 'An error occurred during signup',
+        details: error instanceof Error ? error.message : 'Unknown error' 
+      });
+    }
+  });
+  
   // Removed streak-related endpoints
   
   // Removed rewards-related endpoints
