@@ -24,10 +24,12 @@ export default function UploadImages() {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const dropAreaRef = useRef<HTMLDivElement>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [uploadedImages, setUploadedImages] = useState<UploadedImage[]>([]);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
   const MAX_IMAGES = 30;
 
   // Check if user is logged in
@@ -38,6 +40,75 @@ export default function UploadImages() {
       setLocation(`/auth?returnUrl=${encodeURIComponent('/upload-images')}`);
     }
   }, [setLocation]);
+
+  // Setup drag and drop event listeners
+  useEffect(() => {
+    const dropArea = dropAreaRef.current;
+    if (!dropArea) return;
+
+    const handleDragOver = (e: DragEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setIsDragging(true);
+    };
+
+    const handleDragEnter = (e: DragEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setIsDragging(true);
+    };
+
+    const handleDragLeave = (e: DragEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setIsDragging(false);
+    };
+
+    const handleDrop = (e: DragEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setIsDragging(false);
+      
+      if (e.dataTransfer?.files) {
+        const droppedFiles = Array.from(e.dataTransfer.files).filter(
+          file => file.type.startsWith('image/')
+        );
+        
+        if (droppedFiles.length === 0) {
+          toast({
+            title: "Invalid files",
+            description: "Please upload image files only.",
+            variant: "destructive",
+          });
+          return;
+        }
+        
+        // Check if total files exceed the limit
+        if (selectedFiles.length + droppedFiles.length > MAX_IMAGES) {
+          toast({
+            title: "Too many images",
+            description: `You can only upload a maximum of ${MAX_IMAGES} images.`,
+            variant: "destructive",
+          });
+          return;
+        }
+        
+        setSelectedFiles((prev) => [...prev, ...droppedFiles]);
+      }
+    };
+
+    dropArea.addEventListener('dragover', handleDragOver);
+    dropArea.addEventListener('dragenter', handleDragEnter);
+    dropArea.addEventListener('dragleave', handleDragLeave);
+    dropArea.addEventListener('drop', handleDrop);
+
+    return () => {
+      dropArea.removeEventListener('dragover', handleDragOver);
+      dropArea.removeEventListener('dragenter', handleDragEnter);
+      dropArea.removeEventListener('dragleave', handleDragLeave);
+      dropArea.removeEventListener('drop', handleDrop);
+    };
+  }, [selectedFiles, toast]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
@@ -136,8 +207,7 @@ export default function UploadImages() {
       <div className="flex justify-between items-center mb-6">
         <Link href="/post-preview">
           <Button variant="ghost" className="p-0 h-9">
-            <FiArrowLeft className="h-5 w-5 mr-2" />
-            Back to Posts
+            <FiArrowLeft className="h-5 w-5" />
           </Button>
         </Link>
         
@@ -149,13 +219,21 @@ export default function UploadImages() {
       </div>
 
       {/* Upload section */}
-      <Card className="p-6 mb-6">
+      <Card className="p-6">
         <div className="text-lg font-medium mb-4">Upload Images</div>
         <p className="text-sm text-gray-500 mb-6">
           Select up to {MAX_IMAGES} images to create new posts. Each image will become a separate post.
         </p>
 
-        <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center mb-6">
+        <div 
+          ref={dropAreaRef}
+          className={`border-2 border-dashed rounded-lg p-6 text-center mb-6 ${
+            isDragging 
+              ? "border-pink-500 bg-pink-50" 
+              : "border-gray-300 hover:border-pink-300 hover:bg-gray-50"
+          } transition-colors cursor-pointer`}
+          onClick={triggerFileInput}
+        >
           <input
             type="file"
             ref={fileInputRef}
@@ -165,12 +243,15 @@ export default function UploadImages() {
             className="hidden"
           />
           <div className="flex flex-col items-center">
-            <FiImage className="h-12 w-12 text-gray-400 mb-4" />
+            <FiImage className={`h-12 w-12 mb-4 ${isDragging ? "text-pink-500" : "text-gray-400"}`} />
             <p className="text-sm text-gray-600 mb-2">
-              Drag and drop your images here, or click to browse
+              {isDragging ? "Drop your images here" : "Drag and drop your images here, or click to browse"}
             </p>
             <Button
-              onClick={triggerFileInput}
+              onClick={(e) => {
+                e.stopPropagation();
+                triggerFileInput();
+              }}
               className="mt-2 bg-gradient-to-r from-pink-500 to-purple-500 text-white"
             >
               <FiUpload className="h-4 w-4 mr-2" />
@@ -219,38 +300,28 @@ export default function UploadImages() {
           </div>
         )}
 
-        {/* Upload button */}
-        <div className="mt-6 flex justify-end">
-          <Button
-            onClick={handleUpload}
-            disabled={selectedFiles.length === 0 || isUploading}
-            className="bg-gradient-to-r from-pink-500 to-purple-500 text-white"
-          >
-            {isUploading ? (
-              <>
-                <span className="animate-pulse">Uploading...</span>
-                <span className="ml-2">{uploadProgress}%</span>
-              </>
-            ) : (
-              <>
-                <FiCheck className="h-4 w-4 mr-2" />
-                Upload and Continue
-              </>
-            )}
-          </Button>
-        </div>
-      </Card>
-
-      {/* Instructions */}
-      <Card className="p-6">
-        <div className="text-lg font-medium mb-4">Tips for Great Posts</div>
-        <ul className="text-sm text-gray-600 space-y-2">
-          <li>• Use high-quality images that are clear and well-lit</li>
-          <li>• Mix up your content with different styles and themes</li>
-          <li>• Square images (1:1 ratio) work best for Instagram</li>
-          <li>• After uploading, you'll be able to edit captions and schedule posts</li>
-          <li>• You can upload more images later if needed</li>
-        </ul>
+        {/* Upload button - only shows when files are selected */}
+        {selectedFiles.length > 0 && (
+          <div className="mt-6 flex justify-end">
+            <Button
+              onClick={handleUpload}
+              disabled={isUploading}
+              className="bg-gradient-to-r from-pink-500 to-purple-500 text-white"
+            >
+              {isUploading ? (
+                <>
+                  <span className="animate-pulse">Uploading...</span>
+                  <span className="ml-2">{uploadProgress}%</span>
+                </>
+              ) : (
+                <>
+                  <FiCheck className="h-4 w-4 mr-2" />
+                  Upload and Continue
+                </>
+              )}
+            </Button>
+          </div>
+        )}
       </Card>
     </div>
   );
