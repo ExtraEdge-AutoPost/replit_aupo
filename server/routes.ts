@@ -313,6 +313,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // API endpoint to delete a user account
+  app.delete('/api/users/:userId', async (req: Request, res: Response) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      
+      if (isNaN(userId)) {
+        return res.status(400).json({ 
+          success: false, 
+          error: 'Invalid user ID' 
+        });
+      }
+      
+      // First check if the user exists
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ 
+          success: false, 
+          error: 'User not found' 
+        });
+      }
+      
+      // Delete the user (implementing soft delete for now)
+      await storage.deleteUser(userId);
+      
+      res.status(200).json({ 
+        success: true, 
+        message: 'User account deleted successfully' 
+      });
+    } catch (error) {
+      console.error('Error deleting user account:', error);
+      res.status(500).json({ 
+        success: false, 
+        error: 'Failed to delete user account',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+  
   // Removed streak-related endpoints
   
   // Removed rewards-related endpoints
