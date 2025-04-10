@@ -54,6 +54,53 @@ export default function Auth() {
     },
   });
 
+  // Function to transfer posts from sessionStorage to user's account
+  const transferUnsavedPosts = async (userId: number) => {
+    try {
+      // Check if there are uploaded images in sessionStorage
+      const uploadedImagesStr = sessionStorage.getItem("uploadedImages");
+      if (!uploadedImagesStr) return;
+      
+      const uploadedImages = JSON.parse(uploadedImagesStr);
+      if (!uploadedImages || !Array.isArray(uploadedImages) || uploadedImages.length === 0) return;
+      
+      // Create a request to save these as draft posts for the user
+      const response = await fetch("/api/draft-posts/batch", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          userId,
+          posts: uploadedImages.map((image: any) => ({
+            imageUrl: image.url,
+            caption: "",
+            hashtags: "",
+          }))
+        })
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        console.log(`Transferred ${data.posts.length} posts to user account`);
+        
+        // Clear the session storage since posts are now in the database
+        sessionStorage.removeItem("uploadedImages");
+        
+        if (data.posts.length > 0) {
+          toast({
+            title: "Posts Transferred",
+            description: `${data.posts.length} unsaved post(s) have been added to your account`,
+          });
+        }
+      } else {
+        console.error("Failed to transfer posts");
+      }
+    } catch (error) {
+      console.error("Error transferring posts:", error);
+    }
+  };
+
   // Handle login submission
   const onLoginSubmit = async (values: z.infer<typeof loginSchema>) => {
     setIsLoading(true);
@@ -71,6 +118,9 @@ export default function Auth() {
         const data = await response.json();
         // Store user info in session storage
         sessionStorage.setItem("userInfo", JSON.stringify(data.user));
+        
+        // Transfer any unsaved posts to the user's account
+        await transferUnsavedPosts(data.user.id);
         
         toast({
           title: "Login Successful",
@@ -115,6 +165,9 @@ export default function Auth() {
         const data = await response.json();
         // Store user info in session storage
         sessionStorage.setItem("userInfo", JSON.stringify(data.user));
+        
+        // Transfer any unsaved posts to the new user's account
+        await transferUnsavedPosts(data.user.id);
         
         toast({
           title: "Signup Successful",
