@@ -453,6 +453,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Get Instagram accounts for a user
+  app.get('/api/instagram-accounts/:userId', async (req: Request, res: Response) => {
+    try {
+      const userId = parseInt(req.params.userId, 10);
+      if (isNaN(userId)) {
+        return res.status(400).json({ error: 'Invalid user ID' });
+      }
+      
+      // Check if the user exists
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ error: 'User not found' });
+      }
+      
+      // Get Instagram accounts for this user
+      const accounts = await storage.getInstagramAccountsByUserId(userId);
+      
+      res.status(200).json({
+        success: true,
+        accounts
+      });
+    } catch (error) {
+      console.error('Error getting Instagram accounts:', error);
+      res.status(500).json({
+        error: 'Failed to get Instagram accounts',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+  
+  // Create a new Instagram account
+  app.post('/api/instagram-accounts', async (req: Request, res: Response) => {
+    try {
+      const { userId, accountName, accountType } = req.body;
+      
+      if (!userId || !accountName) {
+        return res.status(400).json({ error: 'User ID and account name are required' });
+      }
+      
+      // Check if the user exists
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ error: 'User not found' });
+      }
+      
+      // Validate with zod schema
+      const accountData = insertInstagramAccountSchema.parse({
+        userId,
+        accountName,
+        accountType: accountType || "business",
+      });
+      
+      // Create the Instagram account
+      const account = await storage.createInstagramAccount(accountData);
+      
+      res.status(201).json({
+        success: true,
+        account
+      });
+    } catch (error) {
+      console.error('Error creating Instagram account:', error);
+      res.status(500).json({
+        error: 'Failed to create Instagram account',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+  
   // User authentication routes
   app.post('/api/login', async (req: Request, res: Response) => {
     try {

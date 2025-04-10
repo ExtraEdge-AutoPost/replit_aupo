@@ -15,20 +15,68 @@ export default function Profile() {
   const [editValue, setEditValue] = useState("");
 
   useEffect(() => {
-    // Get user data from session storage
-    const userInfo = sessionStorage.getItem("userInfo");
-    if (userInfo) {
-      try {
-        const parsedUserInfo = JSON.parse(userInfo);
-        setUserData(parsedUserInfo);
-      } catch (error) {
-        console.error("Error parsing user info:", error);
+    const fetchUserData = async () => {
+      // Get user data from session storage
+      const userInfo = sessionStorage.getItem("userInfo");
+      if (userInfo) {
+        try {
+          const parsedUserInfo = JSON.parse(userInfo);
+          
+          // Check if the user has an Instagram account
+          if (parsedUserInfo.id) {
+            try {
+              // Fetch the user's Instagram accounts
+              const response = await fetch(`/api/user/${parsedUserInfo.id}`);
+              if (response.ok) {
+                const userData = await response.json();
+                
+                if (userData.success && userData.user) {
+                  setUserData({
+                    ...parsedUserInfo,
+                    ...userData.user
+                  });
+                  
+                  // Also check for Instagram accounts
+                  const accountsResponse = await fetch(`/api/instagram-accounts/${parsedUserInfo.id}`);
+                  if (accountsResponse.ok) {
+                    const accountsData = await accountsResponse.json();
+                    
+                    if (accountsData.success && accountsData.accounts && accountsData.accounts.length > 0) {
+                      // Set Instagram account name in user data
+                      setUserData(prevState => ({
+                        ...prevState,
+                        instagramAccountName: accountsData.accounts[0].accountName,
+                        instagramAccountId: accountsData.accounts[0].id
+                      }));
+                    } else {
+                      // No Instagram account found, create one automatically
+                      await createInstagramAccount(parsedUserInfo.id, parsedUserInfo.username);
+                    }
+                  }
+                } else {
+                  setUserData(parsedUserInfo);
+                }
+              } else {
+                setUserData(parsedUserInfo);
+              }
+            } catch (error) {
+              console.error("Error fetching user data:", error);
+              setUserData(parsedUserInfo);
+            }
+          } else {
+            setUserData(parsedUserInfo);
+          }
+        } catch (error) {
+          console.error("Error parsing user info:", error);
+        }
+      } else {
+        // Redirect to login if not logged in
+        setLocation("/auth?returnUrl=/profile");
       }
-    } else {
-      // Redirect to login if not logged in
-      setLocation("/auth?returnUrl=/profile");
-    }
-    setLoading(false);
+      setLoading(false);
+    };
+    
+    fetchUserData();
   }, [setLocation]);
 
   const handleLogout = () => {
@@ -88,12 +136,69 @@ export default function Profile() {
     setEditValue("");
   };
 
+  // Function to create Instagram account
+  const createInstagramAccount = async (userId: number, username: string) => {
+    try {
+      // Create a default Instagram account for the user
+      const response = await fetch("/api/instagram-accounts", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          userId: userId,
+          accountName: username || `user_${userId}`,
+          accountType: "business"
+        })
+      });
+      
+      if (!response.ok) {
+        throw new Error("Failed to create Instagram account");
+      }
+      
+      const data = await response.json();
+      
+      if (data.success && data.account) {
+        // Update user data with new Instagram account
+        setUserData(prevState => ({
+          ...prevState,
+          instagramAccountName: data.account.accountName,
+          instagramAccountId: data.account.id
+        }));
+        
+        toast({
+          title: "Instagram Account Created",
+          description: "A default Instagram account has been created for you"
+        });
+      }
+    } catch (error) {
+      console.error("Error creating Instagram account:", error);
+      toast({
+        title: "Error",
+        description: "Failed to create an Instagram account. Please try again later.",
+        variant: "destructive"
+      });
+    }
+  };
+
   // Function to connect Instagram account
-  const connectInstagram = () => {
-    toast({
-      title: "Coming Soon",
-      description: "Instagram connection will be available in a future update",
-    });
+  const connectInstagram = async () => {
+    if (userData?.id) {
+      if (userData.instagramAccountName) {
+        toast({
+          title: "Already Connected",
+          description: "Your account is already connected to " + userData.instagramAccountName
+        });
+      } else {
+        await createInstagramAccount(userData.id, userData.username);
+      }
+    } else {
+      toast({
+        title: "Error",
+        description: "Unable to connect Instagram account. User ID not found.",
+        variant: "destructive"
+      });
+    }
   };
 
   // Function to handle account deletion
