@@ -42,6 +42,10 @@ interface ImageData {
   width: number;
   height: number;
   url: string;
+  id?: number; // The post ID from the server for draft posts
+  caption?: string; // Caption from server for draft posts
+  hashtags?: string; // Hashtags from server for draft posts
+  scheduledFor?: Date | null; // Scheduled date from server
 }
 
 // Function to generate related content based on the image filename and index
@@ -157,45 +161,169 @@ export default function PostPreview() {
 
   // No pagination needed - we'll show all posts at once
   
-  // Fetch account data and images from session storage (set during account setup)
+  // Fetch account data and draft posts from server
   useEffect(() => {
-    const savedImages = sessionStorage.getItem("uploadedImages");
-    const savedAccount = sessionStorage.getItem("accountInfo");
-
-    if (savedImages) {
-      const parsedImages = JSON.parse(savedImages);
-      setImages(parsedImages);
-      // Initialize titles with default values based on image count
-      setImageTitles(
-        parsedImages.map((_: any, index: number) => `Photo ${index + 1}`),
-      );
+    const fetchDraftPosts = async () => {
+      try {
+        // Get user and account info from session storage
+        const savedAccount = sessionStorage.getItem("accountInfo");
+        const userInfoJson = sessionStorage.getItem("userInfo");
+        
+        let userId = null;
+        
+        // First try to get userId from user info
+        if (userInfoJson) {
+          try {
+            const userInfo = JSON.parse(userInfoJson);
+            userId = userInfo.id;
+            setAccountName(userInfo.username || "");
+          } catch (e) {
+            console.error("Error parsing user info", e);
+          }
+        }
+        
+        // If no userId from userInfo, get it from account info
+        if (!userId && savedAccount) {
+          try {
+            const accountInfo = JSON.parse(savedAccount);
+            userId = accountInfo.userId;
+            setAccountName(accountInfo.username || accountInfo.accountName || "");
+          } catch (e) {
+            console.error("Error parsing account info", e);
+          }
+        }
+        
+        // If we have a userId, fetch draft posts from server
+        if (userId) {
+          const response = await fetch(`/api/draft-posts/${userId}`);
+          
+          if (!response.ok) {
+            throw new Error("Failed to fetch draft posts");
+          }
+          
+          const data = await response.json();
+          
+          if (data.success && Array.isArray(data.posts) && data.posts.length > 0) {
+            // Map the posts to the image format the component expects
+            const draftImages = data.posts.map((post: any) => ({
+              url: post.imageUrl,
+              originalName: post.imageUrl.split('/').pop() || 'image.jpg',
+              fileName: post.imageUrl.split('/').pop() || 'image.jpg',
+              width: 500, // Default values since we don't have this info
+              height: 500,
+              id: post.id, // Keep track of the post ID for updates
+              caption: post.caption,
+              hashtags: post.hashtags,
+              scheduledFor: post.scheduledFor ? new Date(post.scheduledFor) : null
+            }));
+            
+            setImages(draftImages);
+            
+            // Initialize titles with default values based on image count
+            setImageTitles(
+              draftImages.map((_: any, index: number) => `Photo ${index + 1}`),
+            );
+            
+            // Use scheduledFor dates if available, otherwise create new ones
+            const initialDates = draftImages.map((post: any, index: number) => {
+              if (post.scheduledFor) {
+                return new Date(post.scheduledFor);
+              }
+              
+              // Create default dates one day apart if no scheduled date
+              const date = new Date();
+              date.setDate(date.getDate() + index);
+              
+              // Set time to 10:00 AM KST
+              // KST is UTC+9
+              const kstOffset = 9 * 60; // KST offset in minutes
+              const localOffset = date.getTimezoneOffset(); // Local offset in minutes
+              const totalOffsetMinutes = kstOffset + localOffset; // Total offset to add
+              
+              // Set to 10:00 AM KST
+              date.setHours(10, 0, 0, 0); // Set to 10:00:00.000
+              date.setMinutes(date.getMinutes() + totalOffsetMinutes);
+              
+              return date;
+            });
+            
+            setPostDates(initialDates);
+            
+            // Initialize edited captions from post data
+            const captionsMap: {[key: number]: string} = {};
+            draftImages.forEach((image: any, index: number) => {
+              if (image.caption) {
+                captionsMap[index] = image.caption;
+              }
+            });
+            setEditedCaptions(captionsMap);
+          } else {
+            // Fallback to session storage if no draft posts found
+            fallbackToSessionStorage();
+          }
+        } else {
+          // If no userId, fallback to session storage
+          fallbackToSessionStorage();
+        }
+      } catch (error) {
+        console.error("Error fetching draft posts:", error);
+        // Fallback to session storage on error
+        fallbackToSessionStorage();
+      }
       
-      // Initialize post dates (each one day apart from today, at 10 AM KST)
-      const initialDates = parsedImages.map((_: any, index: number) => {
-        const date = new Date();
-        date.setDate(date.getDate() + index);
-        
-        // Set time to 10:00 AM KST
-        // KST is UTC+9
-        const kstOffset = 9 * 60; // KST offset in minutes
-        const localOffset = date.getTimezoneOffset(); // Local offset in minutes
-        const totalOffsetMinutes = kstOffset + localOffset; // Total offset to add
-        
-        // Set to 10:00 AM KST
-        date.setHours(10, 0, 0, 0); // Set to 10:00:00.000
-        date.setMinutes(date.getMinutes() + totalOffsetMinutes);
-        
-        return date;
-      });
-      setPostDates(initialDates);
-    }
-
-    if (savedAccount) {
-      const accountInfo = JSON.parse(savedAccount);
-      setAccountName(accountInfo.username || "");
-    }
-
-    setLoading(false);
+      setLoading(false);
+    };
+    
+    const fallbackToSessionStorage = () => {
+      console.log("Falling back to session storage for images");
+      const savedImages = sessionStorage.getItem("uploadedImages");
+      const savedAccount = sessionStorage.getItem("accountInfo");
+      
+      if (savedImages) {
+        try {
+          const parsedImages = JSON.parse(savedImages);
+          setImages(parsedImages);
+          
+          // Initialize titles with default values based on image count
+          setImageTitles(
+            parsedImages.map((_: any, index: number) => `Photo ${index + 1}`),
+          );
+          
+          // Initialize post dates (each one day apart from today, at 10 AM KST)
+          const initialDates = parsedImages.map((_: any, index: number) => {
+            const date = new Date();
+            date.setDate(date.getDate() + index);
+            
+            // Set time to 10:00 AM KST
+            // KST is UTC+9
+            const kstOffset = 9 * 60; // KST offset in minutes
+            const localOffset = date.getTimezoneOffset(); // Local offset in minutes
+            const totalOffsetMinutes = kstOffset + localOffset; // Total offset to add
+            
+            // Set to 10:00 AM KST
+            date.setHours(10, 0, 0, 0); // Set to 10:00:00.000
+            date.setMinutes(date.getMinutes() + totalOffsetMinutes);
+            
+            return date;
+          });
+          
+          setPostDates(initialDates);
+        } catch (e) {
+          console.error("Error parsing saved images", e);
+        }
+      }
+      
+      if (savedAccount) {
+        try {
+          const accountInfo = JSON.parse(savedAccount);
+          setAccountName(accountInfo.username || "");
+        } catch (e) {
+          console.error("Error parsing account info", e);
+        }
+      }
+    };
+    
+    fetchDraftPosts();
   }, []);
 
 
@@ -254,7 +382,13 @@ export default function PostPreview() {
           onChange={(e) => handleCaptionChange(index, e.target.value)}
           className="w-full bg-gray-50 text-xs md:text-sm p-1 resize-none focus:outline-none focus:ring-1 focus:ring-blue-500 rounded mt-1"
           rows={3}
-          onBlur={() => setEditingCaptionIndex(null)}
+          onBlur={() => {
+            // Save to server when done editing
+            if (editingCaptionIndex !== null) {
+              saveCaptionToServer(editingCaptionIndex);
+            }
+            setEditingCaptionIndex(null);
+          }}
           autoFocus
           onFocus={(e) => {
             // Move cursor to end of text when focused
@@ -293,6 +427,37 @@ export default function PostPreview() {
     const updatedCaptions = {...editedCaptions};
     updatedCaptions[index] = newCaption;
     setEditedCaptions(updatedCaptions);
+  };
+  
+  // Function to save caption changes to the server
+  const saveCaptionToServer = async (index: number) => {
+    // Check if we have a post ID from the draft post
+    const image = images[index];
+    if (!image || !image.id) {
+      console.log("No post ID found, can't update caption on server");
+      return;
+    }
+    
+    const postId = image.id;
+    const caption = editedCaptions[index] || "";
+    
+    try {
+      const response = await fetch(`/api/draft-posts/${postId}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          caption
+        })
+      });
+      
+      if (!response.ok) {
+        console.error("Failed to update caption on server");
+      }
+    } catch (error) {
+      console.error("Error updating caption on server:", error);
+    }
   };
   
   // State to store temporary time values while editing
@@ -345,10 +510,43 @@ export default function PostPreview() {
     setPostDates(newDates);
     setEditingDateIndex(null);
     
+    // Save scheduling to server if we have a post ID
+    saveScheduleToServer(index, date);
+    
     toast({
       title: "Schedule Updated",
       description: `Post #${index + 1} is now scheduled for ${date.toLocaleDateString()} at ${date.toLocaleTimeString([], {hour: 'numeric', minute:'2-digit', hour12: true})} KST.`,
     });
+  };
+  
+  // Function to save schedule to server
+  const saveScheduleToServer = async (index: number, scheduledDate: Date) => {
+    // Check if we have a post ID from the draft post
+    const image = images[index];
+    if (!image || !image.id) {
+      console.log("No post ID found, can't update schedule on server");
+      return;
+    }
+    
+    const postId = image.id;
+    
+    try {
+      const response = await fetch(`/api/draft-posts/${postId}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          scheduledFor: scheduledDate.toISOString()
+        })
+      });
+      
+      if (!response.ok) {
+        console.error("Failed to update schedule on server");
+      }
+    } catch (error) {
+      console.error("Error updating schedule on server:", error);
+    }
   };
   
   // Function to delete a post
