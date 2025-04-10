@@ -6,7 +6,6 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
 import AccountSetup from "@/pages/AccountSetup";
 import PostPreview from "@/pages/PostPreview";
-import StreakPage from "@/pages/StreakPage";
 
 function Router() {
   return (
@@ -14,7 +13,6 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/account-setup" component={AccountSetup} />
       <Route path="/post-preview" component={PostPreview} />
-      <Route path="/streak/:userId" component={StreakPage} />
       <Route component={NotFound} />
     </Switch>
   );

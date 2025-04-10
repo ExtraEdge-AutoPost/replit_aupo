@@ -5,7 +5,6 @@ import { Card } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { Calendar } from "@/components/ui/calendar";
 import { ImageCropper } from "@/components/ui/image-cropper";
-import { StreakNotification } from "@/components/StreakNotification";
 import {
   FiHeart,
   FiMessageCircle,
