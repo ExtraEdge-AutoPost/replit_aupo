@@ -75,6 +75,7 @@ const AccountSetup = () => {
       // Save the data in session storage for the preview page
       sessionStorage.setItem("uploadedImages", JSON.stringify(uploadedImages));
       sessionStorage.setItem("accountInfo", JSON.stringify({
+        userId: data.user.id,  // Store the user ID from the response
         username: accountName,
         bio: accountBio
       }));
