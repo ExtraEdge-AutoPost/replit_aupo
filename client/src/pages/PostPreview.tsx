@@ -451,6 +451,15 @@ export default function PostPreview() {
 
   // Function to publish a single post
   const publishSinglePost = async (index: number) => {
+    // Check if user is logged in
+    const userInfo = sessionStorage.getItem("userInfo");
+    
+    if (!userInfo) {
+      // Redirect to auth page with return URL
+      setLocation(`/auth?returnUrl=${encodeURIComponent('/post-preview')}`);
+      return;
+    }
+    
     // Add to publishing indices to show loading state
     setPublishingIndices((prev) => [...prev, index]);
 
@@ -490,6 +499,15 @@ export default function PostPreview() {
   };
 
   const publishAllPosts = async () => {
+    // Check if user is logged in
+    const userInfo = sessionStorage.getItem("userInfo");
+    
+    if (!userInfo) {
+      // Redirect to auth page with return URL
+      setLocation(`/auth?returnUrl=${encodeURIComponent('/post-preview')}`);
+      return;
+    }
+    
     // Always proceed with publishing
     setPublishingAll(true);
 

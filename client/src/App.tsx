@@ -6,6 +6,7 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
 import AccountSetup from "@/pages/AccountSetup";
 import PostPreview from "@/pages/PostPreview";
+import Auth from "@/pages/Auth";
 
 function Router() {
   return (
@@ -13,6 +14,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/account-setup" component={AccountSetup} />
       <Route path="/post-preview" component={PostPreview} />
+      <Route path="/auth" component={Auth} />
       <Route component={NotFound} />
     </Switch>
   );
