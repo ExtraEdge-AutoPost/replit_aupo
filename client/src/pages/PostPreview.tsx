@@ -446,13 +446,13 @@ export default function PostPreview() {
       });
   };
 
-  // Function to show authentication dialog
+  // Function to show confirmation dialog
   const showAuthDialog = (postIndex?: number) => {
     setSelectedPostIndex(postIndex !== undefined ? postIndex : null);
     setAuthDialogOpen(true);
   };
 
-  // Handle publishing after auth
+  // Handle publishing directly
   const handlePublishAfterAuth = (index?: number) => {
     if (index !== undefined) {
       publishSinglePost(index);
@@ -498,11 +498,7 @@ export default function PostPreview() {
   };
 
   const publishAllPosts = async () => {
-    if (!isAuthenticated) {
-      showAuthDialog();
-      return;
-    }
-
+    // Always proceed with publishing
     setPublishingAll(true);
 
     try {
@@ -985,17 +981,13 @@ export default function PostPreview() {
           {/* Show Google Sign-In Button */}
           <div className="flex justify-center mb-4">
             <div className="w-full max-w-xs">
-              {/* Import GoogleAuth component to render the actual Google sign-in button */}
-              <div id="googleAuthContainer" className="flex justify-center">
-                <GoogleAuth
-                  onSuccess={() => {
-                    // This will be called after successful authentication
+              <div id="publishButtonContainer" className="flex justify-center">
+                <Button
+                  className="w-full"
+                  onClick={() => {
+                    // Close dialog
                     setAuthDialogOpen(false);
-                    toast({
-                      title: "Authentication Success",
-                      description: "You've been successfully signed in.",
-                    });
-
+                    
                     // Proceed with publishing
                     if (selectedPostIndex !== null) {
                       publishSinglePost(selectedPostIndex);
@@ -1003,7 +995,9 @@ export default function PostPreview() {
                       publishAllPosts();
                     }
                   }}
-                />
+                >
+                  Continue with Publishing
+                </Button>
               </div>
 
               <p className="text-xs text-gray-500 text-center mt-2">
