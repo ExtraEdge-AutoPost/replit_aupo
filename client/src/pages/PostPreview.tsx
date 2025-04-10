@@ -24,6 +24,7 @@ import {
   FiSmile,
   FiCoffee,
   FiMusic,
+  FiImage,
 } from "react-icons/fi";
 import {
   AlertDialog,
@@ -550,8 +551,35 @@ export default function PostPreview() {
   };
   
   // Function to delete a post
-  const handleDeletePost = (index: number) => {
-    // Remove the post from state
+  const handleDeletePost = async (index: number) => {
+    // Get the post ID if available
+    const image = images[index];
+    const postId = image?.id;
+    
+    // If post has an ID, it's a server-stored draft that needs to be deleted
+    if (postId) {
+      try {
+        const response = await fetch(`/api/draft-posts/${postId}`, {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json"
+          }
+        });
+        
+        if (!response.ok) {
+          console.error("Failed to delete post from server");
+          toast({
+            title: "Error",
+            description: "Failed to delete the post from server, but removed from your view.",
+            variant: "destructive",
+          });
+        }
+      } catch (error) {
+        console.error("Error deleting post from server:", error);
+      }
+    }
+    
+    // Remove the post from state regardless of server response
     const newImages = [...images];
     newImages.splice(index, 1);
     setImages(newImages);
@@ -564,7 +592,7 @@ export default function PostPreview() {
     newDates.splice(index, 1);
     setPostDates(newDates);
     
-    // Update session storage
+    // Also update session storage as fallback
     sessionStorage.setItem('uploadedImages', JSON.stringify(newImages));
     
     toast({
@@ -763,10 +791,53 @@ export default function PostPreview() {
 
   if (images.length === 0) {
     return (
-      <div className="container mx-auto px-4 py-12 text-center">
-        <h1 className="text-2xl font-bold mb-4">No Images Found</h1>
-        <p className="mb-8">Please upload images before viewing the preview.</p>
-        <Button onClick={() => setLocation("/")}>Back to Home</Button>
+      <div className="container mx-auto px-4 py-6 md:py-8 max-w-4xl">
+        {/* Navigation header with logo and user profile */}
+        <div className="flex justify-between items-center mb-6">
+          <Link href="/">
+            <div className="text-2xl font-semibold flex items-center cursor-pointer">
+              <div className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">
+                InstaAuto
+              </div>
+            </div>
+          </Link>
+          
+          <div className="flex items-center gap-4">
+            {userInfo && (
+              <Link href="/profile">
+                <div className="flex items-center space-x-2 group cursor-pointer">
+                  <div className="w-8 h-8 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full flex items-center justify-center transition-transform group-hover:scale-110">
+                    <FiUser className="text-white" />
+                  </div>
+                  <span className="text-sm font-medium group-hover:text-pink-600">
+                    {userInfo.username || "Profile"}
+                  </span>
+                </div>
+              </Link>
+            )}
+          </div>
+        </div>
+
+        <div className="text-center py-8 md:py-16">
+          <div className="mb-6 flex justify-center">
+            <div className="w-24 h-24 md:w-32 md:h-32 bg-gray-100 rounded-full flex items-center justify-center">
+              <FiImage className="w-12 h-12 md:w-16 md:h-16 text-gray-300" />
+            </div>
+          </div>
+          <h1 className="text-2xl md:text-3xl font-bold mb-4 bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">
+            Let's Create Your First Post!
+          </h1>
+          <p className="text-gray-600 max-w-md mx-auto mb-8">
+            Start your Instagram journey by uploading beautiful images that will captivate your audience.
+          </p>
+          <Button
+            onClick={() => setLocation("/upload-images")}
+            className="bg-gradient-to-r from-pink-500 to-purple-500 text-white px-8 py-3 rounded-full text-lg font-medium flex items-center gap-2 mx-auto"
+          >
+            <FiPlus className="h-5 w-5" />
+            Create New Posts
+          </Button>
+        </div>
       </div>
     );
   }
