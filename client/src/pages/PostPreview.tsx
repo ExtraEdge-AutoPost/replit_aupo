@@ -145,8 +145,6 @@ export default function PostPreview() {
   const [publishingIndices, setPublishingIndices] = useState<number[]>([]);
   const [imageTitles, setImageTitles] = useState<string[]>([]);
   const [userId, setUserId] = useState<number | null>(null);
-  const [showStreakUpdate, setShowStreakUpdate] = useState(false);
-  const [showRewardUnlock, setShowRewardUnlock] = useState(false);
   // State variables for editing features
   const [postDates, setPostDates] = useState<Date[]>([]);
   const [editingDateIndex, setEditingDateIndex] = useState<number | null>(null);
@@ -474,11 +472,7 @@ export default function PostPreview() {
           description: `Post #${index + 1} has been successfully published!`,
         });
         
-        // Show streak notification if user ID is available
-        if (userId) {
-          setShowStreakUpdate(true);
-          setShowRewardUnlock(data.unlockedRewards && data.unlockedRewards.length > 0);
-        }
+        // No streak notifications
       } else {
         throw new Error("Failed to publish post");
       }
@@ -514,12 +508,6 @@ export default function PostPreview() {
           title: "Posts Published",
           description: `All ${images.length} posts have been successfully published!`,
         });
-        
-        // Show streak notification if user ID is available
-        if (userId) {
-          setShowStreakUpdate(true);
-          setShowRewardUnlock(data.unlockedRewards && data.unlockedRewards.length > 0);
-        }
       } else {
         throw new Error("Failed to publish posts");
       }
@@ -566,18 +554,6 @@ export default function PostPreview() {
 
   return (
     <div className="container mx-auto px-4 py-6 md:py-8 max-w-4xl">
-      {/* Streak notification */}
-      {userId && (
-        <StreakNotification
-          userId={userId}
-          showStreakUpdate={showStreakUpdate}
-          showRewardUnlock={showRewardUnlock}
-          onClose={() => {
-            setShowStreakUpdate(false);
-            setShowRewardUnlock(false);
-          }}
-        />
-      )}
       
       <h1 className="text-2xl md:text-3xl font-bold mb-3 md:mb-6 text-center">
         Instagram Posts Preview
