@@ -97,20 +97,49 @@ export default function Profile() {
   };
 
   // Function to handle account deletion
-  const handleDeleteAccount = () => {
+  const handleDeleteAccount = async () => {
     if (confirm("Are you sure you want to delete your account? This action cannot be undone.")) {
-      // Clear all user data from session storage
-      sessionStorage.removeItem("userInfo");
-      sessionStorage.removeItem("accountInfo");
-      sessionStorage.removeItem("uploadedImages");
-      
-      toast({
-        title: "Account Deleted",
-        description: "Your account has been deleted successfully",
-      });
-      
-      // Redirect to home
-      setLocation("/");
+      try {
+        // Get the user ID from userData
+        const userId = userData?.id;
+        
+        if (!userId) {
+          throw new Error("User ID not found");
+        }
+        
+        // Call the API to delete the user account
+        const response = await fetch(`/api/users/${userId}`, {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+          }
+        });
+        
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || "Failed to delete account");
+        }
+        
+        // Clear all user data from session storage
+        sessionStorage.removeItem("userInfo");
+        sessionStorage.removeItem("accountInfo");
+        sessionStorage.removeItem("uploadedImages");
+        
+        toast({
+          title: "Account Deleted",
+          description: "Your account has been permanently deleted from our system",
+        });
+        
+        // Redirect to home
+        setLocation("/");
+      } catch (error) {
+        console.error("Error deleting account:", error);
+        toast({
+          title: "Error",
+          description: error instanceof Error ? error.message : "Failed to delete your account. Please try again.",
+          variant: "destructive"
+        });
+      }
     }
   };
 
