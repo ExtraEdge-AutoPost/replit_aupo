@@ -249,6 +249,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
   
+  // Get user info
+  app.get('/api/user/:userId', async (req: Request, res: Response) => {
+    try {
+      const userId = parseInt(req.params.userId, 10);
+      if (isNaN(userId)) {
+        return res.status(400).json({ error: 'Invalid user ID' });
+      }
+      
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ error: 'User not found' });
+      }
+      
+      res.status(200).json({
+        success: true,
+        user: {
+          id: user.id,
+          username: user.username,
+          fullName: user.fullName,
+          email: user.email,
+          profilePicture: user.profilePicture
+        }
+      });
+    } catch (error) {
+      console.error('Error getting user info:', error);
+      res.status(500).json({
+        error: 'Failed to get user information',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+  
   // Update user streak when a post is published
   app.post('/api/streak/update/:userId', async (req: Request, res: Response) => {
     try {
