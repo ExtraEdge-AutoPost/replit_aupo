@@ -25,8 +25,6 @@ import {
   FiCoffee,
   FiMusic,
 } from "react-icons/fi";
-import { useAuth } from "@/context/AuthContext";
-import GoogleAuth from "../components/GoogleAuth";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -140,12 +138,9 @@ const generatePostDate = (index: number): string => {
 export default function PostPreview() {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
-  const {
-    isAuthenticated,
-    isLoading: authLoading,
-    login,
-    devLogin,
-  } = useAuth();
+  // Create dummy authentication values since we removed authentication
+  const isAuthenticated = true;
+  const authLoading = false;
   const [images, setImages] = useState<ImageData[]>([]);
   const [accountName, setAccountName] = useState<string>("");
   const [loading, setLoading] = useState(true);
