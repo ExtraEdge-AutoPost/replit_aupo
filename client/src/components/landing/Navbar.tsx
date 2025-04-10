@@ -3,11 +3,13 @@ import { motion } from "framer-motion";
 import { Link, useLocation } from "wouter";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [, setLocation] = useLocation();
+  const [userInfo, setUserInfo] = useState<any>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -18,6 +20,19 @@ const Navbar = () => {
     return () => {
       window.removeEventListener("scroll", handleScroll);
     };
+  }, []);
+  
+  // Effect to get user info from session storage
+  useEffect(() => {
+    const storedUserInfo = sessionStorage.getItem("userInfo");
+    if (storedUserInfo) {
+      try {
+        const parsedUserInfo = JSON.parse(storedUserInfo);
+        setUserInfo(parsedUserInfo);
+      } catch (error) {
+        console.error("Error parsing user info", error);
+      }
+    }
   }, []);
 
   const toggleMenu = () => {
@@ -76,24 +91,35 @@ const Navbar = () => {
           ))}
         </div>
 
-        <div className="hidden md:flex items-center">
-          <Button
-            asChild
-            className="rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:opacity-90 hover:scale-105 transition-all duration-200"
-          >
-            <a
-              href="#pricing"
-              onClick={(e) => {
-                e.preventDefault();
-                const element = document.querySelector("#pricing");
-                if (element) {
-                  element.scrollIntoView({ behavior: "smooth" });
-                }
-              }}
+        <div className="hidden md:flex items-center space-x-4">
+          {userInfo ? (
+            <Link href="/profile">
+              <div className="flex items-center space-x-2 group cursor-pointer">
+                <Avatar className="w-8 h-8 transition-transform group-hover:scale-110">
+                  {userInfo.profilePicture ? (
+                    <AvatarImage 
+                      src={userInfo.profilePicture}
+                      alt={userInfo.username || "User"} 
+                    />
+                  ) : (
+                    <AvatarFallback className="bg-gradient-to-r from-pink-500 to-purple-500 text-white">
+                      {userInfo.username ? userInfo.username.charAt(0).toUpperCase() : "U"}
+                    </AvatarFallback>
+                  )}
+                </Avatar>
+                <span className="text-sm font-medium group-hover:text-pink-600">
+                  {userInfo.username || "Profile"}
+                </span>
+              </div>
+            </Link>
+          ) : (
+            <Button
+              asChild
+              className="rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:opacity-90 hover:scale-105 transition-all duration-200"
             >
-              Try Free
-            </a>
-          </Button>
+              <Link href="/auth">Try Free</Link>
+            </Button>
+          )}
         </div>
 
         <button
@@ -133,24 +159,38 @@ const Navbar = () => {
               </a>
             ))}
             
-            <Button
-              asChild
-              className="w-full rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:opacity-90"
-            >
-              <a
-                href="#pricing"
-                onClick={(e) => {
-                  e.preventDefault();
-                  const element = document.querySelector("#pricing");
-                  if (element) {
-                    element.scrollIntoView({ behavior: "smooth" });
-                    closeMenu();
-                  }
-                }}
+            {userInfo ? (
+              <>
+                <Link href="/profile">
+                  <div className="py-2 flex items-center space-x-2 hover:text-primary transition-colors duration-200" onClick={closeMenu}>
+                    <Avatar className="w-6 h-6">
+                      {userInfo.profilePicture ? (
+                        <AvatarImage src={userInfo.profilePicture} alt={userInfo.username} />
+                      ) : (
+                        <AvatarFallback className="bg-gradient-to-r from-pink-500 to-purple-500 text-white text-xs">
+                          {userInfo.username ? userInfo.username.charAt(0).toUpperCase() : "U"}
+                        </AvatarFallback>
+                      )}
+                    </Avatar>
+                    <span>My Profile</span>
+                  </div>
+                </Link>
+                <Link href="/post-preview">
+                  <div className="py-2 hover:text-primary transition-colors duration-200" onClick={closeMenu}>
+                    My Posts
+                  </div>
+                </Link>
+              </>
+            ) : (
+              <Button
+                asChild
+                className="w-full rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:opacity-90"
               >
-                Try Free
-              </a>
-            </Button>
+                <Link href="/auth" onClick={closeMenu}>
+                  Login / Sign Up
+                </Link>
+              </Button>
+            )}
           </div>
         </motion.div>
       )}
