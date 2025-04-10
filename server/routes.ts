@@ -62,7 +62,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: 'At least one image is required.' });
       }
       
-      // Create a temporary user for the session
+      // Create a temporary user for this upload
       const tempUsername = `user_${Date.now()}`;
       
       try {

@@ -428,7 +428,7 @@ export default function PostPreview() {
       });
   };
 
-  // Direct publishing without authentication
+  // Handle publishing for individual post
   const handlePublish = (index?: number) => {
     if (index !== undefined) {
       publishSinglePost(index);
@@ -933,7 +933,7 @@ export default function PostPreview() {
         </Button>
       </div>
 
-      {/* All authentication dialogs removed */}
+      {/* Publishing section */}
     </div>
   );
 }
