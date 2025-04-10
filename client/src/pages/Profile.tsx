@@ -198,14 +198,28 @@ export default function Profile() {
                   />
                 </div>
                 
-                {/* Account setup data display */}
+                {/* Account setup data display and edit */}
                 {sessionStorage.getItem("accountInfo") && (
                   <div>
                     <h4 className="text-sm font-medium text-gray-700 mb-1">Account Setup Information</h4>
                     <div className="bg-gray-100 p-3 rounded text-xs text-gray-600">
-                      <pre className="whitespace-pre-wrap overflow-auto">
-                        {JSON.parse(sessionStorage.getItem("accountInfo") || "{}")}
-                      </pre>
+                      {Object.entries(JSON.parse(sessionStorage.getItem("accountInfo") || "{}")).map(([key, value]) => (
+                        <div key={key} className="mb-2">
+                          <label className="font-medium block mb-1">{key}: </label>
+                          <Input
+                            value={String(value)}
+                            onChange={(e) => {
+                              const accountInfo = JSON.parse(sessionStorage.getItem("accountInfo") || "{}");
+                              accountInfo[key] = e.target.value;
+                              sessionStorage.setItem("accountInfo", JSON.stringify(accountInfo));
+                              // Force update
+                              setEditedUsername(editedUsername + " ");
+                              setEditedUsername(editedUsername);
+                            }}
+                            className="text-xs h-7 py-1"
+                          />
+                        </div>
+                      ))}
                     </div>
                   </div>
                 )}
@@ -215,28 +229,9 @@ export default function Profile() {
             <div className="bg-gray-50 p-4 rounded-lg">
               <div className="flex justify-between mb-3">
                 <h3 className="text-sm font-medium text-gray-500">Account Information</h3>
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
-                  className="h-7 px-2 -mt-1"
-                  onClick={() => setIsEditing(true)}
-                >
-                  <FiEdit className="h-3.5 w-3.5 mr-1" />
-                  Edit
-                </Button>
               </div>
               
               <div className="space-y-3">
-                <div className="flex items-start">
-                  <div className="flex-shrink-0 mt-1">
-                    <FiUser className="h-5 w-5 text-gray-400" />
-                  </div>
-                  <div className="ml-3">
-                    <p className="text-sm font-medium text-gray-700">Username</p>
-                    <p className="text-sm text-gray-500">{userData.username}</p>
-                  </div>
-                </div>
-                
                 {userData.email && (
                   <div className="flex items-start">
                     <div className="flex-shrink-0 mt-1">
@@ -261,10 +256,21 @@ export default function Profile() {
                   </div>
                 </div>
                 
-                {/* Display account setup information */}
+                {/* Display account setup information with edit button */}
                 {sessionStorage.getItem("accountInfo") && (
                   <div className="mt-4 border-t pt-3">
-                    <p className="text-sm font-medium text-gray-700 mb-1">Account Setup Details</p>
+                    <div className="flex justify-between mb-1">
+                      <p className="text-sm font-medium text-gray-700">Account Setup Details</p>
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        className="h-6 px-2 -mt-1"
+                        onClick={() => setIsEditing(true)}
+                      >
+                        <FiEdit className="h-3 w-3 mr-1" />
+                        Edit
+                      </Button>
+                    </div>
                     <div className="bg-gray-100 p-2 rounded text-xs">
                       {Object.entries(JSON.parse(sessionStorage.getItem("accountInfo") || "{}")).map(([key, value]) => (
                         <div key={key} className="mb-1">
@@ -279,28 +285,30 @@ export default function Profile() {
             </div>
           )}
           
-          <div className="flex flex-col sm:flex-row justify-between pt-4">
-            {/* Logout as a small subtle button */}
-            <Button 
-              variant="ghost" 
-              size="sm"
-              className="text-gray-500 hover:text-gray-700 text-xs"
-              onClick={handleLogout}
-            >
-              <FiLogOut className="h-3 w-3 mr-1" />
-              <span>Log out</span>
-            </Button>
-            
-            {/* Delete account button */}
-            <Button 
-              variant="outline" 
-              size="sm"
-              className="text-red-500 hover:text-red-700 border-red-200 hover:bg-red-50 mt-2 sm:mt-0 text-xs"
-              onClick={handleDeleteAccount}
-            >
-              <FiTrash2 className="h-3 w-3 mr-1" />
-              <span>Delete account</span>
-            </Button>
+          <div className="flex justify-end pt-4">
+            <div className="flex gap-4">
+              {/* Logout as a small subtle button */}
+              <Button 
+                variant="ghost" 
+                size="sm"
+                className="text-gray-500 hover:text-gray-700 text-xs h-6 px-2"
+                onClick={handleLogout}
+              >
+                <FiLogOut className="h-3 w-3 mr-1" />
+                <span>Log out</span>
+              </Button>
+              
+              {/* Delete account button - very subtle */}
+              <Button 
+                variant="ghost" 
+                size="sm"
+                className="text-gray-400 hover:text-red-500 text-xs h-6 px-2"
+                onClick={handleDeleteAccount}
+              >
+                <FiTrash2 className="h-3 w-3 mr-1" />
+                <span>Delete account</span>
+              </Button>
+            </div>
           </div>
         </CardContent>
       </Card>
