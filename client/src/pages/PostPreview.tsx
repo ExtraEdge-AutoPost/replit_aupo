@@ -146,6 +146,7 @@ export default function PostPreview() {
   const [publishingIndices, setPublishingIndices] = useState<number[]>([]);
   const [imageTitles, setImageTitles] = useState<string[]>([]);
   const [userId, setUserId] = useState<number | null>(null);
+  const [userInfo, setUserInfo] = useState<any>(null);
   // State variables for editing features
   const [postDates, setPostDates] = useState<Date[]>([]);
   const [editingDateIndex, setEditingDateIndex] = useState<number | null>(null);
@@ -959,12 +960,29 @@ export default function PostPreview() {
         })}
       </div>
 
-      {/* Back to Home button */}
-      <div className="flex justify-center max-w-xs mx-auto">
+      {/* User Profile and Navigation */}
+      <div className="flex flex-col md:flex-row justify-center items-center gap-3 max-w-md mx-auto mt-8 mb-4">
+        {/* User Profile Display */}
+        {sessionStorage.getItem("userInfo") ? (
+          <div className="flex items-center gap-2 mb-3 md:mb-0">
+            <Link href="/profile">
+              <div className="flex items-center space-x-2 group cursor-pointer">
+                <div className="w-10 h-10 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full flex items-center justify-center">
+                  <FiUser className="text-white" />
+                </div>
+                <span className="text-sm font-medium group-hover:text-pink-600">
+                  My Profile
+                </span>
+              </div>
+            </Link>
+          </div>
+        ) : null}
+        
+        {/* Back to Home button */}
         <Button
           variant="outline"
           onClick={() => setLocation("/")}
-          className="text-sm md:text-base h-10 md:h-11 w-full"
+          className="text-sm md:text-base h-10 md:h-11 w-full md:w-auto"
         >
           Back to Home
         </Button>
