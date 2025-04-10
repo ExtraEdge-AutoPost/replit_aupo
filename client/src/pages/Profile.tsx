@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input"; 
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { FiUser, FiMail, FiLogOut, FiImage, FiX, FiEdit, FiCheck, FiInstagram } from "react-icons/fi";
+import { FiUser, FiMail, FiLogOut, FiX, FiEdit, FiCheck, FiInstagram, FiTrash2 } from "react-icons/fi";
 
 export default function Profile() {
   const [location, setLocation] = useLocation();
@@ -87,8 +87,35 @@ export default function Profile() {
     return null; // Will redirect in useEffect
   }
 
+  // Function to handle account deletion
+  const handleDeleteAccount = () => {
+    if (confirm("Are you sure you want to delete your account? This action cannot be undone.")) {
+      // Clear all user data from session storage
+      sessionStorage.removeItem("userInfo");
+      sessionStorage.removeItem("accountInfo");
+      sessionStorage.removeItem("uploadedImages");
+      
+      toast({
+        title: "Account Deleted",
+        description: "Your account has been deleted successfully",
+      });
+      
+      // Redirect to home
+      setLocation("/");
+    }
+  };
+
   return (
     <div className="container max-w-3xl mx-auto px-4 py-8 relative">
+      {/* Logo in the top left */}
+      <Link href="/">
+        <div className="absolute left-6 top-6 text-xl font-semibold flex items-center cursor-pointer">
+          <div className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">
+            InstaAuto
+          </div>
+        </div>
+      </Link>
+      
       {/* Close button (X) */}
       <Button
         variant="ghost"
@@ -98,7 +125,7 @@ export default function Profile() {
         <FiX className="h-5 w-5" />
       </Button>
       
-      <Card className="w-full">
+      <Card className="w-full mt-8">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
             <div className="w-20 h-20 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full flex items-center justify-center">
@@ -170,6 +197,18 @@ export default function Profile() {
                     className="max-w-md"
                   />
                 </div>
+                
+                {/* Account setup data display */}
+                {sessionStorage.getItem("accountInfo") && (
+                  <div>
+                    <h4 className="text-sm font-medium text-gray-700 mb-1">Account Setup Information</h4>
+                    <div className="bg-gray-100 p-3 rounded text-xs text-gray-600">
+                      <pre className="whitespace-pre-wrap overflow-auto">
+                        {JSON.parse(sessionStorage.getItem("accountInfo") || "{}")}
+                      </pre>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           ) : (
@@ -221,27 +260,46 @@ export default function Profile() {
                     </p>
                   </div>
                 </div>
+                
+                {/* Display account setup information */}
+                {sessionStorage.getItem("accountInfo") && (
+                  <div className="mt-4 border-t pt-3">
+                    <p className="text-sm font-medium text-gray-700 mb-1">Account Setup Details</p>
+                    <div className="bg-gray-100 p-2 rounded text-xs">
+                      {Object.entries(JSON.parse(sessionStorage.getItem("accountInfo") || "{}")).map(([key, value]) => (
+                        <div key={key} className="mb-1">
+                          <span className="font-medium">{key}: </span>
+                          <span>{String(value)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           )}
           
-          <div className="flex flex-col sm:flex-row gap-3 pt-2">
+          <div className="flex flex-col sm:flex-row justify-between pt-4">
+            {/* Logout as a small subtle button */}
             <Button 
-              variant="outline" 
-              className="flex items-center justify-center gap-2"
-              onClick={() => setLocation("/post-preview")}
-            >
-              <FiImage className="h-4 w-4" />
-              <span>My Posts</span>
-            </Button>
-            
-            <Button 
-              variant="destructive" 
-              className="flex items-center justify-center gap-2"
+              variant="ghost" 
+              size="sm"
+              className="text-gray-500 hover:text-gray-700 text-xs"
               onClick={handleLogout}
             >
-              <FiLogOut className="h-4 w-4" />
-              <span>Log Out</span>
+              <FiLogOut className="h-3 w-3 mr-1" />
+              <span>Log out</span>
+            </Button>
+            
+            {/* Delete account button */}
+            <Button 
+              variant="outline" 
+              size="sm"
+              className="text-red-500 hover:text-red-700 border-red-200 hover:bg-red-50 mt-2 sm:mt-0 text-xs"
+              onClick={handleDeleteAccount}
+            >
+              <FiTrash2 className="h-3 w-3 mr-1" />
+              <span>Delete account</span>
             </Button>
           </div>
         </CardContent>
