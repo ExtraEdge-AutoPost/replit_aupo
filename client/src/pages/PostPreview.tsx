@@ -585,6 +585,29 @@ export default function PostPreview() {
 
   return (
     <div className="container mx-auto px-4 py-6 md:py-8 max-w-4xl">
+      {/* Navigation header with logo and user profile */}
+      <div className="flex justify-between items-center mb-6">
+        <Link href="/">
+          <div className="text-2xl font-semibold flex items-center cursor-pointer">
+            <div className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">
+              InstaAuto
+            </div>
+          </div>
+        </Link>
+        
+        {userInfo && (
+          <Link href="/profile">
+            <div className="flex items-center space-x-2 group cursor-pointer">
+              <div className="w-8 h-8 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full flex items-center justify-center transition-transform group-hover:scale-110">
+                <FiUser className="text-white" />
+              </div>
+              <span className="text-sm font-medium group-hover:text-pink-600">
+                {userInfo.username || "Profile"}
+              </span>
+            </div>
+          </Link>
+        )}
+      </div>
       
       <h1 className="text-2xl md:text-3xl font-bold mb-3 md:mb-6 text-center">
         Instagram Posts Preview
@@ -971,33 +994,8 @@ export default function PostPreview() {
         })}
       </div>
 
-      {/* User Profile and Navigation */}
-      <div className="flex flex-col md:flex-row justify-center items-center gap-3 max-w-md mx-auto mt-8 mb-4">
-        {/* User Profile Display */}
-        {userInfo ? (
-          <div className="flex items-center gap-2 mb-3 md:mb-0">
-            <Link href="/profile">
-              <div className="flex items-center space-x-2 group cursor-pointer">
-                <div className="w-10 h-10 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full flex items-center justify-center">
-                  <FiUser className="text-white" />
-                </div>
-                <span className="text-sm font-medium group-hover:text-pink-600">
-                  {userInfo.username || "My Profile"}
-                </span>
-              </div>
-            </Link>
-          </div>
-        ) : null}
-        
-        {/* Back to Home button */}
-        <Button
-          variant="outline"
-          onClick={() => setLocation("/")}
-          className="text-sm md:text-base h-10 md:h-11 w-full md:w-auto"
-        >
-          Back to Home
-        </Button>
-      </div>
+      {/* Space at the bottom for balance */}
+      <div className="h-10 md:h-12"></div>
 
       {/* Publishing section */}
     </div>
