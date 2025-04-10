@@ -62,15 +62,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: 'At least one image is required.' });
       }
       
-      // Create a temporary user (in a real app, you'd have authentication)
+      // Create a temporary user for the session
       const tempUsername = `user_${Date.now()}`;
-      const tempPassword = `pass_${Date.now()}`;
       
       try {
         // Validate with zod schema
         const userData = insertUserSchema.parse({
           username: tempUsername,
-          password: tempPassword,
         });
         
         // Create the user
