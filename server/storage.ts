@@ -20,7 +20,7 @@ import {
   type InsertUserReward,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and } from "drizzle-orm";
+import { eq, and, lte, gte } from "drizzle-orm";
 
 export interface IStorage {
   // User operations
@@ -335,7 +335,7 @@ export class DatabaseStorage implements IStorage {
     const availableRewards = await db
       .select()
       .from(streakRewards)
-      .where(streakRewards.streakRequired <= user.currentStreak);
+      .where(lte(streakRewards.streakRequired, user.currentStreak));
     
     // Get all rewards the user already has
     const userExistingRewards = await this.getUserRewards(userId);

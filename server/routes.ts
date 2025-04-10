@@ -3,7 +3,12 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { upload } from "./utils/multer-config";
 import { processImage, getImagePath } from "./utils/image-processor";
-import { insertUserSchema, insertInstagramAccountSchema, insertPostSchema } from "../shared/schema";
+import { 
+  insertUserSchema, 
+  insertInstagramAccountSchema, 
+  insertPostSchema,
+  insertStreakRewardSchema
+} from "../shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
 
@@ -137,9 +142,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // In a real app, you would send the post to Instagram API here
       
+      // Update the user's streak
+      const updatedUser = await storage.updateUserStreak(post.userId);
+      
+      // Get user's rewards to return with response
+      const rewards = await storage.getUserRewards(post.userId);
+      const unlockedRewards = rewards.filter(r => 
+        r.unlockedAt && new Date(r.unlockedAt).toDateString() === new Date().toDateString()
+      );
+      
       res.status(200).json({
         success: true,
-        post: updatedPost
+        post: updatedPost,
+        user: {
+          id: updatedUser.id,
+          username: updatedUser.username,
+          currentStreak: updatedUser.currentStreak,
+          longestStreak: updatedUser.longestStreak
+        },
+        streakUpdated: true,
+        newRewardsUnlocked: unlockedRewards.length > 0
       });
     } catch (error) {
       console.error('Error publishing post:', error);
@@ -179,9 +201,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // In a real app, you would send the posts to Instagram API here
       
+      // Update the user's streak (only once regardless of how many posts)
+      const unpublishedPostsCount = posts.filter(post => post.status !== 'published').length;
+      let updatedUser = user;
+      let streakUpdated = false;
+      let newRewardsUnlocked = false;
+      
+      if (unpublishedPostsCount > 0) {
+        updatedUser = await storage.updateUserStreak(user.id);
+        streakUpdated = true;
+        
+        // Check if any new rewards were unlocked
+        const rewards = await storage.getUserRewards(user.id);
+        const unlockedRewards = rewards.filter(r => 
+          r.unlockedAt && new Date(r.unlockedAt).toDateString() === new Date().toDateString()
+        );
+        newRewardsUnlocked = unlockedRewards.length > 0;
+      }
+      
       res.status(200).json({
         success: true,
-        postsPublished: updatedPosts.length
+        postsPublished: updatedPosts.length,
+        user: {
+          id: updatedUser.id,
+          username: updatedUser.username,
+          currentStreak: updatedUser.currentStreak,
+          longestStreak: updatedUser.longestStreak,
+          totalRewards: updatedUser.streakRewards
+        },
+        streakUpdated,
+        newRewardsUnlocked
       });
     } catch (error) {
       console.error('Error publishing all posts:', error);
@@ -198,6 +247,175 @@ export async function registerRoutes(app: Express): Promise<Server> {
       app: "Instagram Post Scheduler",
       version: "1.0.0"
     });
+  });
+  
+  // Update user streak when a post is published
+  app.post('/api/streak/update/:userId', async (req: Request, res: Response) => {
+    try {
+      const userId = parseInt(req.params.userId, 10);
+      if (isNaN(userId)) {
+        return res.status(400).json({ error: 'Invalid user ID' });
+      }
+      
+      // Update the user's streak
+      const user = await storage.updateUserStreak(userId);
+      
+      // Get user's rewards
+      const rewards = await storage.getUserRewards(userId);
+      
+      res.status(200).json({
+        success: true,
+        user: {
+          id: user.id,
+          username: user.username,
+          currentStreak: user.currentStreak,
+          longestStreak: user.longestStreak,
+          totalRewards: user.streakRewards
+        },
+        rewards: rewards.length
+      });
+    } catch (error) {
+      console.error('Error updating streak:', error);
+      res.status(500).json({
+        error: 'Failed to update streak',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+  
+  // Get user's streak info and rewards
+  app.get('/api/streak/:userId', async (req: Request, res: Response) => {
+    try {
+      const userId = parseInt(req.params.userId, 10);
+      if (isNaN(userId)) {
+        return res.status(400).json({ error: 'Invalid user ID' });
+      }
+      
+      // Get the user data
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ error: 'User not found' });
+      }
+      
+      // Get user's rewards
+      const rewards = await storage.getUserRewards(userId);
+      
+      // Get all possible rewards
+      const allRewards = await storage.getAllStreakRewards();
+      
+      res.status(200).json({
+        success: true,
+        user: {
+          id: user.id,
+          username: user.username,
+          currentStreak: user.currentStreak,
+          longestStreak: user.longestStreak,
+          totalRewards: user.streakRewards
+        },
+        rewards: rewards.map(reward => ({
+          id: reward.id,
+          rewardId: reward.rewardId,
+          isActive: reward.isActive,
+          unlockedAt: reward.unlockedAt
+        })),
+        availableRewards: allRewards.map(reward => ({
+          id: reward.id,
+          name: reward.name,
+          description: reward.description,
+          streakRequired: reward.streakRequired,
+          type: reward.type,
+          asset: reward.asset
+        }))
+      });
+    } catch (error) {
+      console.error('Error getting streak info:', error);
+      res.status(500).json({
+        error: 'Failed to get streak information',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+  
+  // Create a new reward
+  app.post('/api/rewards', async (req: Request, res: Response) => {
+    try {
+      const { name, description, streakRequired, type, asset } = req.body;
+      
+      // Validate with zod schema
+      const rewardData = insertStreakRewardSchema.parse({
+        name,
+        description,
+        streakRequired,
+        type,
+        asset
+      });
+      
+      const reward = await storage.createStreakReward(rewardData);
+      
+      res.status(201).json({
+        success: true,
+        reward
+      });
+    } catch (error) {
+      console.error('Error creating reward:', error);
+      res.status(500).json({
+        error: 'Failed to create reward',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+  
+  // Get all rewards
+  app.get('/api/rewards', async (req: Request, res: Response) => {
+    try {
+      const rewards = await storage.getAllStreakRewards();
+      
+      res.status(200).json({
+        success: true,
+        rewards: rewards.map(reward => ({
+          id: reward.id,
+          name: reward.name,
+          description: reward.description,
+          streakRequired: reward.streakRequired,
+          type: reward.type,
+          asset: reward.asset
+        }))
+      });
+    } catch (error) {
+      console.error('Error getting rewards:', error);
+      res.status(500).json({
+        error: 'Failed to get rewards',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+  
+  // Activate or deactivate a user reward
+  app.patch('/api/user-rewards/:id', async (req: Request, res: Response) => {
+    try {
+      const rewardId = parseInt(req.params.id, 10);
+      if (isNaN(rewardId)) {
+        return res.status(400).json({ error: 'Invalid reward ID' });
+      }
+      
+      const { isActive } = req.body;
+      if (typeof isActive !== 'boolean') {
+        return res.status(400).json({ error: 'isActive must be a boolean' });
+      }
+      
+      const updatedReward = await storage.setUserRewardActive(rewardId, isActive);
+      
+      res.status(200).json({
+        success: true,
+        reward: updatedReward
+      });
+    } catch (error) {
+      console.error('Error updating user reward:', error);
+      res.status(500).json({
+        error: 'Failed to update user reward',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
   });
 
   const httpServer = createServer(app);
