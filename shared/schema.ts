@@ -41,7 +41,7 @@ export const contentTemplates = pgTable("content_templates", {
 });
 
 // Post status enum
-export const postStatusEnum = pgEnum("post_status", ["queued", "processing", "published", "failed"]);
+export const postStatusEnum = pgEnum("post_status", ["draft", "queued", "processing", "published", "failed"]);
 
 // Reward type enum
 export const rewardTypeEnum = pgEnum("reward_type", ["background", "filter", "badge", "theme"]);
@@ -74,7 +74,7 @@ export const posts = pgTable("posts", {
   imageUrl: varchar("image_url", { length: 1024 }),
   caption: text("caption"),
   hashtags: text("hashtags"),
-  status: postStatusEnum("status").default("queued").notNull(),
+  status: postStatusEnum("status").default("draft").notNull(),
   scheduledFor: timestamp("scheduled_for"),
   publishedAt: timestamp("published_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),

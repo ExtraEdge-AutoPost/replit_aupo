@@ -48,9 +48,11 @@ export interface IStorage {
   getPost(id: number): Promise<Post | undefined>;
   getPostsByUserId(userId: number): Promise<Post[]>;
   getPostsByInstagramAccountId(accountId: number): Promise<Post[]>;
+  getDraftPostsByUserId(userId: number): Promise<Post[]>;
   createPost(post: InsertPost): Promise<Post>;
+  createDraftPost(post: InsertPost): Promise<Post>;
   updatePost(id: number, post: Partial<InsertPost>): Promise<Post>;
-  updatePostStatus(id: number, status: "queued" | "processing" | "published" | "failed"): Promise<Post>;
+  updatePostStatus(id: number, status: "draft" | "queued" | "processing" | "published" | "failed"): Promise<Post>;
   deletePost(id: number): Promise<void>;
   
   // Streak operations
