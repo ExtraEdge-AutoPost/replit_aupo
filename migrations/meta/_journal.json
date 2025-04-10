@@ -15,6 +15,13 @@
       "when": 1744250614371,
       "tag": "0001_empty_maggott",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1744327000000,
+      "tag": "0002_remove_streak_columns",
+      "breakpoints": true
     }
   ]
 }
