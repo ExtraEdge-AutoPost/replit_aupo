@@ -10,6 +10,10 @@ export const users = pgTable("users", {
   fullName: varchar("full_name", { length: 255 }),
   email: varchar("email", { length: 255 }),
   profilePicture: varchar("profile_picture", { length: 1024 }),
+  currentStreak: integer("current_streak").default(0).notNull(),
+  longestStreak: integer("longest_streak").default(0).notNull(),
+  lastUploadDate: timestamp("last_upload_date"),
+  streakRewards: integer("streak_rewards").default(0).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -38,6 +42,29 @@ export const contentTemplates = pgTable("content_templates", {
 // Post status enum
 export const postStatusEnum = pgEnum("post_status", ["queued", "processing", "published", "failed"]);
 
+// Reward type enum
+export const rewardTypeEnum = pgEnum("reward_type", ["background", "filter", "badge", "theme"]);
+
+// Streak rewards model
+export const streakRewards = pgTable("streak_rewards", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  description: text("description").notNull(),
+  streakRequired: integer("streak_required").notNull(),
+  type: rewardTypeEnum("type").notNull(),
+  asset: varchar("asset", { length: 1024 }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// User rewards mapping
+export const userRewards = pgTable("user_rewards", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
+  rewardId: integer("reward_id").references(() => streakRewards.id, { onDelete: "cascade" }).notNull(),
+  unlockedAt: timestamp("unlocked_at").defaultNow().notNull(),
+  isActive: boolean("is_active").default(false).notNull(),
+});
+
 // Generated post model
 export const posts = pgTable("posts", {
   id: serial("id").primaryKey(),
@@ -57,6 +84,7 @@ export const usersRelations = relations(users, ({ many }) => ({
   instagramAccounts: many(instagramAccounts),
   contentTemplates: many(contentTemplates),
   posts: many(posts),
+  userRewards: many(userRewards),
 }));
 
 export const instagramAccountsRelations = relations(instagramAccounts, ({ one, many }) => ({
@@ -82,6 +110,21 @@ export const postsRelations = relations(posts, ({ one }) => ({
   instagramAccount: one(instagramAccounts, {
     fields: [posts.instagramAccountId],
     references: [instagramAccounts.id],
+  }),
+}));
+
+export const streakRewardsRelations = relations(streakRewards, ({ many }) => ({
+  userRewards: many(userRewards),
+}));
+
+export const userRewardsRelations = relations(userRewards, ({ one }) => ({
+  user: one(users, {
+    fields: [userRewards.userId],
+    references: [users.id],
+  }),
+  reward: one(streakRewards, {
+    fields: [userRewards.rewardId],
+    references: [streakRewards.id],
   }),
 }));
 
@@ -136,3 +179,24 @@ export type ContentTemplate = typeof contentTemplates.$inferSelect;
 
 export type InsertPost = z.infer<typeof insertPostSchema>;
 export type Post = typeof posts.$inferSelect;
+
+export type StreakReward = typeof streakRewards.$inferSelect;
+export type UserReward = typeof userRewards.$inferSelect;
+
+// Create insert schemas for streak rewards and user rewards
+export const insertStreakRewardSchema = createInsertSchema(streakRewards).pick({
+  name: true,
+  description: true,
+  streakRequired: true,
+  type: true,
+  asset: true,
+});
+
+export const insertUserRewardSchema = createInsertSchema(userRewards).pick({
+  userId: true,
+  rewardId: true,
+  isActive: true,
+});
+
+export type InsertStreakReward = z.infer<typeof insertStreakRewardSchema>;
+export type InsertUserReward = z.infer<typeof insertUserRewardSchema>;
