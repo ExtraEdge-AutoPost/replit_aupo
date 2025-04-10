@@ -2,14 +2,17 @@ import { useState, useEffect } from "react";
 import { useLocation, Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { FiMail, FiLogOut, FiX, FiInstagram, FiTrash2 } from "react-icons/fi";
+import { FiMail, FiLogOut, FiX, FiInstagram, FiTrash2, FiEdit, FiCheck, FiLink } from "react-icons/fi";
 
 export default function Profile() {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
   const [userData, setUserData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [editingField, setEditingField] = useState<string | null>(null);
+  const [editValue, setEditValue] = useState("");
 
   useEffect(() => {
     // Get user data from session storage
@@ -39,6 +42,58 @@ export default function Profile() {
     
     // Redirect to home
     setLocation("/");
+  };
+
+  // Function to handle field editing
+  const startEditing = (field: string, initialValue: string) => {
+    setEditingField(field);
+    setEditValue(initialValue);
+  };
+
+  // Function to save an edited field
+  const saveField = () => {
+    if (editingField && editValue.trim()) {
+      // Get current account info
+      const accountInfo = JSON.parse(sessionStorage.getItem("accountInfo") || "{}");
+      
+      // Update the field
+      accountInfo[editingField] = editValue;
+      
+      // Save back to session storage
+      sessionStorage.setItem("accountInfo", JSON.stringify(accountInfo));
+      
+      // If username was updated, also update in user data
+      if (editingField === "username") {
+        const updatedUserData = {...userData, username: editValue};
+        setUserData(updatedUserData);
+        sessionStorage.setItem("userInfo", JSON.stringify(updatedUserData));
+      }
+      
+      toast({
+        title: "Updated",
+        description: `${editingField} has been updated successfully`,
+      });
+      
+      // Reset editing state
+      setEditingField(null);
+      setEditValue("");
+    } else {
+      setEditingField(null);
+    }
+  };
+
+  // Function to cancel editing
+  const cancelEditing = () => {
+    setEditingField(null);
+    setEditValue("");
+  };
+
+  // Function to connect Instagram account
+  const connectInstagram = () => {
+    toast({
+      title: "Coming Soon",
+      description: "Instagram connection will be available in a future update",
+    });
   };
 
   // Function to handle account deletion
@@ -132,27 +187,86 @@ export default function Profile() {
                 </div>
               )}
               
-              <div className="flex items-start">
-                <div className="flex-shrink-0 mt-1">
-                  <FiInstagram className="h-5 w-5 text-gray-400" />
+              <div className="flex items-start justify-between">
+                <div className="flex items-start">
+                  <div className="flex-shrink-0 mt-1">
+                    <FiInstagram className="h-5 w-5 text-gray-400" />
+                  </div>
+                  <div className="ml-3">
+                    <p className="text-sm font-medium text-gray-700">Instagram Account</p>
+                    <p className="text-sm text-gray-500">
+                      {userData.instagramAccountName || "Not set"}
+                    </p>
+                  </div>
                 </div>
-                <div className="ml-3">
-                  <p className="text-sm font-medium text-gray-700">Instagram Account</p>
-                  <p className="text-sm text-gray-500">
-                    {userData.instagramAccountName || "Not set"}
-                  </p>
-                </div>
+                
+                {/* Connect to Instagram button */}
+                <Button 
+                  variant="outline"
+                  size="sm"
+                  className="text-xs h-7 border-pink-200 text-pink-600 hover:bg-pink-50"
+                  onClick={connectInstagram}
+                >
+                  <FiLink className="h-3 w-3 mr-1" />
+                  Connect
+                </Button>
               </div>
               
-              {/* Display account setup information - no edit button */}
+              {/* Display account setup information with edit buttons for username and bio */}
               {sessionStorage.getItem("accountInfo") && (
                 <div className="mt-4 border-t pt-3">
                   <p className="text-sm font-medium text-gray-700 mb-1">Account Setup Details</p>
                   <div className="bg-gray-100 p-2 rounded text-xs">
                     {Object.entries(JSON.parse(sessionStorage.getItem("accountInfo") || "{}")).map(([key, value]) => (
-                      <div key={key} className="mb-1">
-                        <span className="font-medium">{key}: </span>
-                        <span>{String(value)}</span>
+                      <div key={key} className="mb-1 flex justify-between items-center">
+                        {editingField === key ? (
+                          <div className="flex-1 pr-2">
+                            <div className="flex items-center gap-1 mb-1">
+                              <span className="font-medium">{key}: </span>
+                              <Input
+                                value={editValue}
+                                onChange={(e) => setEditValue(e.target.value)}
+                                className="text-xs h-6 py-0 ml-1 flex-1"
+                                autoFocus
+                              />
+                            </div>
+                            <div className="flex justify-end gap-1">
+                              <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                className="h-5 w-5 p-0"
+                                onClick={cancelEditing}
+                              >
+                                <FiX className="h-3 w-3" />
+                              </Button>
+                              <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                className="h-5 w-5 p-0 text-green-500"
+                                onClick={saveField}
+                              >
+                                <FiCheck className="h-3 w-3" />
+                              </Button>
+                            </div>
+                          </div>
+                        ) : (
+                          <>
+                            <div>
+                              <span className="font-medium">{key}: </span>
+                              <span>{String(value)}</span>
+                            </div>
+                            {(key === "username" || key === "bio") && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-5 w-5 p-0 ml-1 text-gray-400 hover:text-gray-600"
+                                onClick={() => startEditing(key, String(value))}
+                              >
+                                <FiEdit className="h-3 w-3" />
+                              </Button>
+                            )}
+                          </>
+                        )}
                       </div>
                     ))}
                   </div>
