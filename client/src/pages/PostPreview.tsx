@@ -138,16 +138,12 @@ const generatePostDate = (index: number): string => {
 export default function PostPreview() {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
-  // Create dummy authentication values since we removed authentication
-  const isAuthenticated = true;
-  const authLoading = false;
   const [images, setImages] = useState<ImageData[]>([]);
   const [accountName, setAccountName] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [publishingAll, setPublishingAll] = useState(false);
   const [publishingIndices, setPublishingIndices] = useState<number[]>([]);
   const [imageTitles, setImageTitles] = useState<string[]>([]);
-  const [authDialogOpen, setAuthDialogOpen] = useState(false);
   const [selectedPostIndex, setSelectedPostIndex] = useState<number | null>(null);
   
   // New state variables for editing features
@@ -200,18 +196,7 @@ export default function PostPreview() {
     setLoading(false);
   }, []);
 
-  // Effect to check if user has been authenticated and proceed with publishing
-  useEffect(() => {
-    // Only run when isAuthenticated changes to true and we have a selected post to publish
-    if (isAuthenticated && !authLoading && authDialogOpen) {
-      setAuthDialogOpen(false);
-      if (selectedPostIndex !== null) {
-        publishSinglePost(selectedPostIndex);
-      } else {
-        publishAllPosts();
-      }
-    }
-  }, [isAuthenticated, authLoading]);
+  // No longer need authentication check effect
 
   // Effect to auto-resize textareas when they are first rendered or when titles change
   useEffect(() => {
