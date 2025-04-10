@@ -6,7 +6,8 @@ import { processImage, getImagePath } from "./utils/image-processor";
 import { 
   insertUserSchema, 
   insertInstagramAccountSchema, 
-  insertPostSchema
+  insertPostSchema,
+  type InsertPost
 } from "../shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {

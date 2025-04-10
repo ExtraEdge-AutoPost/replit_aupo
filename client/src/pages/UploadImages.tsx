@@ -169,26 +169,103 @@ export default function UploadImages() {
       if (data.success) {
         setUploadedImages(data.images);
         
-        // Get existing images from session storage
-        const existingImagesJson = sessionStorage.getItem("uploadedImages");
-        let existingImages = [];
-        if (existingImagesJson) {
+        // Get user info from session storage
+        const userInfoJson = sessionStorage.getItem("userInfo");
+        let userId = null;
+        let instagramAccountId = null;
+        
+        if (userInfoJson) {
           try {
-            existingImages = JSON.parse(existingImagesJson);
+            const userInfo = JSON.parse(userInfoJson);
+            userId = userInfo.id;
           } catch (e) {
-            console.error("Error parsing existing images", e);
+            console.error("Error parsing user info", e);
           }
         }
         
-        // Combine existing images with new images
-        const combinedImages = [...existingImages, ...data.images];
+        // If no user ID, use the default account info
+        const accountInfoJson = sessionStorage.getItem("accountInfo");
+        if (accountInfoJson && !userId) {
+          try {
+            const accountInfo = JSON.parse(accountInfoJson);
+            userId = accountInfo.userId;
+            instagramAccountId = accountInfo.id;
+          } catch (e) {
+            console.error("Error parsing account info", e);
+          }
+        }
         
-        // Store combined images in session storage
-        sessionStorage.setItem("uploadedImages", JSON.stringify(combinedImages));
+        // If we have a userId, save these images as draft posts
+        if (userId) {
+          try {
+            // Prepare post data for each image
+            const posts = data.images.map((image: UploadedImage) => ({
+              imageUrl: image.url,
+              caption: "",
+              hashtags: ""
+            }));
+            
+            // Create draft posts on the server
+            const draftResponse = await fetch("/api/draft-posts/batch", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({
+                userId,
+                instagramAccountId: instagramAccountId || userId, // Fallback to userId if no account ID
+                posts
+              })
+            });
+            
+            if (!draftResponse.ok) {
+              console.error("Error saving draft posts. Using session storage as fallback.");
+              // Fallback to session storage
+              const existingImagesJson = sessionStorage.getItem("uploadedImages");
+              let existingImages = [];
+              if (existingImagesJson) {
+                try {
+                  existingImages = JSON.parse(existingImagesJson);
+                } catch (e) {
+                  console.error("Error parsing existing images", e);
+                }
+              }
+              const combinedImages = [...existingImages, ...data.images];
+              sessionStorage.setItem("uploadedImages", JSON.stringify(combinedImages));
+            }
+          } catch (error) {
+            console.error("Error saving draft posts:", error);
+            // Fallback to session storage
+            const existingImagesJson = sessionStorage.getItem("uploadedImages");
+            let existingImages = [];
+            if (existingImagesJson) {
+              try {
+                existingImages = JSON.parse(existingImagesJson);
+              } catch (e) {
+                console.error("Error parsing existing images", e);
+              }
+            }
+            const combinedImages = [...existingImages, ...data.images];
+            sessionStorage.setItem("uploadedImages", JSON.stringify(combinedImages));
+          }
+        } else {
+          // No user ID, fallback to session storage
+          const existingImagesJson = sessionStorage.getItem("uploadedImages");
+          let existingImages = [];
+          if (existingImagesJson) {
+            try {
+              existingImages = JSON.parse(existingImagesJson);
+            } catch (e) {
+              console.error("Error parsing existing images", e);
+            }
+          }
+          const combinedImages = [...existingImages, ...data.images];
+          sessionStorage.setItem("uploadedImages", JSON.stringify(combinedImages));
+        }
         
         toast({
           title: "Upload Successful",
-          description: `Successfully added ${data.images.length} new images. Total: ${combinedImages.length} images.`,
+          description: `Successfully added ${data.images.length} new images. These will be saved as draft posts.`,
         });
         
         // Redirect to post preview to see all images
