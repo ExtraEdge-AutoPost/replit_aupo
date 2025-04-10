@@ -597,7 +597,7 @@ export default function PostPreview() {
         <div className="flex items-center gap-4">
           {/* Create New Posts Button */}
           <Button
-            onClick={() => setLocation("/account-setup")}
+            onClick={() => setLocation("/upload-images")}
             className="bg-gradient-to-r from-pink-500 to-purple-500 text-white text-sm h-9 flex items-center gap-1"
           >
             <FiPlus className="h-4 w-4" />

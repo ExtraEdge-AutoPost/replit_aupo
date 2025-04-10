@@ -1,0 +1,257 @@
+import { useState, useEffect, useRef } from "react";
+import { useLocation, Link } from "wouter";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { useToast } from "@/hooks/use-toast";
+import {
+  FiUpload,
+  FiImage,
+  FiX,
+  FiCheck,
+  FiPlus,
+  FiArrowLeft,
+} from "react-icons/fi";
+
+interface UploadedImage {
+  originalName: string;
+  fileName: string;
+  width: number;
+  height: number;
+  url: string;
+}
+
+export default function UploadImages() {
+  const [location, setLocation] = useLocation();
+  const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [uploadedImages, setUploadedImages] = useState<UploadedImage[]>([]);
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const MAX_IMAGES = 30;
+
+  // Check if user is logged in
+  useEffect(() => {
+    const userInfo = sessionStorage.getItem("userInfo");
+    if (!userInfo) {
+      // Redirect to auth page with return URL
+      setLocation(`/auth?returnUrl=${encodeURIComponent('/upload-images')}`);
+    }
+  }, [setLocation]);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      const fileArray = Array.from(e.target.files);
+      
+      // Check if total files exceed the limit
+      if (selectedFiles.length + fileArray.length > MAX_IMAGES) {
+        toast({
+          title: "Too many images",
+          description: `You can only upload a maximum of ${MAX_IMAGES} images.`,
+          variant: "destructive",
+        });
+        return;
+      }
+      
+      setSelectedFiles((prev) => [...prev, ...fileArray]);
+    }
+  };
+
+  const removeFile = (index: number) => {
+    setSelectedFiles((prev) => {
+      const newFiles = [...prev];
+      newFiles.splice(index, 1);
+      return newFiles;
+    });
+  };
+
+  const handleUpload = async () => {
+    if (selectedFiles.length === 0) {
+      toast({
+        title: "No files selected",
+        description: "Please select at least one image to upload.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsUploading(true);
+    setUploadProgress(0);
+
+    const formData = new FormData();
+    selectedFiles.forEach((file) => {
+      formData.append("images", file);
+    });
+
+    try {
+      const response = await fetch("/api/upload-images", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to upload images");
+      }
+
+      const data = await response.json();
+      
+      if (data.success) {
+        setUploadedImages(data.images);
+        
+        // Store uploaded images in session storage for post preview
+        sessionStorage.setItem("uploadedImages", JSON.stringify(data.images));
+        
+        toast({
+          title: "Upload Successful",
+          description: `Successfully uploaded ${data.images.length} images.`,
+        });
+        
+        // Redirect to post preview to see the uploaded images
+        setLocation("/post-preview");
+      } else {
+        throw new Error(data.message || "Failed to upload images");
+      }
+    } catch (error) {
+      console.error("Error uploading images:", error);
+      toast({
+        title: "Upload Failed",
+        description: "There was an error uploading your images. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsUploading(false);
+      setUploadProgress(100);
+    }
+  };
+
+  const triggerFileInput = () => {
+    if (fileInputRef.current) {
+      fileInputRef.current.click();
+    }
+  };
+
+  return (
+    <div className="container mx-auto px-4 py-6 md:py-8 max-w-4xl">
+      {/* Header with back button */}
+      <div className="flex justify-between items-center mb-6">
+        <Link href="/post-preview">
+          <Button variant="ghost" className="p-0 h-9">
+            <FiArrowLeft className="h-5 w-5 mr-2" />
+            Back to Posts
+          </Button>
+        </Link>
+        
+        <div className="text-xl font-semibold text-center flex-grow">
+          Create New Posts
+        </div>
+        
+        <div className="w-24"></div> {/* Empty div for alignment */}
+      </div>
+
+      {/* Upload section */}
+      <Card className="p-6 mb-6">
+        <div className="text-lg font-medium mb-4">Upload Images</div>
+        <p className="text-sm text-gray-500 mb-6">
+          Select up to {MAX_IMAGES} images to create new posts. Each image will become a separate post.
+        </p>
+
+        <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center mb-6">
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={handleFileChange}
+            multiple
+            accept="image/*"
+            className="hidden"
+          />
+          <div className="flex flex-col items-center">
+            <FiImage className="h-12 w-12 text-gray-400 mb-4" />
+            <p className="text-sm text-gray-600 mb-2">
+              Drag and drop your images here, or click to browse
+            </p>
+            <Button
+              onClick={triggerFileInput}
+              className="mt-2 bg-gradient-to-r from-pink-500 to-purple-500 text-white"
+            >
+              <FiUpload className="h-4 w-4 mr-2" />
+              Select Images
+            </Button>
+          </div>
+        </div>
+
+        {/* Selected files preview */}
+        {selectedFiles.length > 0 && (
+          <div className="mt-4">
+            <div className="text-sm font-medium mb-2">
+              Selected Images ({selectedFiles.length}/{MAX_IMAGES})
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {selectedFiles.map((file, index) => (
+                <div key={index} className="relative group">
+                  <div className="aspect-square bg-gray-100 rounded-md overflow-hidden">
+                    <img
+                      src={URL.createObjectURL(file)}
+                      alt={`Selected ${index + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <button
+                    onClick={() => removeFile(index)}
+                    className="absolute top-1 right-1 bg-black bg-opacity-50 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                  >
+                    <FiX className="h-4 w-4" />
+                  </button>
+                  <div className="text-xs truncate mt-1 text-center">
+                    {file.name}
+                  </div>
+                </div>
+              ))}
+              {/* Add more button */}
+              {selectedFiles.length < MAX_IMAGES && (
+                <div 
+                  className="aspect-square bg-gray-100 rounded-md flex items-center justify-center cursor-pointer hover:bg-gray-200 transition-colors"
+                  onClick={triggerFileInput}
+                >
+                  <FiPlus className="h-8 w-8 text-gray-400" />
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Upload button */}
+        <div className="mt-6 flex justify-end">
+          <Button
+            onClick={handleUpload}
+            disabled={selectedFiles.length === 0 || isUploading}
+            className="bg-gradient-to-r from-pink-500 to-purple-500 text-white"
+          >
+            {isUploading ? (
+              <>
+                <span className="animate-pulse">Uploading...</span>
+                <span className="ml-2">{uploadProgress}%</span>
+              </>
+            ) : (
+              <>
+                <FiCheck className="h-4 w-4 mr-2" />
+                Upload and Continue
+              </>
+            )}
+          </Button>
+        </div>
+      </Card>
+
+      {/* Instructions */}
+      <Card className="p-6">
+        <div className="text-lg font-medium mb-4">Tips for Great Posts</div>
+        <ul className="text-sm text-gray-600 space-y-2">
+          <li>• Use high-quality images that are clear and well-lit</li>
+          <li>• Mix up your content with different styles and themes</li>
+          <li>• Square images (1:1 ratio) work best for Instagram</li>
+          <li>• After uploading, you'll be able to edit captions and schedule posts</li>
+          <li>• You can upload more images later if needed</li>
+        </ul>
+      </Card>
+    </div>
+  );
+}
