@@ -154,6 +154,154 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // API route for saving draft posts
+  app.post('/api/draft-posts', async (req: Request, res: Response) => {
+    try {
+      const { userId, instagramAccountId, imageUrl, caption, hashtags, scheduledFor } = req.body;
+      
+      if (!userId || !instagramAccountId) {
+        return res.status(400).json({ error: 'User ID and Instagram account ID are required.' });
+      }
+      
+      // Validate with zod schema
+      const postData = insertPostSchema.parse({
+        userId,
+        instagramAccountId,
+        imageUrl,
+        caption: caption || "",
+        hashtags: hashtags || "",
+        scheduledFor: scheduledFor ? new Date(scheduledFor) : undefined,
+        status: "draft"
+      });
+      
+      // Create the draft post
+      const post = await storage.createDraftPost(postData);
+      
+      res.status(200).json({
+        success: true,
+        post
+      });
+    } catch (error) {
+      console.error('Error saving draft post:', error);
+      res.status(500).json({
+        error: 'Failed to save draft post',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+  
+  // API route for saving multiple draft posts at once
+  app.post('/api/draft-posts/batch', async (req: Request, res: Response) => {
+    try {
+      const { userId, instagramAccountId, posts } = req.body;
+      
+      if (!userId || !instagramAccountId || !Array.isArray(posts) || posts.length === 0) {
+        return res.status(400).json({ error: 'User ID, Instagram account ID, and posts array are required.' });
+      }
+      
+      // Create each draft post
+      const createdPosts = await Promise.all(
+        posts.map(async (postData: any) => {
+          try {
+            // Validate with zod schema
+            const validPostData = insertPostSchema.parse({
+              userId,
+              instagramAccountId,
+              imageUrl: postData.imageUrl,
+              caption: postData.caption || "",
+              hashtags: postData.hashtags || "",
+              scheduledFor: postData.scheduledFor ? new Date(postData.scheduledFor) : undefined,
+              status: "draft"
+            });
+            
+            // Create the draft post
+            return await storage.createDraftPost(validPostData);
+          } catch (error) {
+            console.error('Error creating individual draft post:', error);
+            return null;
+          }
+        })
+      );
+      
+      // Filter out any posts that failed to create
+      const successfulPosts = createdPosts.filter(post => post !== null);
+      
+      res.status(200).json({
+        success: true,
+        posts: successfulPosts,
+        total: successfulPosts.length
+      });
+    } catch (error) {
+      console.error('Error saving batch of draft posts:', error);
+      res.status(500).json({
+        error: 'Failed to save draft posts',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // API route for updating a draft post
+  app.put('/api/draft-posts/:postId', async (req: Request, res: Response) => {
+    try {
+      const postId = parseInt(req.params.postId, 10);
+      if (isNaN(postId)) {
+        return res.status(400).json({ error: 'Invalid post ID' });
+      }
+      
+      const { caption, hashtags, scheduledFor } = req.body;
+      
+      // First check if the post exists
+      const post = await storage.getPost(postId);
+      if (!post) {
+        return res.status(404).json({ error: 'Post not found' });
+      }
+      
+      // Only update fields that are provided
+      const updateData: Partial<InsertPost> = {};
+      if (caption !== undefined) updateData.caption = caption;
+      if (hashtags !== undefined) updateData.hashtags = hashtags;
+      if (scheduledFor !== undefined) updateData.scheduledFor = new Date(scheduledFor);
+      
+      // Update the post
+      const updatedPost = await storage.updatePost(postId, updateData);
+      
+      res.status(200).json({
+        success: true,
+        post: updatedPost
+      });
+    } catch (error) {
+      console.error('Error updating draft post:', error);
+      res.status(500).json({
+        error: 'Failed to update draft post',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // API route for getting draft posts by user ID
+  app.get('/api/draft-posts/:userId', async (req: Request, res: Response) => {
+    try {
+      const userId = parseInt(req.params.userId, 10);
+      if (isNaN(userId)) {
+        return res.status(400).json({ error: 'Invalid user ID' });
+      }
+      
+      // Get all draft posts for this user
+      const posts = await storage.getDraftPostsByUserId(userId);
+      
+      res.status(200).json({
+        success: true,
+        posts
+      });
+    } catch (error) {
+      console.error('Error retrieving draft posts:', error);
+      res.status(500).json({
+        error: 'Failed to retrieve draft posts',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+  
   // API route for publishing all posts
   app.post('/api/publish-all-posts', async (req: Request, res: Response) => {
     try {

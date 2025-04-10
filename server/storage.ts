@@ -172,8 +172,26 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(posts).where(eq(posts.instagramAccountId, accountId));
   }
   
+  async getDraftPostsByUserId(userId: number): Promise<Post[]> {
+    return await db.select()
+      .from(posts)
+      .where(and(
+        eq(posts.userId, userId),
+        eq(posts.status, "draft")
+      ));
+  }
+  
   async createPost(post: InsertPost): Promise<Post> {
     const [newPost] = await db.insert(posts).values(post).returning();
+    return newPost;
+  }
+  
+  async createDraftPost(post: InsertPost): Promise<Post> {
+    // Make a copy of the post data and set the status to draft
+    const postData: InsertPost = { ...post };
+    postData.status = "draft";
+    
+    const [newPost] = await db.insert(posts).values(postData).returning();
     return newPost;
   }
   
@@ -186,7 +204,7 @@ export class DatabaseStorage implements IStorage {
     return updatedPost;
   }
   
-  async updatePostStatus(id: number, status: "queued" | "processing" | "published" | "failed"): Promise<Post> {
+  async updatePostStatus(id: number, status: "draft" | "queued" | "processing" | "published" | "failed"): Promise<Post> {
     const [updatedPost] = await db
       .update(posts)
       .set({ status })
