@@ -1,19 +1,15 @@
 import { useState, useEffect } from "react";
 import { useLocation, Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input"; 
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { FiUser, FiMail, FiLogOut, FiX, FiEdit, FiCheck, FiInstagram, FiTrash2 } from "react-icons/fi";
+import { FiMail, FiLogOut, FiX, FiInstagram, FiTrash2 } from "react-icons/fi";
 
 export default function Profile() {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
   const [userData, setUserData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [isEditing, setIsEditing] = useState(false);
-  const [editedUsername, setEditedUsername] = useState("");
-  const [editedAccountName, setEditedAccountName] = useState("");
 
   useEffect(() => {
     // Get user data from session storage
@@ -22,8 +18,6 @@ export default function Profile() {
       try {
         const parsedUserInfo = JSON.parse(userInfo);
         setUserData(parsedUserInfo);
-        setEditedUsername(parsedUserInfo.username || "");
-        setEditedAccountName(parsedUserInfo.instagramAccountName || "");
       } catch (error) {
         console.error("Error parsing user info:", error);
       }
@@ -47,54 +41,6 @@ export default function Profile() {
     setLocation("/");
   };
 
-  const saveProfileChanges = () => {
-    if (editedUsername.trim() === "") {
-      toast({
-        title: "Error",
-        description: "Username cannot be empty",
-        variant: "destructive"
-      });
-      return;
-    }
-    
-    // Update just the username in user data
-    const updatedUserData = {
-      ...userData,
-      username: editedUsername
-    };
-    
-    // Update the username in userInfo
-    setUserData(updatedUserData);
-    sessionStorage.setItem("userInfo", JSON.stringify(updatedUserData));
-    
-    // Also update the username in accountInfo if it exists
-    if (sessionStorage.getItem("accountInfo")) {
-      const accountInfo = JSON.parse(sessionStorage.getItem("accountInfo") || "{}");
-      accountInfo.username = editedUsername;
-      // Note: bio is already updated directly during editing
-      sessionStorage.setItem("accountInfo", JSON.stringify(accountInfo));
-    }
-    
-    setIsEditing(false);
-    
-    toast({
-      title: "Account Setup Updated",
-      description: "Your username and bio have been updated"
-    });
-  };
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="w-6 h-6 border-2 border-gray-300 border-t-black rounded-full animate-spin"></div>
-      </div>
-    );
-  }
-
-  if (!userData) {
-    return null; // Will redirect in useEffect
-  }
-
   // Function to handle account deletion
   const handleDeleteAccount = () => {
     if (confirm("Are you sure you want to delete your account? This action cannot be undone.")) {
@@ -112,6 +58,18 @@ export default function Profile() {
       setLocation("/");
     }
   };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="w-6 h-6 border-2 border-gray-300 border-t-black rounded-full animate-spin"></div>
+      </div>
+    );
+  }
+
+  if (!userData) {
+    return null; // Will redirect in useEffect
+  }
 
   return (
     <div className="container max-w-3xl mx-auto px-4 py-8 relative">
@@ -156,129 +114,52 @@ export default function Profile() {
         </CardHeader>
         
         <CardContent className="space-y-4">
-          {isEditing ? (
-            <div className="bg-gray-50 p-4 rounded-lg">
-              <div className="flex justify-between items-center mb-3">
-                <h3 className="text-sm font-medium text-gray-500">Edit Account Setup</h3>
-                <div className="flex space-x-2">
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
-                    className="h-8 px-2"
-                    onClick={() => setIsEditing(false)}
-                  >
-                    <FiX className="h-4 w-4" />
-                  </Button>
-                  <Button 
-                    variant="default" 
-                    size="sm" 
-                    className="h-8 px-3 bg-gradient-to-r from-pink-500 to-purple-500"
-                    onClick={saveProfileChanges}
-                  >
-                    <FiCheck className="h-4 w-4 mr-1" />
-                    Save
-                  </Button>
-                </div>
-              </div>
-              
-              <div className="space-y-4">
-                {/* Only edit username and bio from account setup */}
-                {sessionStorage.getItem("accountInfo") && (
-                  <div>
-                    <div className="bg-gray-100 p-3 rounded text-xs text-gray-600 space-y-4">
-                      {/* Username field */}
-                      <div className="mb-2">
-                        <label className="font-medium block mb-1">Username: </label>
-                        <Input
-                          value={editedUsername}
-                          onChange={(e) => setEditedUsername(e.target.value)}
-                          placeholder="Your username"
-                          className="text-xs h-8 py-1"
-                        />
-                      </div>
-                      
-                      {/* Bio field - only if it exists in accountInfo */}
-                      {Object.keys(JSON.parse(sessionStorage.getItem("accountInfo") || "{}")).includes("bio") && (
-                        <div className="mb-2">
-                          <label className="font-medium block mb-1">Bio: </label>
-                          <Input
-                            value={JSON.parse(sessionStorage.getItem("accountInfo") || "{}").bio || ""}
-                            onChange={(e) => {
-                              const accountInfo = JSON.parse(sessionStorage.getItem("accountInfo") || "{}");
-                              accountInfo.bio = e.target.value;
-                              sessionStorage.setItem("accountInfo", JSON.stringify(accountInfo));
-                              // Force refresh
-                              setEditedUsername(editedUsername + " ");
-                              setEditedUsername(editedUsername);
-                            }}
-                            className="text-xs h-8 py-1"
-                          />
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
+          <div className="bg-gray-50 p-4 rounded-lg">
+            <div className="flex justify-between mb-3">
+              <h3 className="text-sm font-medium text-gray-500">Account Information</h3>
             </div>
-          ) : (
-            <div className="bg-gray-50 p-4 rounded-lg">
-              <div className="flex justify-between mb-3">
-                <h3 className="text-sm font-medium text-gray-500">Account Information</h3>
-              </div>
-              
-              <div className="space-y-3">
-                {userData.email && (
-                  <div className="flex items-start">
-                    <div className="flex-shrink-0 mt-1">
-                      <FiMail className="h-5 w-5 text-gray-400" />
-                    </div>
-                    <div className="ml-3">
-                      <p className="text-sm font-medium text-gray-700">Email</p>
-                      <p className="text-sm text-gray-500">{userData.email}</p>
-                    </div>
-                  </div>
-                )}
-                
+            
+            <div className="space-y-3">
+              {userData.email && (
                 <div className="flex items-start">
                   <div className="flex-shrink-0 mt-1">
-                    <FiInstagram className="h-5 w-5 text-gray-400" />
+                    <FiMail className="h-5 w-5 text-gray-400" />
                   </div>
                   <div className="ml-3">
-                    <p className="text-sm font-medium text-gray-700">Instagram Account</p>
-                    <p className="text-sm text-gray-500">
-                      {userData.instagramAccountName || "Not set"}
-                    </p>
+                    <p className="text-sm font-medium text-gray-700">Email</p>
+                    <p className="text-sm text-gray-500">{userData.email}</p>
                   </div>
                 </div>
-                
-                {/* Display account setup information with edit button */}
-                {sessionStorage.getItem("accountInfo") && (
-                  <div className="mt-4 border-t pt-3">
-                    <div className="flex justify-between mb-1">
-                      <p className="text-sm font-medium text-gray-700">Account Setup Details</p>
-                      <Button 
-                        variant="ghost" 
-                        size="sm" 
-                        className="h-6 px-2 -mt-1"
-                        onClick={() => setIsEditing(true)}
-                      >
-                        <FiEdit className="h-3 w-3 mr-1" />
-                        Edit
-                      </Button>
-                    </div>
-                    <div className="bg-gray-100 p-2 rounded text-xs">
-                      {Object.entries(JSON.parse(sessionStorage.getItem("accountInfo") || "{}")).map(([key, value]) => (
-                        <div key={key} className="mb-1">
-                          <span className="font-medium">{key}: </span>
-                          <span>{String(value)}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+              )}
+              
+              <div className="flex items-start">
+                <div className="flex-shrink-0 mt-1">
+                  <FiInstagram className="h-5 w-5 text-gray-400" />
+                </div>
+                <div className="ml-3">
+                  <p className="text-sm font-medium text-gray-700">Instagram Account</p>
+                  <p className="text-sm text-gray-500">
+                    {userData.instagramAccountName || "Not set"}
+                  </p>
+                </div>
               </div>
+              
+              {/* Display account setup information - no edit button */}
+              {sessionStorage.getItem("accountInfo") && (
+                <div className="mt-4 border-t pt-3">
+                  <p className="text-sm font-medium text-gray-700 mb-1">Account Setup Details</p>
+                  <div className="bg-gray-100 p-2 rounded text-xs">
+                    {Object.entries(JSON.parse(sessionStorage.getItem("accountInfo") || "{}")).map(([key, value]) => (
+                      <div key={key} className="mb-1">
+                        <span className="font-medium">{key}: </span>
+                        <span>{String(value)}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
-          )}
+          </div>
           
           <div className="flex justify-end pt-4">
             <div className="flex gap-4">
