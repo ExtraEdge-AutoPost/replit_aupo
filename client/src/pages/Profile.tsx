@@ -43,7 +43,7 @@ export default function Profile() {
                     
                     if (accountsData.success && accountsData.accounts && accountsData.accounts.length > 0) {
                       // Set Instagram account name in user data
-                      setUserData(prevState => ({
+                      setUserData((prevState: any) => ({
                         ...prevState,
                         instagramAccountName: accountsData.accounts[0].accountName,
                         instagramAccountId: accountsData.accounts[0].id
@@ -412,11 +412,13 @@ export default function Profile() {
                 </Button>
               </div>
               
-              {/* Instagram Account Details - Always visible */}
+              {/* Account Info Section (combines both additional info and Instagram details) */}
               <div className="mt-4 border-t pt-3">
-                <p className="text-sm font-medium text-gray-700 mb-1">Instagram Account Details</p>
+                <p className="text-sm font-medium text-gray-700 mb-1">Account Info</p>
                 <div className="bg-gray-100 p-2 rounded text-xs">
-                  {/* Account Name Field */}
+                  {/* Dynamically created account fields */}
+                  
+                  {/* Instagram Account Name Field */}
                   <div className="mb-1 flex justify-between items-center">
                     {editingField === "name" ? (
                       <div className="flex-1 pr-2">
@@ -466,7 +468,7 @@ export default function Profile() {
                     )}
                   </div>
                   
-                  {/* Account Bio Field */}
+                  {/* Instagram Bio Field */}
                   <div className="mb-1 flex justify-between items-center">
                     {editingField === "bio" ? (
                       <div className="flex-1 pr-2">
@@ -515,15 +517,10 @@ export default function Profile() {
                       </>
                     )}
                   </div>
-                </div>
-              </div>
-              
-              {/* Keep any existing account info if available */}
-              {sessionStorage.getItem("accountInfo") && (
-                <div className="mt-4 border-t pt-3">
-                  <p className="text-sm font-medium text-gray-700 mb-1">Additional Account Info</p>
-                  <div className="bg-gray-100 p-2 rounded text-xs">
-                    {Object.entries(JSON.parse(sessionStorage.getItem("accountInfo") || "{}")).map(([key, value]) => (
+                  
+                  {/* Additional fields from sessionStorage */}
+                  {sessionStorage.getItem("accountInfo") && 
+                    Object.entries(JSON.parse(sessionStorage.getItem("accountInfo") || "{}")).map(([key, value]) => (
                       <div key={key} className="mb-1 flex justify-between items-center">
                         {editingField === key ? (
                           <div className="flex-1 pr-2">
@@ -574,10 +571,10 @@ export default function Profile() {
                           </>
                         )}
                       </div>
-                    ))}
-                  </div>
+                    ))
+                  }
                 </div>
-              )}
+              </div>
             </div>
           </div>
           
