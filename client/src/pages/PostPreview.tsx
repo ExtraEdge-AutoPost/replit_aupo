@@ -24,7 +24,6 @@ import {
   FiSmile,
   FiCoffee,
   FiMusic,
-  FiCheck,
 } from "react-icons/fi";
 import {
   AlertDialog,
@@ -160,14 +159,6 @@ export default function PostPreview() {
   
   // Fetch account data and images from session storage (set during account setup)
   useEffect(() => {
-    // Check if user is logged in
-    const userInfo = sessionStorage.getItem("userInfo");
-    if (!userInfo) {
-      // If no user is logged in, redirect to auth page
-      setLocation("/auth?returnUrl=/post-preview");
-      return;
-    }
-    
     const savedImages = sessionStorage.getItem("uploadedImages");
     const savedAccount = sessionStorage.getItem("accountInfo");
 
@@ -575,28 +566,9 @@ export default function PostPreview() {
   if (images.length === 0) {
     return (
       <div className="container mx-auto px-4 py-12 text-center">
-        <h1 className="text-2xl font-bold mb-4 bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">
-          Ready to Create Your Magic ✨
-        </h1>
-        <p className="mb-5 text-gray-600">You haven't uploaded any images yet. Let's get started by adding some!</p>
-        
-        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-8">
-          <Button 
-            onClick={() => setLocation("/upload-images")} 
-            className="bg-gradient-to-r from-pink-500 to-purple-500 px-6"
-          >
-            <FiPlus className="mr-2 h-4 w-4" />
-            Upload Images
-          </Button>
-          
-          <Button 
-            onClick={() => setLocation("/")} 
-            variant="outline"
-            className="border-pink-200 text-pink-600 hover:bg-pink-50 px-6"
-          >
-            Back to Home
-          </Button>
-        </div>
+        <h1 className="text-2xl font-bold mb-4">No Images Found</h1>
+        <p className="mb-8">Please upload images before viewing the preview.</p>
+        <Button onClick={() => setLocation("/")}>Back to Home</Button>
       </div>
     );
   }
