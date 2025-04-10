@@ -158,6 +158,13 @@ export default function PostPreview() {
   // State for pagination
   const [visibleImageCount, setVisibleImageCount] = useState<number>(6);
   
+  // Helper function to load more posts
+  const loadMorePosts = () => {
+    setVisibleImageCount(prev => Math.min(prev + 6, images.length));
+    // Scroll a bit to show new content
+    window.scrollBy({ top: 100, behavior: 'smooth' });
+  };
+  
   // Fetch account data and images from session storage (set during account setup)
   useEffect(() => {
     const savedImages = sessionStorage.getItem("uploadedImages");
@@ -1006,6 +1013,19 @@ export default function PostPreview() {
           );
         })}
       </div>
+
+      {/* Load More Button - Only shows if there are more images to load */}
+      {visibleImageCount < images.length && (
+        <div className="flex justify-center mb-6 md:mb-8">
+          <Button
+            onClick={loadMorePosts}
+            variant="outline"
+            className="border-pink-300 hover:bg-pink-50 text-pink-600"
+          >
+            Load More Posts ({visibleImageCount} of {images.length})
+          </Button>
+        </div>
+      )}
 
       {/* Space at the bottom for balance */}
       <div className="h-10 md:h-12"></div>
