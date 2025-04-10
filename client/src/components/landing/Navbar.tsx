@@ -1,9 +1,8 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Link, useLocation } from "wouter";
-import { Menu, X } from "lucide-react";
+import { Menu, X, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -95,18 +94,19 @@ const Navbar = () => {
           {userInfo ? (
             <Link href="/profile">
               <div className="flex items-center space-x-2 group cursor-pointer">
-                <Avatar className="w-8 h-8 transition-transform group-hover:scale-110">
+                <div className="w-8 h-8 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full flex items-center justify-center transition-transform group-hover:scale-110">
                   {userInfo.profilePicture ? (
-                    <AvatarImage 
-                      src={userInfo.profilePicture}
-                      alt={userInfo.username || "User"} 
+                    <img 
+                      src={userInfo.profilePicture} 
+                      alt={userInfo.username || "User"}
+                      className="w-full h-full rounded-full object-cover" 
                     />
                   ) : (
-                    <AvatarFallback className="bg-gradient-to-r from-pink-500 to-purple-500 text-white">
+                    <div className="text-white font-semibold text-sm">
                       {userInfo.username ? userInfo.username.charAt(0).toUpperCase() : "U"}
-                    </AvatarFallback>
+                    </div>
                   )}
-                </Avatar>
+                </div>
                 <span className="text-sm font-medium group-hover:text-pink-600">
                   {userInfo.username || "Profile"}
                 </span>
@@ -163,15 +163,19 @@ const Navbar = () => {
               <>
                 <Link href="/profile">
                   <div className="py-2 flex items-center space-x-2 hover:text-primary transition-colors duration-200" onClick={closeMenu}>
-                    <Avatar className="w-6 h-6">
+                    <div className="w-6 h-6 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full flex items-center justify-center">
                       {userInfo.profilePicture ? (
-                        <AvatarImage src={userInfo.profilePicture} alt={userInfo.username} />
+                        <img 
+                          src={userInfo.profilePicture} 
+                          alt={userInfo.username || "User"}
+                          className="w-full h-full rounded-full object-cover" 
+                        />
                       ) : (
-                        <AvatarFallback className="bg-gradient-to-r from-pink-500 to-purple-500 text-white text-xs">
+                        <div className="text-white font-semibold text-xs">
                           {userInfo.username ? userInfo.username.charAt(0).toUpperCase() : "U"}
-                        </AvatarFallback>
+                        </div>
                       )}
-                    </Avatar>
+                    </div>
                     <span>My Profile</span>
                   </div>
                 </Link>
