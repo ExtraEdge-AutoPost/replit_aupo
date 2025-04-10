@@ -144,9 +144,7 @@ export default function PostPreview() {
   const [publishingAll, setPublishingAll] = useState(false);
   const [publishingIndices, setPublishingIndices] = useState<number[]>([]);
   const [imageTitles, setImageTitles] = useState<string[]>([]);
-  const [selectedPostIndex, setSelectedPostIndex] = useState<number | null>(null);
-  
-  // New state variables for editing features
+  // State variables for editing features
   const [postDates, setPostDates] = useState<Date[]>([]);
   const [editingDateIndex, setEditingDateIndex] = useState<number | null>(null);
   const [deleteConfirmIndex, setDeleteConfirmIndex] = useState<number | null>(null);
@@ -196,7 +194,6 @@ export default function PostPreview() {
     setLoading(false);
   }, []);
 
-  // No longer need authentication check effect
 
   // Effect to auto-resize textareas when they are first rendered or when titles change
   useEffect(() => {
@@ -431,14 +428,8 @@ export default function PostPreview() {
       });
   };
 
-  // Function to show confirmation dialog
-  const showAuthDialog = (postIndex?: number) => {
-    setSelectedPostIndex(postIndex !== undefined ? postIndex : null);
-    setAuthDialogOpen(true);
-  };
-
-  // Handle publishing directly
-  const handlePublishAfterAuth = (index?: number) => {
+  // Direct publishing without authentication
+  const handlePublish = (index?: number) => {
     if (index !== undefined) {
       publishSinglePost(index);
     } else {
@@ -911,11 +902,7 @@ export default function PostPreview() {
               <div className="px-2 md:px-3 pb-2 md:pb-3 mt-auto">
                 <Button
                   onClick={() => {
-                    if (!isAuthenticated) {
-                      showAuthDialog(index);
-                    } else {
-                      publishSinglePost(index);
-                    }
+                    publishSinglePost(index);
                   }}
                   className="w-full text-xs md:text-sm h-8 md:h-9"
                   variant="outline"
@@ -948,69 +935,7 @@ export default function PostPreview() {
         </Button>
       </div>
 
-      {/* Authentication Selection Dialog */}
-      <AlertDialog open={authDialogOpen} onOpenChange={setAuthDialogOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Authentication Required</AlertDialogTitle>
-            <AlertDialogDescription className="mb-4">
-              Please sign in with Google to publish{" "}
-              {selectedPostIndex !== null
-                ? `post #${selectedPostIndex + 1}`
-                : "all posts"}
-              . Your authentication is required to ensure only you can publish
-              to your Instagram account.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-
-          {/* Show Google Sign-In Button */}
-          <div className="flex justify-center mb-4">
-            <div className="w-full max-w-xs">
-              <div id="publishButtonContainer" className="flex justify-center">
-                <Button
-                  className="w-full"
-                  onClick={() => {
-                    // Close dialog
-                    setAuthDialogOpen(false);
-                    
-                    // Proceed with publishing
-                    if (selectedPostIndex !== null) {
-                      publishSinglePost(selectedPostIndex);
-                    } else {
-                      publishAllPosts();
-                    }
-                  }}
-                >
-                  Continue with Publishing
-                </Button>
-              </div>
-
-              <p className="text-xs text-gray-500 text-center mt-2">
-                This will only be used to authenticate your session.
-              </p>
-            </div>
-          </div>
-
-          <AlertDialogFooter className="flex-col sm:flex-row gap-2">
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                window.open("/api/auth/env-info", "_blank");
-                toast({
-                  title: "Debug Info",
-                  description:
-                    "Authentication configuration info opened in a new tab.",
-                });
-              }}
-              size="sm"
-              className="text-xs"
-            >
-              Debug Auth Config
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {/* All authentication dialogs removed */}
     </div>
   );
 }
