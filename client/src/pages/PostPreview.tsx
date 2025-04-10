@@ -155,15 +155,7 @@ export default function PostPreview() {
   const [editingCaptionIndex, setEditingCaptionIndex] = useState<number | null>(null);
   const [editedCaptions, setEditedCaptions] = useState<{[key: number]: string}>({});
 
-  // State for pagination
-  const [visibleImageCount, setVisibleImageCount] = useState<number>(6);
-  
-  // Helper function to load more posts
-  const loadMorePosts = () => {
-    setVisibleImageCount(prev => Math.min(prev + 6, images.length));
-    // Scroll a bit to show new content
-    window.scrollBy({ top: 100, behavior: 'smooth' });
-  };
+  // No pagination needed - we'll show all posts at once
   
   // Fetch account data and images from session storage (set during account setup)
   useEffect(() => {
@@ -664,7 +656,7 @@ export default function PostPreview() {
           2 columns for medium screens, 
           3 columns for large screens */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 lg:gap-8 mb-4 md:mb-6">
-        {images.slice(0, visibleImageCount).map((image, index) => {
+        {images.map((image, index) => {
           const { caption, hashtags } = generateContentForImage(
             image.fileName,
             index,
@@ -1014,18 +1006,7 @@ export default function PostPreview() {
         })}
       </div>
 
-      {/* Load More Button - Only shows if there are more images to load */}
-      {visibleImageCount < images.length && (
-        <div className="flex justify-center mb-6 md:mb-8">
-          <Button
-            onClick={loadMorePosts}
-            variant="outline"
-            className="border-pink-300 hover:bg-pink-50 text-pink-600"
-          >
-            Load More Posts ({visibleImageCount} of {images.length})
-          </Button>
-        </div>
-      )}
+      {/* No load more button - showing all posts at once */}
 
       {/* Space at the bottom for balance */}
       <div className="h-10 md:h-12"></div>
