@@ -123,7 +123,7 @@ export default function Profile() {
             <Button 
               variant="outline" 
               className="flex items-center justify-center gap-2"
-              onClick={() => setLocation("/")}
+              onClick={() => setLocation("/post-preview")}
             >
               <FiImage className="h-4 w-4" />
               <span>My Posts</span>

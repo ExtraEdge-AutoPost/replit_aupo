@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
@@ -15,6 +15,7 @@ import {
   FiEdit,
   FiTrash2,
   FiX,
+  FiUser,
 } from "react-icons/fi";
 import {
   FiThumbsUp,
