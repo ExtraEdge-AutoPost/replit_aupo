@@ -92,7 +92,7 @@ const Navbar = () => {
 
         <div className="hidden md:flex items-center space-x-4">
           {userInfo ? (
-            <Link href="/profile">
+            <Link href="/post-preview">
               <div className="flex items-center space-x-2 group cursor-pointer">
                 <div className="w-8 h-8 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full flex items-center justify-center transition-transform group-hover:scale-110">
                   {userInfo.profilePicture ? (
@@ -108,7 +108,7 @@ const Navbar = () => {
                   )}
                 </div>
                 <span className="text-sm font-medium group-hover:text-pink-600">
-                  {userInfo.username || "Profile"}
+                  {userInfo.username || "My Profile"}
                 </span>
               </div>
             </Link>
@@ -160,31 +160,24 @@ const Navbar = () => {
             ))}
             
             {userInfo ? (
-              <>
-                <Link href="/profile">
-                  <div className="py-2 flex items-center space-x-2 hover:text-primary transition-colors duration-200" onClick={closeMenu}>
-                    <div className="w-6 h-6 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full flex items-center justify-center">
-                      {userInfo.profilePicture ? (
-                        <img 
-                          src={userInfo.profilePicture} 
-                          alt={userInfo.username || "User"}
-                          className="w-full h-full rounded-full object-cover" 
-                        />
-                      ) : (
-                        <div className="text-white font-semibold text-xs">
-                          {userInfo.username ? userInfo.username.charAt(0).toUpperCase() : "U"}
-                        </div>
-                      )}
-                    </div>
-                    <span>My Profile</span>
+              <Link href="/post-preview">
+                <div className="py-2 flex items-center space-x-2 hover:text-primary transition-colors duration-200" onClick={closeMenu}>
+                  <div className="w-6 h-6 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full flex items-center justify-center">
+                    {userInfo.profilePicture ? (
+                      <img 
+                        src={userInfo.profilePicture} 
+                        alt={userInfo.username || "User"}
+                        className="w-full h-full rounded-full object-cover" 
+                      />
+                    ) : (
+                      <div className="text-white font-semibold text-xs">
+                        {userInfo.username ? userInfo.username.charAt(0).toUpperCase() : "U"}
+                      </div>
+                    )}
                   </div>
-                </Link>
-                <Link href="/post-preview">
-                  <div className="py-2 hover:text-primary transition-colors duration-200" onClick={closeMenu}>
-                    My Posts
-                  </div>
-                </Link>
-              </>
+                  <span>My Profile</span>
+                </div>
+              </Link>
             ) : (
               <Button
                 asChild

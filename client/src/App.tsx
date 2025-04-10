@@ -1,4 +1,5 @@
-import { Switch, Route } from "wouter";
+import { useEffect } from "react";
+import { Switch, Route, useLocation } from "wouter";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
@@ -10,6 +11,19 @@ import Auth from "@/pages/Auth";
 import Profile from "@/pages/Profile";
 
 function Router() {
+  const [location, setLocation] = useLocation();
+
+  // Check if user is logged in and redirect to post-preview if on home page
+  useEffect(() => {
+    if (location === '/') {
+      const userInfo = sessionStorage.getItem("userInfo");
+      if (userInfo) {
+        // User is logged in, redirect to post-preview
+        setLocation('/post-preview');
+      }
+    }
+  }, [location, setLocation]);
+
   return (
     <Switch>
       <Route path="/" component={Home} />
