@@ -5,35 +5,35 @@ import { Twitter, Instagram, Facebook } from "lucide-react";
 const Footer = () => {
   const footerLinks = [
     {
-      title: "Product",
+      title: "Our Solution",
       links: [
-        { name: "Features", href: "#features" },
-        { name: "Pricing", href: "#pricing" },
-        { name: "Examples", href: "#examples" },
+        { name: "Creative Benefits", href: "#features" },
+        { name: "Freedom Plan", href: "#pricing" },
+        { name: "Success Stories", href: "#examples" },
       ],
     },
     {
-      title: "Company",
+      title: "Community",
       links: [
-        { name: "About", href: "#" },
-        { name: "Careers", href: "#" },
-        { name: "Press", href: "#" },
+        { name: "Creator Network", href: "#" },
+        { name: "Mental Wellness", href: "#" },
+        { name: "Creative Balance", href: "#" },
       ],
     },
     {
-      title: "Resources",
+      title: "Creator Resources",
       links: [
-        { name: "Blog", href: "#" },
-        { name: "Support", href: "#" },
-        { name: "Tutorials", href: "#" },
+        { name: "Content Calendar", href: "#" },
+        { name: "Burnout Prevention", href: "#" },
+        { name: "Authentic Growth", href: "#" },
       ],
     },
     {
-      title: "Legal",
+      title: "Trust",
       links: [
-        { name: "Privacy", href: "#" },
-        { name: "Terms", href: "#" },
-        { name: "Cookies", href: "#" },
+        { name: "Privacy Promise", href: "#" },
+        { name: "Creator Terms", href: "#" },
+        { name: "Your Data", href: "#" },
       ],
     },
   ];
@@ -104,7 +104,7 @@ const Footer = () => {
           </div>
 
           <p className="text-gray-400 text-sm mt-4 md:mt-0">
-            &copy; {new Date().getFullYear()} Auto Post. All rights reserved.
+            &copy; {new Date().getFullYear()} Auto Post. Empowering authentic creators.
           </p>
         </div>
       </div>

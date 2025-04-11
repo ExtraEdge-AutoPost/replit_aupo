@@ -48,8 +48,8 @@ const Testimonials = () => {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="text-gray-500 text-lg max-w-2xl mx-auto"
           >
-            Join thousands of content creators who have discovered the power
-            of AI-generated Instagram posts.
+            Hear from creators who've found balance between digital presence and real life.
+            Their stories might sound familiar.
           </motion.p>
         </div>
 
