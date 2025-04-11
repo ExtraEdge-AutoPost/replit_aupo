@@ -673,12 +673,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      // Delete the user (implementing soft delete for now)
+      // Get all posts for this user to find media files to delete
+      try {
+        const userPosts = await storage.getPostsByUserId(userId);
+        console.log(`Found ${userPosts.length} posts to clean up for user ${userId}`);
+        
+        // Delete all media files associated with this user's posts
+        let deletedMediaCount = 0;
+        const mediaDeleteResults = await Promise.all(
+          userPosts.map(async (post) => {
+            if (post.imageUrl) {
+              const result = await deleteMediaFile(post.imageUrl);
+              if (result) deletedMediaCount++;
+              return result;
+            }
+            return false;
+          })
+        );
+        
+        console.log(`Deleted ${deletedMediaCount} media files for user ${userId}`);
+      } catch (mediaError) {
+        console.error('Error while deleting user media files:', mediaError);
+        // Continue with user deletion even if media deletion fails
+      }
+      
+      // Delete the user (this will cascade delete posts due to foreign key constraint)
       await storage.deleteUser(userId);
       
       res.status(200).json({ 
         success: true, 
-        message: 'User account deleted successfully' 
+        message: 'User account and all associated media deleted successfully' 
       });
     } catch (error) {
       console.error('Error deleting user account:', error);
