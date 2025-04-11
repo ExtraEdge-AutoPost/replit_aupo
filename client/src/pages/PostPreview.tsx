@@ -25,6 +25,11 @@ import {
   FiCoffee,
   FiMusic,
   FiImage,
+  FiFileText,
+  FiType,
+  FiTag,
+  FiHash,
+  FiCheck,
 } from "react-icons/fi";
 import {
   AlertDialog,
@@ -36,6 +41,16 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogClose
+} from "@/components/ui/dialog";
 
 interface ImageData {
   originalName: string;
@@ -162,6 +177,8 @@ export default function PostPreview() {
   const [menuOpenIndex, setMenuOpenIndex] = useState<number | null>(null);
   const [editingCaptionIndex, setEditingCaptionIndex] = useState<number | null>(null);
   const [editedCaptions, setEditedCaptions] = useState<{[key: number]: string}>({});
+  const [textGenerateIndex, setTextGenerateIndex] = useState<number | null>(null);
+  const [selectedKeywords, setSelectedKeywords] = useState<{[key: number]: string[]}>({});
 
   // No pagination needed - we'll show all posts at once
   
@@ -462,6 +479,60 @@ export default function PostPreview() {
     } catch (error) {
       console.error("Error updating caption on server:", error);
     }
+  };
+  
+  // Function to handle keyword selection
+  const handleKeywordSelect = (index: number, keyword: string) => {
+    // Update selected keywords for this post
+    const updatedKeywords = { ...selectedKeywords };
+    if (!updatedKeywords[index]) {
+      updatedKeywords[index] = [];
+    }
+    
+    // Add keyword if not already selected, remove if already there (toggle)
+    if (updatedKeywords[index].includes(keyword)) {
+      updatedKeywords[index] = updatedKeywords[index].filter(k => k !== keyword);
+    } else {
+      updatedKeywords[index].push(keyword);
+    }
+    
+    setSelectedKeywords(updatedKeywords);
+  };
+  
+  // Function to apply selected keywords to caption
+  const applyKeywordsToCaption = (index: number) => {
+    const keywords = selectedKeywords[index] || [];
+    
+    if (keywords.length === 0) {
+      toast({
+        title: "No Keywords Selected",
+        description: "Please select at least one keyword to add to your caption.",
+      });
+      return;
+    }
+    
+    // Get current caption or use empty string
+    const currentCaption = editedCaptions[index] || "";
+    
+    // Add keywords to caption, each with a # symbol
+    const keywordText = keywords.map(k => `#${k}`).join(' ');
+    const newCaption = currentCaption + (currentCaption ? ' ' : '') + keywordText;
+    
+    // Update caption state
+    const updatedCaptions = {...editedCaptions};
+    updatedCaptions[index] = newCaption;
+    setEditedCaptions(updatedCaptions);
+    
+    // Save to server
+    saveCaptionToServer(index);
+    
+    // Close dialog and reset keywords
+    setTextGenerateIndex(null);
+    
+    toast({
+      title: "Keywords Added",
+      description: `Added ${keywords.length} keywords to your caption.`,
+    });
   };
   
   // State to store temporary time values while editing
@@ -1058,7 +1129,219 @@ export default function PostPreview() {
                     <FiMessageCircle className="w-5 h-5 md:w-6 md:h-6" />
                     <FiSend className="w-5 h-5 md:w-6 md:h-6" />
                   </div>
-                  <FiBookmark className="w-5 h-5 md:w-6 md:h-6" />
+                  <Dialog open={textGenerateIndex === index} onOpenChange={(open) => !open && setTextGenerateIndex(null)}>
+                    <DialogTrigger asChild>
+                      <button onClick={() => setTextGenerateIndex(index)} className="focus:outline-none">
+                        <FiFileText className="w-5 h-5 md:w-6 md:h-6 hover:text-pink-500 transition-colors" />
+                      </button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-md">
+                      <DialogHeader>
+                        <DialogTitle>Add Keywords to Caption</DialogTitle>
+                        <DialogDescription>
+                          Select keywords to add to your post caption as hashtags
+                        </DialogDescription>
+                      </DialogHeader>
+                      
+                      <div className="grid grid-cols-2 gap-2 mt-4 max-h-[300px] overflow-y-auto">
+                        {/* Categories */}
+                        <div 
+                          className={`px-3 py-2 rounded-md cursor-pointer border ${
+                            selectedKeywords[index]?.includes('travel') 
+                              ? 'bg-pink-50 border-pink-200' 
+                              : 'bg-gray-50 border-gray-200'
+                          }`}
+                          onClick={() => handleKeywordSelect(index, 'travel')}
+                        >
+                          <div className="flex items-center">
+                            {selectedKeywords[index]?.includes('travel') && (
+                              <FiCheck className="w-4 h-4 text-pink-500 mr-1" />
+                            )}
+                            <span>travel</span>
+                          </div>
+                        </div>
+                        
+                        <div 
+                          className={`px-3 py-2 rounded-md cursor-pointer border ${
+                            selectedKeywords[index]?.includes('food') 
+                              ? 'bg-pink-50 border-pink-200' 
+                              : 'bg-gray-50 border-gray-200'
+                          }`}
+                          onClick={() => handleKeywordSelect(index, 'food')}
+                        >
+                          <div className="flex items-center">
+                            {selectedKeywords[index]?.includes('food') && (
+                              <FiCheck className="w-4 h-4 text-pink-500 mr-1" />
+                            )}
+                            <span>food</span>
+                          </div>
+                        </div>
+                        
+                        <div 
+                          className={`px-3 py-2 rounded-md cursor-pointer border ${
+                            selectedKeywords[index]?.includes('fashion') 
+                              ? 'bg-pink-50 border-pink-200' 
+                              : 'bg-gray-50 border-gray-200'
+                          }`}
+                          onClick={() => handleKeywordSelect(index, 'fashion')}
+                        >
+                          <div className="flex items-center">
+                            {selectedKeywords[index]?.includes('fashion') && (
+                              <FiCheck className="w-4 h-4 text-pink-500 mr-1" />
+                            )}
+                            <span>fashion</span>
+                          </div>
+                        </div>
+                        
+                        <div 
+                          className={`px-3 py-2 rounded-md cursor-pointer border ${
+                            selectedKeywords[index]?.includes('nature') 
+                              ? 'bg-pink-50 border-pink-200' 
+                              : 'bg-gray-50 border-gray-200'
+                          }`}
+                          onClick={() => handleKeywordSelect(index, 'nature')}
+                        >
+                          <div className="flex items-center">
+                            {selectedKeywords[index]?.includes('nature') && (
+                              <FiCheck className="w-4 h-4 text-pink-500 mr-1" />
+                            )}
+                            <span>nature</span>
+                          </div>
+                        </div>
+                        
+                        <div 
+                          className={`px-3 py-2 rounded-md cursor-pointer border ${
+                            selectedKeywords[index]?.includes('lifestyle') 
+                              ? 'bg-pink-50 border-pink-200' 
+                              : 'bg-gray-50 border-gray-200'
+                          }`}
+                          onClick={() => handleKeywordSelect(index, 'lifestyle')}
+                        >
+                          <div className="flex items-center">
+                            {selectedKeywords[index]?.includes('lifestyle') && (
+                              <FiCheck className="w-4 h-4 text-pink-500 mr-1" />
+                            )}
+                            <span>lifestyle</span>
+                          </div>
+                        </div>
+                        
+                        <div 
+                          className={`px-3 py-2 rounded-md cursor-pointer border ${
+                            selectedKeywords[index]?.includes('fitness') 
+                              ? 'bg-pink-50 border-pink-200' 
+                              : 'bg-gray-50 border-gray-200'
+                          }`}
+                          onClick={() => handleKeywordSelect(index, 'fitness')}
+                        >
+                          <div className="flex items-center">
+                            {selectedKeywords[index]?.includes('fitness') && (
+                              <FiCheck className="w-4 h-4 text-pink-500 mr-1" />
+                            )}
+                            <span>fitness</span>
+                          </div>
+                        </div>
+                        
+                        <div 
+                          className={`px-3 py-2 rounded-md cursor-pointer border ${
+                            selectedKeywords[index]?.includes('technology') 
+                              ? 'bg-pink-50 border-pink-200' 
+                              : 'bg-gray-50 border-gray-200'
+                          }`}
+                          onClick={() => handleKeywordSelect(index, 'technology')}
+                        >
+                          <div className="flex items-center">
+                            {selectedKeywords[index]?.includes('technology') && (
+                              <FiCheck className="w-4 h-4 text-pink-500 mr-1" />
+                            )}
+                            <span>technology</span>
+                          </div>
+                        </div>
+                        
+                        <div 
+                          className={`px-3 py-2 rounded-md cursor-pointer border ${
+                            selectedKeywords[index]?.includes('art') 
+                              ? 'bg-pink-50 border-pink-200' 
+                              : 'bg-gray-50 border-gray-200'
+                          }`}
+                          onClick={() => handleKeywordSelect(index, 'art')}
+                        >
+                          <div className="flex items-center">
+                            {selectedKeywords[index]?.includes('art') && (
+                              <FiCheck className="w-4 h-4 text-pink-500 mr-1" />
+                            )}
+                            <span>art</span>
+                          </div>
+                        </div>
+                        
+                        <div 
+                          className={`px-3 py-2 rounded-md cursor-pointer border ${
+                            selectedKeywords[index]?.includes('music') 
+                              ? 'bg-pink-50 border-pink-200' 
+                              : 'bg-gray-50 border-gray-200'
+                          }`}
+                          onClick={() => handleKeywordSelect(index, 'music')}
+                        >
+                          <div className="flex items-center">
+                            {selectedKeywords[index]?.includes('music') && (
+                              <FiCheck className="w-4 h-4 text-pink-500 mr-1" />
+                            )}
+                            <span>music</span>
+                          </div>
+                        </div>
+                        
+                        <div 
+                          className={`px-3 py-2 rounded-md cursor-pointer border ${
+                            selectedKeywords[index]?.includes('beauty') 
+                              ? 'bg-pink-50 border-pink-200' 
+                              : 'bg-gray-50 border-gray-200'
+                          }`}
+                          onClick={() => handleKeywordSelect(index, 'beauty')}
+                        >
+                          <div className="flex items-center">
+                            {selectedKeywords[index]?.includes('beauty') && (
+                              <FiCheck className="w-4 h-4 text-pink-500 mr-1" />
+                            )}
+                            <span>beauty</span>
+                          </div>
+                        </div>
+                        
+                        <div 
+                          className={`px-3 py-2 rounded-md cursor-pointer border ${
+                            selectedKeywords[index]?.includes('business') 
+                              ? 'bg-pink-50 border-pink-200' 
+                              : 'bg-gray-50 border-gray-200'
+                          }`}
+                          onClick={() => handleKeywordSelect(index, 'business')}
+                        >
+                          <div className="flex items-center">
+                            {selectedKeywords[index]?.includes('business') && (
+                              <FiCheck className="w-4 h-4 text-pink-500 mr-1" />
+                            )}
+                            <span>business</span>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div className="mt-4 flex justify-between">
+                        <div>
+                          {selectedKeywords[index] && selectedKeywords[index].length > 0 && (
+                            <div className="text-sm text-gray-500">
+                              Selected: {selectedKeywords[index].map(k => `#${k}`).join(' ')}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                      
+                      <DialogFooter className="mt-4">
+                        <DialogClose asChild>
+                          <Button variant="outline">Cancel</Button>
+                        </DialogClose>
+                        <Button onClick={() => applyKeywordsToCaption(index)}>
+                          Add to Caption
+                        </Button>
+                      </DialogFooter>
+                    </DialogContent>
+                  </Dialog>
                 </div>
 
                 <div className="mt-1 text-xs md:text-sm line-clamp-3 md:line-clamp-none">
