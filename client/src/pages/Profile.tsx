@@ -83,8 +83,8 @@ export default function Profile() {
     sessionStorage.removeItem("userInfo");
     
     toast({
-      title: "Logged Out",
-      description: "You have been successfully logged out",
+      title: "See You Soon",
+      description: "You've been logged out. We'll be here when you're ready to create again.",
     });
     
     // Redirect to home
@@ -118,8 +118,8 @@ export default function Profile() {
       }
       
       toast({
-        title: "Updated",
-        description: `${editingField} has been updated successfully`,
+        title: "Profile Enhanced",
+        description: `Your ${editingField} has been updated. Your creative voice matters!`,
       });
       
       // Reset editing state
@@ -166,8 +166,8 @@ export default function Profile() {
         }));
         
         toast({
-          title: "Instagram Account Created",
-          description: "An Instagram account has been created for you"
+          title: "Ready to Create",
+          description: "Your Instagram account is connected. You're all set to share your authentic voice!"
         });
       }
     } catch (error) {
@@ -185,8 +185,8 @@ export default function Profile() {
     if (userData?.id) {
       if (userData.instagramAccountId) {
         toast({
-          title: "Already Connected",
-          description: "Your Instagram account is already connected"
+          title: "You're All Set",
+          description: "Your Instagram account is already connected. Ready to share your creative vision!"
         });
       } else {
         await createInstagramAccount(userData.id, userData.username);
