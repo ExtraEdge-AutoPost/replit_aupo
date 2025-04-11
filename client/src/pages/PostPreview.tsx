@@ -953,7 +953,7 @@ export default function PostPreview() {
             className="bg-gradient-to-r from-pink-500 to-purple-500 text-white text-sm h-9 flex items-center gap-1"
           >
             <FiPlus className="h-4 w-4" />
-            Express New Inspiration
+            Share Your Story
           </Button>
           
           {userInfo && (
@@ -1065,7 +1065,7 @@ export default function PostPreview() {
                         className="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-gray-100 flex items-center gap-2"
                       >
                         <FiTrash2 className="w-4 h-4" />
-                        Release this moment
+                        Delete post
                       </button>
                     </div>
                   )}
@@ -1113,7 +1113,7 @@ export default function PostPreview() {
                       className="bg-transparent text-white text-center font-medium resize-none overflow-hidden
                         focus:outline-none w-full placeholder-white/70"
                       style={{ fontSize: "20px", lineHeight: "1.3" }}
-                      placeholder="Express your creative essence..."
+                      placeholder="Add title text"
                       aria-label={`Title for image ${index + 1}`}
                       spellCheck="false"
                       rows={1} // Start with a single row
@@ -1373,7 +1373,7 @@ export default function PostPreview() {
                           value={captionText}
                           onChange={handleCaptionTextChange}
                           className="w-full p-3 border border-gray-300 rounded-lg min-h-[100px] text-sm"
-                          placeholder="Your authentic voice will appear here. Feel free to add your personal touch to make it truly your own."
+                          placeholder="Your selected keywords will appear here. You can edit them or add more text."
                         />
                       </div>
                       
@@ -1442,7 +1442,7 @@ export default function PostPreview() {
                   <div className="absolute inset-0 bg-black/70 flex items-center justify-center z-10">
                     <div className="bg-white rounded-md p-3 w-[90%] max-w-xs">
                       <div className="flex justify-between items-center mb-2">
-                        <h3 className="font-semibold text-base">Plan Your Creative Journey</h3>
+                        <h3 className="font-semibold text-base">Schedule Post</h3>
                         <button 
                           onClick={() => setEditingDateIndex(null)}
                           className="text-gray-500 hover:text-gray-700 p-1 rounded-full"
@@ -1451,7 +1451,7 @@ export default function PostPreview() {
                         </button>
                       </div>
                       <p className="text-xs text-gray-600 mb-2">
-                        Select when your creative voice will resonate with the world (KST):
+                        Choose date and time for publishing (KST):
                       </p>
                       <Calendar
                         mode="single"
@@ -1514,7 +1514,7 @@ export default function PostPreview() {
                           onClick={() => handleTimeChange(index)}
                           className="text-xs"
                         >
-                          Set Your Creative Timing
+                          Save Schedule
                         </Button>
                       </div>
                     </div>
@@ -1529,7 +1529,7 @@ export default function PostPreview() {
                 <div className="absolute inset-0 bg-black/70 flex items-center justify-center z-10">
                   <div className="bg-white rounded-md p-3 w-[90%] max-w-xs">
                     <div className="flex justify-between items-center mb-2">
-                      <h3 className="font-semibold text-base">Refresh Your Visual Story</h3>
+                      <h3 className="font-semibold text-base">Change Image</h3>
                       <button 
                         onClick={() => {
                           setEditingImageIndex(null);
@@ -1542,7 +1542,7 @@ export default function PostPreview() {
                       </button>
                     </div>
                     <p className="text-xs text-gray-600 mb-2">
-                      Choose a new visual that better represents your authentic expression.
+                      Upload a new image to replace the current one.
                     </p>
                     <ImageCropper 
                       onImagesChange={handleImageSelect}
