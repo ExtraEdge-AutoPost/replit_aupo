@@ -30,7 +30,7 @@ export default function Header() {
         <div className="flex items-center">
           <Link href="/">
             <a className="text-xl font-bold bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">
-              InstaScheduler
+              Auto Post
             </a>
           </Link>
         </div>
