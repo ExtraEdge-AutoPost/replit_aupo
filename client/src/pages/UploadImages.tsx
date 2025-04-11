@@ -185,7 +185,7 @@ export default function UploadImages() {
     if (selectedFiles.length === 0) {
       toast({
         title: "No files selected",
-        description: "Please select at least one image to upload.",
+        description: "Please select at least one image or video to upload.",
         variant: "destructive",
       });
       return;
@@ -311,7 +311,7 @@ export default function UploadImages() {
         
         toast({
           title: "Upload Successful",
-          description: `Successfully added ${data.images.length} new images. These will be saved as draft posts.`,
+          description: `Successfully added ${data.images.length} new media files. These will be saved as draft posts.`,
         });
         
         // Redirect to post preview to see all images
@@ -323,7 +323,7 @@ export default function UploadImages() {
       console.error("Error uploading images:", error);
       toast({
         title: "Upload Failed",
-        description: "There was an error uploading your images. Please try again.",
+        description: "There was an error uploading your media files. Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -357,9 +357,10 @@ export default function UploadImages() {
 
       {/* Upload section */}
       <Card className="p-6">
-        <div className="text-lg font-medium mb-4">Upload Images</div>
+        <div className="text-lg font-medium mb-4">Upload Media</div>
         <p className="text-sm text-gray-500 mb-6">
-          Select up to {MAX_IMAGES} images to create new posts. Each image will become a separate post.
+          Select up to {MAX_IMAGES} images or videos to create new posts. Each file will become a separate post.
+          <span className="block mt-1 text-xs text-blue-500">Videos must be under 3 minutes (approximately 180MB).</span>
         </p>
 
         <div 
@@ -382,7 +383,7 @@ export default function UploadImages() {
           <div className="flex flex-col items-center">
             <FiImage className={`h-12 w-12 mb-4 ${isDragging ? "text-pink-500" : "text-gray-400"}`} />
             <p className="text-sm text-gray-600 mb-2">
-              {isDragging ? "Drop your images here" : "Drag and drop your images here, or click to browse"}
+              {isDragging ? "Drop your files here" : "Drag and drop your images or videos here, or click to browse"}
             </p>
             <Button
               onClick={(e) => {
@@ -392,7 +393,7 @@ export default function UploadImages() {
               className="mt-2 bg-gradient-to-r from-pink-500 to-purple-500 text-white"
             >
               <FiUpload className="h-4 w-4 mr-2" />
-              Select Images
+              Select Media
             </Button>
           </div>
         </div>
@@ -401,17 +402,27 @@ export default function UploadImages() {
         {selectedFiles.length > 0 && (
           <div className="mt-4">
             <div className="text-sm font-medium mb-2">
-              Selected Images ({selectedFiles.length}/{MAX_IMAGES})
+              Selected Media ({selectedFiles.length}/{MAX_IMAGES})
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {selectedFiles.map((file, index) => (
                 <div key={index} className="relative group">
                   <div className="aspect-square bg-gray-100 rounded-md overflow-hidden">
-                    <img
-                      src={URL.createObjectURL(file)}
-                      alt={`Selected ${index + 1}`}
-                      className="w-full h-full object-cover"
-                    />
+                    {file.type.startsWith('video/') ? (
+                      <video
+                        src={URL.createObjectURL(file)}
+                        className="w-full h-full object-cover"
+                        muted
+                        playsInline
+                        controls
+                      />
+                    ) : (
+                      <img
+                        src={URL.createObjectURL(file)}
+                        alt={`Selected ${index + 1}`}
+                        className="w-full h-full object-cover"
+                      />
+                    )}
                   </div>
                   <button
                     onClick={() => removeFile(index)}
