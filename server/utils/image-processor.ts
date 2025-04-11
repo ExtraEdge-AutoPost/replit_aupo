@@ -95,3 +95,43 @@ export async function processImage(
 export function getImagePath(fileName: string): string {
   return path.join(UPLOADS_DIR, fileName);
 }
+
+/**
+ * Extracts the filename from a media URL
+ */
+export function getFilenameFromUrl(url: string): string | null {
+  if (!url) return null;
+  
+  // The URL might be a relative path like '/uploads/filename.jpg'
+  // or just 'filename.jpg'. We need to extract just the filename.
+  const filename = url.split('/').pop();
+  return filename || null;
+}
+
+/**
+ * Deletes a media file from the uploads directory
+ * @param url The URL or filename of the media file
+ * @returns True if file was deleted, false otherwise
+ */
+export async function deleteMediaFile(url: string): Promise<boolean> {
+  try {
+    // Extract filename from URL if it's a URL
+    const filename = getFilenameFromUrl(url);
+    if (!filename) return false;
+    
+    const filePath = getImagePath(filename);
+    
+    // Check if file exists before attempting to delete
+    if (fs.existsSync(filePath)) {
+      await fs.promises.unlink(filePath);
+      console.log(`Successfully deleted media file: ${filename}`);
+      return true;
+    } else {
+      console.warn(`Media file not found: ${filename}`);
+      return false;
+    }
+  } catch (error) {
+    console.error('Error deleting media file:', error);
+    return false;
+  }
+}

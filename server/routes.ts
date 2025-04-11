@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { db } from "./db";
 import { upload } from "./utils/multer-config";
-import { processImage, getImagePath } from "./utils/image-processor";
+import { processImage, getImagePath, deleteMediaFile } from "./utils/image-processor";
 import { 
   insertUserSchema, 
   insertInstagramAccountSchema, 
