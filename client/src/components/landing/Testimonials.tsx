@@ -7,21 +7,21 @@ const Testimonials = () => {
       name: "Sarah Kim",
       position: "Content Creator",
       content:
-        "Auto Post gave me my weekends back. I post more regularly and my audience is growing faster than ever.",
+        "Auto Post gave me my weekends back. I no longer feel anxious about what to post or guilty when I miss a day. I'm more present in my actual life while still growing my online community.",
     },
     {
       initials: "RJ",
       name: "Ryan Jackson",
       position: "Small Business Owner",
       content:
-        "I save 10 hours every week. My posts sound like me but I don't have to write them. Game changer for my business.",
+        "The mental relief is incredible. Before Auto Post, I'd spend hours stressing over captions and hashtags. Now I can focus on running my business while maintaining an authentic presence online.",
     },
     {
       initials: "MP",
       name: "Mia Patel",
       position: "Lifestyle Creator",
       content:
-        "I was ready to quit before finding Auto Post. Now I schedule a month of content in one hour. My engagement is up 45%.",
+        "I was burning out from content creation pressure until I found Auto Post. Now I create from a place of joy and inspiration rather than obligation. My audience feels the difference.",
     },
   ];
 
@@ -36,9 +36,9 @@ const Testimonials = () => {
             transition={{ duration: 0.6 }}
             className="text-3xl md:text-5xl font-light mb-6"
           >
-            Real{" "}
+            Stories of{" "}
             <span className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent font-normal">
-              results
+              transformation
             </span>
           </motion.h2>
           <motion.p
@@ -48,7 +48,8 @@ const Testimonials = () => {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="text-gray-500 text-lg max-w-2xl mx-auto"
           >
-            See what our customers achieve with just a few clicks.
+            Hear from creators who've found balance between digital presence and real life.
+            Their stories might sound familiar.
           </motion.p>
         </div>
 

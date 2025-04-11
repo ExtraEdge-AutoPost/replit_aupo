@@ -45,7 +45,9 @@ const Hero = () => {
           transition={{ duration: 0.8 }}
           className="text-gray-500 text-base sm:text-lg md:text-xl max-w-xs sm:max-w-lg md:max-w-2xl mx-auto mb-4 sm:mb-6"
         >
-          Create better content in less time. Reclaim your hours and reduce social media stress.
+          Stop stressing about what to post next. Auto Post helps you create authentic, 
+          engaging content that resonates with your audience while giving you back 
+          hours of your life every week.
         </motion.p>
 
         <motion.div
@@ -56,9 +58,9 @@ const Hero = () => {
             border border-gray-200 shadow-lg rounded-lg sm:rounded-xl p-3 sm:p-4 md:p-6 bg-white"
         >
           <div className="mb-3 sm:mb-4 md:mb-6 text-left">
-            <h2 className="text-lg sm:text-xl font-medium mb-1 sm:mb-2">Upload. Transform. Post.</h2>
+            <h2 className="text-lg sm:text-xl font-medium mb-1 sm:mb-2">Express Yourself Without Stress</h2>
             <p className="text-gray-500 text-sm sm:text-base">
-              Drop media here. We'll make it Instagram-ready in seconds.
+              Drop your photos and videos here. We'll turn them into engaging content that feels authentic to your voice.
             </p>
           </div>
           <ImageCropper onImagesChange={handleImagesChange} maxFiles={10} />

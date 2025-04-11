@@ -79,13 +79,14 @@ const ContactSection = () => {
             transition={{ duration: 0.6 }}
           >
             <h2 className="text-3xl md:text-5xl font-light mb-6">
-              Questions?{" "}
+              Let's discuss your{" "}
               <span className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent font-normal">
-                We're here
+                creative journey
               </span>
             </h2>
             <p className="text-gray-500 text-lg mb-8">
-              Our team is ready to help you get started. No pressure, just answers.
+              Struggling with content burnout? Feeling overwhelmed by social media demands?
+              Our team understands and is here to help you find balance.
             </p>
 
             <div className="space-y-6">
@@ -121,7 +122,7 @@ const ContactSection = () => {
                 onSubmit={form.handleSubmit(onSubmit)} 
                 className="bg-gray-50 p-8 rounded-3xl"
               >
-                <h3 className="text-2xl font-medium mb-6">Get in touch</h3>
+                <h3 className="text-2xl font-medium mb-6">Share your story with us</h3>
 
                 <div className="space-y-6">
                   <FormField
@@ -169,7 +170,7 @@ const ContactSection = () => {
                         <FormLabel>Message</FormLabel>
                         <FormControl>
                           <Textarea 
-                            placeholder="How can we help you with your content?" 
+                            placeholder="What are your creative struggles? How can we help restore balance to your content creation?" 
                             className="px-4 py-3 rounded-lg border" 
                             rows={4} 
                             {...field} 
@@ -185,7 +186,7 @@ const ContactSection = () => {
                     disabled={isSubmitting}
                     className="w-full px-6 py-4 rounded-lg bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:opacity-90 hover:scale-105 transition-all duration-200"
                   >
-                    {isSubmitting ? "Sending..." : "Send Message"}
+                    {isSubmitting ? "Connecting..." : "Start the Conversation"}
                   </Button>
                 </div>
               </form>
