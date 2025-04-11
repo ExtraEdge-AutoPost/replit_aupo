@@ -906,17 +906,17 @@ export default function PostPreview() {
             </div>
           </div>
           <h1 className="text-2xl md:text-3xl font-bold mb-4 bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">
-            Let's Create Your First Post!
+            Your Creative Journey Begins Here
           </h1>
           <p className="text-gray-600 max-w-md mx-auto mb-8">
-            Start your Instagram journey by uploading beautiful images that will captivate your audience.
+            Express yourself authentically by sharing meaningful moments that resonate with your inner voice and inspire genuine connections.
           </p>
           <Button
             onClick={() => setLocation("/upload-images")}
             className="bg-gradient-to-r from-pink-500 to-purple-500 text-white px-8 py-3 rounded-full text-lg font-medium flex items-center gap-2 mx-auto"
           >
             <FiPlus className="h-5 w-5" />
-            Create New Posts
+            Begin Your Creative Expression
           </Button>
         </div>
       </div>
@@ -972,10 +972,10 @@ export default function PostPreview() {
       </div>
       
       <h1 className="text-2xl md:text-3xl font-bold mb-3 md:mb-6 text-center bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">
-        ✨ Your Instagram Magic Gallery ✨
+        ✨ Your Creative Voice Collection ✨
       </h1>
       <p className="text-center text-gray-600 text-sm md:text-base mb-2">
-        {images.length} dazzling creations ready to enchant your followers!
+        {images.length} authentic moments ready to connect with hearts and inspire your community
       </p>
       <p className="text-center text-pink-600 text-xs md:text-sm mb-1 font-medium">
         Sprinkle some stardust! Tap any caption to add your personal sparkle ✍️
