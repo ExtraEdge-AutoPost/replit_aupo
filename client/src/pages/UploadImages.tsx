@@ -12,12 +12,15 @@ import {
   FiArrowLeft,
 } from "react-icons/fi";
 
-interface UploadedImage {
+interface UploadedMedia {
   originalName: string;
   fileName: string;
   width: number;
   height: number;
   url: string;
+  isVideo?: boolean;
+  duration?: number | null;
+  type?: 'image' | 'video';
 }
 
 export default function UploadImages() {
@@ -26,7 +29,7 @@ export default function UploadImages() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const dropAreaRef = useRef<HTMLDivElement>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [uploadedImages, setUploadedImages] = useState<UploadedImage[]>([]);
+  const [uploadedMedia, setUploadedMedia] = useState<UploadedMedia[]>([]);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
@@ -71,14 +74,28 @@ export default function UploadImages() {
       
       if (e.dataTransfer?.files) {
         const droppedFiles = Array.from(e.dataTransfer.files).filter(
-          file => file.type.startsWith('image/')
+          file => file.type.startsWith('image/') || file.type.startsWith('video/')
         );
         
         if (droppedFiles.length === 0) {
           toast({
             title: "Invalid files",
-            description: "Please upload image files only.",
+            description: "Please upload image or video files only.",
             variant: "destructive",
+          });
+          return;
+        }
+        
+        // Check video file size (180MB limit for 3 min video)
+        const oversizedVideos = droppedFiles.filter(
+          file => file.type.startsWith('video/') && file.size > 180 * 1024 * 1024
+        );
+        
+        if (oversizedVideos.length > 0) {
+          toast({
+            title: "Video too large",
+            description: "Videos must be under 180MB (approximately 3 minutes at good quality)",
+            variant: "destructive"
           });
           return;
         }
@@ -114,17 +131,45 @@ export default function UploadImages() {
     if (e.target.files) {
       const fileArray = Array.from(e.target.files);
       
-      // Check if total files exceed the limit
-      if (selectedFiles.length + fileArray.length > MAX_IMAGES) {
+      // Filter for images and videos
+      const validFiles = fileArray.filter(
+        file => file.type.startsWith('image/') || file.type.startsWith('video/')
+      );
+      
+      if (validFiles.length === 0) {
         toast({
-          title: "Too many images",
-          description: `You can only upload a maximum of ${MAX_IMAGES} images.`,
+          title: "Invalid files",
+          description: "Please upload image or video files only.",
           variant: "destructive",
         });
         return;
       }
       
-      setSelectedFiles((prev) => [...prev, ...fileArray]);
+      // Check video file size (180MB limit for 3 min video)
+      const oversizedVideos = validFiles.filter(
+        file => file.type.startsWith('video/') && file.size > 180 * 1024 * 1024
+      );
+      
+      if (oversizedVideos.length > 0) {
+        toast({
+          title: "Video too large",
+          description: "Videos must be under 180MB (approximately 3 minutes at good quality)",
+          variant: "destructive"
+        });
+        return;
+      }
+      
+      // Check if total files exceed the limit
+      if (selectedFiles.length + validFiles.length > MAX_IMAGES) {
+        toast({
+          title: "Too many files",
+          description: `You can only upload a maximum of ${MAX_IMAGES} files.`,
+          variant: "destructive",
+        });
+        return;
+      }
+      
+      setSelectedFiles((prev) => [...prev, ...validFiles]);
     }
   };
 
@@ -167,7 +212,7 @@ export default function UploadImages() {
       const data = await response.json();
       
       if (data.success) {
-        setUploadedImages(data.images);
+        setUploadedMedia(data.images);
         
         // Get user info from session storage
         const userInfoJson = sessionStorage.getItem("userInfo");
@@ -199,7 +244,7 @@ export default function UploadImages() {
         if (userId) {
           try {
             // Prepare post data for each image
-            const posts = data.images.map((image: UploadedImage) => ({
+            const posts = data.images.map((image: UploadedMedia) => ({
               imageUrl: image.url,
               caption: "",
               hashtags: ""
@@ -331,7 +376,7 @@ export default function UploadImages() {
             ref={fileInputRef}
             onChange={handleFileChange}
             multiple
-            accept="image/*"
+            accept="image/*,video/*"
             className="hidden"
           />
           <div className="flex flex-col items-center">

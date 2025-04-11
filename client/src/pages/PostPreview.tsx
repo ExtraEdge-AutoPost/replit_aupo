@@ -1000,9 +1000,9 @@ export default function PostPreview() {
                 style={{ minHeight: "200px", maxHeight: "450px" }}
               >
                 {/* Display video if it's a video file, otherwise display image */}
-                {(image.isVideo || image.type === 'video') ? (
+                {(image.isVideo || image.type === 'video' || image.fileName.match(/\.(mp4|mov|webm|avi|mkv)$/i)) ? (
                   <video
-                    src={`/uploads/${image.fileName}`}
+                    src={image.url || `/uploads/${image.fileName}`}
                     className="w-auto h-auto object-contain max-w-full max-h-full"
                     style={{ maxHeight: "450px" }}
                     controls
@@ -1010,7 +1010,7 @@ export default function PostPreview() {
                   />
                 ) : (
                   <img
-                    src={`/uploads/${image.fileName}`}
+                    src={image.url || `/uploads/${image.fileName}`}
                     alt={image.originalName}
                     className="w-auto h-auto object-contain max-w-full max-h-full"
                     style={{ maxHeight: "450px" }}
