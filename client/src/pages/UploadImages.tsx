@@ -349,7 +349,7 @@ export default function UploadImages() {
         </Link>
         
         <div className="text-xl font-semibold text-center flex-grow">
-          Create New Posts
+          Express Your Creative Vision
         </div>
         
         <div className="w-24"></div> {/* Empty div for alignment */}
@@ -357,10 +357,10 @@ export default function UploadImages() {
 
       {/* Upload section */}
       <Card className="p-6">
-        <div className="text-lg font-medium mb-4">Upload Media</div>
+        <div className="text-lg font-medium mb-4">Share Your Authentic Moments</div>
         <p className="text-sm text-gray-500 mb-6">
-          Select up to {MAX_IMAGES} images or videos to create new posts. Each file will become a separate post.
-          <span className="block mt-1 text-xs text-blue-500">Videos must be under 3 minutes (approximately 180MB).</span>
+          Choose up to {MAX_IMAGES} images or videos that represent your creative voice. Each one will become a unique expression of your story.
+          <span className="block mt-1 text-xs text-blue-500">Videos under 3 minutes (approximately 180MB) capture the perfect moment without overwhelming.</span>
         </p>
 
         <div 
@@ -383,7 +383,7 @@ export default function UploadImages() {
           <div className="flex flex-col items-center">
             <FiImage className={`h-12 w-12 mb-4 ${isDragging ? "text-pink-500" : "text-gray-400"}`} />
             <p className="text-sm text-gray-600 mb-2">
-              {isDragging ? "Drop your files here" : "Drag and drop your images or videos here, or click to browse"}
+              {isDragging ? "Release to Capture Your Vision" : "Share your story by dropping your images or videos here, or click to explore your memories"}
             </p>
             <Button
               onClick={(e) => {
@@ -393,7 +393,7 @@ export default function UploadImages() {
               className="mt-2 bg-gradient-to-r from-pink-500 to-purple-500 text-white"
             >
               <FiUpload className="h-4 w-4 mr-2" />
-              Select Media
+              Unveil Your Creativity
             </Button>
           </div>
         </div>
@@ -464,7 +464,7 @@ export default function UploadImages() {
               ) : (
                 <>
                   <FiCheck className="h-4 w-4 mr-2" />
-                  Upload and Continue
+                  Begin Your Creative Journey
                 </>
               )}
             </Button>
