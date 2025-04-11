@@ -180,6 +180,7 @@ export default function PostPreview() {
   const [textGenerateIndex, setTextGenerateIndex] = useState<number | null>(null);
   const [selectedKeywords, setSelectedKeywords] = useState<{[key: number]: string[]}>({});
   const [captionText, setCaptionText] = useState<string>("");
+  const [activeTab, setActiveTab] = useState<"trending" | "related">("trending");
 
   // No pagination needed - we'll show all posts at once
   
@@ -1149,161 +1150,222 @@ export default function PostPreview() {
                         </DialogDescription>
                       </DialogHeader>
                       
+                      {/* Tab selector */}
+                      <div className="flex border-b space-x-2 mt-4">
+                        <button
+                          onClick={() => setActiveTab("trending")}
+                          className={`px-4 py-2 text-sm font-medium transition-colors relative ${
+                            activeTab === "trending" 
+                              ? "text-gray-900" 
+                              : "text-gray-500 hover:text-gray-900"
+                          }`}
+                        >
+                          Trend now
+                          {activeTab === "trending" && (
+                            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-pink-500"></span>
+                          )}
+                        </button>
+                        <button
+                          onClick={() => setActiveTab("related")}
+                          className={`px-4 py-2 text-sm font-medium transition-colors relative ${
+                            activeTab === "related" 
+                              ? "text-gray-900" 
+                              : "text-gray-500 hover:text-gray-900"
+                          }`}
+                        >
+                          Related keywords
+                          {activeTab === "related" && (
+                            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-pink-500"></span>
+                          )}
+                        </button>
+                      </div>
+                      
                       <div className="flex flex-wrap gap-2 mt-4">
-                        {/* Categories as chips */}
-                        <button 
-                          className={`px-4 py-2 rounded-full text-sm font-medium ${
-                            selectedKeywords[index]?.includes('travel') 
-                              ? 'bg-gray-800 text-white' 
-                              : 'bg-gray-200 text-gray-800'
-                          }`}
-                          onClick={() => handleKeywordSelect(index, 'travel')}
-                        >
-                          디자인커
-                        </button>
+                        {/* Show trending keywords tab */}
+                        {activeTab === "trending" && (
+                          <>
+                            <button 
+                              className={`px-4 py-2 rounded-full text-sm font-medium ${
+                                selectedKeywords[index]?.includes('travel') 
+                                  ? 'bg-gray-800 text-white' 
+                                  : 'bg-gray-200 text-gray-800'
+                              }`}
+                              onClick={() => handleKeywordSelect(index, 'travel')}
+                            >
+                              디자인커
+                            </button>
+                            
+                            <button 
+                              className={`px-4 py-2 rounded-full text-sm font-medium ${
+                                selectedKeywords[index]?.includes('food') 
+                                  ? 'bg-gray-800 text-white' 
+                                  : 'bg-gray-200 text-gray-800'
+                              }`}
+                              onClick={() => handleKeywordSelect(index, 'food')}
+                            >
+                              미용실
+                            </button>
+                            
+                            <button 
+                              className={`px-4 py-2 rounded-full text-sm font-medium ${
+                                selectedKeywords[index]?.includes('fashion') 
+                                  ? 'bg-gray-800 text-white' 
+                                  : 'bg-gray-200 text-gray-800'
+                              }`}
+                              onClick={() => handleKeywordSelect(index, 'fashion')}
+                            >
+                              최신 스타일
+                            </button>
+                            
+                            <button 
+                              className={`px-4 py-2 rounded-full text-sm font-medium ${
+                                selectedKeywords[index]?.includes('travel2') 
+                                  ? 'bg-gray-800 text-white' 
+                                  : 'bg-gray-200 text-gray-800'
+                              }`}
+                              onClick={() => handleKeywordSelect(index, 'travel2')}
+                            >
+                              여신 머리
+                            </button>
+                            
+                            <button 
+                              className={`px-4 py-2 rounded-full text-sm font-medium ${
+                                selectedKeywords[index]?.includes('beauty') 
+                                  ? 'bg-gray-800 text-white' 
+                                  : 'bg-gray-200 text-gray-800'
+                              }`}
+                              onClick={() => handleKeywordSelect(index, 'beauty')}
+                            >
+                              숏헤어 머리
+                            </button>
+                            
+                            <button 
+                              className={`px-4 py-2 rounded-full text-sm font-medium ${
+                                selectedKeywords[index]?.includes('fitness') 
+                                  ? 'bg-gray-800 text-white' 
+                                  : 'bg-gray-200 text-gray-800'
+                              }`}
+                              onClick={() => handleKeywordSelect(index, 'fitness')}
+                            >
+                              태슬컷
+                            </button>
+                            
+                            <button 
+                              className={`px-4 py-2 rounded-full text-sm font-medium ${
+                                selectedKeywords[index]?.includes('beach') 
+                                  ? 'bg-gray-800 text-white' 
+                                  : 'bg-gray-200 text-gray-800'
+                              }`}
+                              onClick={() => handleKeywordSelect(index, 'beach')}
+                            >
+                              포마드 스타일
+                            </button>
+                          </>
+                        )}
                         
-                        <button 
-                          className={`px-4 py-2 rounded-full text-sm font-medium ${
-                            selectedKeywords[index]?.includes('food') 
-                              ? 'bg-gray-800 text-white' 
-                              : 'bg-gray-200 text-gray-800'
-                          }`}
-                          onClick={() => handleKeywordSelect(index, 'food')}
-                        >
-                          미용실
-                        </button>
-                        
-                        <button 
-                          className={`px-4 py-2 rounded-full text-sm font-medium ${
-                            selectedKeywords[index]?.includes('fashion') 
-                              ? 'bg-gray-800 text-white' 
-                              : 'bg-gray-200 text-gray-800'
-                          }`}
-                          onClick={() => handleKeywordSelect(index, 'fashion')}
-                        >
-                          최신 스타일
-                        </button>
-                        
-                        <button 
-                          className={`px-4 py-2 rounded-full text-sm font-medium ${
-                            selectedKeywords[index]?.includes('nature') 
-                              ? 'bg-gray-800 text-white' 
-                              : 'bg-gray-200 text-gray-800'
-                          }`}
-                          onClick={() => handleKeywordSelect(index, 'nature')}
-                        >
-                          압구정
-                        </button>
-                        
-                        <button 
-                          className={`px-4 py-2 rounded-full text-sm font-medium ${
-                            selectedKeywords[index]?.includes('lifestyle') 
-                              ? 'bg-gray-800 text-white' 
-                              : 'bg-gray-200 text-gray-800'
-                          }`}
-                          onClick={() => handleKeywordSelect(index, 'lifestyle')}
-                        >
-                          레이어드컷
-                        </button>
-                        
-                        <button 
-                          className={`px-4 py-2 rounded-full text-sm font-medium ${
-                            selectedKeywords[index]?.includes('fitness') 
-                              ? 'bg-gray-800 text-white' 
-                              : 'bg-gray-200 text-gray-800'
-                          }`}
-                          onClick={() => handleKeywordSelect(index, 'fitness')}
-                        >
-                          태슬컷
-                        </button>
-                        
-                        <button 
-                          className={`px-4 py-2 rounded-full text-sm font-medium ${
-                            selectedKeywords[index]?.includes('technology') 
-                              ? 'bg-gray-800 text-white' 
-                              : 'bg-gray-200 text-gray-800'
-                          }`}
-                          onClick={() => handleKeywordSelect(index, 'technology')}
-                        >
-                          여성 레이어드컷
-                        </button>
-                        
-                        <button 
-                          className={`px-4 py-2 rounded-full text-sm font-medium ${
-                            selectedKeywords[index]?.includes('art') 
-                              ? 'bg-gray-800 text-white' 
-                              : 'bg-gray-200 text-gray-800'
-                          }`}
-                          onClick={() => handleKeywordSelect(index, 'art')}
-                        >
-                          남성 히피펌
-                        </button>
-                        
-                        <button 
-                          className={`px-4 py-2 rounded-full text-sm font-medium ${
-                            selectedKeywords[index]?.includes('music') 
-                              ? 'bg-gray-800 text-white' 
-                              : 'bg-gray-200 text-gray-800'
-                          }`}
-                          onClick={() => handleKeywordSelect(index, 'music')}
-                        >
-                          C컬
-                        </button>
-                        
-                        <button 
-                          className={`px-4 py-2 rounded-full text-sm font-medium ${
-                            selectedKeywords[index]?.includes('beauty') 
-                              ? 'bg-gray-800 text-white' 
-                              : 'bg-gray-200 text-gray-800'
-                          }`}
-                          onClick={() => handleKeywordSelect(index, 'beauty')}
-                        >
-                          숏헤어 머리
-                        </button>
-                        
-                        <button 
-                          className={`px-4 py-2 rounded-full text-sm font-medium ${
-                            selectedKeywords[index]?.includes('business') 
-                              ? 'bg-gray-800 text-white' 
-                              : 'bg-gray-200 text-gray-800'
-                          }`}
-                          onClick={() => handleKeywordSelect(index, 'business')}
-                        >
-                          남주혁 머리
-                        </button>
-                        
-                        <button 
-                          className={`px-4 py-2 rounded-full text-sm font-medium ${
-                            selectedKeywords[index]?.includes('travel2') 
-                              ? 'bg-gray-800 text-white' 
-                              : 'bg-gray-200 text-gray-800'
-                          }`}
-                          onClick={() => handleKeywordSelect(index, 'travel2')}
-                        >
-                          여신 머리
-                        </button>
-                        
-                        <button 
-                          className={`px-4 py-2 rounded-full text-sm font-medium ${
-                            selectedKeywords[index]?.includes('beach') 
-                              ? 'bg-gray-800 text-white' 
-                              : 'bg-gray-200 text-gray-800'
-                          }`}
-                          onClick={() => handleKeywordSelect(index, 'beach')}
-                        >
-                          포마드 스타일
-                        </button>
-                        
-                        <button 
-                          className={`px-4 py-2 rounded-full text-sm font-medium ${
-                            selectedKeywords[index]?.includes('vacation') 
-                              ? 'bg-gray-800 text-white' 
-                              : 'bg-gray-200 text-gray-800'
-                          }`}
-                          onClick={() => handleKeywordSelect(index, 'vacation')}
-                        >
-                          바바샵
-                        </button>
+                        {/* Show related keywords tab */}
+                        {activeTab === "related" && (
+                          <>
+                            <button 
+                              className={`px-4 py-2 rounded-full text-sm font-medium ${
+                                selectedKeywords[index]?.includes('nature') 
+                                  ? 'bg-gray-800 text-white' 
+                                  : 'bg-gray-200 text-gray-800'
+                              }`}
+                              onClick={() => handleKeywordSelect(index, 'nature')}
+                            >
+                              압구정
+                            </button>
+                            
+                            <button 
+                              className={`px-4 py-2 rounded-full text-sm font-medium ${
+                                selectedKeywords[index]?.includes('lifestyle') 
+                                  ? 'bg-gray-800 text-white' 
+                                  : 'bg-gray-200 text-gray-800'
+                              }`}
+                              onClick={() => handleKeywordSelect(index, 'lifestyle')}
+                            >
+                              레이어드컷
+                            </button>
+                            
+                            <button 
+                              className={`px-4 py-2 rounded-full text-sm font-medium ${
+                                selectedKeywords[index]?.includes('technology') 
+                                  ? 'bg-gray-800 text-white' 
+                                  : 'bg-gray-200 text-gray-800'
+                              }`}
+                              onClick={() => handleKeywordSelect(index, 'technology')}
+                            >
+                              여성 레이어드컷
+                            </button>
+                            
+                            <button 
+                              className={`px-4 py-2 rounded-full text-sm font-medium ${
+                                selectedKeywords[index]?.includes('art') 
+                                  ? 'bg-gray-800 text-white' 
+                                  : 'bg-gray-200 text-gray-800'
+                              }`}
+                              onClick={() => handleKeywordSelect(index, 'art')}
+                            >
+                              남성 히피펌
+                            </button>
+                            
+                            <button 
+                              className={`px-4 py-2 rounded-full text-sm font-medium ${
+                                selectedKeywords[index]?.includes('music') 
+                                  ? 'bg-gray-800 text-white' 
+                                  : 'bg-gray-200 text-gray-800'
+                              }`}
+                              onClick={() => handleKeywordSelect(index, 'music')}
+                            >
+                              C컬
+                            </button>
+                            
+                            <button 
+                              className={`px-4 py-2 rounded-full text-sm font-medium ${
+                                selectedKeywords[index]?.includes('business') 
+                                  ? 'bg-gray-800 text-white' 
+                                  : 'bg-gray-200 text-gray-800'
+                              }`}
+                              onClick={() => handleKeywordSelect(index, 'business')}
+                            >
+                              남주혁 머리
+                            </button>
+                            
+                            <button 
+                              className={`px-4 py-2 rounded-full text-sm font-medium ${
+                                selectedKeywords[index]?.includes('vacation') 
+                                  ? 'bg-gray-800 text-white' 
+                                  : 'bg-gray-200 text-gray-800'
+                              }`}
+                              onClick={() => handleKeywordSelect(index, 'vacation')}
+                            >
+                              바바샵
+                            </button>
+                            
+                            <button 
+                              className={`px-4 py-2 rounded-full text-sm font-medium ${
+                                selectedKeywords[index]?.includes('trend1') 
+                                  ? 'bg-gray-800 text-white' 
+                                  : 'bg-gray-200 text-gray-800'
+                              }`}
+                              onClick={() => handleKeywordSelect(index, 'trend1')}
+                            >
+                              글램웨이브
+                            </button>
+                            
+                            <button 
+                              className={`px-4 py-2 rounded-full text-sm font-medium ${
+                                selectedKeywords[index]?.includes('trend2') 
+                                  ? 'bg-gray-800 text-white' 
+                                  : 'bg-gray-200 text-gray-800'
+                              }`}
+                              onClick={() => handleKeywordSelect(index, 'trend2')}
+                            >
+                              발레아쥬
+                            </button>
+                          </>
+                        )}
                       </div>
                       
                       <div className="mt-6">
