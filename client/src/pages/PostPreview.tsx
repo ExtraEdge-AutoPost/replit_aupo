@@ -994,17 +994,28 @@ export default function PostPreview() {
                 </div>
               </div>
 
-              {/* Image with Title Overlay */}
+              {/* Media with Title Overlay */}
               <div
                 className="flex-shrink-0 relative flex justify-center bg-gray-100"
                 style={{ minHeight: "200px", maxHeight: "450px" }}
               >
-                <img
-                  src={`/uploads/${image.fileName}`}
-                  alt={image.originalName}
-                  className="w-auto h-auto object-contain max-w-full max-h-full"
-                  style={{ maxHeight: "450px" }}
-                />
+                {/* Display video if it's a video file, otherwise display image */}
+                {(image.isVideo || image.type === 'video') ? (
+                  <video
+                    src={`/uploads/${image.fileName}`}
+                    className="w-auto h-auto object-contain max-w-full max-h-full"
+                    style={{ maxHeight: "450px" }}
+                    controls
+                    preload="metadata"
+                  />
+                ) : (
+                  <img
+                    src={`/uploads/${image.fileName}`}
+                    alt={image.originalName}
+                    className="w-auto h-auto object-contain max-w-full max-h-full"
+                    style={{ maxHeight: "450px" }}
+                  />
+                )}
                 
                 {/* Edit image button in top right corner */}
                 <button 
@@ -1207,7 +1218,8 @@ export default function PostPreview() {
                     </p>
                     <ImageCropper 
                       onImagesChange={handleImageSelect}
-                      maxImages={1}
+                      maxFiles={1}
+                      allowVideos={true}
                     />
                     {/* Buttons removed as requested */}
                   </div>
