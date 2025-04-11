@@ -85,7 +85,7 @@ const ContactSection = () => {
               </span>
             </h2>
             <p className="text-gray-500 text-lg mb-8">
-              Want to know more about how InstaAuto can transform your Instagram presence?
+              Want to know more about how Auto Post can transform your Instagram presence?
               Our team is ready to help.
             </p>
 

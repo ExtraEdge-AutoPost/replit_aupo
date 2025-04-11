@@ -7,21 +7,21 @@ const Testimonials = () => {
       name: "Sarah Kim",
       position: "Social Media Manager",
       content:
-        "InstaAuto saved me hours every week. The content it creates is beautiful and my engagement has increased by 60% in just one month.",
+        "Auto Post saved me hours every week. The content it creates is beautiful and my engagement has increased by 60% in just one month.",
     },
     {
       initials: "RJ",
       name: "Ryan Jackson",
       position: "Small Business Owner",
       content:
-        "I was skeptical at first, but InstaAuto feels like having a professional content team on staff. The quality is unmatched and it's incredibly easy to use.",
+        "I was skeptical at first, but Auto Post feels like having a professional content team on staff. The quality is unmatched and it's incredibly easy to use.",
     },
     {
       initials: "MP",
       name: "Mia Patel",
       position: "Influencer",
       content:
-        "My audience has grown 3x faster since using InstaAuto. It creates posts that resonate with my followers while saving me so much time. A game-changer!",
+        "My audience has grown 3x faster since using Auto Post. It creates posts that resonate with my followers while saving me so much time. A game-changer!",
     },
   ];
 

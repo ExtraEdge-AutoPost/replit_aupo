@@ -66,7 +66,7 @@ const Navbar = () => {
               transition={{ duration: 0.5 }}
               className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent"
             >
-              InstaAuto
+              Auto Post
             </motion.span>
           </div>
         </Link>

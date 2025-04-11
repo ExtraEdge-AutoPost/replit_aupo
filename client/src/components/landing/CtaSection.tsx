@@ -21,7 +21,7 @@ const CtaSection = () => {
           transition={{ duration: 0.6, delay: 0.1 }}
           className="text-white/80 text-lg max-w-2xl mx-auto mb-12"
         >
-          Join thousands of content creators who save hours every week with InstaAuto.
+          Join thousands of content creators who save hours every week with Auto Post.
           Your first 10 posts are on us.
         </motion.p>
 

@@ -84,7 +84,7 @@ const Footer = () => {
             <Link href="/">
               <div className="text-2xl font-semibold flex items-center">
                 <span className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">
-                  InstaAuto
+                  Auto Post
                 </span>
               </div>
             </Link>
@@ -104,7 +104,7 @@ const Footer = () => {
           </div>
 
           <p className="text-gray-400 text-sm mt-4 md:mt-0">
-            &copy; {new Date().getFullYear()} InstaAuto. All rights reserved.
+            &copy; {new Date().getFullYear()} Auto Post. All rights reserved.
           </p>
         </div>
       </div>
