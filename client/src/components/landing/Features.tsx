@@ -5,21 +5,21 @@ const Features = () => {
   const features = [
     {
       icon: <Zap className="h-6 w-6 text-white" />,
-      title: "5-Second Creation",
+      title: "End Content Anxiety",
       description:
-        "Generate 10 Instagram-ready posts in just 5 seconds. No wait time, no complex setup.",
+        "No more staring at a blank screen. Create weeks of engaging content in seconds and feel the relief instantly.",
     },
     {
       icon: <Sparkles className="h-6 w-6 text-white" />,
-      title: "AI-Powered Content",
+      title: "Authentic Expression",
       description:
-        "Our advanced AI understands your brand and creates posts that resonate with your audience.",
+        "Your voice, amplified. Our tools help you craft content that feels uniquely yours while saving hours of time.",
     },
     {
       icon: <Clock className="h-6 w-6 text-white" />,
-      title: "Automated Scheduling",
+      title: "Life Freedom",
       description:
-        "Set it and forget it. We handle the posting schedule so you can focus on what matters.",
+        "Reclaim your evenings and weekends. Schedule your entire content calendar and focus on living experiences worth sharing.",
     },
   ];
 
@@ -55,9 +55,9 @@ const Features = () => {
             transition={{ duration: 0.6 }}
             className="text-3xl md:text-5xl font-light mb-6"
           >
-            No more{" "}
+            Create with{" "}
             <span className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent font-normal">
-              thinking
+              purpose
             </span>
           </motion.h2>
           <motion.p
@@ -67,8 +67,8 @@ const Features = () => {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="text-gray-500 text-lg max-w-2xl mx-auto"
           >
-            We've simplified Instagram content creation to its essential elements.
-            Beautiful posts, zero effort, maximum engagement.
+            Content creation shouldn't consume your life. We put the joy back into sharing 
+            while helping you build deeper connections with your audience.
           </motion.p>
         </div>
 
