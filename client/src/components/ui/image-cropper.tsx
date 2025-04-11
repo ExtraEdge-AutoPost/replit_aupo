@@ -1,71 +1,106 @@
 import { useCallback, useState, useRef, useEffect } from "react";
 import { Button } from "./button";
-import { X, Upload, ImageIcon } from "lucide-react";
+import { X, Upload, ImageIcon, Film } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 
 interface ImageCropperProps {
-  onImagesChange: (images: File[]) => void;
-  maxImages?: number;
+  onImagesChange: (files: File[]) => void;
+  maxFiles?: number;
+  allowVideos?: boolean;
 }
 
 export function ImageCropper({ 
   onImagesChange, 
-  maxImages = 10
+  maxFiles = 10,
+  allowVideos = true
 }: ImageCropperProps) {
-  const [images, setImages] = useState<File[]>([]);
-  const [previews, setPreviews] = useState<string[]>([]);
+  const [files, setFiles] = useState<File[]>([]);
+  const [previews, setPreviews] = useState<Array<{url: string; isVideo: boolean}>>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
-  const handleFileChange = useCallback((files: FileList | null) => {
-    if (!files) return;
+  const isVideoFile = (file: File): boolean => {
+    return file.type.startsWith('video/');
+  };
+
+  const handleFileChange = useCallback((fileList: FileList | null) => {
+    if (!fileList) return;
 
     // Convert FileList to Array for easier handling
-    const filesArray = Array.from(files);
+    const filesArray = Array.from(fileList);
 
-    // Filter out non-image files
-    const imageFiles = filesArray.filter(file => file.type.startsWith('image/'));
+    // Filter files based on type
+    const validFiles = filesArray.filter(file => {
+      if (file.type.startsWith('image/')) {
+        return true;
+      }
+      if (allowVideos && file.type.startsWith('video/')) {
+        // Check video size - 180MB limit (3 min video)
+        if (file.size > 180 * 1024 * 1024) {
+          toast({
+            title: "Video too large",
+            description: "Videos must be under 180MB (approximately 3 minutes at good quality)",
+            variant: "destructive"
+          });
+          return false;
+        }
+        return true;
+      }
+      return false;
+    });
 
-    // Check if we'd exceed the maximum allowed images
-    if (images.length + imageFiles.length > maxImages) {
+    if (validFiles.length === 0) {
       toast({
-        title: "Too many images",
-        description: `You can only upload a maximum of ${maxImages} images.`,
+        title: "Invalid files",
+        description: "Please upload images or videos only",
         variant: "destructive"
       });
       return;
     }
 
-    // Create previews for the valid images
-    const newPreviews = imageFiles.map(file => URL.createObjectURL(file));
+    // Check if we'd exceed the maximum allowed files
+    if (files.length + validFiles.length > maxFiles) {
+      toast({
+        title: "Too many files",
+        description: `You can only upload a maximum of ${maxFiles} files.`,
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Create previews for the valid files
+    const newPreviews = validFiles.map(file => ({
+      url: URL.createObjectURL(file),
+      isVideo: isVideoFile(file)
+    }));
     
     // Update the state
-    setImages(prev => [...prev, ...imageFiles]);
+    setFiles(prev => [...prev, ...validFiles]);
     setPreviews(prev => [...prev, ...newPreviews]);
     
-    // Call the parent component callback with the new images
-    onImagesChange([...images, ...imageFiles]);
-  }, [images, maxImages, onImagesChange, toast]);
+    // Call the parent component callback with the new files
+    onImagesChange([...files, ...validFiles]);
+  }, [files, maxFiles, onImagesChange, toast, allowVideos]);
 
-  const handleRemoveImage = useCallback((index: number) => {
-    // Create a copy of the images array and remove the image at the specified index
-    const newImages = [...images];
-    newImages.splice(index, 1);
-    setImages(newImages);
+  const handleRemoveFile = useCallback((index: number) => {
+    // Create a copy of the files array and remove the file at the specified index
+    const newFiles = [...files];
+    newFiles.splice(index, 1);
+    setFiles(newFiles);
     
     // Do the same for the previews
     const newPreviews = [...previews];
-    URL.revokeObjectURL(newPreviews[index]); // Clean up the URL object
+    URL.revokeObjectURL(newPreviews[index].url); // Clean up the URL object
     newPreviews.splice(index, 1);
     setPreviews(newPreviews);
     
-    // Call the parent component callback with the updated images
-    onImagesChange(newImages);
-  }, [images, previews, onImagesChange]);
+    // Call the parent component callback with the updated files
+    onImagesChange(newFiles);
+  }, [files, previews, onImagesChange]);
 
   const handleDragEnter = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -94,13 +129,13 @@ export function ImageCropper({
   }, [handleFileChange]);
 
   const handleUpload = useCallback(async () => {
-    if (images.length === 0) return;
+    if (files.length === 0) return;
     
     // If we're in the PostPreview context (window.location.pathname includes 'preview')
     // and we're in the Change Image popup (which means onImagesChange will be handleImageSelect)
     if (window.location.pathname.includes('preview')) {
       // Just call onImagesChange directly instead of uploading
-      onImagesChange(images);
+      onImagesChange(files);
       return;
     }
     
@@ -109,8 +144,8 @@ export function ImageCropper({
     
     try {
       const formData = new FormData();
-      images.forEach(image => {
-        formData.append('images', image);
+      files.forEach(file => {
+        formData.append('images', file);
       });
       
       const response = await fetch('/api/upload-images', {
@@ -121,26 +156,26 @@ export function ImageCropper({
       const data = await response.json();
       
       if (!response.ok) {
-        throw new Error(data.error || 'Failed to upload images');
+        throw new Error(data.error || 'Failed to upload files');
       }
       
       toast({
         title: "Upload complete",
-        description: `Successfully uploaded ${data.count} ${data.count === 1 ? 'image' : 'images'}.`,
+        description: `Successfully uploaded ${data.count} ${data.count === 1 ? 'file' : 'files'}.`,
       });
       
       // Reset state after successful upload
       setPreviews(prev => {
         // Clean up URL objects
-        prev.forEach(url => URL.revokeObjectURL(url));
+        prev.forEach(preview => URL.revokeObjectURL(preview.url));
         return [];
       });
       
-      // Store the images data in state and navigate to account setup page
+      // Store the media data in state and navigate to account setup page
       const imagesParam = encodeURIComponent(JSON.stringify(data.images));
       setLocation(`/account-setup?images=${imagesParam}`);
       
-      setImages([]);
+      setFiles([]);
       onImagesChange([]);
       
     } catch (error) {
@@ -153,12 +188,12 @@ export function ImageCropper({
     } finally {
       setIsUploading(false);
     }
-  }, [images, onImagesChange, toast, setLocation]);
+  }, [files, onImagesChange, toast, setLocation]);
 
   // Clean up URL objects when component unmounts
   useEffect(() => {
     return () => {
-      previews.forEach(url => URL.revokeObjectURL(url));
+      previews.forEach(preview => URL.revokeObjectURL(preview.url));
     };
   }, [previews]);
 
@@ -180,7 +215,7 @@ export function ImageCropper({
         <input
           ref={fileInputRef}
           type="file"
-          accept="image/*"
+          accept={allowVideos ? "image/*,video/*" : "image/*"}
           multiple
           onChange={e => handleFileChange(e.target.files)}
           className="hidden"
@@ -189,15 +224,19 @@ export function ImageCropper({
         <div className="flex flex-col items-center justify-center gap-1 sm:gap-2">
           <Upload className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 text-gray-400" />
           <p className="text-gray-500 text-sm sm:text-base">
-            Drop your images here, or click to browse
+            {allowVideos ? 
+              'Drop images or videos here, or click to browse' : 
+              'Drop your images here, or click to browse'
+            }
           </p>
           <p className="text-gray-400 text-xs sm:text-sm">
-            {maxImages - images.length} of {maxImages} images remaining
+            {maxFiles - files.length} of {maxFiles} {allowVideos ? 'files' : 'images'} remaining
+            {allowVideos && <span className="block">Videos must be under 3 minutes</span>}
           </p>
         </div>
       </div>
 
-      {/* Image Previews */}
+      {/* Media Previews */}
       {previews.length > 0 && (
         <div className="mt-4 sm:mt-5 md:mt-6">
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-3 md:gap-4">
@@ -206,15 +245,28 @@ export function ImageCropper({
                 key={index} 
                 className="relative w-full aspect-square bg-gray-100 rounded-lg overflow-hidden group"
               >
-                <img 
-                  src={preview} 
-                  alt={`Preview ${index + 1}`} 
-                  className="w-full h-full object-cover"
-                />
+                {preview.isVideo ? (
+                  <>
+                    <video 
+                      src={preview.url} 
+                      className="w-full h-full object-cover"
+                      controls
+                    />
+                    <div className="absolute top-1 left-1 bg-black bg-opacity-60 p-1 rounded-md">
+                      <Film className="w-4 h-4 text-white" />
+                    </div>
+                  </>
+                ) : (
+                  <img 
+                    src={preview.url} 
+                    alt={`Preview ${index + 1}`} 
+                    className="w-full h-full object-cover"
+                  />
+                )}
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
-                    handleRemoveImage(index);
+                    handleRemoveFile(index);
                   }}
                   className="absolute top-1 right-1 sm:top-2 sm:right-2 bg-red-500 text-white p-1 rounded-full 
                     opacity-70 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
@@ -227,7 +279,7 @@ export function ImageCropper({
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      handleRemoveImage(index);
+                      handleRemoveFile(index);
                     }}
                     className="text-white text-xs"
                   >
@@ -257,7 +309,7 @@ export function ImageCropper({
               ) : (
                 <span className="flex items-center gap-2">
                   <ImageIcon className="w-4 h-4" />
-                  <span className="inline-block">Process Images</span>
+                  <span className="inline-block">Process {allowVideos ? 'Media' : 'Images'}</span>
                 </span>
               )}
             </Button>

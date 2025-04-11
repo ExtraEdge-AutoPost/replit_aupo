@@ -14,7 +14,7 @@ import {
 
 export async function registerRoutes(app: Express): Promise<Server> {
 
-  // API route for image upload
+  // API route for media upload (images and videos)
   app.post('/api/upload-images', upload.array('images', 10), async (req: Request, res: Response) => {
     try {
       const files = req.files as Express.Multer.File[];
@@ -23,8 +23,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: 'No files were uploaded.' });
       }
       
-      // Process each image (crop to Instagram dimensions)
-      const processedImages = await Promise.all(
+      // Process each media file (image or video)
+      const processedMedia = await Promise.all(
         files.map(async (file) => {
           try {
             const result = await processImage(file.path);
@@ -33,10 +33,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
               fileName: result.fileName,
               width: result.width,
               height: result.height,
-              url: `/uploads/${result.fileName}`
+              url: `/uploads/${result.fileName}`,
+              isVideo: result.isVideo,
+              duration: result.duration || null,
+              type: result.isVideo ? 'video' : 'image'
             };
           } catch (error) {
-            console.error(`Error processing image ${file.originalname}:`, error);
+            console.error(`Error processing file ${file.originalname}:`, error);
             throw error;
           }
         })
@@ -44,13 +47,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.status(200).json({ 
         success: true, 
-        count: processedImages.length,
-        images: processedImages 
+        count: processedMedia.length,
+        images: processedMedia  // Keeping 'images' field for backward compatibility
       });
     } catch (error) {
       console.error('Error in upload route:', error);
       res.status(500).json({ 
-        error: 'Failed to process uploaded images',
+        error: 'Failed to process uploaded files',
         details: error instanceof Error ? error.message : 'Unknown error'
       });
     }

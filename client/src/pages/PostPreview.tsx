@@ -47,6 +47,9 @@ interface ImageData {
   caption?: string; // Caption from server for draft posts
   hashtags?: string; // Hashtags from server for draft posts
   scheduledFor?: Date | null; // Scheduled date from server
+  isVideo?: boolean; // Whether the file is a video
+  duration?: number | null; // For videos, the length in seconds
+  type?: 'image' | 'video'; // Type of media
 }
 
 // Function to generate related content based on the image filename and index
