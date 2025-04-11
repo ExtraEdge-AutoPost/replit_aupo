@@ -5,21 +5,21 @@ const Features = () => {
   const features = [
     {
       icon: <Zap className="h-6 w-6 text-white" />,
-      title: "End Content Anxiety",
+      title: "Create in Seconds",
       description:
-        "No more staring at a blank screen. Create weeks of engaging content in seconds and feel the relief instantly.",
+        "From blank screen to complete posts in 10 seconds. Instant relief from content pressure.",
     },
     {
       icon: <Sparkles className="h-6 w-6 text-white" />,
-      title: "Authentic Expression",
+      title: "Sound Like You",
       description:
-        "Your voice, amplified. Our tools help you craft content that feels uniquely yours while saving hours of time.",
+        "Your unique voice, not generic AI. Every post matches your style and personality.",
     },
     {
       icon: <Clock className="h-6 w-6 text-white" />,
-      title: "Life Freedom",
+      title: "Save 8+ Hours Weekly",
       description:
-        "Reclaim your evenings and weekends. Schedule your entire content calendar and focus on living experiences worth sharing.",
+        "Schedule everything at once. No more evening scrambles to post content.",
     },
   ];
 
@@ -67,8 +67,7 @@ const Features = () => {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="text-gray-500 text-lg max-w-2xl mx-auto"
           >
-            Content creation shouldn't consume your life. We put the joy back into sharing 
-            while helping you build deeper connections with your audience.
+            Post more. Stress less. Grow your audience while enjoying your life.
           </motion.p>
         </div>
 
