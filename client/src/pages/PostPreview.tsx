@@ -1559,7 +1559,7 @@ export default function PostPreview() {
                 <div className="absolute inset-0 bg-black/70 flex items-center justify-center z-10">
                   <div className="bg-white rounded-md p-3 w-[90%] max-w-xs">
                     <div className="flex justify-between items-center">
-                      <h3 className="font-semibold text-base">Delete Post?</h3>
+                      <h3 className="font-semibold text-base">Release This Creative Moment?</h3>
                       <button 
                         onClick={() => setDeleteConfirmIndex(null)}
                         className="text-gray-500 hover:text-gray-700 p-1 rounded-full"
@@ -1568,7 +1568,7 @@ export default function PostPreview() {
                       </button>
                     </div>
                     <p className="text-xs text-gray-600 my-3">
-                      Are you sure you want to delete this post? This action cannot be undone.
+                      Are you ready to let go of this creative expression? Sometimes making space allows new inspirations to flow. This moment will no longer be in your collection.
                     </p>
                     <div className="flex justify-end gap-2">
                       <Button 
@@ -1577,7 +1577,7 @@ export default function PostPreview() {
                         onClick={() => setDeleteConfirmIndex(null)}
                         className="text-xs"
                       >
-                        Cancel
+                        Keep This Moment
                       </Button>
                       <Button 
                         variant="destructive" 
@@ -1585,7 +1585,7 @@ export default function PostPreview() {
                         onClick={() => handleDeletePost(index)}
                         className="text-xs"
                       >
-                        Delete
+                        Let It Go
                       </Button>
                     </div>
                   </div>
@@ -1609,7 +1609,7 @@ export default function PostPreview() {
                       Publishing...
                     </span>
                   ) : (
-                    "Publish This Post"
+                    "Share Your Creative Voice"
                   )}
                 </Button>
               </div>
