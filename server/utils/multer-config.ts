@@ -21,20 +21,24 @@ const storage = multer.diskStorage({
   }
 });
 
-// Filter for images only
-const imageFilter = (req: any, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
-  // Accept image files only
-  if (!file.originalname.match(/\.(jpg|jpeg|png|gif|webp)$/i)) {
-    return cb(new Error('Only image files are allowed!'));
+// Filter for images and videos
+const mediaFilter = (req: any, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
+  // Check if the file is an image or video
+  if (file.mimetype.startsWith('image/') || file.mimetype.startsWith('video/')) {
+    // Accept these common image and video formats
+    if (file.originalname.match(/\.(jpg|jpeg|png|gif|webp|mp4|mov|webm|avi|mkv)$/i)) {
+      return cb(null, true);
+    }
   }
-  cb(null, true);
+  
+  return cb(new Error('Only image and video files are allowed!'));
 };
 
 // Multer upload configuration
 export const upload = multer({
   storage: storage,
-  fileFilter: imageFilter,
+  fileFilter: mediaFilter,
   limits: {
-    fileSize: 10 * 1024 * 1024, // 10MB max file size
+    fileSize: 180 * 1024 * 1024, // Increased to 180MB to accommodate videos (3 min videos at good quality)
   }
 });
