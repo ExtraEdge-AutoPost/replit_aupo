@@ -5,23 +5,23 @@ const Testimonials = () => {
     {
       initials: "SK",
       name: "Sarah Kim",
-      position: "Social Media Manager",
+      position: "Content Creator",
       content:
-        "Auto Post saved me hours every week. The content it creates is beautiful and my engagement has increased by 60% in just one month.",
+        "Auto Post gave me my weekends back. I no longer feel anxious about what to post or guilty when I miss a day. I'm more present in my actual life while still growing my online community.",
     },
     {
       initials: "RJ",
       name: "Ryan Jackson",
       position: "Small Business Owner",
       content:
-        "I was skeptical at first, but Auto Post feels like having a professional content team on staff. The quality is unmatched and it's incredibly easy to use.",
+        "The mental relief is incredible. Before Auto Post, I'd spend hours stressing over captions and hashtags. Now I can focus on running my business while maintaining an authentic presence online.",
     },
     {
       initials: "MP",
       name: "Mia Patel",
-      position: "Influencer",
+      position: "Lifestyle Creator",
       content:
-        "My audience has grown 3x faster since using Auto Post. It creates posts that resonate with my followers while saving me so much time. A game-changer!",
+        "I was burning out from content creation pressure until I found Auto Post. Now I create from a place of joy and inspiration rather than obligation. My audience feels the difference.",
     },
   ];
 
@@ -36,11 +36,10 @@ const Testimonials = () => {
             transition={{ duration: 0.6 }}
             className="text-3xl md:text-5xl font-light mb-6"
           >
-            People{" "}
+            Stories of{" "}
             <span className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent font-normal">
-              love
-            </span>{" "}
-            what we create
+              transformation
+            </span>
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 20 }}

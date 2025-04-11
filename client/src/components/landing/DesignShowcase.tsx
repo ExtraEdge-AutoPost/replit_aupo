@@ -3,9 +3,9 @@ import { Check } from "lucide-react";
 
 const DesignShowcase = () => {
   const features = [
-    "User-friendly interface for any skill level",
-    "Beautiful templates for every industry",
-    "One-click posting to Instagram"
+    "Feel confident sharing your authentic voice with your audience",
+    "Build meaningful connections instead of chasing metrics",
+    "Enjoy the creative process again without the pressure"
   ];
 
   return (
@@ -20,14 +20,14 @@ const DesignShowcase = () => {
             className="md:w-1/2 md:pr-12 mb-12 md:mb-0"
           >
             <h2 className="text-3xl md:text-5xl font-light mb-6">
-              So simple,{" "}
+              Rediscover your{" "}
               <span className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent font-normal">
-                it's magical
+                creative joy
               </span>
             </h2>
             <p className="text-gray-500 text-lg mb-8">
-              We've made Instagram content creation effortless. Just connect your account, 
-              choose your style, and let us do the rest. Beautiful posts that feel authentically you.
+              Remember when sharing your passion was fun? We help you reclaim that feeling
+              by removing the stress of content creation while preserving your unique voice.
             </p>
             <ul className="space-y-4">
               {features.map((feature, index) => (
