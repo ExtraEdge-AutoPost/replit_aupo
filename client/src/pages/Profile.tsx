@@ -101,92 +101,27 @@ export default function Profile() {
   // Function to save an edited field
   const saveField = async () => {
     if (editingField && editValue.trim()) {
-      // Handle updates based on field type
-      if (editingField === "name" || editingField === "bio") {
-        // These are Instagram account fields
-        if (userData?.id && userData.instagramAccountId) {
-          try {
-            // Update Instagram account info
-            const updateData: any = {};
-            
-            if (editingField === "name") {
-              updateData.accountName = editValue;
-            } else if (editingField === "bio") {
-              updateData.bio = editValue;
-            }
-            
-            // Call API to update Instagram account
-            const response = await fetch(`/api/instagram-accounts/${userData.instagramAccountId}`, {
-              method: "PUT",
-              headers: {
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify(updateData)
-            });
-            
-            if (response.ok) {
-              const data = await response.json();
-              
-              if (data.success) {
-                // Update user data locally
-                if (editingField === "name") {
-                  setUserData({...userData, instagramAccountName: editValue});
-                } else if (editingField === "bio") {
-                  setUserData({...userData, instagramBio: editValue});
-                }
-                
-                toast({
-                  title: "Instagram Account Updated",
-                  description: `Your Instagram account ${editingField} has been updated successfully`,
-                });
-              }
-            } else {
-              throw new Error("Failed to update Instagram account");
-            }
-          } catch (error) {
-            console.error("Error updating Instagram account:", error);
-            toast({
-              title: "Update Failed",
-              description: "There was an error updating your Instagram account. Please try again.",
-              variant: "destructive",
-            });
-          }
-        } else {
-          // No account ID available, just update local state
-          if (editingField === "name") {
-            setUserData({...userData, instagramAccountName: editValue});
-          } else if (editingField === "bio") {
-            setUserData({...userData, instagramBio: editValue});
-          }
-          
-          toast({
-            title: "Updated Locally",
-            description: `${editingField} has been updated in your local profile`,
-          });
-        }
-      } else {
-        // Handle regular account fields (backward compatibility)
-        // Get current account info
-        const accountInfo = JSON.parse(sessionStorage.getItem("accountInfo") || "{}");
-        
-        // Update the field
-        accountInfo[editingField] = editValue;
-        
-        // Save back to session storage
-        sessionStorage.setItem("accountInfo", JSON.stringify(accountInfo));
-        
-        // If username was updated, also update in user data
-        if (editingField === "username") {
-          const updatedUserData = {...userData, username: editValue};
-          setUserData(updatedUserData);
-          sessionStorage.setItem("userInfo", JSON.stringify(updatedUserData));
-        }
-        
-        toast({
-          title: "Updated",
-          description: `${editingField} has been updated successfully`,
-        });
+      // Handle regular account fields 
+      // Get current account info
+      const accountInfo = JSON.parse(sessionStorage.getItem("accountInfo") || "{}");
+      
+      // Update the field
+      accountInfo[editingField] = editValue;
+      
+      // Save back to session storage
+      sessionStorage.setItem("accountInfo", JSON.stringify(accountInfo));
+      
+      // If username was updated, also update in user data
+      if (editingField === "username") {
+        const updatedUserData = {...userData, username: editValue};
+        setUserData(updatedUserData);
+        sessionStorage.setItem("userInfo", JSON.stringify(updatedUserData));
       }
+      
+      toast({
+        title: "Updated",
+        description: `${editingField} has been updated successfully`,
+      });
       
       // Reset editing state
       setEditingField(null);
@@ -225,16 +160,15 @@ export default function Profile() {
       const data = await response.json();
       
       if (data.success && data.account) {
-        // Update user data with new Instagram account
+        // Update user data with new Instagram account ID only
         setUserData((prevState: any) => ({
           ...prevState,
-          instagramAccountName: data.account.accountName,
           instagramAccountId: data.account.id
         }));
         
         toast({
           title: "Instagram Account Created",
-          description: "A default Instagram account has been created for you"
+          description: "An Instagram account has been created for you"
         });
       }
     } catch (error) {
@@ -250,10 +184,10 @@ export default function Profile() {
   // Function to connect Instagram account
   const connectInstagram = async () => {
     if (userData?.id) {
-      if (userData.instagramAccountName) {
+      if (userData.instagramAccountId) {
         toast({
           title: "Already Connected",
-          description: "Your account is already connected to " + userData.instagramAccountName
+          description: "Your Instagram account is already connected"
         });
       } else {
         await createInstagramAccount(userData.id, userData.username);
@@ -395,7 +329,7 @@ export default function Profile() {
                   <div className="ml-3">
                     <p className="text-sm font-medium text-gray-700">Instagram Account</p>
                     <p className="text-sm text-gray-500">
-                      {userData.instagramAccountName || "Not set"}
+                      {userData.instagramAccountId ? "Connected" : "Not connected"}
                     </p>
                   </div>
                 </div>
@@ -418,105 +352,7 @@ export default function Profile() {
                 <div className="bg-gray-100 p-2 rounded text-xs">
                   {/* Dynamically created account fields */}
                   
-                  {/* Instagram Account Name Field */}
-                  <div className="mb-1 flex justify-between items-center">
-                    {editingField === "name" ? (
-                      <div className="flex-1 pr-2">
-                        <div className="flex items-center gap-1 mb-1">
-                          <span className="font-medium">Name: </span>
-                          <Input
-                            value={editValue}
-                            onChange={(e) => setEditValue(e.target.value)}
-                            className="text-xs h-6 py-0 ml-1 flex-1"
-                            autoFocus
-                          />
-                        </div>
-                        <div className="flex justify-end gap-1">
-                          <Button 
-                            variant="ghost" 
-                            size="sm" 
-                            className="h-5 w-5 p-0"
-                            onClick={cancelEditing}
-                          >
-                            <FiX className="h-3 w-3" />
-                          </Button>
-                          <Button 
-                            variant="ghost" 
-                            size="sm" 
-                            className="h-5 w-5 p-0 text-green-500"
-                            onClick={saveField}
-                          >
-                            <FiCheck className="h-3 w-3" />
-                          </Button>
-                        </div>
-                      </div>
-                    ) : (
-                      <>
-                        <div>
-                          <span className="font-medium">Name: </span>
-                          <span>{userData.instagramAccountName || "Amazing Instagram Account"}</span>
-                        </div>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-5 w-5 p-0 ml-1 text-gray-400 hover:text-gray-600"
-                          onClick={() => startEditing("name", userData.instagramAccountName || "Amazing Instagram Account")}
-                        >
-                          <FiEdit className="h-3 w-3" />
-                        </Button>
-                      </>
-                    )}
-                  </div>
-                  
-                  {/* Instagram Bio Field */}
-                  <div className="mb-1 flex justify-between items-center">
-                    {editingField === "bio" ? (
-                      <div className="flex-1 pr-2">
-                        <div className="flex items-center gap-1 mb-1">
-                          <span className="font-medium">Bio: </span>
-                          <Input
-                            value={editValue}
-                            onChange={(e) => setEditValue(e.target.value)}
-                            className="text-xs h-6 py-0 ml-1 flex-1"
-                            autoFocus
-                          />
-                        </div>
-                        <div className="flex justify-end gap-1">
-                          <Button 
-                            variant="ghost" 
-                            size="sm" 
-                            className="h-5 w-5 p-0"
-                            onClick={cancelEditing}
-                          >
-                            <FiX className="h-3 w-3" />
-                          </Button>
-                          <Button 
-                            variant="ghost" 
-                            size="sm" 
-                            className="h-5 w-5 p-0 text-green-500"
-                            onClick={saveField}
-                          >
-                            <FiCheck className="h-3 w-3" />
-                          </Button>
-                        </div>
-                      </div>
-                    ) : (
-                      <>
-                        <div>
-                          <span className="font-medium">Bio: </span>
-                          <span>{userData.instagramBio || "Sharing beautiful moments through photos. Join me on this visual journey!"}</span>
-                        </div>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-5 w-5 p-0 ml-1 text-gray-400 hover:text-gray-600"
-                          onClick={() => startEditing("bio", userData.instagramBio || "Sharing beautiful moments through photos. Join me on this visual journey!")}
-                        >
-                          <FiEdit className="h-3 w-3" />
-                        </Button>
-                      </>
-                    )}
-                  </div>
+                  {/* Instagram name and bio fields have been removed */}
                   
                   {/* Additional fields from sessionStorage */}
                   {sessionStorage.getItem("accountInfo") && 
