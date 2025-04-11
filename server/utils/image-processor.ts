@@ -115,19 +115,44 @@ export function getFilenameFromUrl(url: string): string | null {
  */
 export async function deleteMediaFile(url: string): Promise<boolean> {
   try {
+    console.log(`deleteMediaFile called with URL: ${url}`);
+    
     // Extract filename from URL if it's a URL
     const filename = getFilenameFromUrl(url);
-    if (!filename) return false;
+    console.log(`Extracted filename: ${filename}`);
+    
+    if (!filename) {
+      console.error(`Failed to extract filename from URL: ${url}`);
+      return false;
+    }
     
     const filePath = getImagePath(filename);
+    console.log(`Full file path: ${filePath}`);
+    
+    // Check if uploads directory exists and is accessible
+    const uploadsDir = path.join(process.cwd(), 'uploads');
+    console.log(`Uploads directory: ${uploadsDir}`);
+    console.log(`Uploads directory exists: ${fs.existsSync(uploadsDir)}`);
     
     // Check if file exists before attempting to delete
-    if (fs.existsSync(filePath)) {
+    const fileExists = fs.existsSync(filePath);
+    console.log(`File exists: ${fileExists}`);
+    
+    if (fileExists) {
       await fs.promises.unlink(filePath);
-      console.log(`Successfully deleted media file: ${filename}`);
+      console.log(`✅ Successfully deleted media file: ${filename}`);
       return true;
     } else {
-      console.warn(`Media file not found: ${filename}`);
+      console.warn(`⚠️ Media file not found: ${filename}`);
+      
+      // List files in uploads directory for debugging
+      try {
+        const files = fs.readdirSync(uploadsDir);
+        console.log(`Files in uploads directory: ${files.join(', ')}`);
+      } catch (dirError) {
+        console.error('Error reading uploads directory:', dirError);
+      }
+      
       return false;
     }
   } catch (error) {
