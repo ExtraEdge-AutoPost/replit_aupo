@@ -89,8 +89,8 @@ export default function Auth() {
         
         if (data.posts.length > 0) {
           toast({
-            title: "Posts Transferred",
-            description: `${data.posts.length} unsaved post(s) have been added to your account`,
+            title: "Your Creations Saved",
+            description: `We've safeguarded ${data.posts.length} of your creative works. Your inspiration is valuable to us!`,
           });
         }
       } else {
@@ -123,8 +123,8 @@ export default function Auth() {
         await transferUnsavedPosts(data.user.id);
         
         toast({
-          title: "Login Successful",
-          description: "Welcome back!",
+          title: "Welcome Back, Creator!",
+          description: "We've missed your creative energy. Ready to express yourself?",
         });
         
         // Redirect back to the original page
@@ -136,8 +136,8 @@ export default function Auth() {
     } catch (error) {
       console.error("Login error:", error);
       toast({
-        title: "Login Failed",
-        description: error instanceof Error ? error.message : "Please check your credentials and try again",
+        title: "We Couldn't Log You In",
+        description: error instanceof Error ? error.message : "Let's double-check your credentials and try once more. We're here to help you reconnect!",
         variant: "destructive",
       });
     } finally {
@@ -170,8 +170,8 @@ export default function Auth() {
         await transferUnsavedPosts(data.user.id);
         
         toast({
-          title: "Signup Successful",
-          description: "Your account has been created!",
+          title: "Welcome to Your Creative Freedom!",
+          description: "Your journey of authentic expression begins now. We're excited to see what you'll create!",
         });
         
         // Redirect back to the original page
@@ -183,8 +183,8 @@ export default function Auth() {
     } catch (error) {
       console.error("Signup error:", error);
       toast({
-        title: "Signup Failed",
-        description: error instanceof Error ? error.message : "Please try again with a different email",
+        title: "A Small Hurdle on Your Path",
+        description: error instanceof Error ? error.message : "It seems this email might already be on a creative journey with us. Try another, and let's get you started!",
         variant: "destructive",
       });
     } finally {
@@ -196,15 +196,15 @@ export default function Auth() {
     <div className="container max-w-md mx-auto px-4 py-8">
       <Card className="w-full">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold">Welcome</CardTitle>
+          <CardTitle className="text-2xl font-bold">Welcome to Your Creative Journey</CardTitle>
           <CardDescription>
-            Please log in to your account or sign up
+            Join our community of creators and reclaim your time and authenticity
           </CardDescription>
         </CardHeader>
         <Tabs defaultValue="login" className="w-full">
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="login">Login</TabsTrigger>
-            <TabsTrigger value="signup">Sign Up</TabsTrigger>
+            <TabsTrigger value="login">Welcome Back</TabsTrigger>
+            <TabsTrigger value="signup">Join Our Community</TabsTrigger>
           </TabsList>
           
           {/* Login Form */}
@@ -245,7 +245,7 @@ export default function Auth() {
                         Logging in...
                       </span>
                     ) : (
-                      "Log In"
+                      "Continue Your Journey"
                     )}
                   </Button>
                 </form>
@@ -292,7 +292,7 @@ export default function Auth() {
                         Signing up...
                       </span>
                     ) : (
-                      "Sign Up"
+                      "Start Creating Today"
                     )}
                   </Button>
                 </form>
