@@ -79,8 +79,8 @@ export default function UploadImages() {
         
         if (droppedFiles.length === 0) {
           toast({
-            title: "Invalid files",
-            description: "Please upload image or video files only.",
+            title: "Looking for visual stories",
+            description: "Your creative journey is visual - please share image or video files only.",
             variant: "destructive",
           });
           return;
@@ -93,8 +93,8 @@ export default function UploadImages() {
         
         if (oversizedVideos.length > 0) {
           toast({
-            title: "Video too large",
-            description: "Videos must be under 180MB (approximately 3 minutes at good quality)",
+            title: "Your story needs focus",
+            description: "Brief moments create stronger impact. Please choose videos under 3 minutes (180MB) to maintain viewer engagement.",
             variant: "destructive"
           });
           return;
@@ -103,8 +103,8 @@ export default function UploadImages() {
         // Check if total files exceed the limit
         if (selectedFiles.length + droppedFiles.length > MAX_IMAGES) {
           toast({
-            title: "Too many images",
-            description: `You can only upload a maximum of ${MAX_IMAGES} images.`,
+            title: "Your collection is growing",
+            description: `We appreciate your creative energy! For the best experience, focus on up to ${MAX_IMAGES} of your favorite moments.`,
             variant: "destructive",
           });
           return;
@@ -138,8 +138,8 @@ export default function UploadImages() {
       
       if (validFiles.length === 0) {
         toast({
-          title: "Invalid files",
-          description: "Please upload image or video files only.",
+          title: "Looking for visual stories",
+          description: "Your creative journey is visual - please share image or video files only.",
           variant: "destructive",
         });
         return;
@@ -152,8 +152,8 @@ export default function UploadImages() {
       
       if (oversizedVideos.length > 0) {
         toast({
-          title: "Video too large",
-          description: "Videos must be under 180MB (approximately 3 minutes at good quality)",
+          title: "Your story needs focus",
+          description: "Brief moments create stronger impact. Please choose videos under 3 minutes (180MB) to maintain viewer engagement.",
           variant: "destructive"
         });
         return;
@@ -162,8 +162,8 @@ export default function UploadImages() {
       // Check if total files exceed the limit
       if (selectedFiles.length + validFiles.length > MAX_IMAGES) {
         toast({
-          title: "Too many files",
-          description: `You can only upload a maximum of ${MAX_IMAGES} files.`,
+          title: "Your collection is growing",
+          description: `We appreciate your creative energy! For the best experience, focus on up to ${MAX_IMAGES} of your favorite moments.`,
           variant: "destructive",
         });
         return;
@@ -184,8 +184,8 @@ export default function UploadImages() {
   const handleUpload = async () => {
     if (selectedFiles.length === 0) {
       toast({
-        title: "No files selected",
-        description: "Please select at least one image or video to upload.",
+        title: "Ready to capture your story",
+        description: "Select an image or video that represents a moment worth sharing with your audience.",
         variant: "destructive",
       });
       return;
@@ -310,8 +310,8 @@ export default function UploadImages() {
         }
         
         toast({
-          title: "Upload Successful",
-          description: `Successfully added ${data.images.length} new media files. These will be saved as draft posts.`,
+          title: "Your Vision is Captured!",
+          description: `${data.images.length} creative moments are ready for you to enhance with captions and inspire your audience.`,
         });
         
         // Redirect to post preview to see all images
@@ -322,8 +322,8 @@ export default function UploadImages() {
     } catch (error) {
       console.error("Error uploading images:", error);
       toast({
-        title: "Upload Failed",
-        description: "There was an error uploading your media files. Please try again.",
+        title: "Your creative moment is paused",
+        description: "We hit a small bump on the creative journey. Let's try again - your vision deserves to be shared.",
         variant: "destructive",
       });
     } finally {
@@ -458,7 +458,7 @@ export default function UploadImages() {
             >
               {isUploading ? (
                 <>
-                  <span className="animate-pulse">Uploading...</span>
+                  <span className="animate-pulse">Bringing your vision to life...</span>
                   <span className="ml-2">{uploadProgress}%</span>
                 </>
               ) : (
