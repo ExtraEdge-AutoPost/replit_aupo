@@ -878,7 +878,7 @@ export default function PostPreview() {
           <Link href="/">
             <div className="text-2xl font-semibold flex items-center cursor-pointer">
               <div className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">
-                InstaAuto
+                Auto Post
               </div>
             </div>
           </Link>
@@ -941,7 +941,7 @@ export default function PostPreview() {
         <Link href="/">
           <div className="text-2xl font-semibold flex items-center cursor-pointer">
             <div className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">
-              InstaAuto
+              Auto Post
             </div>
           </div>
         </Link>
