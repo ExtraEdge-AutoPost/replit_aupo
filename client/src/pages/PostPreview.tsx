@@ -798,8 +798,8 @@ export default function PostPreview() {
         
         // Show the toast notification
         toast({
-          title: "Post Published",
-          description: `Post #${index + 1} has been successfully published!`,
+          title: "Your Voice Has Been Shared!",
+          description: `Your creative expression is now inspiring others in the world. Keep sharing your authentic self!`,
         });
         
         // No streak notifications
@@ -844,8 +844,8 @@ export default function PostPreview() {
       if (response.ok) {
         const data = await response.json();
         toast({
-          title: "Posts Published",
-          description: `All ${images.length} posts have been successfully published!`,
+          title: "Your Creative Collection is Live!",
+          description: `All ${images.length} of your authentic moments are now inspiring your community. Your voice matters!`,
         });
       } else {
         throw new Error("Failed to publish posts");
@@ -953,7 +953,7 @@ export default function PostPreview() {
             className="bg-gradient-to-r from-pink-500 to-purple-500 text-white text-sm h-9 flex items-center gap-1"
           >
             <FiPlus className="h-4 w-4" />
-            Create New Posts
+            Share Your Story
           </Button>
           
           {userInfo && (
@@ -997,7 +997,7 @@ export default function PostPreview() {
               Publishing...
             </span>
           ) : (
-            "Publish All Posts"
+            "Share Your Journey with the World"
           )}
         </Button>
       </div>
@@ -1144,9 +1144,9 @@ export default function PostPreview() {
                     </DialogTrigger>
                     <DialogContent className="max-w-md">
                       <DialogHeader>
-                        <DialogTitle>Add Keywords to Caption</DialogTitle>
+                        <DialogTitle>Amplify Your Creative Voice</DialogTitle>
                         <DialogDescription>
-                          Select keywords to add to your post caption as hashtags
+                          Choose words that resonate with your story and help your authentic voice reach the right audience
                         </DialogDescription>
                       </DialogHeader>
                       
