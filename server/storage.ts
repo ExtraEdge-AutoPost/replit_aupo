@@ -21,6 +21,7 @@ import {
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, lte, gte } from "drizzle-orm";
+import { deleteMediaFile } from "./utils/image-processor";
 
 export interface IStorage {
   // User operations
@@ -214,6 +215,13 @@ export class DatabaseStorage implements IStorage {
   }
   
   async deletePost(id: number): Promise<void> {
+    // First get the post to get the image URL
+    const post = await db.select().from(posts).where(eq(posts.id, id)).limit(1);
+    if (post.length > 0 && post[0].imageUrl) {
+      // Delete the media file
+      await deleteMediaFile(post[0].imageUrl);
+    }
+    // Delete the post from database
     await db.delete(posts).where(eq(posts.id, id));
   }
   
