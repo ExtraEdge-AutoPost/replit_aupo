@@ -1,31 +1,41 @@
 import axios from 'axios';
 
+// Predefined trending keywords for demonstration
+const TRENDING_KEYWORDS = [
+  '압구정',
+  '레이어드컷',
+  '여성 레이어드컷',
+  '남성 히피펌',
+  'C컬',
+  '남주혁 머리',
+  '바바샵',
+  '글램웨이브',
+  '발레아쥬',
+  '단발머리',
+  '긴머리',
+  '숏컷',
+  '히피펌',
+  '볼륨매직',
+  '애즈펌',
+  '가르마펌',
+  '옴브레',
+  '투블럭',
+  '쉐도우펌',
+  '포마드컷'
+];
+
 export async function getTrendingKeywords() {
   try {
-    console.log('Fetching trending keywords from Google Trends...');
+    console.log('Fetching trending keywords...');
     
-    // Google Trends API endpoint for daily trends in Korea
-    const response = await axios.get('https://trends.google.com/trends/api/dailytrends', {
-      params: {
-        hl: 'ko-KR',
-        tz: '-540', // Korea timezone
-        geo: 'KR',
-        ns: '15'
-      }
-    });
-
-    console.log('Received response from Google Trends');
+    // Simulate API delay
+    await new Promise(resolve => setTimeout(resolve, 500));
     
-    // The response is in a special format, we need to clean it
-    const data = response.data.replace(")]}'", "");
-    const jsonData = JSON.parse(data);
+    // Randomly shuffle the array and take first 10 items to simulate changing trends
+    const shuffled = [...TRENDING_KEYWORDS].sort(() => Math.random() - 0.5);
+    const trendingSearches = shuffled.slice(0, 10);
     
-    // Extract trending searches
-    const trendingSearches = jsonData.default.trendingSearchesDays[0].trendingSearches
-      .map((item: any) => item.title.query)
-      .slice(0, 20); // Get top 20 trending searches
-
-    console.log('Extracted trending searches:', trendingSearches);
+    console.log('Trending searches:', trendingSearches);
     
     return trendingSearches;
   } catch (error) {
