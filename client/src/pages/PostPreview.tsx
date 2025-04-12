@@ -51,6 +51,7 @@ import {
   DialogTrigger,
   DialogClose
 } from "@/components/ui/dialog";
+import { useQuery } from '@tanstack/react-query';
 
 interface ImageData {
   originalName: string;
@@ -65,6 +66,11 @@ interface ImageData {
   isVideo?: boolean; // Whether the file is a video
   duration?: number | null; // For videos, the length in seconds
   type?: 'image' | 'video'; // Type of media
+}
+
+interface TrendingResponse {
+  success: boolean;
+  keywords: string[];
 }
 
 // Function to generate related content based on the image filename and index
@@ -181,6 +187,26 @@ export default function PostPreview() {
   const [selectedKeywords, setSelectedKeywords] = useState<{[key: number]: string[]}>({});
   const [captionText, setCaptionText] = useState<string>("");
   const [activeTab, setActiveTab] = useState<"trending" | "related">("trending");
+  const [trendingKeywords, setTrendingKeywords] = useState<string[]>([]);
+
+  // Fetch trending keywords
+  const { data: trendingData, isLoading: isLoadingTrends } = useQuery<TrendingResponse>({
+    queryKey: ['trending-keywords'],
+    queryFn: async () => {
+      const response = await fetch('/api/trending-keywords');
+      if (!response.ok) {
+        throw new Error('Failed to fetch trending keywords');
+      }
+      return response.json();
+    }
+  });
+
+  // Update trending keywords when data is loaded
+  useEffect(() => {
+    if (trendingData?.success) {
+      setTrendingKeywords(trendingData.keywords);
+    }
+  }, [trendingData]);
 
   // No pagination needed - we'll show all posts at once
   
@@ -1184,82 +1210,27 @@ export default function PostPreview() {
                         {/* Show trending keywords tab */}
                         {activeTab === "trending" && (
                           <>
-                            <button 
-                              className={`px-4 py-2 rounded-full text-sm font-medium ${
-                                selectedKeywords[index]?.includes('travel') 
-                                  ? 'bg-gray-800 text-white' 
-                                  : 'bg-gray-200 text-gray-800'
-                              }`}
-                              onClick={() => handleKeywordSelect(index, 'travel')}
-                            >
-                              디자인커
-                            </button>
-                            
-                            <button 
-                              className={`px-4 py-2 rounded-full text-sm font-medium ${
-                                selectedKeywords[index]?.includes('food') 
-                                  ? 'bg-gray-800 text-white' 
-                                  : 'bg-gray-200 text-gray-800'
-                              }`}
-                              onClick={() => handleKeywordSelect(index, 'food')}
-                            >
-                              미용실
-                            </button>
-                            
-                            <button 
-                              className={`px-4 py-2 rounded-full text-sm font-medium ${
-                                selectedKeywords[index]?.includes('fashion') 
-                                  ? 'bg-gray-800 text-white' 
-                                  : 'bg-gray-200 text-gray-800'
-                              }`}
-                              onClick={() => handleKeywordSelect(index, 'fashion')}
-                            >
-                              최신 스타일
-                            </button>
-                            
-                            <button 
-                              className={`px-4 py-2 rounded-full text-sm font-medium ${
-                                selectedKeywords[index]?.includes('travel2') 
-                                  ? 'bg-gray-800 text-white' 
-                                  : 'bg-gray-200 text-gray-800'
-                              }`}
-                              onClick={() => handleKeywordSelect(index, 'travel2')}
-                            >
-                              여신 머리
-                            </button>
-                            
-                            <button 
-                              className={`px-4 py-2 rounded-full text-sm font-medium ${
-                                selectedKeywords[index]?.includes('beauty') 
-                                  ? 'bg-gray-800 text-white' 
-                                  : 'bg-gray-200 text-gray-800'
-                              }`}
-                              onClick={() => handleKeywordSelect(index, 'beauty')}
-                            >
-                              숏헤어 머리
-                            </button>
-                            
-                            <button 
-                              className={`px-4 py-2 rounded-full text-sm font-medium ${
-                                selectedKeywords[index]?.includes('fitness') 
-                                  ? 'bg-gray-800 text-white' 
-                                  : 'bg-gray-200 text-gray-800'
-                              }`}
-                              onClick={() => handleKeywordSelect(index, 'fitness')}
-                            >
-                              태슬컷
-                            </button>
-                            
-                            <button 
-                              className={`px-4 py-2 rounded-full text-sm font-medium ${
-                                selectedKeywords[index]?.includes('beach') 
-                                  ? 'bg-gray-800 text-white' 
-                                  : 'bg-gray-200 text-gray-800'
-                              }`}
-                              onClick={() => handleKeywordSelect(index, 'beach')}
-                            >
-                              포마드 스타일
-                            </button>
+                            {isLoadingTrends ? (
+                              <div className="flex justify-center py-4">
+                                <div className="w-6 h-6 border-2 border-gray-300 border-t-black rounded-full animate-spin"></div>
+                              </div>
+                            ) : (
+                              <div className="flex flex-wrap gap-2 mt-4">
+                                {trendingKeywords.map((keyword, idx) => (
+                                  <button 
+                                    key={idx}
+                                    className={`px-4 py-2 rounded-full text-sm font-medium ${
+                                      selectedKeywords[index]?.includes(keyword) 
+                                        ? 'bg-gray-800 text-white' 
+                                        : 'bg-gray-200 text-gray-800'
+                                    }`}
+                                    onClick={() => handleKeywordSelect(index, keyword)}
+                                  >
+                                    {keyword}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
                           </>
                         )}
                         

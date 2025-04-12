@@ -74,7 +74,10 @@
     "wouter": "^3.3.5",
     "ws": "^8.18.0",
     "zod": "^3.23.8",
-    "zod-validation-error": "^3.4.0"
+    "zod-validation-error": "^3.4.0",
+    "pytrends": "^4.9.0",
+    "trends": "^1.0.0",
+    "axios": "^1.6.7"
   },
   "devDependencies": {
     "@replit/vite-plugin-cartographer": "^0.0.11",
