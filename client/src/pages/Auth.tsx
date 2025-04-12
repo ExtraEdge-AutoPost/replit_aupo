@@ -14,25 +14,38 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
+import { auth, provider } from "./Firebase";
 
 // Define schemas for form validation
 const loginSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address" }),
-  password: z.string().min(6, { message: "Password must be at least 6 characters" }),
+  password: z
+    .string()
+    .min(6, { message: "Password must be at least 6 characters" }),
 });
 
 const signupSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address" }),
-  password: z.string().min(6, { message: "Password must be at least 6 characters" }),
+  password: z
+    .string()
+    .min(6, { message: "Password must be at least 6 characters" }),
 });
 
 export default function Auth() {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
-  
+
   // Get the return URL from query parameters
   const searchParams = new URLSearchParams(window.location.search);
   const returnUrl = searchParams.get("returnUrl") || "/";
@@ -60,10 +73,15 @@ export default function Auth() {
       // Check if there are uploaded images in sessionStorage
       const uploadedImagesStr = sessionStorage.getItem("uploadedImages");
       if (!uploadedImagesStr) return;
-      
+
       const uploadedImages = JSON.parse(uploadedImagesStr);
-      if (!uploadedImages || !Array.isArray(uploadedImages) || uploadedImages.length === 0) return;
-      
+      if (
+        !uploadedImages ||
+        !Array.isArray(uploadedImages) ||
+        uploadedImages.length === 0
+      )
+        return;
+
       // Create a request to save these as draft posts for the user
       const response = await fetch("/api/draft-posts/batch", {
         method: "POST",
@@ -76,17 +94,17 @@ export default function Auth() {
             imageUrl: image.url,
             caption: "",
             hashtags: "",
-          }))
-        })
+          })),
+        }),
       });
-      
+
       if (response.ok) {
         const data = await response.json();
         console.log(`Transferred ${data.posts.length} posts to user account`);
-        
+
         // Clear the session storage since posts are now in the database
         sessionStorage.removeItem("uploadedImages");
-        
+
         if (data.posts.length > 0) {
           toast({
             title: "Your Creations Saved",
@@ -118,15 +136,16 @@ export default function Auth() {
         const data = await response.json();
         // Store user info in session storage
         sessionStorage.setItem("userInfo", JSON.stringify(data.user));
-        
+
         // Transfer any unsaved posts to the user's account
         await transferUnsavedPosts(data.user.id);
-        
+
         toast({
           title: "Welcome Back, Creator!",
-          description: "We've missed your creative energy. Ready to express yourself?",
+          description:
+            "We've missed your creative energy. Ready to express yourself?",
         });
-        
+
         // Redirect back to the original page
         setLocation(returnUrl);
       } else {
@@ -137,7 +156,10 @@ export default function Auth() {
       console.error("Login error:", error);
       toast({
         title: "We Couldn't Log You In",
-        description: error instanceof Error ? error.message : "Let's double-check your credentials and try once more. We're here to help you reconnect!",
+        description:
+          error instanceof Error
+            ? error.message
+            : "Let's double-check your credentials and try once more. We're here to help you reconnect!",
         variant: "destructive",
       });
     } finally {
@@ -165,15 +187,16 @@ export default function Auth() {
         const data = await response.json();
         // Store user info in session storage
         sessionStorage.setItem("userInfo", JSON.stringify(data.user));
-        
+
         // Transfer any unsaved posts to the new user's account
         await transferUnsavedPosts(data.user.id);
-        
+
         toast({
           title: "Welcome to Your Creative Freedom!",
-          description: "Your journey of authentic expression begins now. We're excited to see what you'll create!",
+          description:
+            "Your journey of authentic expression begins now. We're excited to see what you'll create!",
         });
-        
+
         // Redirect back to the original page
         setLocation(returnUrl);
       } else {
@@ -184,7 +207,10 @@ export default function Auth() {
       console.error("Signup error:", error);
       toast({
         title: "A Small Hurdle on Your Path",
-        description: error instanceof Error ? error.message : "It seems this email might already be on a creative journey with us. Try another, and let's get you started!",
+        description:
+          error instanceof Error
+            ? error.message
+            : "It seems this email might already be on a creative journey with us. Try another, and let's get you started!",
         variant: "destructive",
       });
     } finally {
@@ -192,13 +218,41 @@ export default function Auth() {
     }
   };
 
+  const handleLogin = async () => {
+    const provider = new GoogleAuthProvider();
+
+    try {
+      const result = await signInWithPopup(auth, provider);
+      const user = result.user;
+
+      // 세션에 사용자 정보 저장
+      sessionStorage.setItem("userInfo", JSON.stringify(user));
+
+      // 페이지 이동 등 처리
+      setLocation("/post-preview");
+    } catch (error) {
+      console.error("Google 로그인 실패:", error);
+      toast({
+        title: "Google 로그인 실패",
+        description:
+          error instanceof Error
+            ? error.message
+            : "문제가 발생했어요. 다시 시도해주세요!",
+        variant: "destructive",
+      });
+    }
+  };
+
   return (
     <div className="container max-w-md mx-auto px-4 py-8">
       <Card className="w-full">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold">Welcome to Your Creative Journey</CardTitle>
+          <CardTitle className="text-2xl font-bold">
+            Welcome to Your Creative Journey
+          </CardTitle>
           <CardDescription>
-            Join our community of creators and reclaim your time and authenticity
+            Join our community of creators and reclaim your time and
+            authenticity
           </CardDescription>
         </CardHeader>
         <Tabs defaultValue="login" className="w-full">
@@ -206,12 +260,15 @@ export default function Auth() {
             <TabsTrigger value="login">Welcome Back</TabsTrigger>
             <TabsTrigger value="signup">Join Our Community</TabsTrigger>
           </TabsList>
-          
+
           {/* Login Form */}
           <TabsContent value="login">
             <CardContent className="pt-6">
               <Form {...loginForm}>
-                <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-4">
+                <form
+                  onSubmit={loginForm.handleSubmit(onLoginSubmit)}
+                  className="space-y-4"
+                >
                   <FormField
                     control={loginForm.control}
                     name="email"
@@ -232,7 +289,11 @@ export default function Auth() {
                       <FormItem>
                         <FormLabel>Password</FormLabel>
                         <FormControl>
-                          <Input type="password" placeholder="••••••" {...field} />
+                          <Input
+                            type="password"
+                            placeholder="••••••"
+                            {...field}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -248,16 +309,34 @@ export default function Auth() {
                       "Continue Your Journey"
                     )}
                   </Button>
+
+                  <Button
+                    type="button"
+                    onClick={handleLogin}
+                    className="w-full mt-2 gap-2"
+                    variant="outline"
+                    disabled={isLoading}
+                  >
+                    <img
+                      src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+                      alt="Google Logo"
+                      className="w-5 h-5"
+                    />
+                    Continue with Google
+                  </Button>
                 </form>
               </Form>
             </CardContent>
           </TabsContent>
-          
+
           {/* Signup Form */}
           <TabsContent value="signup">
             <CardContent className="pt-6">
               <Form {...signupForm}>
-                <form onSubmit={signupForm.handleSubmit(onSignupSubmit)} className="space-y-4">
+                <form
+                  onSubmit={signupForm.handleSubmit(onSignupSubmit)}
+                  className="space-y-4"
+                >
                   <FormField
                     control={signupForm.control}
                     name="email"
@@ -278,7 +357,11 @@ export default function Auth() {
                       <FormItem>
                         <FormLabel>Password</FormLabel>
                         <FormControl>
-                          <Input type="password" placeholder="••••••" {...field} />
+                          <Input
+                            type="password"
+                            placeholder="••••••"
+                            {...field}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -306,7 +389,7 @@ export default function Auth() {
           </p>
         </CardFooter>
       </Card>
-      
+
       <div className="flex justify-center mt-4">
         <Button
           variant="ghost"

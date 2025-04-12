@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+// src/App.tsx
+import { useEffect, useState } from "react";
 import { Switch, Route, useLocation } from "wouter";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
@@ -10,20 +11,20 @@ import PostPreview from "@/pages/PostPreview";
 import UploadImages from "@/pages/UploadImages";
 import Auth from "@/pages/Auth";
 import Profile from "@/pages/Profile";
+import { onAuthStateChanged, signOut, User } from "firebase/auth";
+import { auth } from "./pages/Firebase";
 
-function Router() {
+function Router({ user }: { user: User | null }) {
   const [location, setLocation] = useLocation();
 
-  // Check if user is logged in and redirect to post-preview if on home page
   useEffect(() => {
-    if (location === '/') {
-      const userInfo = sessionStorage.getItem("userInfo");
+    if (location === "/") {
+      const userInfo = sessionStorage.getItem("userInfo") || user;
       if (userInfo) {
-        // User is logged in, redirect to post-preview
-        setLocation('/post-preview');
+        setLocation("/post-preview");
       }
     }
-  }, [location, setLocation]);
+  }, [location, setLocation, user]);
 
   return (
     <Switch>
@@ -39,9 +40,34 @@ function Router() {
 }
 
 function App() {
+  const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      if (currentUser) {
+        sessionStorage.setItem("userInfo", JSON.stringify(currentUser));
+      } else {
+        sessionStorage.removeItem("userInfo");
+      }
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  const handleLogout = () => {
+    signOut(auth)
+      .then(() => {
+        console.log("로그아웃 성공");
+      })
+      .catch((err) => {
+        console.error("로그아웃 실패:", err);
+      });
+  };
+
   return (
     <QueryClientProvider client={queryClient}>
-      <Router />
+      <Router user={user} />
       <Toaster />
     </QueryClientProvider>
   );
