@@ -831,8 +831,6 @@ export default function PostPreview() {
           title: "Your Voice Has Been Shared!",
           description: `Your creative expression is now inspiring others in the world. Keep sharing your authentic self!`,
         });
-        
-        // No streak notifications
       } else {
         throw new Error("Failed to publish post");
       }

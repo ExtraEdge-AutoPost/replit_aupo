@@ -655,7 +655,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  // API endpoint to delete a user account
+  // Delete user account
   app.delete('/api/users/:userId', async (req: Request, res: Response) => {
     try {
       const userId = parseInt(req.params.userId);
@@ -665,51 +665,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           success: false, 
           error: 'Invalid user ID' 
         });
-      }
-      
-      // First check if the user exists
-      const user = await storage.getUser(userId);
-      
-      if (!user) {
-        return res.status(404).json({ 
-          success: false, 
-          error: 'User not found' 
-        });
-      }
-      
-      // Get all posts for this user to find media files to delete
-      try {
-        const userPosts = await storage.getPostsByUserId(userId);
-        console.log(`Found ${userPosts.length} posts to clean up for user ${userId}`);
-        
-        // Log the image URLs for debugging
-        userPosts.forEach((post, index) => {
-          console.log(`Post ${index + 1} imageUrl: ${post.imageUrl}`);
-        });
-        
-        // Delete all media files associated with this user's posts
-        let deletedMediaCount = 0;
-        const mediaDeleteResults = await Promise.all(
-          userPosts.map(async (post) => {
-            if (post.imageUrl) {
-              console.log(`Attempting to delete media file: ${post.imageUrl}`);
-              const filename = post.imageUrl.split('/').pop();
-              console.log(`Extracted filename: ${filename}`);
-              
-              const result = await deleteMediaFile(post.imageUrl);
-              console.log(`Delete result for ${filename}: ${result}`);
-              
-              if (result) deletedMediaCount++;
-              return result;
-            }
-            return false;
-          })
-        );
-        
-        console.log(`Deleted ${deletedMediaCount} media files for user ${userId}`);
-      } catch (mediaError) {
-        console.error('Error while deleting user media files:', mediaError);
-        // Continue with user deletion even if media deletion fails
       }
       
       // Delete the user (this will cascade delete posts due to foreign key constraint)
