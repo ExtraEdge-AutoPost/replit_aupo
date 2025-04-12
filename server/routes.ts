@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { db } from "./db";
 import { upload } from "./utils/multer-config";
 import { processImage, getImagePath, deleteMediaFile } from "./utils/image-processor";
+import trendsRouter from './api/trends';
 import { 
   insertUserSchema, 
   insertInstagramAccountSchema, 
@@ -13,6 +14,9 @@ import {
 } from "../shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+
+  // Register trends router
+  app.use('/api', trendsRouter);
 
   // API route for media upload (images and videos)
   app.post('/api/upload-images', upload.array('images', 10), async (req: Request, res: Response) => {

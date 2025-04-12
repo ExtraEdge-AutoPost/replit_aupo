@@ -190,20 +190,24 @@ export default function PostPreview() {
   const [trendingKeywords, setTrendingKeywords] = useState<string[]>([]);
 
   // Fetch trending keywords
-  const { data: trendingData, isLoading: isLoadingTrends } = useQuery<TrendingResponse>({
+  const { data: trendingData, isLoading: isLoadingTrends, error: trendsError } = useQuery<TrendingResponse>({
     queryKey: ['trending-keywords'],
     queryFn: async () => {
+      console.log('Fetching trending keywords...');
       const response = await fetch('/api/trending-keywords');
       if (!response.ok) {
         throw new Error('Failed to fetch trending keywords');
       }
-      return response.json();
+      const data = await response.json();
+      console.log('Received trending keywords:', data);
+      return data;
     }
   });
 
   // Update trending keywords when data is loaded
   useEffect(() => {
     if (trendingData?.success) {
+      console.log('Setting trending keywords:', trendingData.keywords);
       setTrendingKeywords(trendingData.keywords);
     }
   }, [trendingData]);
@@ -1214,21 +1218,31 @@ export default function PostPreview() {
                               <div className="flex justify-center py-4">
                                 <div className="w-6 h-6 border-2 border-gray-300 border-t-black rounded-full animate-spin"></div>
                               </div>
+                            ) : trendsError ? (
+                              <div className="text-center text-red-500 py-4">
+                                Failed to load trending keywords. Please try again later.
+                              </div>
                             ) : (
                               <div className="flex flex-wrap gap-2 mt-4">
-                                {trendingKeywords.map((keyword, idx) => (
-                                  <button 
-                                    key={idx}
-                                    className={`px-4 py-2 rounded-full text-sm font-medium ${
-                                      selectedKeywords[index]?.includes(keyword) 
-                                        ? 'bg-gray-800 text-white' 
-                                        : 'bg-gray-200 text-gray-800'
-                                    }`}
-                                    onClick={() => handleKeywordSelect(index, keyword)}
-                                  >
-                                    {keyword}
-                                  </button>
-                                ))}
+                                {trendingKeywords.length > 0 ? (
+                                  trendingKeywords.map((keyword, idx) => (
+                                    <button 
+                                      key={idx}
+                                      className={`px-4 py-2 rounded-full text-sm font-medium ${
+                                        selectedKeywords[index]?.includes(keyword) 
+                                          ? 'bg-gray-800 text-white' 
+                                          : 'bg-gray-200 text-gray-800'
+                                      }`}
+                                      onClick={() => handleKeywordSelect(index, keyword)}
+                                    >
+                                      {keyword}
+                                    </button>
+                                  ))
+                                ) : (
+                                  <div className="text-center text-gray-500 py-4">
+                                    No trending keywords available at the moment.
+                                  </div>
+                                )}
                               </div>
                             )}
                           </>
