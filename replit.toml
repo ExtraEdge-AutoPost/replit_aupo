@@ -1,0 +1,18 @@
+# Deployment configuration for Replit
+run = "npm run dev"
+hidden = [".build", ".config"]
+
+# Language configuration
+language = "nodejs"
+entrypoint = "server/index.ts"
+
+# Deployment configuration
+[deployment]
+build = ["npm", "install"]
+deploymentTarget = "cloudrun"
+run = ["npm", "start"]
+ignorePorts = false
+
+# Environment variable configuration
+[env]
+NODE_ENV = "production"
