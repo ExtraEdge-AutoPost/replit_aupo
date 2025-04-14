@@ -8,7 +8,7 @@ entrypoint = "server/index.ts"
 
 # Deployment configuration
 [deployment]
-build = ["npm", "install"]
+build = ["npm", "install", "&&", "npm", "run", "build"]
 deploymentTarget = "cloudrun"
 run = ["npm", "start"]
 ignorePorts = false

@@ -86,11 +86,15 @@ app.use((req, res, next) => {
   // Use the port provided by Replit for deployments, or 5000 for local development
   // this serves both the API and the client.
   const port = process.env.PORT ? parseInt(process.env.PORT) : 5000;
+  
+  // Log all environment variables to help with debugging
+  log(`Environment variables: NODE_ENV=${process.env.NODE_ENV}, PORT=${process.env.PORT}`);
+  
   server.listen({
     port,
-    host: process.env.NODE_ENV === 'production' ? "0.0.0.0" : "localhost",
-    reusePort: process.env.NODE_ENV === 'production',
+    host: "0.0.0.0", // Always bind to all interfaces for both dev and prod
   }, () => {
-    log(`serving on port ${port}`);
+    log(`Server running in ${process.env.NODE_ENV || 'development'} mode`);
+    log(`API and client serving on http://0.0.0.0:${port}`);
   });
 })();
