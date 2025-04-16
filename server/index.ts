@@ -1,3 +1,4 @@
+
 import 'dotenv/config';
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
@@ -90,10 +91,8 @@ app.use((req, res, next) => {
   server.listen({
     port,
     host: process.env.NODE_ENV === 'production' ? "0.0.0.0" : "localhost",
-        reusePort: process.env.NODE_ENV === 'production',
-      }, () => {
-      log(`serving on port ${port}`);
-      }
-  );
+    reusePort: process.env.NODE_ENV === 'production'
+  }, () => {
+    log(`serving on port ${port}`);
+  });
 })();
-}
