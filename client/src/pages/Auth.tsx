@@ -219,25 +219,45 @@ export default function Auth() {
   };
 
   const handleLogin = async () => {
-    const provider = new GoogleAuthProvider();
+    // Check if Firebase auth is initialized
+    if (!auth) {
+      console.error("Firebase authentication is not initialized");
+      toast({
+        title: "Authentication Error",
+        description: "Firebase authentication is not initialized. Please check your Firebase configuration.",
+        variant: "destructive",
+      });
+      return;
+    }
 
     try {
       const result = await signInWithPopup(auth, provider);
       const user = result.user;
 
-      // 세션에 사용자 정보 저장
+      // Save user info to session storage
       sessionStorage.setItem("userInfo", JSON.stringify(user));
 
-      // 페이지 이동 등 처리
+      // Redirect to post preview page
       setLocation("/post-preview");
     } catch (error) {
-      console.error("Google 로그인 실패:", error);
+      console.error("Google login failed:", error);
+      
+      // Handle specific Firebase auth errors
+      let errorMessage = "We couldn't sign you in. Please try again.";
+      
+      if (error.code === 'auth/popup-closed-by-user') {
+        errorMessage = "You closed the login window. Please try again.";
+      } else if (error.code === 'auth/popup-blocked') {
+        errorMessage = "Pop-up was blocked by your browser. Please allow pop-ups for this site.";
+      } else if (error.code === 'auth/cancelled-popup-request') {
+        errorMessage = "The authentication request was cancelled. Please try again.";
+      } else if (error.code === 'auth/unauthorized-domain') {
+        errorMessage = "This domain is not authorized for OAuth operations. Please contact support.";
+      }
+      
       toast({
-        title: "Google 로그인 실패",
-        description:
-          error instanceof Error
-            ? error.message
-            : "문제가 발생했어요. 다시 시도해주세요!",
+        title: "Google Login Failed",
+        description: error instanceof Error ? errorMessage : "Something went wrong. Please try again!",
         variant: "destructive",
       });
     }
