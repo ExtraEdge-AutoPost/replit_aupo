@@ -41,27 +41,53 @@ function Router({ user }: { user: User | null }) {
 
 function App() {
   const [user, setUser] = useState<User | null>(null);
+  const [firebaseInitialized, setFirebaseInitialized] = useState<boolean>(false);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      if (currentUser) {
-        sessionStorage.setItem("userInfo", JSON.stringify(currentUser));
-      } else {
-        sessionStorage.removeItem("userInfo");
-      }
-    });
+    // Check if Firebase auth is available
+    if (auth) {
+      setFirebaseInitialized(true);
+      const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+        setUser(currentUser);
+        if (currentUser) {
+          sessionStorage.setItem("userInfo", JSON.stringify(currentUser));
+        } else {
+          sessionStorage.removeItem("userInfo");
+        }
+      });
 
-    return () => unsubscribe();
+      return () => unsubscribe();
+    } else {
+      console.warn("Firebase auth is not initialized. Checking for cached user info.");
+      // If Firebase is not initialized, try to load user from sessionStorage
+      const cachedUser = sessionStorage.getItem("userInfo");
+      if (cachedUser) {
+        try {
+          const parsedUser = JSON.parse(cachedUser);
+          setUser(parsedUser);
+        } catch (error) {
+          console.error("Failed to parse cached user:", error);
+          sessionStorage.removeItem("userInfo");
+        }
+      }
+    }
   }, []);
 
   const handleLogout = () => {
+    if (!auth) {
+      console.warn("Firebase auth is not initialized. Removing user from session.");
+      sessionStorage.removeItem("userInfo");
+      setUser(null);
+      return;
+    }
+
     signOut(auth)
       .then(() => {
-        console.log("로그아웃 성공");
+        console.log("Logout successful");
+        sessionStorage.removeItem("userInfo");
       })
       .catch((err) => {
-        console.error("로그아웃 실패:", err);
+        console.error("Logout failed:", err);
       });
   };
 

@@ -46,6 +46,11 @@ const firebaseConfig = {
 let auth: Auth | null = null;
 let provider: GoogleAuthProvider | null = null;
 
+// Function to get a new GoogleAuthProvider - used when provider is null
+export function getGoogleProvider(): GoogleAuthProvider {
+  return new GoogleAuthProvider();
+}
+
 // Initialize Firebase only if required keys are available
 if (!missingKeys.length) {
   try {

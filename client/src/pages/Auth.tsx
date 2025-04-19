@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
-import { auth, provider } from "./Firebase";
+import { auth, provider, getGoogleProvider } from "./Firebase";
 
 // Define schemas for form validation
 const loginSchema = z.object({
@@ -231,7 +231,9 @@ export default function Auth() {
     }
 
     try {
-      const result = await signInWithPopup(auth, provider);
+      // Use the existing provider if available, otherwise create a new one
+      const googleProvider = provider || getGoogleProvider();
+      const result = await signInWithPopup(auth, googleProvider);
       const user = result.user;
 
       // Save user info to session storage
@@ -239,19 +241,19 @@ export default function Auth() {
 
       // Redirect to post preview page
       setLocation("/post-preview");
-    } catch (error) {
+    } catch (error: any) { // Type error as any to access properties
       console.error("Google login failed:", error);
       
       // Handle specific Firebase auth errors
       let errorMessage = "We couldn't sign you in. Please try again.";
       
-      if (error.code === 'auth/popup-closed-by-user') {
+      if (error?.code === 'auth/popup-closed-by-user') {
         errorMessage = "You closed the login window. Please try again.";
-      } else if (error.code === 'auth/popup-blocked') {
+      } else if (error?.code === 'auth/popup-blocked') {
         errorMessage = "Pop-up was blocked by your browser. Please allow pop-ups for this site.";
-      } else if (error.code === 'auth/cancelled-popup-request') {
+      } else if (error?.code === 'auth/cancelled-popup-request') {
         errorMessage = "The authentication request was cancelled. Please try again.";
-      } else if (error.code === 'auth/unauthorized-domain') {
+      } else if (error?.code === 'auth/unauthorized-domain') {
         errorMessage = "This domain is not authorized for OAuth operations. Please contact support.";
       }
       
