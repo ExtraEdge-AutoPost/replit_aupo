@@ -164,6 +164,29 @@ const generatePostDate = (index: number): string => {
     .toUpperCase();
 };
 
+// Helper function to draw rounded rectangles (defined at module level to avoid strict mode errors)
+function drawRoundedRect(
+  ctx: CanvasRenderingContext2D, 
+  x: number, 
+  y: number, 
+  width: number, 
+  height: number, 
+  radius: number
+) {
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + width - radius, y);
+  ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+  ctx.lineTo(x + width, y + height - radius);
+  ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+  ctx.lineTo(x + radius, y + height);
+  ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+  ctx.fill();
+}
+
 export default function PostPreview() {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
@@ -841,8 +864,8 @@ export default function PostPreview() {
       if (title) {
         // Match the styling from the website (from lines 1258-1276)
         
-        // Font styling (match the website's font settings)
-        const fontSize = 20; // Match the 20px font size from the website
+        // Font styling with a size that's 10% of the image height
+        const fontSize = Math.round(canvas.height * 0.1); // 10% of image height
         ctx.font = `500 ${fontSize}px sans-serif`; // 500 weight for "font-medium"
         
         // Measure text to determine background width
@@ -866,7 +889,7 @@ export default function PostPreview() {
         
         // Draw rounded rectangle
         ctx.fillStyle = 'rgba(0, 0, 0, 0.7)'; // bg-black/70
-        roundedRect(
+        drawRoundedRect(
           ctx,
           backgroundX,
           backgroundY,
@@ -884,22 +907,6 @@ export default function PostPreview() {
           canvas.width / 2, 
           backgroundY + (boxHeight / 2)
         );
-      }
-      
-      // Helper function to draw rounded rectangles
-      function roundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number) {
-        ctx.beginPath();
-        ctx.moveTo(x + radius, y);
-        ctx.lineTo(x + width - radius, y);
-        ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
-        ctx.lineTo(x + width, y + height - radius);
-        ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
-        ctx.lineTo(x + radius, y + height);
-        ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
-        ctx.lineTo(x, y + radius);
-        ctx.quadraticCurveTo(x, y, x + radius, y);
-        ctx.closePath();
-        ctx.fill();
       }
       
       // Convert canvas to data URL and create a download link
