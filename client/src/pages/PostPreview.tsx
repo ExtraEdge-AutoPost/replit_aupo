@@ -824,29 +824,21 @@ export default function PostPreview() {
     }
   };
 
-  // Function to download the image as displayed on the site with text overlay
+  // Function to download the image with text overlay
   const downloadImageWithText = async (index: number) => {
     try {
       console.log("Starting image download process for index:", index);
       
-      // Find the image container DOM element
-      const postCards = document.querySelectorAll('.card');
-      console.log("Found post cards:", postCards.length);
+      // Get image data
+      const imageData = images[index];
+      const titleText = imageTitles[index];
       
-      const postContainer = postCards[index]; // Assuming the posts are in Card components
-      if (!postContainer) {
-        console.error("Could not find post container at index:", index);
-        throw new Error(`Could not find post container element at index ${index}`);
+      if (!imageData || !imageData.url) {
+        console.error("Image or URL not found for index:", index);
+        throw new Error("Image data not found");
       }
       
-      // Find the image element within this container that has the posted image
-      const imageElement = postContainer.querySelector('img');
-      if (!imageElement) {
-        console.error("Could not find image element in post container");
-        throw new Error("Could not find image element");
-      }
-
-      console.log("Found image element with src:", imageElement.src);
+      console.log("Using image URL:", imageData.url);
       
       // Create a new canvas element
       const canvas = document.createElement('canvas');
@@ -855,57 +847,35 @@ export default function PostPreview() {
         throw new Error("Could not get canvas context");
       }
       
-      // Set up dimensions
-      const img = new Image();
-      img.crossOrigin = 'anonymous'; // Enable CORS
+      // Load the image
+      const imageElement = new Image();
+      imageElement.crossOrigin = 'anonymous'; // Enable CORS
       
-      // Wait for the image to load with proper error handling
-      try {
-        await new Promise((resolve, reject) => {
-          img.onload = () => {
-            console.log("Image loaded successfully with dimensions:", img.width, "x", img.height);
-            resolve(null);
-          };
-          img.onerror = (e) => {
-            console.error("Error loading image:", e);
-            reject(new Error("Failed to load image"));
-          };
-          
-          // Add timestamp to bypass cache
-          const timestamp = new Date().getTime();
-          const imageUrl = new URL(imageElement.src);
-          imageUrl.searchParams.append('t', timestamp.toString());
-          img.src = imageUrl.toString();
-          
-          console.log("Attempting to load image from URL:", img.src);
-        });
-      } catch (error) {
-        console.error("Error in image loading:", error);
-        throw new Error("Failed to load image: CORS or network error");
-      }
+      // Wait for the image to load
+      await new Promise<void>((resolve, reject) => {
+        imageElement.onload = () => {
+          console.log("Image loaded successfully with dimensions:", imageElement.width, "x", imageElement.height);
+          resolve();
+        };
+        imageElement.onerror = (e) => {
+          console.error("Error loading image:", e);
+          reject(new Error("Failed to load image"));
+        };
+        
+        // Set the source to the image URL
+        imageElement.src = imageData.url;
+        console.log("Attempting to load image from URL:", imageElement.src);
+      });
       
       // Set canvas dimensions to image dimensions
-      canvas.width = img.width;
-      canvas.height = img.height;
-      
-      console.log("Canvas dimensions set to:", canvas.width, "x", canvas.height);
+      canvas.width = imageElement.width;
+      canvas.height = imageElement.height;
       
       // Draw the image on the canvas
-      try {
-        ctx.drawImage(img, 0, 0);
-        console.log("Image drawn on canvas successfully");
-      } catch (error) {
-        console.error("Error drawing image on canvas:", error);
-        throw new Error("Failed to draw image on canvas");
-      }
+      ctx.drawImage(imageElement, 0, 0);
       
-      // Now let's find the text overlay
-      const titleElement = postContainer.querySelector('.absolute.bottom-0');
-      if (titleElement && titleElement.textContent) {
-        // Get the title text
-        const titleText = titleElement.textContent.trim();
-        console.log("Adding title text:", titleText);
-        
+      // Add text overlay with the title
+      if (titleText) {
         // Add a semi-transparent black background at the bottom
         const textBgHeight = Math.round(canvas.height * 0.1); // 10% of the image height
         const fontSize = Math.round(textBgHeight * 0.6); // 60% of the background height
@@ -924,37 +894,28 @@ export default function PostPreview() {
           canvas.height - (textBgHeight / 2)
         );
         
-        console.log("Title overlay added successfully");
+        console.log("Title overlay added successfully:", titleText);
       }
       
-      // Get image and title for naming the download
-      const image = images[index];
-      const title = imageTitles[index];
+      // Convert canvas to data URL
+      const dataUrl = canvas.toDataURL('image/png');
       
-      try {
-        // Convert canvas to data URL and create a download link
-        const dataUrl = canvas.toDataURL('image/png');
-        console.log("Canvas converted to data URL successfully");
-        
-        const downloadLink = document.createElement('a');
-        downloadLink.href = dataUrl;
-        downloadLink.download = `${title || 'image'}.png`;
-        
-        // Trigger download
-        document.body.appendChild(downloadLink);
-        downloadLink.click();
-        document.body.removeChild(downloadLink);
-        
-        console.log("Download triggered successfully");
-        
-        toast({
-          title: "Download Complete",
-          description: "Image with title overlay has been downloaded",
-        });
-      } catch (error) {
-        console.error("Error creating download:", error);
-        throw new Error("Failed to create download from canvas");
-      }
+      // Create download link
+      const downloadLink = document.createElement('a');
+      downloadLink.href = dataUrl;
+      downloadLink.download = `${titleText || 'image'}.png`;
+      
+      // Trigger download
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      document.body.removeChild(downloadLink);
+      
+      console.log("Download triggered successfully");
+      
+      toast({
+        title: "Download Complete",
+        description: "Image with title has been downloaded",
+      });
     } catch (error) {
       console.error("Error in downloadImageWithText:", error);
       toast({
