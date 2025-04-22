@@ -13,6 +13,7 @@ import Auth from "@/pages/Auth";
 import Profile from "@/pages/Profile";
 import { onAuthStateChanged, signOut, User } from "firebase/auth";
 import { auth } from "./pages/Firebase";
+import "@/lib/i18n";
 
 function Router({ user }: { user: User | null }) {
   const [location, setLocation] = useLocation();
@@ -41,7 +42,8 @@ function Router({ user }: { user: User | null }) {
 
 function App() {
   const [user, setUser] = useState<User | null>(null);
-  const [firebaseInitialized, setFirebaseInitialized] = useState<boolean>(false);
+  const [firebaseInitialized, setFirebaseInitialized] =
+    useState<boolean>(false);
 
   useEffect(() => {
     // Check if Firebase auth is available
@@ -58,7 +60,9 @@ function App() {
 
       return () => unsubscribe();
     } else {
-      console.warn("Firebase auth is not initialized. Checking for cached user info.");
+      console.warn(
+        "Firebase auth is not initialized. Checking for cached user info.",
+      );
       // If Firebase is not initialized, try to load user from sessionStorage
       const cachedUser = sessionStorage.getItem("userInfo");
       if (cachedUser) {
@@ -75,7 +79,9 @@ function App() {
 
   const handleLogout = () => {
     if (!auth) {
-      console.warn("Firebase auth is not initialized. Removing user from session.");
+      console.warn(
+        "Firebase auth is not initialized. Removing user from session.",
+      );
       sessionStorage.removeItem("userInfo");
       setUser(null);
       return;
