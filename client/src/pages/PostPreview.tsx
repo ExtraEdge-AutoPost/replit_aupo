@@ -839,25 +839,67 @@ export default function PostPreview() {
       
       // Add the text overlay (semi-transparent background with text)
       if (title) {
-        // Text styling
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';  // Semi-transparent black background
+        // Match the styling from the website (from lines 1258-1276)
         
-        // Calculate text position (centered at bottom)
-        const fontSize = Math.max(16, Math.floor(canvas.width / 25));  // Responsive font size
-        ctx.font = `bold ${fontSize}px sans-serif`;
+        // Font styling (match the website's font settings)
+        const fontSize = 20; // Match the 20px font size from the website
+        ctx.font = `500 ${fontSize}px sans-serif`; // 500 weight for "font-medium"
+        
+        // Measure text to determine background width
         const textWidth = ctx.measureText(title).width;
-        const padding = 10;
         
-        // Draw text background
-        const textBackgroundHeight = fontSize + (padding * 2);
-        ctx.fillRect((canvas.width - textWidth - (padding * 2)) / 2, canvas.height - textBackgroundHeight - 20, 
-                    textWidth + (padding * 2), textBackgroundHeight);
+        // Calculate dimensions and positioning to match website
+        const padding = 10; // Padding inside the text box
+        const horizontalPadding = 12; // px-2 sm:px-3 converted to pixels
+        const verticalPadding = 4; // py-1 converted to pixels
+        const marginBottom = 12; // mb-2 sm:mb-3 md:mb-4 (taking a middle value)
+        const maxWidth = Math.min(canvas.width * 0.9, textWidth + (horizontalPadding * 2)); // max-w-[90%]
+        const boxWidth = textWidth + (horizontalPadding * 2);
+        const boxHeight = fontSize + (verticalPadding * 2);
+        
+        // Position and draw the background - centered at bottom
+        const backgroundX = (canvas.width - boxWidth) / 2;
+        const backgroundY = canvas.height - boxHeight - marginBottom;
+        
+        // Draw rounded rectangle background
+        const borderRadius = 4; // Tailwind's rounded class is about 4px
+        
+        // Draw rounded rectangle
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.7)'; // bg-black/70
+        roundedRect(
+          ctx,
+          backgroundX,
+          backgroundY,
+          boxWidth,
+          boxHeight,
+          borderRadius
+        );
         
         // Draw text
-        ctx.fillStyle = 'white';
+        ctx.fillStyle = 'white'; // text-white
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(title, canvas.width / 2, canvas.height - (textBackgroundHeight / 2) - 20);
+        ctx.fillText(
+          title, 
+          canvas.width / 2, 
+          backgroundY + (boxHeight / 2)
+        );
+      }
+      
+      // Helper function to draw rounded rectangles
+      function roundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number) {
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.lineTo(x + width - radius, y);
+        ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+        ctx.lineTo(x + width, y + height - radius);
+        ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+        ctx.lineTo(x + radius, y + height);
+        ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+        ctx.lineTo(x, y + radius);
+        ctx.quadraticCurveTo(x, y, x + radius, y);
+        ctx.closePath();
+        ctx.fill();
       }
       
       // Convert canvas to data URL and create a download link
