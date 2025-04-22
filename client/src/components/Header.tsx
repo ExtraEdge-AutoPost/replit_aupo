@@ -54,29 +54,30 @@ export default function Header() {
                 <nav className="container mx-auto px-4 flex flex-col space-y-4">
                   <Link href="/">
                     <a className={`px-2 py-1 rounded text-sm ${location === "/" ? "font-medium" : ""}`}>
-                      Home
+                      {t('home')}
                     </a>
                   </Link>
                   {userInfo ? (
                     <>
                       <Link href="/profile">
                         <a className={`px-2 py-1 rounded text-sm ${location === "/profile" ? "font-medium" : ""}`}>
-                          My Profile
+                          {t('my_profile')}
                         </a>
                       </Link>
                       <Link href="/post-preview">
                         <a className={`px-2 py-1 rounded text-sm ${location === "/post-preview" ? "font-medium" : ""}`}>
-                          My Posts
+                          {t('my_posts')}
                         </a>
                       </Link>
                     </>
                   ) : (
                     <Link href="/auth">
                       <a className={`px-2 py-1 rounded text-sm ${location === "/auth" ? "font-medium" : ""}`}>
-                        Login / Signup
+                        {t('login_signup')}
                       </a>
                     </Link>
                   )}
+                  <LanguageButton />
                 </nav>
               </div>
             )}
@@ -85,14 +86,14 @@ export default function Header() {
           <nav className="flex items-center space-x-6">
             <Link href="/">
               <a className={`px-2 py-1 rounded hover:bg-gray-100 text-sm ${location === "/" ? "font-medium" : ""}`}>
-                Home
+                {t('home')}
               </a>
             </Link>
             {userInfo ? (
               <>
                 <Link href="/post-preview">
                   <a className={`px-2 py-1 rounded hover:bg-gray-100 text-sm ${location === "/post-preview" ? "font-medium" : ""}`}>
-                    My Posts
+                    {t('my_posts')}
                   </a>
                 </Link>
                 <Link href="/profile">
@@ -110,7 +111,7 @@ export default function Header() {
                       )}
                     </Avatar>
                     <span className="text-sm font-medium group-hover:text-pink-600">
-                      {userInfo.username || "Profile"}
+                      {userInfo.username || t('profile')}
                     </span>
                   </a>
                 </Link>
@@ -118,10 +119,11 @@ export default function Header() {
             ) : (
               <Link href="/auth">
                 <a className="px-2 py-1 rounded hover:bg-gray-100 text-sm">
-                  Login / Signup
+                  {t('login_signup')}
                 </a>
               </Link>
             )}
+            <LanguageButton />
           </nav>
         )}
       </div>
