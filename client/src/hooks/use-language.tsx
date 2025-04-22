@@ -79,12 +79,14 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   const [language, setLanguageState] = useState<Language>('ko'); // Korean is default
   
-  // Initialize language from localStorage or default to Korean
+  // Always use Korean as the default language
   useEffect(() => {
-    const storedLanguage = localStorage.getItem('language') as Language;
-    if (storedLanguage && (storedLanguage === 'ko' || storedLanguage === 'en')) {
-      setLanguageState(storedLanguage);
+    // Set Korean as default in localStorage if not already set
+    if (!localStorage.getItem('language')) {
+      localStorage.setItem('language', 'ko');
     }
+    // Force Korean as default
+    setLanguageState('ko');
   }, []);
   
   // Function to set language and store in localStorage
