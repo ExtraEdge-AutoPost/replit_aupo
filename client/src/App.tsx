@@ -13,7 +13,6 @@ import Auth from "@/pages/Auth";
 import Profile from "@/pages/Profile";
 import { onAuthStateChanged, signOut, User } from "firebase/auth";
 import { auth } from "./pages/Firebase";
-import { LanguageProvider } from "@/hooks/use-language";
 
 function Router({ user }: { user: User | null }) {
   const [location, setLocation] = useLocation();
@@ -94,10 +93,8 @@ function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <LanguageProvider>
-        <Router user={user} />
-        <Toaster />
-      </LanguageProvider>
+      <Router user={user} />
+      <Toaster />
     </QueryClientProvider>
   );
 }
