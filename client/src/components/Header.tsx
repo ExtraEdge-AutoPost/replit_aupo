@@ -4,12 +4,15 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { FiMenu, FiX } from "react-icons/fi";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useLanguage } from "@/hooks/use-language";
+import { LanguageButton } from "@/components/LanguageButton";
 
 export default function Header() {
   const [location] = useLocation();
   const isMobile = useIsMobile();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userInfo, setUserInfo] = useState<any>(null);
+  const { t } = useLanguage();
   
   useEffect(() => {
     // Get user from session storage
