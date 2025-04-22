@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { Calendar } from "@/components/ui/calendar";
 import { ImageCropper } from "@/components/ui/image-cropper";
+import html2canvas from "html2canvas";
 import {
   FiHeart,
   FiMessageCircle,
@@ -823,91 +824,32 @@ export default function PostPreview() {
     }
   };
 
-  // Function to download the image with text overlay
+  // Function to download the image as displayed on the site with text overlay
   const downloadImageWithText = async (index: number) => {
     try {
-      const image = images[index];
-      const title = imageTitles[index];
-      
-      // Create a canvas to render the image and text
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d');
-      
-      if (!ctx) {
-        toast({
-          title: "Error",
-          description: "Browser does not support canvas rendering",
-          variant: "destructive"
-        });
-        return;
+      // Find the image container DOM element
+      const postContainer = document.querySelectorAll('.card')[index]; // Assuming the posts are in Card components
+      if (!postContainer) {
+        throw new Error("Could not find post container element");
       }
       
-      // Create an image element to load the source image
-      const img = new Image();
-      img.crossOrigin = "anonymous";  // To avoid CORS issues
+      // Find the image element and its overlay within this container
+      const imageContainer = postContainer.querySelector('.relative.flex.justify-center');
+      if (!imageContainer) {
+        throw new Error("Could not find image container element");
+      }
       
-      // Wait for the image to load
-      await new Promise((resolve, reject) => {
-        img.onload = resolve;
-        img.onerror = reject;
-        img.src = image.url || `/uploads/${image.fileName}`;
+      // Use html2canvas to capture the image container with its exact styling
+      const canvas = await html2canvas(imageContainer as HTMLElement, {
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: null,
+        scale: 2 // Higher quality for better resolution
       });
       
-      // Set canvas dimensions to image dimensions
-      canvas.width = img.width;
-      canvas.height = img.height;
-      
-      // Draw the image on the canvas
-      ctx.drawImage(img, 0, 0);
-      
-      // Add the text overlay (semi-transparent background with text)
-      if (title) {
-        // Match the styling from the website (from lines 1258-1276)
-        
-        // Font styling with a size that's 10% of the image height
-        const fontSize = Math.round(canvas.height * 0.1); // 10% of image height
-        ctx.font = `500 ${fontSize}px sans-serif`; // 500 weight for "font-medium"
-        
-        // Measure text to determine background width
-        const textWidth = ctx.measureText(title).width;
-        
-        // Calculate dimensions and positioning to match website
-        const padding = 10; // Padding inside the text box
-        const horizontalPadding = 12; // px-2 sm:px-3 converted to pixels
-        const verticalPadding = 4; // py-1 converted to pixels
-        const marginBottom = 12; // mb-2 sm:mb-3 md:mb-4 (taking a middle value)
-        const maxWidth = Math.min(canvas.width * 0.9, textWidth + (horizontalPadding * 2)); // max-w-[90%]
-        const boxWidth = textWidth + (horizontalPadding * 2);
-        const boxHeight = fontSize + (verticalPadding * 2);
-        
-        // Position and draw the background - centered at bottom
-        const backgroundX = (canvas.width - boxWidth) / 2;
-        const backgroundY = canvas.height - boxHeight - marginBottom;
-        
-        // Draw rounded rectangle background
-        const borderRadius = 4; // Tailwind's rounded class is about 4px
-        
-        // Draw rounded rectangle
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.7)'; // bg-black/70
-        drawRoundedRect(
-          ctx,
-          backgroundX,
-          backgroundY,
-          boxWidth,
-          boxHeight,
-          borderRadius
-        );
-        
-        // Draw text
-        ctx.fillStyle = 'white'; // text-white
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(
-          title, 
-          canvas.width / 2, 
-          backgroundY + (boxHeight / 2)
-        );
-      }
+      // Get image and title for naming the download
+      const image = images[index];
+      const title = imageTitles[index];
       
       // Convert canvas to data URL and create a download link
       const dataUrl = canvas.toDataURL('image/png');
