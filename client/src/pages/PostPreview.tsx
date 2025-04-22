@@ -827,25 +827,74 @@ export default function PostPreview() {
   // Function to download the image as displayed on the site with text overlay
   const downloadImageWithText = async (index: number) => {
     try {
+      console.log("Starting image download process for index:", index);
+      
       // Find the image container DOM element
-      const postContainer = document.querySelectorAll('.card')[index]; // Assuming the posts are in Card components
+      const postCards = document.querySelectorAll('.card');
+      console.log("Found post cards:", postCards.length);
+      
+      const postContainer = postCards[index]; // Assuming the posts are in Card components
       if (!postContainer) {
-        throw new Error("Could not find post container element");
+        console.error("Could not find post container at index:", index);
+        throw new Error(`Could not find post container element at index ${index}`);
       }
       
-      // Find the image element and its overlay within this container
-      const imageContainer = postContainer.querySelector('.relative.flex.justify-center');
-      if (!imageContainer) {
-        throw new Error("Could not find image container element");
+      // Find the image element within this container that has the posted image
+      const imageElement = postContainer.querySelector('img');
+      if (!imageElement) {
+        console.error("Could not find image element in post container");
+        throw new Error("Could not find image element");
       }
       
-      // Use html2canvas to capture the image container with its exact styling
-      const canvas = await html2canvas(imageContainer as HTMLElement, {
-        useCORS: true,
-        allowTaint: true,
-        backgroundColor: null,
-        scale: 2 // Higher quality for better resolution
+      // Create a new canvas element
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        throw new Error("Could not get canvas context");
+      }
+      
+      // Set up dimensions
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      
+      // Wait for the image to load
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+        img.src = imageElement.src;
       });
+      
+      // Set canvas dimensions to image dimensions
+      canvas.width = img.width;
+      canvas.height = img.height;
+      
+      // Draw the image on the canvas
+      ctx.drawImage(img, 0, 0);
+      
+      // Now let's find the text overlay
+      const titleElement = postContainer.querySelector('.absolute.bottom-0');
+      if (titleElement && titleElement.textContent) {
+        // Get the title text
+        const titleText = titleElement.textContent.trim();
+        
+        // Add a semi-transparent black background at the bottom
+        const textBgHeight = Math.round(canvas.height * 0.1); // 10% of the image height
+        const fontSize = Math.round(textBgHeight * 0.6); // 60% of the background height
+        
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+        ctx.fillRect(0, canvas.height - textBgHeight, canvas.width, textBgHeight);
+        
+        // Add the text
+        ctx.fillStyle = 'white';
+        ctx.font = `500 ${fontSize}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(
+          titleText,
+          canvas.width / 2,
+          canvas.height - (textBgHeight / 2)
+        );
+      }
       
       // Get image and title for naming the download
       const image = images[index];
