@@ -5,6 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { FiMail, FiLogOut, FiX, FiInstagram, FiTrash2, FiEdit, FiCheck, FiLink } from "react-icons/fi";
+import { auth } from "../pages/Firebase";
+import { signOut } from "firebase/auth";
 
 export default function Profile() {
   const [location, setLocation] = useLocation();
@@ -79,16 +81,47 @@ export default function Profile() {
   }, [setLocation]);
 
   const handleLogout = () => {
-    // Clear user data from session storage
-    sessionStorage.removeItem("userInfo");
-    
-    toast({
-      title: "See You Soon",
-      description: "You've been logged out. We'll be here when you're ready to create again.",
-    });
-    
-    // Redirect to home
-    setLocation("/");
+    // Check if auth is available
+    if (auth) {
+      // Use Firebase signOut
+      signOut(auth)
+        .then(() => {
+          console.log("Logout successful");
+          // Clear user data from session storage
+          sessionStorage.removeItem("userInfo");
+          sessionStorage.removeItem("accountInfo");
+          sessionStorage.removeItem("uploadedImages");
+          
+          toast({
+            title: "See You Soon",
+            description: "You've been logged out. We'll be here when you're ready to create again.",
+          });
+          
+          // Redirect to home
+          setLocation("/");
+        })
+        .catch((error: any) => {
+          console.error("Logout failed:", error);
+          toast({
+            title: "Logout Error",
+            description: "There was a problem logging out. Please try again.",
+            variant: "destructive",
+          });
+        });
+    } else {
+      // Fallback if auth not available
+      sessionStorage.removeItem("userInfo");
+      sessionStorage.removeItem("accountInfo");
+      sessionStorage.removeItem("uploadedImages");
+      
+      toast({
+        title: "See You Soon",
+        description: "You've been logged out. We'll be here when you're ready to create again.",
+      });
+      
+      // Redirect to home
+      setLocation("/");
+    }
   };
 
   // Function to handle field editing
