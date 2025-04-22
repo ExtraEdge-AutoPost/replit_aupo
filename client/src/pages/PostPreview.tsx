@@ -945,32 +945,134 @@ export default function PostPreview() {
     document.body.removeChild(downloadLink);
   };
   
-  // Helper function to handle video downloads
+  // Helper function to handle video downloads with text overlay
   const handleVideoDownload = async (mediaData: ImageData, titleText: string) => {
-    // For videos, we'll fetch and download the video directly
     try {
-      console.log("Downloading video:", mediaData.url);
+      console.log("Processing video with text overlay:", mediaData.url);
       
-      // For videos, we can't add text overlay directly, but we can show a message
+      // Create canvas and video elements
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const video = document.createElement('video');
+      
+      if (!ctx) {
+        throw new Error("Could not get canvas context");
+      }
+
+      // Check if MediaRecorder is supported
+      if (!window.MediaRecorder) {
+        throw new Error("Your browser doesn't support MediaRecorder. Please try a modern browser.");
+      }
+      
+      // Get supported MIME types
+      const mimeTypes = [
+        'video/webm;codecs=vp9',
+        'video/webm;codecs=vp8',
+        'video/webm'
+      ];
+      
+      const supportedType = mimeTypes.find(type => MediaRecorder.isTypeSupported(type));
+      
+      if (!supportedType) {
+        throw new Error("No supported video format found. Please try a different browser.");
+      }
+      
+      // Load the video
+      video.src = mediaData.url;
+      video.crossOrigin = 'anonymous';
+      
+      // Show initial loading toast
       toast({
-        title: "Video Download Started",
-        description: "Downloading the original video. Note: For videos, the text overlay is not included in the download.",
+        title: "Starting Video Processing",
+        description: "Loading video and preparing for text overlay...",
       });
       
-      // Create download link for the original video
-      const downloadLink = document.createElement('a');
-      downloadLink.href = mediaData.url;
-      downloadLink.download = `${titleText || 'video'}.mp4`;
+      await new Promise((resolve, reject) => {
+        video.onloadedmetadata = () => {
+          // Set canvas size to video dimensions
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+          resolve(null);
+        };
+        video.onerror = reject;
+      });
       
-      // Trigger download
-      document.body.appendChild(downloadLink);
-      downloadLink.click();
-      document.body.removeChild(downloadLink);
+      // Create a MediaRecorder to capture the canvas
+      const stream = canvas.captureStream();
+      const mediaRecorder = new MediaRecorder(stream, {
+        mimeType: 'video/webm;codecs=vp9'
+      });
       
-      console.log("Video download link clicked");
+      const chunks: Blob[] = [];
+      mediaRecorder.ondataavailable = (e) => chunks.push(e.data);
+      
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        
+        // Create download link
+        const downloadLink = document.createElement('a');
+        downloadLink.href = url;
+        downloadLink.download = `${titleText || 'video'}.webm`;
+        
+        // Trigger download
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+        
+        // Cleanup
+        URL.revokeObjectURL(url);
+      };
+      
+      // Start recording
+      mediaRecorder.start();
+      
+      // Play video and draw frames with text
+      video.play();
+      
+      const drawFrame = () => {
+        // Draw video frame
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        // Add text overlay
+        if (titleText) {
+          const textBgHeight = Math.round(canvas.height * 0.1);
+          const fontSize = Math.round(textBgHeight * 0.6);
+          
+          // Add semi-transparent background
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+          ctx.fillRect(0, canvas.height - textBgHeight, canvas.width, textBgHeight);
+          
+          // Add text
+          ctx.fillStyle = 'white';
+          ctx.font = `500 ${fontSize}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(
+            titleText,
+            canvas.width / 2,
+            canvas.height - (textBgHeight / 2)
+          );
+        }
+        
+        if (!video.ended) {
+          requestAnimationFrame(drawFrame);
+        } else {
+          mediaRecorder.stop();
+          video.remove();
+        }
+      };
+      
+      drawFrame();
+      
+      toast({
+        title: "Video Processing Started",
+        description: "Processing video with text overlay. This may take a moment...",
+      });
+      
     } catch (error) {
-      console.error("Error downloading video:", error);
-      throw new Error("Failed to download video");
+      console.error("Error processing video:", error);
+      throw new Error("Failed to process video");
     }
   };
   
