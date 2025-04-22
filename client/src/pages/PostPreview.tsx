@@ -824,105 +824,153 @@ export default function PostPreview() {
     }
   };
 
-  // Function to download the image with text overlay
+  // Function to download the media (image or video) with text overlay
   const downloadImageWithText = async (index: number) => {
     try {
-      console.log("Starting image download process for index:", index);
+      console.log("Starting download process for index:", index);
       
-      // Get image data
-      const imageData = images[index];
+      // Get media data
+      const mediaData = images[index];
       const titleText = imageTitles[index];
       
-      if (!imageData || !imageData.url) {
-        console.error("Image or URL not found for index:", index);
-        throw new Error("Image data not found");
+      if (!mediaData || !mediaData.url) {
+        console.error("Media or URL not found for index:", index);
+        throw new Error("Media data not found");
       }
       
-      console.log("Using image URL:", imageData.url);
+      console.log("Using media URL:", mediaData.url);
       
-      // Create a new canvas element
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d');
-      if (!ctx) {
-        throw new Error("Could not get canvas context");
+      // Check if it's a video (mp4, webm, etc.)
+      const isVideo = 
+        mediaData.isVideo || 
+        mediaData.type === 'video' || 
+        mediaData.url.toLowerCase().endsWith('.mp4') || 
+        mediaData.url.toLowerCase().endsWith('.webm') || 
+        mediaData.url.toLowerCase().endsWith('.mov');
+      
+      if (isVideo) {
+        console.log("Handling video download with text overlay");
+        await handleVideoDownload(mediaData, titleText);
+      } else {
+        console.log("Handling image download with text overlay");
+        await handleImageDownload(mediaData, titleText);
       }
       
-      // Load the image
-      const imageElement = new Image();
-      imageElement.crossOrigin = 'anonymous'; // Enable CORS
+      console.log("Download triggered successfully");
       
-      // Wait for the image to load
-      await new Promise<void>((resolve, reject) => {
-        imageElement.onload = () => {
-          console.log("Image loaded successfully with dimensions:", imageElement.width, "x", imageElement.height);
-          resolve();
-        };
-        imageElement.onerror = (e) => {
-          console.error("Error loading image:", e);
-          reject(new Error("Failed to load image"));
-        };
-        
-        // Set the source to the image URL
-        imageElement.src = imageData.url;
-        console.log("Attempting to load image from URL:", imageElement.src);
+      toast({
+        title: "Download Complete",
+        description: `${isVideo ? 'Video' : 'Image'} with title has been downloaded`,
+      });
+    } catch (error) {
+      console.error("Error in downloadImageWithText:", error);
+      toast({
+        title: "Download Failed",
+        description: error instanceof Error ? error.message : "There was an error downloading your media",
+        variant: "destructive"
+      });
+    }
+  };
+  
+  // Helper function to handle image downloads
+  const handleImageDownload = async (mediaData: ImageData, titleText: string) => {
+    // Create a new canvas element
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error("Could not get canvas context");
+    }
+    
+    // Load the image
+    const imageElement = new Image();
+    imageElement.crossOrigin = 'anonymous'; // Enable CORS
+    
+    // Wait for the image to load
+    await new Promise<void>((resolve, reject) => {
+      imageElement.onload = () => {
+        console.log("Image loaded successfully with dimensions:", imageElement.width, "x", imageElement.height);
+        resolve();
+      };
+      imageElement.onerror = (e) => {
+        console.error("Error loading image:", e);
+        reject(new Error("Failed to load image"));
+      };
+      
+      // Set the source to the image URL
+      imageElement.src = mediaData.url;
+      console.log("Attempting to load image from URL:", imageElement.src);
+    });
+    
+    // Set canvas dimensions to image dimensions
+    canvas.width = imageElement.width;
+    canvas.height = imageElement.height;
+    
+    // Draw the image on the canvas
+    ctx.drawImage(imageElement, 0, 0);
+    
+    // Add text overlay with the title
+    if (titleText) {
+      // Add a semi-transparent black background at the bottom
+      const textBgHeight = Math.round(canvas.height * 0.1); // 10% of the image height
+      const fontSize = Math.round(textBgHeight * 0.6); // 60% of the background height
+      
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+      ctx.fillRect(0, canvas.height - textBgHeight, canvas.width, textBgHeight);
+      
+      // Add the text
+      ctx.fillStyle = 'white';
+      ctx.font = `500 ${fontSize}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(
+        titleText,
+        canvas.width / 2,
+        canvas.height - (textBgHeight / 2)
+      );
+      
+      console.log("Title overlay added successfully:", titleText);
+    }
+    
+    // Convert canvas to data URL
+    const dataUrl = canvas.toDataURL('image/png');
+    
+    // Create download link
+    const downloadLink = document.createElement('a');
+    downloadLink.href = dataUrl;
+    downloadLink.download = `${titleText || 'image'}.png`;
+    
+    // Trigger download
+    document.body.appendChild(downloadLink);
+    downloadLink.click();
+    document.body.removeChild(downloadLink);
+  };
+  
+  // Helper function to handle video downloads
+  const handleVideoDownload = async (mediaData: ImageData, titleText: string) => {
+    // For videos, we'll fetch and download the video directly
+    try {
+      console.log("Downloading video:", mediaData.url);
+      
+      // For videos, we can't add text overlay directly, but we can show a message
+      toast({
+        title: "Video Download Started",
+        description: "Downloading the original video. Note: For videos, the text overlay is not included in the download.",
       });
       
-      // Set canvas dimensions to image dimensions
-      canvas.width = imageElement.width;
-      canvas.height = imageElement.height;
-      
-      // Draw the image on the canvas
-      ctx.drawImage(imageElement, 0, 0);
-      
-      // Add text overlay with the title
-      if (titleText) {
-        // Add a semi-transparent black background at the bottom
-        const textBgHeight = Math.round(canvas.height * 0.1); // 10% of the image height
-        const fontSize = Math.round(textBgHeight * 0.6); // 60% of the background height
-        
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
-        ctx.fillRect(0, canvas.height - textBgHeight, canvas.width, textBgHeight);
-        
-        // Add the text
-        ctx.fillStyle = 'white';
-        ctx.font = `500 ${fontSize}px sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(
-          titleText,
-          canvas.width / 2,
-          canvas.height - (textBgHeight / 2)
-        );
-        
-        console.log("Title overlay added successfully:", titleText);
-      }
-      
-      // Convert canvas to data URL
-      const dataUrl = canvas.toDataURL('image/png');
-      
-      // Create download link
+      // Create download link for the original video
       const downloadLink = document.createElement('a');
-      downloadLink.href = dataUrl;
-      downloadLink.download = `${titleText || 'image'}.png`;
+      downloadLink.href = mediaData.url;
+      downloadLink.download = `${titleText || 'video'}.mp4`;
       
       // Trigger download
       document.body.appendChild(downloadLink);
       downloadLink.click();
       document.body.removeChild(downloadLink);
       
-      console.log("Download triggered successfully");
-      
-      toast({
-        title: "Download Complete",
-        description: "Image with title has been downloaded",
-      });
+      console.log("Video download link clicked");
     } catch (error) {
-      console.error("Error in downloadImageWithText:", error);
-      toast({
-        title: "Download Failed",
-        description: error instanceof Error ? error.message : "There was an error downloading your image",
-        variant: "destructive"
-      });
+      console.error("Error downloading video:", error);
+      throw new Error("Failed to download video");
     }
   };
   
