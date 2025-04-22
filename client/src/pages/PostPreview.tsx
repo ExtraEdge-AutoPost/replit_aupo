@@ -53,6 +53,8 @@ import {
   DialogClose
 } from "@/components/ui/dialog";
 import { useQuery } from '@tanstack/react-query';
+import { FFmpeg } from '@ffmpeg/ffmpeg';
+import { fetchFile, toBlobURL } from '@ffmpeg/util';
 
 interface ImageData {
   originalName: string;
@@ -964,17 +966,11 @@ export default function PostPreview() {
         throw new Error("Your browser doesn't support MediaRecorder. Please try a modern browser.");
       }
       
-      // Get supported MIME types
-      const mimeTypes = [
-        'video/webm;codecs=vp9',
-        'video/webm;codecs=vp8',
-        'video/webm'
-      ];
+      // Get supported MIME types for initial recording
+      const mimeType = 'video/webm;codecs=vp8';
       
-      const supportedType = mimeTypes.find(type => MediaRecorder.isTypeSupported(type));
-      
-      if (!supportedType) {
-        throw new Error("No supported video format found. Please try a different browser.");
+      if (!MediaRecorder.isTypeSupported(mimeType)) {
+        throw new Error("WebM video format is not supported. Please try a different browser.");
       }
       
       // Load the video
@@ -994,38 +990,30 @@ export default function PostPreview() {
           canvas.height = video.videoHeight;
           resolve(null);
         };
-        video.onerror = reject;
+        video.onerror = () => reject(new Error("Failed to load video"));
+        video.load();
       });
       
       // Create a MediaRecorder to capture the canvas
       const stream = canvas.captureStream();
       const mediaRecorder = new MediaRecorder(stream, {
-        mimeType: 'video/webm;codecs=vp9'
+        mimeType,
+        videoBitsPerSecond: 8000000 // 8 Mbps for better quality
       });
       
       const chunks: Blob[] = [];
       mediaRecorder.ondataavailable = (e) => chunks.push(e.data);
       
-      mediaRecorder.onstop = () => {
-        const blob = new Blob(chunks, { type: 'video/webm' });
-        const url = URL.createObjectURL(blob);
-        
-        // Create download link
-        const downloadLink = document.createElement('a');
-        downloadLink.href = url;
-        downloadLink.download = `${titleText || 'video'}.webm`;
-        
-        // Trigger download
-        document.body.appendChild(downloadLink);
-        downloadLink.click();
-        document.body.removeChild(downloadLink);
-        
-        // Cleanup
-        URL.revokeObjectURL(url);
-      };
+      // Create a promise that resolves when recording is complete
+      const recordingComplete = new Promise<Blob>((resolve) => {
+        mediaRecorder.onstop = () => {
+          const webmBlob = new Blob(chunks, { type: mimeType });
+          resolve(webmBlob);
+        };
+      });
       
       // Start recording
-      mediaRecorder.start();
+      mediaRecorder.start(1000); // Capture in 1-second chunks
       
       // Play video and draw frames with text
       video.play();
@@ -1055,24 +1043,84 @@ export default function PostPreview() {
           );
         }
         
+        // Calculate and show progress
+        const progress = Math.round((video.currentTime / video.duration) * 100);
+        if (progress % 10 === 0) { // Update every 10%
+          toast({
+            title: "Processing Progress",
+            description: `${progress}% complete...`,
+          });
+        }
+        
         if (!video.ended) {
           requestAnimationFrame(drawFrame);
         } else {
           mediaRecorder.stop();
-          video.remove();
         }
       };
       
       drawFrame();
       
+      // Wait for recording to complete
+      const webmBlob = await recordingComplete;
+      
+      // Convert WebM to MP4 using FFmpeg
       toast({
-        title: "Video Processing Started",
-        description: "Processing video with text overlay. This may take a moment...",
+        title: "Converting Video",
+        description: "Converting to MP4 format for Instagram compatibility...",
+      });
+      
+      const ffmpeg = new FFmpeg();
+      
+      // Load FFmpeg
+      await ffmpeg.load();
+      
+      // Write WebM file to FFmpeg's virtual filesystem
+      ffmpeg.writeFile('input.webm', await fetchFile(webmBlob));
+      
+      // Convert to MP4
+      await ffmpeg.exec([
+        '-i', 'input.webm',
+        '-c:v', 'libx264',
+        '-preset', 'fast',
+        '-crf', '22',
+        '-c:a', 'aac',
+        '-b:a', '128k',
+        'output.mp4'
+      ]);
+      
+      // Read the output MP4 file
+      const mp4Data = await ffmpeg.readFile('output.mp4');
+      const mp4Blob = new Blob([mp4Data], { type: 'video/mp4' });
+      
+      // Create download link for MP4
+      const url = URL.createObjectURL(mp4Blob);
+      const downloadLink = document.createElement('a');
+      downloadLink.href = url;
+      downloadLink.download = `${titleText || 'video'}_with_overlay.mp4`;
+      
+      // Trigger download
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      document.body.removeChild(downloadLink);
+      
+      // Cleanup
+      URL.revokeObjectURL(url);
+      video.remove();
+      await ffmpeg.terminate();
+      
+      toast({
+        title: "Video Processing Complete",
+        description: "Your Instagram-ready MP4 video has been downloaded!",
       });
       
     } catch (error) {
       console.error("Error processing video:", error);
-      throw new Error("Failed to process video");
+      toast({
+        title: "Video Processing Failed",
+        description: error instanceof Error ? error.message : "There was an error processing your video",
+        variant: "destructive"
+      });
     }
   };
   
