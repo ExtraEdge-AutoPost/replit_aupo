@@ -800,6 +800,128 @@ export default function PostPreview() {
     }
   };
 
+  // Function to download the image with text overlay
+  const downloadImageWithText = async (index: number) => {
+    try {
+      const image = images[index];
+      const title = imageTitles[index];
+      
+      // Create a canvas to render the image and text
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      
+      if (!ctx) {
+        toast({
+          title: "Error",
+          description: "Browser does not support canvas rendering",
+          variant: "destructive"
+        });
+        return;
+      }
+      
+      // Create an image element to load the source image
+      const img = new Image();
+      img.crossOrigin = "anonymous";  // To avoid CORS issues
+      
+      // Wait for the image to load
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+        img.src = image.url || `/uploads/${image.fileName}`;
+      });
+      
+      // Set canvas dimensions to image dimensions
+      canvas.width = img.width;
+      canvas.height = img.height;
+      
+      // Draw the image on the canvas
+      ctx.drawImage(img, 0, 0);
+      
+      // Add the text overlay (semi-transparent background with text)
+      if (title) {
+        // Text styling
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';  // Semi-transparent black background
+        
+        // Calculate text position (centered at bottom)
+        const fontSize = Math.max(16, Math.floor(canvas.width / 25));  // Responsive font size
+        ctx.font = `bold ${fontSize}px sans-serif`;
+        const textWidth = ctx.measureText(title).width;
+        const padding = 10;
+        
+        // Draw text background
+        const textBackgroundHeight = fontSize + (padding * 2);
+        ctx.fillRect((canvas.width - textWidth - (padding * 2)) / 2, canvas.height - textBackgroundHeight - 20, 
+                    textWidth + (padding * 2), textBackgroundHeight);
+        
+        // Draw text
+        ctx.fillStyle = 'white';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(title, canvas.width / 2, canvas.height - (textBackgroundHeight / 2) - 20);
+      }
+      
+      // Convert canvas to data URL and create a download link
+      const dataUrl = canvas.toDataURL('image/png');
+      const downloadLink = document.createElement('a');
+      downloadLink.href = dataUrl;
+      downloadLink.download = `${title || 'image'}.png`;
+      
+      // Trigger download
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      document.body.removeChild(downloadLink);
+      
+      toast({
+        title: "Download Complete",
+        description: "Image with title overlay has been downloaded",
+      });
+    } catch (error) {
+      console.error("Error downloading image:", error);
+      toast({
+        title: "Download Failed",
+        description: "There was an error downloading your image",
+        variant: "destructive"
+      });
+    }
+  };
+  
+  // Function to copy the caption to clipboard
+  const copyCaption = (index: number) => {
+    try {
+      // Get the caption text
+      const image = images[index];
+      const caption = editedCaptions[index] || (
+        image.caption || 
+        (generateContentForImage(image.fileName, index).caption + ' ' + 
+        generateContentForImage(image.fileName, index).hashtags.join(' '))
+      );
+      
+      // Copy to clipboard
+      navigator.clipboard.writeText(caption);
+      
+      toast({
+        title: "Caption Copied",
+        description: "Caption has been copied to clipboard",
+      });
+    } catch (error) {
+      console.error("Error copying caption:", error);
+      toast({
+        title: "Copy Failed",
+        description: "There was an error copying the caption",
+        variant: "destructive"
+      });
+    }
+  };
+
+  // Function to handle Share Your Creative Voice button
+  const handleShareCreativeVoice = (index: number) => {
+    // First download the image with text
+    downloadImageWithText(index);
+    
+    // Then copy the caption
+    setTimeout(() => copyCaption(index), 500);
+  };
+
   // Function to publish a single post
   const publishSinglePost = async (index: number) => {
     // Check if user is logged in
@@ -1578,9 +1700,7 @@ export default function PostPreview() {
               {/* Individual Post Publish Button */}
               <div className="px-2 md:px-3 pb-2 md:pb-3 mt-auto">
                 <Button
-                  onClick={() => {
-                    publishSinglePost(index);
-                  }}
+                  onClick={() => handleShareCreativeVoice(index)}
                   className="w-full text-xs md:text-sm h-8 md:h-9"
                   variant="outline"
                   size="sm"
