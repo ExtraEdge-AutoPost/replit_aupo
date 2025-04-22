@@ -391,9 +391,7 @@ export default function PostPreview() {
       const isVideo = 
         mediaData.isVideo || 
         mediaData.type === 'video' || 
-        mediaData.url.toLowerCase().endsWith('.mp4') || 
-        mediaData.url.toLowerCase().endsWith('.webm') || 
-        mediaData.url.toLowerCase().endsWith('.mov');
+        (mediaData.url && mediaData.url.toLowerCase().endsWith('.mp4'));
       
       if (isVideo) {
         console.log("Handling video download");
@@ -868,7 +866,9 @@ export default function PostPreview() {
 
                 {/* Image/video preview container */}
                 <div className="relative flex justify-center rounded-lg overflow-hidden bg-gray-50 mb-4">
-                  {image.isVideo || image.type === 'video' || image.url.toLowerCase().endsWith('.mp4') ? (
+                  {(image.isVideo || 
+                    image.type === 'video' || 
+                    (image.url && image.url.toLowerCase().endsWith('.mp4'))) ? (
                     <video 
                       controls 
                       className="w-full max-h-[500px] object-contain"
