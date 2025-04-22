@@ -13,7 +13,6 @@ import Auth from "@/pages/Auth";
 import Profile from "@/pages/Profile";
 import { onAuthStateChanged, signOut, User } from "firebase/auth";
 import { auth } from "./pages/Firebase";
-import "@/lib/i18n";
 
 function Router({ user }: { user: User | null }) {
   const [location, setLocation] = useLocation();
