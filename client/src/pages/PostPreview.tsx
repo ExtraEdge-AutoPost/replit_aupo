@@ -320,6 +320,28 @@ export default function PostPreview() {
         }
 
         if (userId) {
+          // First, fetch Instagram account information to get bio and business name
+          try {
+            const accountsResponse = await fetch(`/api/instagram-accounts/${userId}`);
+            if (accountsResponse.ok) {
+              const accountsData = await accountsResponse.json();
+              
+              if (accountsData.success && accountsData.accounts && accountsData.accounts.length > 0) {
+                const instagramAccount = accountsData.accounts[0];
+                
+                // Set Instagram account information
+                setAccountName(instagramAccount.accountName || "");
+                setBusinessName(instagramAccount.businessName || "Business name");
+                setAccountBio(instagramAccount.bio || "Business information");
+                
+                console.log('Instagram account data loaded:', instagramAccount);
+              }
+            }
+          } catch (error) {
+            console.error('Error fetching Instagram account data:', error);
+          }
+          
+          // Then fetch the draft posts
           const response = await fetch(`/api/draft-posts/${userId}`);
           if (!response.ok) {
             throw new Error(t('error.fetchDraftPosts'));
