@@ -90,7 +90,7 @@ app.use((req, res, next) => {
   const port = 5000;
   server.listen({
     port,
-    host: process.env.NODE_ENV === 'production' ? "0.0.0.0" : "localhost",
+    host: "0.0.0.0",
     reusePort: process.env.NODE_ENV === 'production'
   }, () => {
     log(`serving on port ${port}`);
