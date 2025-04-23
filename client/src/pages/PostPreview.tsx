@@ -188,6 +188,7 @@ export default function PostPreview() {
   const [images, setImages] = useState<ImageData[]>([]);
   const [accountName, setAccountName] = useState<string>("");
   const [accountBio, setAccountBio] = useState<string>("");
+  const [businessName, setBusinessName] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [publishingAll, setPublishingAll] = useState(false);
   const [publishingIndices, setPublishingIndices] = useState<number[]>([]);

@@ -37,6 +37,8 @@ router.post('/setup-account', async (req: Request, res: Response) => {
       const accountData = insertInstagramAccountSchema.parse({
         userId: user.id,
         accountName,
+        bio: accountBio || "Business information", // Use provided bio or default
+        businessName: businessName || "Business name", // Use provided business name or default
         accountType: "business", // Defaulting to business
       });
       

@@ -30,6 +30,7 @@ const AccountSetup = () => {
 
   const [accountName, setAccountName] = useState("");
   const [accountBio, setAccountBio] = useState("");
+  const [businessName, setBusinessName] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -64,6 +65,7 @@ const AccountSetup = () => {
         body: JSON.stringify({
           accountName,
           accountBio,
+          businessName,
           images: uploadedImages
         }),
       });
@@ -79,7 +81,8 @@ const AccountSetup = () => {
       sessionStorage.setItem("accountInfo", JSON.stringify({
         userId: data.user.id,
         username: accountName,
-        bio: accountBio
+        bio: accountBio,
+        businessName
       }));
       
       toast({
@@ -142,6 +145,19 @@ const AccountSetup = () => {
                   onChange={e => setAccountName(e.target.value)}
                   className="w-full h-10 md:h-11 text-sm md:text-base"
                   required
+                />
+              </div>
+              
+              <div>
+                <label htmlFor="businessName" className="block text-sm font-medium text-gray-700 mb-1">
+                  {t('form.businessName.label', 'Business Name')}
+                </label>
+                <Input
+                  id="businessName"
+                  placeholder={t('form.businessName.placeholder', 'Enter your business name')}
+                  value={businessName}
+                  onChange={e => setBusinessName(e.target.value)}
+                  className="w-full h-10 md:h-11 text-sm md:text-base"
                 />
               </div>
               
