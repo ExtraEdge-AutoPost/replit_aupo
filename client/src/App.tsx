@@ -13,10 +13,11 @@ import Auth from "@/pages/Auth";
 import Profile from "@/pages/Profile";
 import { onAuthStateChanged, signOut, User } from "firebase/auth";
 import { auth } from "./pages/Firebase";
-import "@/lib/i18n";
+import { useTranslation } from "react-i18next";
 
 function Router({ user }: { user: User | null }) {
   const [location, setLocation] = useLocation();
+  const { i18n } = useTranslation();
 
   useEffect(() => {
     if (location === "/") {
@@ -44,6 +45,14 @@ function App() {
   const [user, setUser] = useState<User | null>(null);
   const [firebaseInitialized, setFirebaseInitialized] =
     useState<boolean>(false);
+  const { i18n } = useTranslation();
+
+  useEffect(() => {
+    // Initialize i18n
+    if (!i18n.isInitialized) {
+      i18n.init();
+    }
+  }, [i18n]);
 
   useEffect(() => {
     // Check if Firebase auth is available
