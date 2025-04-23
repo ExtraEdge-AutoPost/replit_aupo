@@ -1,9 +1,15 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import AiContentGenerator from '@/components/AiContentGenerator';
-import { useDocumentTitle } from '@/hooks/use-document-title';
 
 export default function AIAssistant() {
-  useDocumentTitle('AI Content Assistant');
+  // Set document title
+  useEffect(() => {
+    const prevTitle = document.title;
+    document.title = 'AI Content Assistant - Instagram Post Scheduler';
+    return () => {
+      document.title = prevTitle;
+    };
+  }, []);
 
   return (
     <div className="container mx-auto py-8 px-4">

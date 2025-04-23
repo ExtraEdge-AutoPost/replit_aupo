@@ -66,6 +66,11 @@ export default function Header() {
                           My Posts
                         </a>
                       </Link>
+                      <Link href="/ai-assistant">
+                        <a className={`px-2 py-1 rounded text-sm ${location === "/ai-assistant" ? "font-medium" : ""}`}>
+                          AI Assistant
+                        </a>
+                      </Link>
                     </>
                   ) : (
                     <Link href="/auth">
@@ -90,6 +95,11 @@ export default function Header() {
                 <Link href="/post-preview">
                   <a className={`px-2 py-1 rounded hover:bg-gray-100 text-sm ${location === "/post-preview" ? "font-medium" : ""}`}>
                     My Posts
+                  </a>
+                </Link>
+                <Link href="/ai-assistant">
+                  <a className={`px-2 py-1 rounded hover:bg-gray-100 text-sm ${location === "/ai-assistant" ? "font-medium" : ""}`}>
+                    AI Assistant
                   </a>
                 </Link>
                 <Link href="/profile">

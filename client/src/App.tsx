@@ -43,6 +43,7 @@ function Router({ user }: { user: User | null }) {
       <Route path="/upload-images" component={UploadImages} />
       <Route path="/auth" component={Auth} />
       <Route path="/profile" component={Profile} />
+      <Route path="/ai-assistant" component={AIAssistant} />
       <Route component={NotFound} />
     </Switch>
   );
