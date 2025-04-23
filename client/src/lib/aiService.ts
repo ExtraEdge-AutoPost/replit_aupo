@@ -88,3 +88,44 @@ export async function analyzeImage(imageDescription: string): Promise<string> {
     throw new Error('Failed to analyze image');
   }
 }
+
+/**
+ * Generate a social media caption using a collaborative prompt and the Gemini AI
+ * @param imageContext Description of the image or content
+ * @param collaborativePrompt The collaborative prompt to use as a template
+ * @param targetPlatform Social media platform (default: Instagram)
+ * @returns Generated caption
+ */
+export async function generateCaptionWithCollaborativePrompt(
+  imageContext: string,
+  collaborativePrompt: string,
+  targetPlatform: string = 'Instagram'
+): Promise<string> {
+  try {
+    // Replace placeholders in the collaborative prompt if any exist
+    let enrichedPrompt = collaborativePrompt
+      .replace('{IMAGE_DESCRIPTION}', imageContext)
+      .replace('{PLATFORM}', targetPlatform);
+    
+    // If no placeholders were found, append the image description to the prompt
+    if (!collaborativePrompt.includes('{IMAGE_DESCRIPTION}')) {
+      enrichedPrompt = `${enrichedPrompt}\n\nImage Description: ${imageContext}`;
+    }
+    
+    // Add platform info if not included
+    if (!collaborativePrompt.includes('{PLATFORM}') && !collaborativePrompt.toLowerCase().includes('instagram')) {
+      enrichedPrompt = `${enrichedPrompt}\n\nPlatform: ${targetPlatform}`;
+    }
+
+    const response = await axios.post('/api/ai/generate-caption', {
+      imageContext: enrichedPrompt, // Use the entire enriched prompt as context
+      toneStyle: 'custom', // Indicate we're using a custom prompt
+      targetPlatform
+    });
+    
+    return response.data.caption;
+  } catch (error) {
+    console.error('Error generating caption with collaborative prompt:', error);
+    throw new Error('Failed to generate caption with collaborative prompt');
+  }
+}
