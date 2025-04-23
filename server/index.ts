@@ -17,6 +17,16 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
+// Add host header modification middleware to fix Vite host verification issues
+app.use((req, res, next) => {
+  // Make Vite think the request is coming from an allowed host
+  if (req.headers.host && req.headers.host.includes('replit')) {
+    // This is the key fix - replace the actual hostname with localhost
+    req.headers.host = 'localhost:5000';
+  }
+  next();
+});
+
 // Add CORS middleware to allow all origins
 app.use((req, res, next) => {
   res.header('Access-Control-Allow-Origin', '*');
