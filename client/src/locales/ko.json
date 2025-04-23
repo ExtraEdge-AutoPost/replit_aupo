@@ -16,7 +16,27 @@
   "landing": {
     "designShowcase": {
       "title": "손쉬운 디자인 쇼케이스",
-      "subtitle": "번거로움 없이 당신의 작품을 아름답게 선보이세요."
+      "subtitle": "번거로움 없이 당신의 작품을 아름답게 선보이세요.",
+      "feature1": "청중과 진정한 목소리를 자신 있게 공유하세요",
+      "feature2": "지표를 쫓는 대신 의미 있는 관계를 구축하세요",
+      "feature3": "압박감 없이 창의적인 과정을 다시 즐기세요",
+      "mockup": {
+        "title": "인스타그램 자동화 대시보드",
+        "contentQueue": {
+          "title": "콘텐츠 대기열",
+          "scheduled": "10개 게시물 예약됨",
+          "drafts": "3개 초안 진행 중"
+        },
+        "analytics": {
+          "title": "분석",
+          "engagement": "+24% 참여율",
+          "followers": "752명 신규 팔로워"
+        },
+        "recentPosts": {
+          "title": "최근 게시물",
+          "post": "게시물 {{number}}"
+        }
+      }
     },
     "instagramInterface": {
       "title": "익숙한 인스타그램 인터페이스",

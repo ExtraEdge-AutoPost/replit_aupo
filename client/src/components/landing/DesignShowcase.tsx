@@ -1,16 +1,22 @@
 import { motion } from "framer-motion";
 import { Check } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 interface DesignShowcaseProps {
   title: string;
   subtitle: string;
 }
 
-const DesignShowcase = ({ title, subtitle }: DesignShowcaseProps) => {
+const DesignShowcase = ({ title: propTitle, subtitle: propSubtitle }: DesignShowcaseProps) => {
+  const { t } = useTranslation('landing');
+
+  const title = t(propTitle, { defaultValue: propTitle });
+  const subtitle = t(propSubtitle, { defaultValue: propSubtitle });
+
   const features = [
-    "Feel confident sharing your authentic voice with your audience",
-    "Build meaningful connections instead of chasing metrics",
-    "Enjoy the creative process again without the pressure"
+    t('designShowcase.feature1'),
+    t('designShowcase.feature2'),
+    t('designShowcase.feature3')
   ];
 
   return (
@@ -61,41 +67,41 @@ const DesignShowcase = ({ title, subtitle }: DesignShowcaseProps) => {
                   <div className="h-3 w-3 rounded-full bg-red-500"></div>
                   <div className="h-3 w-3 rounded-full bg-yellow-500"></div>
                   <div className="h-3 w-3 rounded-full bg-green-500"></div>
-                  <div className="ml-2 text-sm text-gray-500">Instagram Automation Dashboard</div>
+                  <div className="ml-2 text-sm text-gray-500">{t('designShowcase.mockup.title')}</div>
                 </div>
                 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="bg-gray-50 p-4 rounded-lg">
-                    <div className="text-sm font-medium mb-2">Content Queue</div>
+                    <div className="text-sm font-medium mb-2">{t('designShowcase.mockup.contentQueue.title')}</div>
                     <div className="flex items-center text-sm text-gray-500 mb-1">
                       <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
-                      <div>10 posts scheduled</div>
+                      <div>{t('designShowcase.mockup.contentQueue.scheduled')}</div>
                     </div>
                     <div className="flex items-center text-sm text-gray-500">
                       <div className="w-2 h-2 bg-blue-500 rounded-full mr-2"></div>
-                      <div>3 drafts in progress</div>
+                      <div>{t('designShowcase.mockup.contentQueue.drafts')}</div>
                     </div>
                   </div>
                   
                   <div className="bg-gray-50 p-4 rounded-lg">
-                    <div className="text-sm font-medium mb-2">Analytics</div>
+                    <div className="text-sm font-medium mb-2">{t('designShowcase.mockup.analytics.title')}</div>
                     <div className="flex items-center text-sm text-gray-500 mb-1">
                       <div className="w-2 h-2 bg-purple-500 rounded-full mr-2"></div>
-                      <div>+24% engagement</div>
+                      <div>{t('designShowcase.mockup.analytics.engagement')}</div>
                     </div>
                     <div className="flex items-center text-sm text-gray-500">
                       <div className="w-2 h-2 bg-pink-500 rounded-full mr-2"></div>
-                      <div>752 new followers</div>
+                      <div>{t('designShowcase.mockup.analytics.followers')}</div>
                     </div>
                   </div>
                 </div>
                 
                 <div className="mt-4 bg-gray-50 p-4 rounded-lg">
-                  <div className="text-sm font-medium mb-2">Recent Posts</div>
+                  <div className="text-sm font-medium mb-2">{t('designShowcase.mockup.recentPosts.title')}</div>
                   <div className="grid grid-cols-3 gap-2">
                     {[1, 2, 3].map((item) => (
                       <div key={item} className="aspect-square bg-gray-200 rounded-md flex items-center justify-center">
-                        <div className="text-xs text-gray-400">Post {item}</div>
+                        <div className="text-xs text-gray-400">{t('designShowcase.mockup.recentPosts.post', { number: item })}</div>
                       </div>
                     ))}
                   </div>

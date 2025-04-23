@@ -16,11 +16,40 @@
   "landing": {
     "designShowcase": {
       "title": "Effortless Design Showcase",
-      "subtitle": "Present your work beautifully without the hassle."
+      "subtitle": "Present your work beautifully without the hassle.",
+      "feature1": "Feel confident sharing your authentic voice with your audience",
+      "feature2": "Build meaningful connections instead of chasing metrics",
+      "feature3": "Enjoy the creative process again without the pressure",
+      "mockup": {
+        "title": "Instagram Automation Dashboard",
+        "contentQueue": {
+          "title": "Content Queue",
+          "scheduled": "10 posts scheduled",
+          "drafts": "3 drafts in progress"
+        },
+        "analytics": {
+          "title": "Analytics",
+          "engagement": "+24% engagement",
+          "followers": "752 new followers"
+        },
+        "recentPosts": {
+          "title": "Recent Posts",
+          "post": "Post {{number}}"
+        }
+      }
     },
     "instagramInterface": {
       "title": "Familiar Instagram Interface",
-      "subtitle": "Manage your posts in an environment you already know."
+      "subtitle": "Manage your posts in an environment you already know.",
+      "point1": "Intuitive design",
+      "point2": "Drag-and-drop editor",
+      "point3": "One-click scheduling",
+      "yourPosts": "Your Posts",
+      "newPostButton": "+ New Post",
+      "postPreview": "Post Preview {{number}}",
+      "postNumber": "Post #{{number}}",
+      "scheduledStatus": "Scheduled",
+      "scheduledDate": "Apr {{date}}, 2025"
     },
     "techSpecs": {
       "title": "Under the Hood: Tech Specs",
