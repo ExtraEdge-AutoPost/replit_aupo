@@ -3,7 +3,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useEffect, useState } from "react";
 // Import FFmpeg correctly for version 0.12.x
 import { FFmpeg } from "@ffmpeg/ffmpeg";
-import { fetchFile } from "@ffmpeg/util";
+// import { fetchFile } from "@ffmpeg/util"; // Removed problematic import
 
 // Media type definition
 type MediaType = 'image' | 'video';
@@ -198,7 +198,9 @@ export default function DownloadButton({
       const videoData = await videoResponse.arrayBuffer();
       
       // Write to FFmpeg's virtual file system for v0.12.x
-      await ffmpeg.writeFile('input.webm', await fetchFile(mediaUrl));
+      // await ffmpeg.writeFile('input.webm', await fetchFile(mediaUrl)); // Removed line using fetchFile
+      // Write directly using the ArrayBuffer for v0.12.x
+      await ffmpeg.writeFile('input.webm', new Uint8Array(videoData));
       
       toast({
         title: "Processing",
