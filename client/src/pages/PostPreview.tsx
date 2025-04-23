@@ -400,6 +400,12 @@ export default function PostPreview() {
         try {
           const accountInfo = JSON.parse(savedAccount);
           setAccountName(accountInfo.username || "");
+          if (accountInfo.bio) {
+            setAccountBio(accountInfo.bio);
+          }
+          if (accountInfo.businessName) {
+            setBusinessName(accountInfo.businessName);
+          }
         } catch (e) {
           console.error(t('error.parsingAccountInfo'), e);
         }
@@ -443,12 +449,15 @@ export default function PostPreview() {
         if (foundUserId === null && accountInfo.userId) {
           foundUserId = accountInfo.userId; // Use accountInfo.userId as fallback
         }
-        // Set accountName and accountBio from accountInfo if available
+        // Set accountName, accountBio and businessName from accountInfo if available
         if (accountInfo.username) {
             setAccountName(accountInfo.username);
         }
         if (accountInfo.bio) {
             setAccountBio(accountInfo.bio);
+        }
+        if (accountInfo.businessName) {
+            setBusinessName(accountInfo.businessName);
         }
       } catch (e) {
         console.error(t('error.parsingAccountInfo'), e);
@@ -655,12 +664,14 @@ export default function PostPreview() {
 
   // Helper function to render prompt text with variable highlighting
   const renderPromptWithVariables = (text: string) => {
-    const parts = text.split(/(\%subject\%|\%summary\%)/g);
+    const parts = text.split(/(\%subject\%|\%summary\%|\%business\%)/g);
     return parts.map((part, index) => {
       if (part === '%subject%') {
         return <span key={index} className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">{accountName || t('sharedPrompt.variable.subject', 'Account Name')}</span>;
       } else if (part === '%summary%') {
         return <span key={index} className="bg-green-100 text-green-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">{accountBio || t('sharedPrompt.variable.summary', 'Bio/Summary')}</span>;
+      } else if (part === '%business%') {
+        return <span key={index} className="bg-amber-100 text-amber-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">{businessName || t('sharedPrompt.variable.business', 'Business Name')}</span>;
       } else {
         return part; // Return plain text part
       }
