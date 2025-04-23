@@ -33,6 +33,7 @@ import {
   FiCheck,
   FiPenTool,
   FiSave,
+  FiCopy,
 } from "react-icons/fi";
 import {
   AlertDialog,
@@ -607,6 +608,30 @@ export default function PostPreview() {
     }
   };
   
+  // Function to handle shared prompt editing
+  const handleEditPrompt = () => {
+    setIsEditingPrompt(true);
+  };
+  
+  // Function to save the shared prompt
+  const handleSavePrompt = () => {
+    if (!userId) {
+      toast({
+        title: t('sharedPrompt.loginRequired.title', 'Login Required'),
+        description: t('sharedPrompt.loginRequired.description', 'Please log in to save a shared prompt.'),
+        variant: 'destructive'
+      });
+      return;
+    }
+    
+    saveSharedPromptMutation.mutate(sharedPrompt);
+  };
+  
+  // Function to handle prompt text changes
+  const handlePromptChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setSharedPrompt(e.target.value);
+  };
+  
   // Function to delete a post
   const handleDeletePost = async (index: number) => {
     const image = images[index]; const postId = image?.id;
@@ -833,6 +858,119 @@ export default function PostPreview() {
             t('postPreview.publishAllButton')
           )}
         </Button>
+      </div>
+      
+      {/* Shared Prompt Section */}
+      <div className="mb-8 bg-gray-50 rounded-lg p-4 border border-gray-200">
+        <div className="flex justify-between items-center mb-3">
+          <h3 className="text-lg font-medium text-gray-800 flex items-center">
+            <FiPenTool className="mr-2 text-pink-500" />
+            {t('sharedPrompt.title', 'Collaborative Prompt')}
+          </h3>
+          {isEditingPrompt ? (
+            <div className="flex gap-2">
+              <Button 
+                size="sm" 
+                variant="ghost" 
+                onClick={() => setIsEditingPrompt(false)}
+                className="text-gray-500"
+              >
+                <FiX className="w-4 h-4 mr-1" />
+                {t('sharedPrompt.cancel', 'Cancel')}
+              </Button>
+              <Button 
+                size="sm" 
+                onClick={handleSavePrompt}
+                className="bg-gradient-to-r from-pink-500 to-purple-500 text-white"
+                disabled={saveSharedPromptMutation.isPending}
+              >
+                {saveSharedPromptMutation.isPending ? (
+                  <span className="flex items-center">
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-1"></div>
+                    {t('sharedPrompt.saving', 'Saving...')}
+                  </span>
+                ) : (
+                  <>
+                    <FiSave className="w-4 h-4 mr-1" />
+                    {t('sharedPrompt.save', 'Save')}
+                  </>
+                )}
+              </Button>
+            </div>
+          ) : (
+            <Button 
+              size="sm" 
+              variant="outline"
+              onClick={handleEditPrompt}
+              className="text-pink-600 border-pink-300 hover:bg-pink-50"
+            >
+              <FiEdit className="w-4 h-4 mr-1" />
+              {t('sharedPrompt.edit', 'Edit')}
+            </Button>
+          )}
+        </div>
+        
+        <div className="mb-1 text-sm text-gray-500">
+          {isLoadingSharedPrompt ? (
+            <div className="flex items-center space-x-2">
+              <div className="w-4 h-4 border-2 border-gray-300 border-t-gray-600 rounded-full animate-spin"></div>
+              <span>{t('sharedPrompt.loading', 'Loading prompt...')}</span>
+            </div>
+          ) : sharedPromptError ? (
+            <div className="text-red-500">
+              {t('sharedPrompt.error', 'Failed to load shared prompt')}
+            </div>
+          ) : (
+            <div className="text-xs text-gray-500 mb-2">
+              {sharedPromptData?.prompt ? (
+                <>
+                  {t('sharedPrompt.lastUpdated', 'Last updated')}: {' '}
+                  {new Date(sharedPromptData.prompt.updatedAt).toLocaleString()}
+                </>
+              ) : (
+                t('sharedPrompt.noPromptYet', 'No shared prompt yet. Be the first to create one!')
+              )}
+            </div>
+          )}
+        </div>
+        
+        {isEditingPrompt ? (
+          <textarea
+            value={sharedPrompt}
+            onChange={handlePromptChange}
+            className="w-full border border-gray-300 rounded-md p-3 focus:ring-2 focus:ring-pink-500 focus:border-transparent min-h-[100px] text-sm"
+            placeholder={t('sharedPrompt.placeholder', 'Enter a prompt that others can use and build upon...')}
+          />
+        ) : (
+          <div className="bg-white border border-gray-200 rounded-md p-3 text-sm min-h-[80px]">
+            {sharedPrompt || (
+              <span className="text-gray-400 italic">
+                {t('sharedPrompt.empty', 'No prompt has been shared yet.')}
+              </span>
+            )}
+          </div>
+        )}
+        
+        {!isEditingPrompt && sharedPrompt && (
+          <div className="mt-3 flex justify-end">
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                // Copy prompt to clipboard
+                navigator.clipboard.writeText(sharedPrompt);
+                toast({
+                  title: t('sharedPrompt.copied.title', 'Copied!'),
+                  description: t('sharedPrompt.copied.description', 'Prompt copied to clipboard'),
+                });
+              }}
+              className="text-xs"
+            >
+              <FiCopy className="w-3 h-3 mr-1" />
+              {t('sharedPrompt.copy', 'Copy to clipboard')}
+            </Button>
+          </div>
+        )}
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 lg:gap-8 mb-4 md:mb-6">
         {images.map((image, index) => {
