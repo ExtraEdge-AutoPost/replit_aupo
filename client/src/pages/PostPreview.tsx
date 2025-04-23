@@ -990,7 +990,15 @@ export default function PostPreview() {
                 )}
               </div>
               <div className="px-2 md:px-3 pb-2 md:pb-3 mt-auto flex flex-col gap-2">
-                <div><DownloadButton mediaUrl={image.url} mediaType={image.isVideo ? "video" : "image"} overlayText={imageTitles[index] || t('imageTitleDefault', { index: index + 1 })} caption={editedCaptions[index] || image.caption || ""} className="w-full text-xs md:text-sm h-8 md:h-9 bg-gradient-to-r from-pink-500 to-purple-500" /></div>
+                <div className="bg-gradient-to-r from-pink-500 to-purple-500 rounded-md p-0.5">
+                  <DownloadButton
+                    mediaUrl={image.url}
+                    mediaType={image.isVideo ? "video" : "image"}
+                    overlayText={imageTitles[index] || t('imageTitleDefault', { index: index + 1 })}
+                    caption={editedCaptions[index] || image.caption || ""}
+                    className="w-full text-xs md:text-sm h-8 md:h-9 bg-white text-pink-600 hover:bg-gray-50"
+                  />
+                </div>
                 <Button onClick={() => publishSinglePost(index)} className="w-full text-xs md:text-sm h-8 md:h-9" variant="outline" size="sm" disabled={publishingIndices.includes(index) || publishingAll}>
                   {publishingIndices.includes(index) ? (
                     <span className="flex items-center justify-center"><div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin mr-2"></div>{t('publishingButton.publishing')}</span>
