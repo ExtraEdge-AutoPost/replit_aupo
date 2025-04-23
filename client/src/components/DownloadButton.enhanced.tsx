@@ -1,8 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useEffect, useState } from "react";
-// @ts-ignore - FFmpeg library doesn't have proper TypeScript declarations for older versions
-import * as FFmpeg from "@ffmpeg/ffmpeg";
+// Import FFmpeg correctly for version 0.12.x
+import { FFmpeg } from "@ffmpeg/ffmpeg";
+import { fetchFile } from "@ffmpeg/util";
 
 // Media type definition
 type MediaType = 'image' | 'video';
@@ -16,12 +17,8 @@ interface DownloadButtonProps {
   className?: string;
 }
 
-// Create FFmpeg instance
-const { createFFmpeg, fetchFile } = FFmpeg as any;
-const ffmpeg = createFFmpeg({ 
-  log: true,
-  corePath: 'https://unpkg.com/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js'
-});
+// Create FFmpeg instance for version 0.12.x
+const ffmpeg = new FFmpeg();
 
 // Main component
 export default function DownloadButton({
@@ -41,7 +38,18 @@ export default function DownloadButton({
     if (mediaType === 'video' && !ffmpegLoaded) {
       const loadFFmpeg = async () => {
         try {
-          await ffmpeg.load();
+          // Load FFmpeg with appropriate configuration for v0.12.x
+          await ffmpeg.load({
+            coreURL: 'https://unpkg.com/@ffmpeg/core@0.12.3/dist/ffmpeg-core.js',
+            wasmURL: 'https://unpkg.com/@ffmpeg/core@0.12.3/dist/ffmpeg-core.wasm',
+            workerURL: 'https://unpkg.com/@ffmpeg/core@0.12.3/dist/ffmpeg-core.worker.js'
+          });
+          
+          // Set up progress tracking
+          ffmpeg.on('progress', (progress) => {
+            setDownloadProgress(Math.round(progress.progress * 100));
+          });
+          
           setFfmpegLoaded(true);
         } catch (error) {
           console.error('Error loading FFmpeg:', error);
@@ -169,30 +177,36 @@ export default function DownloadButton({
       setIsDownloading(true);
       
       if (!ffmpegLoaded) {
-        await ffmpeg.load();
+        // Load FFmpeg with appropriate configuration for v0.12.x
+        await ffmpeg.load({
+          coreURL: 'https://unpkg.com/@ffmpeg/core@0.12.3/dist/ffmpeg-core.js',
+          wasmURL: 'https://unpkg.com/@ffmpeg/core@0.12.3/dist/ffmpeg-core.wasm',
+          workerURL: 'https://unpkg.com/@ffmpeg/core@0.12.3/dist/ffmpeg-core.worker.js'
+        });
+        
+        // Set up progress tracking
+        ffmpeg.on('progress', (progress) => {
+          setDownloadProgress(Math.round(progress.progress * 100));
+        });
+        
         setFfmpegLoaded(true);
       }
-      
-      // Set up progress tracking
-      ffmpeg.setProgress(({ ratio }: { ratio: number }) => {
-        setDownloadProgress(Math.round(ratio * 100));
-      });
       
       // Get the video file
       const filename = getFilenameFromUrl(mediaUrl);
       const videoResponse = await fetch(mediaUrl);
       const videoData = await videoResponse.arrayBuffer();
       
-      // Write to FFmpeg's virtual file system
-      ffmpeg.FS('writeFile', 'input.webm', new Uint8Array(videoData));
+      // Write to FFmpeg's virtual file system for v0.12.x
+      await ffmpeg.writeFile('input.webm', await fetchFile(mediaUrl));
       
       toast({
         title: "Processing",
         description: "Converting video to MP4 format..."
       });
       
-      // Run FFmpeg conversion
-      await ffmpeg.run(
+      // Run FFmpeg conversion for v0.12.x
+      await ffmpeg.exec([
         '-i', 'input.webm',
         '-c:v', 'libx264',
         '-preset', 'fast',
@@ -200,13 +214,13 @@ export default function DownloadButton({
         '-c:a', 'aac',
         '-b:a', '128k',
         'output.mp4'
-      );
+      ]);
       
-      // Create a canvas for adding the text overlay
-      const data = ffmpeg.FS('readFile', 'output.mp4');
+      // Get the resulting file for v0.12.x
+      const data = await ffmpeg.readFile('output.mp4');
       
-      // Create download link
-      const blob = new Blob([data.buffer], { type: 'video/mp4' });
+      // Create download link - in v0.12.x, the data is already a Uint8Array
+      const blob = new Blob([data], { type: 'video/mp4' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -217,8 +231,7 @@ export default function DownloadButton({
       
       // Clean up
       URL.revokeObjectURL(url);
-      ffmpeg.FS('unlink', 'input.webm');
-      ffmpeg.FS('unlink', 'output.mp4');
+      // For v0.12.x, we don't need to manually unlink files
       
       // Copy caption to clipboard
       await copyCaption();

@@ -17,11 +17,14 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
-// Add host header modification middleware to fix Vite host verification issues
+// A more selective host header modification middleware
+// Only modify non-WebSocket requests to avoid breaking HMR
 app.use((req, res, next) => {
-  // Make Vite think the request is coming from an allowed host
-  if (req.headers.host && req.headers.host.includes('replit')) {
-    // This is the key fix - replace the actual hostname with localhost
+  // Skip modifying WebSocket upgrade requests
+  const isWebSocketRequest = req.headers.upgrade && req.headers.upgrade.toLowerCase() === 'websocket';
+  
+  if (!isWebSocketRequest && req.headers.host && req.headers.host.includes('replit')) {
+    // For regular HTTP requests, we can safely modify the host
     req.headers.host = 'localhost:5000';
   }
   next();
