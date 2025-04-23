@@ -37,9 +37,9 @@ export default defineConfig({
     strictPort: true,
     hmr: {
       clientPort: 443,
-      host: `${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co`,
-      protocol: 'wss',
-      port: 443
+      host: process.env.REPL_SLUG ? `${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co` : 'localhost',
+      protocol: process.env.REPL_SLUG ? 'wss' : 'ws',
+      port: process.env.REPL_SLUG ? 443 : 3000
     },
     allowedHosts,
     proxy: {
