@@ -117,20 +117,36 @@ router.post('/analyze-image', async (req: Request, res: Response) => {
 // Helper function to replace variables in the prompt
 function fillPromptVariables(promptTemplate: string, variables: Record<string, string>): string {
   let filledPrompt = promptTemplate;
-  // Regex to find {{VariableName}}
-  const variableRegex = /\{\{([^}]+)\}\}/g; 
   
-  let match;
-  while ((match = variableRegex.exec(promptTemplate)) !== null) {
-    const variableName = match[1].trim(); // Get the name inside brackets
-    const replacementValue = variables[variableName] || ''; // Get value from variables object, default to empty string
-    
-    // Replace all occurrences of this specific variable placeholder
-    // Need another regex for replacement to handle global flag correctly
-    const placeholderRegex = new RegExp(`\\{\\{\\s*${variableName}\\s*\\}\\}`, 'g');
-    filledPrompt = filledPrompt.replace(placeholderRegex, replacementValue);
+  // --- Define Mappings ---
+  const variableMap: Record<string, string> = {
+    '%business%': variables.businessName || '',
+    '%summary%': variables.accountBio || '',
+    '%subject%': variables.accountName || '',
+    // Add direct {{}} mappings if needed as fallback/alternative
+    '{{businessName}}': variables.businessName || '',
+    '{{accountBio}}': variables.accountBio || '',
+    '{{accountName}}': variables.accountName || '',
+    '{{imageDescription}}': variables.imageDescription || '',
+    '{{selectedKeywords}}': variables.selectedKeywords || '',
+    '{{imageTitle}}': variables.imageTitle || '',
+  };
+
+  // --- Replace Known Variables ---
+  for (const placeholder in variableMap) {
+    // Escape special characters in the placeholder for regex creation
+    const escapedPlaceholder = placeholder.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+    const placeholderRegex = new RegExp(escapedPlaceholder, 'g');
+    filledPrompt = filledPrompt.replace(placeholderRegex, variableMap[placeholder]);
   }
-  
+
+  // --- Optional: Replace any remaining {{Var}} if not covered above ---
+  const fallbackRegex = /\{\{([^}]+)\}\}/g;
+  filledPrompt = filledPrompt.replace(fallbackRegex, (match, variableName) => {
+      const trimmedName = variableName.trim();
+      return variables[trimmedName] || ''; // Use value or empty string
+  });
+
   return filledPrompt;
 }
 
