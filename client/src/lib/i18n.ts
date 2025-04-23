@@ -119,6 +119,179 @@ const resources = {
         "examples": "Examples",
         "contact": "Contact"
       }
+    },
+    upload: {
+      "title": "Upload Your Content",
+      "header": "Share Your Vision",
+      "description": "Upload up to {maxImages} photos or videos",
+      "videoLimit": "Videos should be under 180MB (about 3 minutes)",
+      "dropzone": {
+        "default": "Drag and drop your files here, or click to select",
+        "dragging": "Drop your files here",
+        "button": "Select Files"
+      },
+      "selectedMedia": {
+        "title": "Selected Files ({count}/{max})"
+      },
+      "uploadButton": {
+        "default": "Upload Files",
+        "loading": "Uploading..."
+      },
+      "toast": {
+        "noImages": {
+          "title": "No Files Selected",
+          "description": "Please select at least one file to upload"
+        },
+        "maxImages": {
+          "title": "Too Many Files",
+          "description": "You can only upload up to {maxImages} files at once"
+        },
+        "visualOnly": {
+          "title": "Invalid File Type",
+          "description": "Please upload only images or videos"
+        },
+        "videoLimit": {
+          "title": "Video Too Large",
+          "description": "Videos must be under 180MB (about 3 minutes)"
+        },
+        "uploadSuccess": {
+          "title": "Upload Complete",
+          "description": "Successfully uploaded {count} files"
+        },
+        "uploadError": {
+          "title": "Upload Failed",
+          "description": "There was an error uploading your files"
+        }
+      }
+    },
+    auth: {
+      "welcome": {
+        "title": "Welcome Back",
+        "subtitle": "Sign in to continue your creative journey"
+      },
+      "tabs": {
+        "login": "Login",
+        "signup": "Sign Up"
+      },
+      "form": {
+        "email": "Email",
+        "password": "Password",
+        "emailPlaceholder": "Enter your email",
+        "passwordPlaceholder": "Enter your password"
+      },
+      "buttons": {
+        "login": "Sign In",
+        "signup": "Create Account",
+        "google": "Continue with Google",
+        "backToHome": "Back to Home"
+      },
+      "loading": {
+        "login": "Signing in...",
+        "signup": "Creating account..."
+      },
+      "toast": {
+        "loginSuccess": {
+          "title": "Welcome Back",
+          "description": "Successfully signed in"
+        },
+        "loginError": {
+          "title": "Login Failed",
+          "description": "Unable to sign in. Please try again"
+        },
+        "signupSuccess": {
+          "title": "Welcome",
+          "description": "Account created successfully"
+        },
+        "signupError": {
+          "title": "Sign Up Failed",
+          "description": "Unable to create account. Please try again"
+        },
+        "googleError": {
+          "title": "Google Sign In Failed",
+          "description": "Unable to sign in with Google",
+          "popupClosed": "Sign in window was closed",
+          "popupBlocked": "Pop-up was blocked by browser",
+          "cancelled": "Sign in was cancelled",
+          "unauthorized": "This domain is not authorized"
+        }
+      },
+      "terms": "By continuing, you agree to our Terms of Service and Privacy Policy"
+    },
+    profile: {
+      "defaultUsername": "User",
+      "accountInfo": {
+        "title": "Account Information",
+        "email": "Email Address",
+        "instagram": "Instagram Account",
+        "connected": "Connected",
+        "notConnected": "Not Connected",
+        "details": "Account Details"
+      },
+      "fields": {
+        "username": "Username",
+        "bio": "Bio"
+      },
+      "buttons": {
+        "connect": "Connect",
+        "logout": "Sign Out",
+        "deleteAccount": "Delete Account"
+      },
+      "toast": {
+        "logout": {
+          "title": "Goodbye",
+          "description": "Successfully signed out"
+        },
+        "logoutError": {
+          "title": "Error",
+          "description": "Failed to sign out"
+        }
+      }
+    },
+    notFound: {
+      "title": "Page Not Found",
+      "message": "The page you're looking for doesn't exist or has been moved"
+    },
+    accountSetup: {
+      "title": {
+        "prefix": "Let's Set Up",
+        "highlight": "Your Account"
+      },
+      "subtitle": "Tell us a bit about yourself to get started",
+      "uploadStatus": "{count, plural, one {# image uploaded} other {# images uploaded}}",
+      "form": {
+        "accountName": {
+          "label": "Account Name",
+          "placeholder": "Enter your account name"
+        },
+        "bio": {
+          "label": "Bio",
+          "placeholder": "Tell your story (optional)"
+        },
+        "button": {
+          "default": "Complete Setup",
+          "loading": "Setting up..."
+        }
+      },
+      "toast": {
+        "nameRequired": {
+          "title": "Name Required",
+          "description": "Please enter an account name"
+        },
+        "noImages": {
+          "title": "No Images",
+          "description": "Please upload at least one image"
+        },
+        "success": {
+          "title": "Welcome Aboard",
+          "description": "Your account is ready to go"
+        },
+        "error": {
+          "title": "Setup Failed",
+          "description": "Unable to complete setup"
+        }
+      },
+      "noImages": "No images uploaded yet",
+      "backButton": "Go Back"
     }
   },
   ko: {
@@ -235,6 +408,179 @@ const resources = {
         "examples": "예시",
         "contact": "문의하기"
       }
+    },
+    upload: {
+      "title": "콘텐츠 업로드",
+      "header": "비전을 공유하세요",
+      "description": "최대 {maxImages}개의 사진 또는 동영상을 업로드하세요",
+      "videoLimit": "동영상은 180MB(약 3분) 미만이어야 합니다",
+      "dropzone": {
+        "default": "파일을 여기에 끌어다 놓거나 클릭하여 선택하세요",
+        "dragging": "파일을 여기에 놓으세요",
+        "button": "파일 선택"
+      },
+      "selectedMedia": {
+        "title": "선택된 파일 ({count}/{max})"
+      },
+      "uploadButton": {
+        "default": "파일 업로드",
+        "loading": "업로드 중..."
+      },
+      "toast": {
+        "noImages": {
+          "title": "선택된 파일 없음",
+          "description": "업로드할 파일을 하나 이상 선택해주세요"
+        },
+        "maxImages": {
+          "title": "파일이 너무 많습니다",
+          "description": "한 번에 최대 {maxImages}개의 파일만 업로드할 수 있습니다"
+        },
+        "visualOnly": {
+          "title": "잘못된 파일 형식",
+          "description": "이미지나 동영상만 업로드해주세요"
+        },
+        "videoLimit": {
+          "title": "동영상이 너무 큽니다",
+          "description": "동영상은 180MB(약 3분) 미만이어야 합니다"
+        },
+        "uploadSuccess": {
+          "title": "업로드 완료",
+          "description": "{count}개의 파일을 성공적으로 업로드했습니다"
+        },
+        "uploadError": {
+          "title": "업로드 실패",
+          "description": "파일 업로드 중 오류가 발생했습니다"
+        }
+      }
+    },
+    auth: {
+      "welcome": {
+        "title": "돌아오신 것을 환영합니다",
+        "subtitle": "창작 여정을 계속하려면 로그인하세요"
+      },
+      "tabs": {
+        "login": "로그인",
+        "signup": "회원가입"
+      },
+      "form": {
+        "email": "이메일",
+        "password": "비밀번호",
+        "emailPlaceholder": "이메일을 입력하세요",
+        "passwordPlaceholder": "비밀번호를 입력하세요"
+      },
+      "buttons": {
+        "login": "로그인",
+        "signup": "계정 만들기",
+        "google": "Google로 계속하기",
+        "backToHome": "홈으로 돌아가기"
+      },
+      "loading": {
+        "login": "로그인 중...",
+        "signup": "계정 생성 중..."
+      },
+      "toast": {
+        "loginSuccess": {
+          "title": "환영합니다",
+          "description": "성공적으로 로그인했습니다"
+        },
+        "loginError": {
+          "title": "로그인 실패",
+          "description": "로그인할 수 없습니다. 다시 시도해주세요"
+        },
+        "signupSuccess": {
+          "title": "환영합니다",
+          "description": "계정이 성공적으로 생성되었습니다"
+        },
+        "signupError": {
+          "title": "회원가입 실패",
+          "description": "계정을 생성할 수 없습니다. 다시 시도해주세요"
+        },
+        "googleError": {
+          "title": "Google 로그인 실패",
+          "description": "Google로 로그인할 수 없습니다",
+          "popupClosed": "로그인 창이 닫혔습니다",
+          "popupBlocked": "브라우저에서 팝업이 차단되었습니다",
+          "cancelled": "로그인이 취소되었습니다",
+          "unauthorized": "이 도메인이 인증되지 않았습니다"
+        }
+      },
+      "terms": "계속 진행하면 서비스 약관 및 개인정보 처리방침에 동의하는 것으로 간주됩니다"
+    },
+    profile: {
+      "defaultUsername": "사용자",
+      "accountInfo": {
+        "title": "계정 정보",
+        "email": "이메일 주소",
+        "instagram": "인스타그램 계정",
+        "connected": "연결됨",
+        "notConnected": "연결되지 않음",
+        "details": "계정 상세"
+      },
+      "fields": {
+        "username": "사용자 이름",
+        "bio": "소개"
+      },
+      "buttons": {
+        "connect": "연결하기",
+        "logout": "로그아웃",
+        "deleteAccount": "계정 삭제"
+      },
+      "toast": {
+        "logout": {
+          "title": "안녕히 가세요",
+          "description": "성공적으로 로그아웃했습니다"
+        },
+        "logoutError": {
+          "title": "오류",
+          "description": "로그아웃하지 못했습니다"
+        }
+      }
+    },
+    notFound: {
+      "title": "페이지를 찾을 수 없습니다",
+      "message": "찾으시는 페이지가 존재하지 않거나 이동되었습니다"
+    },
+    accountSetup: {
+      "title": {
+        "prefix": "계정을",
+        "highlight": "설정해보세요"
+      },
+      "subtitle": "시작하기 위해 자신에 대해 알려주세요",
+      "uploadStatus": "{count}개의 이미지가 업로드되었습니다",
+      "form": {
+        "accountName": {
+          "label": "계정 이름",
+          "placeholder": "계정 이름을 입력하세요"
+        },
+        "bio": {
+          "label": "소개",
+          "placeholder": "자신의 이야기를 들려주세요 (선택사항)"
+        },
+        "button": {
+          "default": "설정 완료",
+          "loading": "설정 중..."
+        }
+      },
+      "toast": {
+        "nameRequired": {
+          "title": "이름 필요",
+          "description": "계정 이름을 입력해주세요"
+        },
+        "noImages": {
+          "title": "이미지 없음",
+          "description": "최소 한 개의 이미지를 업로드해주세요"
+        },
+        "success": {
+          "title": "환영합니다",
+          "description": "계정 설정이 완료되었습니다"
+        },
+        "error": {
+          "title": "설정 실패",
+          "description": "설정을 완료할 수 없습니다"
+        }
+      },
+      "noImages": "아직 업로드된 이미지가 없습니다",
+      "backButton": "돌아가기"
     }
   }
 };
@@ -257,7 +603,7 @@ i18n
       order: ['localStorage', 'navigator'],
       caches: ['localStorage'],
     },
-    ns: ['common'],
+    ns: ['common', 'upload', 'auth', 'profile', 'notFound', 'accountSetup'],
     defaultNS: 'common',
     react: {
       useSuspense: false

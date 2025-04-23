@@ -12,7 +12,7 @@ import { useTranslation } from "react-i18next";
 export default function Profile() {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
-  const { t } = useTranslation();
+  const { t } = useTranslation('profile');
   const [userData, setUserData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [editingField, setEditingField] = useState<string | null>(null);
@@ -92,8 +92,8 @@ export default function Profile() {
           sessionStorage.removeItem("uploadedImages");
           
           toast({
-            title: t('profile.toast.logout.title'),
-            description: t('profile.toast.logout.description'),
+            title: t('toast.logout.title'),
+            description: t('toast.logout.description'),
           });
           
           setLocation("/");
@@ -101,8 +101,8 @@ export default function Profile() {
         .catch((error: any) => {
           console.error("Logout failed:", error);
           toast({
-            title: t('profile.toast.logoutError.title'),
-            description: t('profile.toast.logoutError.description'),
+            title: t('toast.logoutError.title'),
+            description: t('toast.logoutError.description'),
             variant: "destructive",
           });
         });
@@ -112,8 +112,8 @@ export default function Profile() {
       sessionStorage.removeItem("uploadedImages");
       
       toast({
-        title: t('profile.toast.logout.title'),
-        description: t('profile.toast.logout.description'),
+        title: t('toast.logout.title'),
+        description: t('toast.logout.description'),
       });
       
       setLocation("/");
@@ -294,7 +294,7 @@ export default function Profile() {
       <Link href="/">
         <div className="absolute left-6 top-6 text-xl font-semibold flex items-center cursor-pointer">
           <div className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">
-            {t('common.appName')}
+            {t('common:appName')}
           </div>
         </div>
       </Link>
@@ -326,14 +326,14 @@ export default function Profile() {
             </div>
           </div>
           <CardTitle className="text-2xl font-bold mb-2">
-            {userData.username || t('profile.defaultUsername')}
+            {userData.username || t('defaultUsername')}
           </CardTitle>
         </CardHeader>
         
         <CardContent className="space-y-4">
           <div className="bg-gray-50 p-4 rounded-lg">
             <div className="flex justify-between mb-3">
-              <h3 className="text-sm font-medium text-gray-500">{t('profile.accountInfo.title')}</h3>
+              <h3 className="text-sm font-medium text-gray-500">{t('accountInfo.title')}</h3>
             </div>
             
             <div className="space-y-3">
@@ -343,7 +343,7 @@ export default function Profile() {
                     <FiMail className="h-5 w-5 text-gray-400" />
                   </div>
                   <div className="ml-3">
-                    <p className="text-sm font-medium text-gray-700">{t('profile.accountInfo.email')}</p>
+                    <p className="text-sm font-medium text-gray-700">{t('accountInfo.email')}</p>
                     <p className="text-sm text-gray-500">{userData.email}</p>
                   </div>
                 </div>
@@ -355,9 +355,9 @@ export default function Profile() {
                     <FiInstagram className="h-5 w-5 text-gray-400" />
                   </div>
                   <div className="ml-3">
-                    <p className="text-sm font-medium text-gray-700">{t('profile.accountInfo.instagram')}</p>
+                    <p className="text-sm font-medium text-gray-700">{t('accountInfo.instagram')}</p>
                     <p className="text-sm text-gray-500">
-                      {userData.instagramAccountId ? t('profile.accountInfo.connected') : t('profile.accountInfo.notConnected')}
+                      {userData.instagramAccountId ? t('accountInfo.connected') : t('accountInfo.notConnected')}
                     </p>
                   </div>
                 </div>
@@ -370,13 +370,13 @@ export default function Profile() {
                   onClick={connectInstagram}
                 >
                   <FiLink className="h-3 w-3 mr-1" />
-                  {t('profile.buttons.connect')}
+                  {t('buttons.connect')}
                 </Button>
               </div>
               
               {/* Account Info Section (combines both additional info and Instagram details) */}
               <div className="mt-4 border-t pt-3">
-                <p className="text-sm font-medium text-gray-700 mb-1">{t('profile.accountInfo.details')}</p>
+                <p className="text-sm font-medium text-gray-700 mb-1">{t('accountInfo.details')}</p>
                 <div className="bg-gray-100 p-2 rounded text-xs">
                   {/* Dynamically created account fields */}
                   
@@ -389,7 +389,7 @@ export default function Profile() {
                         {editingField === key ? (
                           <div className="flex-1 pr-2">
                             <div className="flex items-center gap-1 mb-1">
-                              <span className="font-medium">{t(`profile.fields.${key}`)}: </span>
+                              <span className="font-medium">{t(`fields.${key}`)}: </span>
                               <Input
                                 value={editValue}
                                 onChange={(e) => setEditValue(e.target.value)}
@@ -419,7 +419,7 @@ export default function Profile() {
                         ) : (
                           <>
                             <div>
-                              <span className="font-medium">{t(`profile.fields.${key}`)}: </span>
+                              <span className="font-medium">{t(`fields.${key}`)}: </span>
                               <span>{String(value)}</span>
                             </div>
                             {(key === "username" || key === "bio") && (
@@ -452,7 +452,7 @@ export default function Profile() {
                 onClick={handleLogout}
               >
                 <FiLogOut className="h-3 w-3 mr-1" />
-                <span>{t('profile.buttons.logout')}</span>
+                <span>{t('buttons.logout')}</span>
               </Button>
               
               {/* Delete account button - very subtle */}
@@ -463,7 +463,7 @@ export default function Profile() {
                 onClick={handleDeleteAccount}
               >
                 <FiTrash2 className="h-3 w-3 mr-1" />
-                <span>{t('profile.buttons.deleteAccount')}</span>
+                <span>{t('buttons.deleteAccount')}</span>
               </Button>
             </div>
           </div>

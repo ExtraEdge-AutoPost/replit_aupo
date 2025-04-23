@@ -45,7 +45,7 @@ const signupSchema = z.object({
 export default function Auth() {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
-  const { t } = useTranslation();
+  const { t } = useTranslation('auth');
   const [isLoading, setIsLoading] = useState(false);
 
   // Get the return URL from query parameters
@@ -139,8 +139,8 @@ export default function Auth() {
         await transferUnsavedPosts(data.user.id);
 
         toast({
-          title: t('auth.toast.loginSuccess.title'),
-          description: t('auth.toast.loginSuccess.description'),
+          title: t('toast.loginSuccess.title'),
+          description: t('toast.loginSuccess.description'),
         });
 
         setLocation(returnUrl);
@@ -151,8 +151,8 @@ export default function Auth() {
     } catch (error) {
       console.error("Login error:", error);
       toast({
-        title: t('auth.toast.loginError.title'),
-        description: error instanceof Error ? error.message : t('auth.toast.loginError.description'),
+        title: t('toast.loginError.title'),
+        description: error instanceof Error ? error.message : t('toast.loginError.description'),
         variant: "destructive",
       });
     } finally {
@@ -178,8 +178,8 @@ export default function Auth() {
         await transferUnsavedPosts(data.user.id);
 
         toast({
-          title: t('auth.toast.signupSuccess.title'),
-          description: t('auth.toast.signupSuccess.description'),
+          title: t('toast.signupSuccess.title'),
+          description: t('toast.signupSuccess.description'),
         });
 
         setLocation(returnUrl);
@@ -190,8 +190,8 @@ export default function Auth() {
     } catch (error) {
       console.error("Signup error:", error);
       toast({
-        title: t('auth.toast.signupError.title'),
-        description: error instanceof Error ? error.message : t('auth.toast.signupError.description'),
+        title: t('toast.signupError.title'),
+        description: error instanceof Error ? error.message : t('toast.signupError.description'),
         variant: "destructive",
       });
     } finally {
@@ -203,8 +203,8 @@ export default function Auth() {
     if (!auth) {
       console.error("Firebase authentication is not initialized");
       toast({
-        title: t('auth.toast.googleError.title'),
-        description: t('auth.toast.googleError.description'),
+        title: t('toast.googleError.title'),
+        description: t('toast.googleError.description'),
         variant: "destructive",
       });
       return;
@@ -220,20 +220,20 @@ export default function Auth() {
     } catch (error: any) {
       console.error("Google login failed:", error);
       
-      let errorMessage = t('auth.toast.googleError.description');
+      let errorMessage = t('toast.googleError.description');
       
       if (error?.code === 'auth/popup-closed-by-user') {
-        errorMessage = t('auth.toast.googleError.popupClosed');
+        errorMessage = t('toast.googleError.popupClosed');
       } else if (error?.code === 'auth/popup-blocked') {
-        errorMessage = t('auth.toast.googleError.popupBlocked');
+        errorMessage = t('toast.googleError.popupBlocked');
       } else if (error?.code === 'auth/cancelled-popup-request') {
-        errorMessage = t('auth.toast.googleError.cancelled');
+        errorMessage = t('toast.googleError.cancelled');
       } else if (error?.code === 'auth/unauthorized-domain') {
-        errorMessage = t('auth.toast.googleError.unauthorized');
+        errorMessage = t('toast.googleError.unauthorized');
       }
       
       toast({
-        title: t('auth.toast.googleError.title'),
+        title: t('toast.googleError.title'),
         description: errorMessage,
         variant: "destructive",
       });
@@ -245,16 +245,16 @@ export default function Auth() {
       <Card className="w-full">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl font-bold">
-            {t('auth.welcome.title')}
+            {t('welcome.title')}
           </CardTitle>
           <CardDescription>
-            {t('auth.welcome.subtitle')}
+            {t('welcome.subtitle')}
           </CardDescription>
         </CardHeader>
         <Tabs defaultValue="login" className="w-full">
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="login">{t('auth.tabs.login')}</TabsTrigger>
-            <TabsTrigger value="signup">{t('auth.tabs.signup')}</TabsTrigger>
+            <TabsTrigger value="login">{t('tabs.login')}</TabsTrigger>
+            <TabsTrigger value="signup">{t('tabs.signup')}</TabsTrigger>
           </TabsList>
 
           {/* Login Form */}
@@ -270,9 +270,9 @@ export default function Auth() {
                     name="email"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{t('auth.form.email')}</FormLabel>
+                        <FormLabel>{t('form.email')}</FormLabel>
                         <FormControl>
-                          <Input placeholder={t('auth.form.emailPlaceholder')} {...field} />
+                          <Input placeholder={t('form.emailPlaceholder')} {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -283,11 +283,11 @@ export default function Auth() {
                     name="password"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{t('auth.form.password')}</FormLabel>
+                        <FormLabel>{t('form.password')}</FormLabel>
                         <FormControl>
                           <Input
                             type="password"
-                            placeholder={t('auth.form.passwordPlaceholder')}
+                            placeholder={t('form.passwordPlaceholder')}
                             {...field}
                           />
                         </FormControl>
@@ -299,10 +299,10 @@ export default function Auth() {
                     {isLoading ? (
                       <span className="flex items-center justify-center">
                         <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
-                        {t('auth.loading.login')}
+                        {t('loading.login')}
                       </span>
                     ) : (
-                      t('auth.buttons.login')
+                      t('buttons.login')
                     )}
                   </Button>
 
@@ -318,7 +318,7 @@ export default function Auth() {
                       alt="Google Logo"
                       className="w-5 h-5"
                     />
-                    {t('auth.buttons.google')}
+                    {t('buttons.google')}
                   </Button>
                 </form>
               </Form>
@@ -338,9 +338,9 @@ export default function Auth() {
                     name="email"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{t('auth.form.email')}</FormLabel>
+                        <FormLabel>{t('form.email')}</FormLabel>
                         <FormControl>
-                          <Input placeholder={t('auth.form.emailPlaceholder')} {...field} />
+                          <Input placeholder={t('form.emailPlaceholder')} {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -351,11 +351,11 @@ export default function Auth() {
                     name="password"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{t('auth.form.password')}</FormLabel>
+                        <FormLabel>{t('form.password')}</FormLabel>
                         <FormControl>
                           <Input
                             type="password"
-                            placeholder={t('auth.form.passwordPlaceholder')}
+                            placeholder={t('form.passwordPlaceholder')}
                             {...field}
                           />
                         </FormControl>
@@ -368,10 +368,10 @@ export default function Auth() {
                     {isLoading ? (
                       <span className="flex items-center justify-center">
                         <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
-                        {t('auth.loading.signup')}
+                        {t('loading.signup')}
                       </span>
                     ) : (
-                      t('auth.buttons.signup')
+                      t('buttons.signup')
                     )}
                   </Button>
                 </form>
@@ -380,7 +380,7 @@ export default function Auth() {
           </TabsContent>
         </Tabs>
         <CardFooter className="flex justify-center text-center text-sm text-gray-500 pt-2">
-          <p>{t('auth.terms')}</p>
+          <p>{t('terms')}</p>
         </CardFooter>
       </Card>
 
@@ -390,7 +390,7 @@ export default function Auth() {
           onClick={() => setLocation("/")}
           className="text-sm"
         >
-          {t('auth.buttons.backToHome')}
+          {t('buttons.backToHome')}
         </Button>
       </div>
     </div>

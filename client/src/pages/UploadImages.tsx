@@ -27,7 +27,7 @@ interface UploadedMedia {
 export default function UploadImages() {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
-  const { t } = useTranslation();
+  const { t } = useTranslation('upload');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const dropAreaRef = useRef<HTMLDivElement>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
@@ -81,8 +81,8 @@ export default function UploadImages() {
         
         if (droppedFiles.length === 0) {
           toast({
-            title: t('upload.toast.visualOnly.title'),
-            description: t('upload.toast.visualOnly.description'),
+            title: t('toast.visualOnly.title'),
+            description: t('toast.visualOnly.description'),
             variant: "destructive",
           });
           return;
@@ -95,8 +95,8 @@ export default function UploadImages() {
         
         if (oversizedVideos.length > 0) {
           toast({
-            title: t('upload.toast.videoLimit.title'),
-            description: t('upload.toast.videoLimit.description'),
+            title: t('toast.videoLimit.title'),
+            description: t('toast.videoLimit.description'),
             variant: "destructive"
           });
           return;
@@ -105,8 +105,8 @@ export default function UploadImages() {
         // Check if total files exceed the limit
         if (selectedFiles.length + droppedFiles.length > MAX_IMAGES) {
           toast({
-            title: t('upload.toast.maxImages.title'),
-            description: t('upload.toast.maxImages.description', { maxImages: MAX_IMAGES }),
+            title: t('toast.maxImages.title'),
+            description: t('toast.maxImages.description', { maxImages: MAX_IMAGES }),
             variant: "destructive",
           });
           return;
@@ -139,8 +139,8 @@ export default function UploadImages() {
       
       if (validFiles.length === 0) {
         toast({
-          title: t('upload.toast.visualOnly.title'),
-          description: t('upload.toast.visualOnly.description'),
+          title: t('toast.visualOnly.title'),
+          description: t('toast.visualOnly.description'),
           variant: "destructive",
         });
         return;
@@ -152,8 +152,8 @@ export default function UploadImages() {
       
       if (oversizedVideos.length > 0) {
         toast({
-          title: t('upload.toast.videoLimit.title'),
-          description: t('upload.toast.videoLimit.description'),
+          title: t('toast.videoLimit.title'),
+          description: t('toast.videoLimit.description'),
           variant: "destructive"
         });
         return;
@@ -161,8 +161,8 @@ export default function UploadImages() {
       
       if (selectedFiles.length + validFiles.length > MAX_IMAGES) {
         toast({
-          title: t('upload.toast.maxImages.title'),
-          description: t('upload.toast.maxImages.description', { maxImages: MAX_IMAGES }),
+          title: t('toast.maxImages.title'),
+          description: t('toast.maxImages.description', { maxImages: MAX_IMAGES }),
           variant: "destructive",
         });
         return;
@@ -183,8 +183,8 @@ export default function UploadImages() {
   const handleUpload = async () => {
     if (selectedFiles.length === 0) {
       toast({
-        title: t('upload.toast.noImages.title'),
-        description: t('upload.toast.noImages.description'),
+        title: t('toast.noImages.title'),
+        description: t('toast.noImages.description'),
         variant: "destructive",
       });
       return;
@@ -309,8 +309,8 @@ export default function UploadImages() {
         }
         
         toast({
-          title: t('upload.toast.uploadSuccess.title'),
-          description: t('upload.toast.uploadSuccess.description', { count: data.images.length }),
+          title: t('toast.uploadSuccess.title'),
+          description: t('toast.uploadSuccess.description', { count: data.images.length }),
         });
         
         // Redirect to post preview to see all images
@@ -321,8 +321,8 @@ export default function UploadImages() {
     } catch (error) {
       console.error("Error uploading images:", error);
       toast({
-        title: t('upload.toast.uploadError.title'),
-        description: t('upload.toast.uploadError.description'),
+        title: t('toast.uploadError.title'),
+        description: t('toast.uploadError.description'),
         variant: "destructive",
       });
     } finally {
@@ -348,7 +348,7 @@ export default function UploadImages() {
         </Link>
         
         <div className="text-xl font-semibold text-center flex-grow">
-          {t('upload.title')}
+          {t('title')}
         </div>
         
         <div className="w-24"></div> {/* Empty div for alignment */}
@@ -356,10 +356,10 @@ export default function UploadImages() {
 
       {/* Upload section */}
       <Card className="p-6">
-        <div className="text-lg font-medium mb-4">{t('upload.header')}</div>
+        <div className="text-lg font-medium mb-4">{t('header')}</div>
         <p className="text-sm text-gray-500 mb-6">
-          {t('upload.description', { maxImages: MAX_IMAGES })}
-          <span className="block mt-1 text-xs text-blue-500">{t('upload.videoLimit')}</span>
+          {t('description', { maxImages: MAX_IMAGES })}
+          <span className="block mt-1 text-xs text-blue-500">{t('videoLimit')}</span>
         </p>
 
         <div 
@@ -382,7 +382,7 @@ export default function UploadImages() {
           <div className="flex flex-col items-center">
             <FiImage className={`h-12 w-12 mb-4 ${isDragging ? "text-pink-500" : "text-gray-400"}`} />
             <p className="text-sm text-gray-600 mb-2">
-              {isDragging ? t('upload.dropzone.dragging') : t('upload.dropzone.default')}
+              {isDragging ? t('dropzone.dragging') : t('dropzone.default')}
             </p>
             <Button
               onClick={(e) => {
@@ -392,7 +392,7 @@ export default function UploadImages() {
               className="mt-2 bg-gradient-to-r from-pink-500 to-purple-500 text-white"
             >
               <FiUpload className="h-4 w-4 mr-2" />
-              {t('upload.dropzone.button')}
+              {t('dropzone.button')}
             </Button>
           </div>
         </div>
@@ -401,7 +401,7 @@ export default function UploadImages() {
         {selectedFiles.length > 0 && (
           <div className="mt-4">
             <div className="text-sm font-medium mb-2">
-              {t('upload.selectedMedia.title', { count: selectedFiles.length, max: MAX_IMAGES })}
+              {t('selectedMedia.title', { count: selectedFiles.length, max: MAX_IMAGES })}
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {selectedFiles.map((file, index) => (
@@ -457,13 +457,13 @@ export default function UploadImages() {
             >
               {isUploading ? (
                 <>
-                  <span className="animate-pulse">{t('upload.uploadButton.loading')}</span>
+                  <span className="animate-pulse">{t('uploadButton.loading')}</span>
                   <span className="ml-2">{uploadProgress}%</span>
                 </>
               ) : (
                 <>
                   <FiCheck className="h-4 w-4 mr-2" />
-                  {t('upload.uploadButton.default')}
+                  {t('uploadButton.default')}
                 </>
               )}
             </Button>
