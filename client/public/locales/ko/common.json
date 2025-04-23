@@ -264,5 +264,107 @@
         "description": "계정이 설정되었습니다. 게시물 미리보기로 이동합니다..."
       }
     }
+  },
+  "postPreview": {
+    "pageTitle": "창의적인 순간을 향상시키세요",
+    "pageSubtitle": "{count}개의 게시물에 캡션, 해시태그를 추가하고 예약하세요.",
+    "captionEditHint": "캡션이나 해시태그를 클릭하여 수정하세요.",
+    "captionEditHintEnter": "변경 사항을 저장하려면 Enter 키를 누르세요.",
+    "shareStoryButton": "더 많은 스토리 공유",
+    "profileLink": "프로필",
+    "publishAllButton": "모두 지금 게시",
+    "deletePostButton": "게시물 삭제",
+    "confirmDelete": {
+      "title": "삭제 확인",
+      "message": "이 게시물 초안을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.",
+      "confirm": "예, 삭제합니다",
+      "cancel": "취소"
+    },
+    "publishingButton": {
+      "publishing": "게시 중...",
+      "publish": "지금 게시",
+      "scheduled": "예약됨"
+    },
+    "caption": {
+      "placeholder": "창의적인 캡션을 작성하세요..."
+    },
+    "hashtags": {
+      "placeholder": "#해시태그 #추가"
+    },
+    "keywords": {
+      "title": "추천 키워드",
+      "refresh": "새로고침",
+      "apply": "모두 적용",
+      "toast": {
+        "applied": {
+          "title": "키워드 추가됨",
+          "description": "추천 키워드가 캡션에 추가되었습니다. 자유롭게 수정하세요!"
+        },
+        "error": {
+          "title": "키워드를 가져올 수 없습니다",
+          "description": "키워드 추천을 받는 데 문제가 발생했습니다. 다시 시도해 주세요."
+        }
+      }
+    },
+    "schedule": {
+      "title": "게시물 예약",
+      "unschedule": "예약 취소",
+      "save": "예약 저장",
+      "toast": {
+        "saved": {
+          "title": "게시물 예약됨",
+          "description": "게시물이 {dateTime}에 예약되었습니다."
+        },
+        "unscheduled": {
+          "title": "게시물 예약 취소됨",
+          "description": "'지금 게시'를 클릭하면 게시물이 즉시 게시됩니다."
+        },
+        "error": {
+          "title": "예약 실패",
+          "description": "예약을 저장할 수 없습니다. 다시 시도해 주세요."
+        }
+      }
+    },
+    "publish": {
+      "toast": {
+        "success": {
+          "title": "게시물 게시됨!",
+          "description": "창의적인 순간이 공개되었습니다!"
+        },
+        "successAll": {
+          "title": "모든 게시물 게시됨!",
+          "description": "모든 순간이 공개되었습니다!"
+        },
+        "error": {
+          "title": "게시 실패",
+          "description": "게시물을 게시할 수 없습니다. 다시 시도하거나 연결을 확인하세요."
+        },
+        "errorAll": {
+          "title": "일부 게시물 실패",
+          "description": "모든 게시물을 게시할 수 없습니다. 개별 게시물을 확인하고 다시 시도하세요."
+        }
+      }
+    },
+    "emptyState": {
+      "title": "비전을 공유할 준비가 되셨나요?",
+      "description": "사진이나 동영상을 업로드하면 매력적인 캡션과 해시태그를 만드는 데 도움을 드립니다.",
+      "button": "첫 순간 업로드"
+    },
+    "delete": {
+      "toast": {
+        "success": {
+          "title": "게시물 삭제됨",
+          "description": "초안 게시물이 성공적으로 제거되었습니다."
+        },
+        "error": {
+          "title": "삭제 실패",
+          "description": "게시물을 삭제할 수 없습니다. 다시 시도해 주세요."
+        }
+      }
+    },
+    "aria": {
+      "moreOptions": "더 많은 옵션",
+      "changeImage": "이미지 변경"
+    }
   }
 }
