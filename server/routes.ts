@@ -1,17 +1,6 @@
-import { type Express, Router } from "express";
+import { type Express, Router, Request, Response } from "express";
 import { createServer, type Server } from "http";
-import { storage } from "./storage";
-import { db } from "./db";
-import { upload } from "./utils/multer-config";
-import { processImage, getImagePath, deleteMediaFile } from "./utils/image-processor";
-import trendsRouter from './routes/trends';
-import { 
-  insertUserSchema, 
-  insertInstagramAccountSchema, 
-  insertPostSchema,
-  type InsertPost,
-  type InsertInstagramAccount
-} from "../shared/schema";
+import { log } from "./vite";
 
 // Import modular routers
 import uploadsRouter from './routes/uploads';
@@ -20,36 +9,73 @@ import postsRouter from './routes/posts';
 import usersRouter from './routes/users';
 import authRouter from './routes/auth';
 import instagramAccountsRouter from './routes/instagramAccounts';
+import { getTrendingKeywords } from "./utils/trends";
 
+// Create a router for trending keywords
+const trendsRouter = Router();
+
+// GET /api/trending-keywords
+trendsRouter.get('/trending-keywords', async (req: Request, res: Response) => {
+  try {
+    const keywords = await getTrendingKeywords();
+    res.json({
+      success: true,
+      keywords
+    });
+  } catch (error) {
+    console.error('Error fetching trending keywords:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to fetch trending keywords'
+    });
+  }
+});
+
+// API Information
+const API_INFO = {
+  app: "Instagram Post Scheduler API",
+  version: "1.0.0"
+};
+
+/**
+ * Register API routes and create HTTP server
+ * @param app Express application instance
+ * @returns HTTP server instance
+ */
 export async function registerRoutes(app: Express): Promise<Server> {
-
   const apiRouter = Router();
 
-  // Mount modular routers under /api
-  apiRouter.use(uploadsRouter);        // Handles /api/upload-images
-  apiRouter.use(setupRouter);          // Handles /api/setup-account
-  apiRouter.use(postsRouter);          // Handles /api/posts/*, /api/draft-posts/* etc.
-  apiRouter.use(usersRouter);          // Handles /api/user/*, /api/users/*
-  apiRouter.use(authRouter);           // Handles /api/login, /api/signup
-  apiRouter.use(instagramAccountsRouter); // Handles /api/instagram-accounts/*
-  apiRouter.use(trendsRouter);         // Handles /api/trending-keywords
-
-  // Simple info route (kept here or could be in its own module)
+  // Register API info route
   apiRouter.get('/info', (req, res) => {
-    console.log("Accessing /api/info route"); // Info log
+    log("Accessing /api/info route");
     res.json({
-      app: "Instagram Post Scheduler API",
-      version: "1.0.0",
+      ...API_INFO,
       status: "OK"
     });
   });
 
-  // Mount the main API router
+  // Mount feature-specific routers
+  const routeModules = [
+    { path: '', router: uploadsRouter },            // Handles /api/upload-images
+    { path: '', router: setupRouter },              // Handles /api/setup-account
+    { path: '', router: postsRouter },              // Handles /api/posts/*, /api/draft-posts/* etc.
+    { path: '', router: usersRouter },              // Handles /api/user/*, /api/users/*
+    { path: '', router: authRouter },               // Handles /api/login, /api/signup
+    { path: '', router: instagramAccountsRouter },  // Handles /api/instagram-accounts/*
+    { path: '', router: trendsRouter },             // Handles /api/trending-keywords
+  ];
+
+  // Mount all route modules
+  routeModules.forEach(({ path, router }) => {
+    apiRouter.use(path, router);
+  });
+
+  // Mount the main API router under /api
   app.use('/api', apiRouter);
 
   // Create HTTP server
   const httpServer = createServer(app);
-
-  console.log("API routes registered successfully."); // Info log
+  
+  log("API routes registered successfully.");
   return httpServer;
 }

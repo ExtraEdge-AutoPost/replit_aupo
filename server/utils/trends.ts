@@ -1,6 +1,9 @@
-import axios from 'axios';
+import { log } from '../vite';
 
-// Predefined trending keywords for demonstration
+/**
+ * Predefined trending keywords for demonstration
+ * In a production environment, these would come from an actual API
+ */
 const TRENDING_KEYWORDS = [
   '압구정',
   '레이어드컷',
@@ -24,22 +27,38 @@ const TRENDING_KEYWORDS = [
   '포마드컷'
 ];
 
-export async function getTrendingKeywords() {
+/**
+ * Number of trending keywords to return in response
+ */
+const TRENDING_COUNT = 10;
+
+/**
+ * Simulated API delay in milliseconds
+ */
+const SIMULATED_DELAY = 300;
+
+/**
+ * Get a randomized list of trending keywords
+ * This simulates fetching from an actual trending API
+ * @returns Promise resolving to an array of trending keywords
+ */
+export async function getTrendingKeywords(): Promise<string[]> {
   try {
-    console.log('Fetching trending keywords...');
+    log('Fetching trending keywords...');
     
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 500));
+    // Simulate API delay for more realistic behavior
+    await new Promise(resolve => setTimeout(resolve, SIMULATED_DELAY));
     
-    // Randomly shuffle the array and take first 10 items to simulate changing trends
+    // Randomly shuffle the array and take first N items to simulate changing trends
     const shuffled = [...TRENDING_KEYWORDS].sort(() => Math.random() - 0.5);
-    const trendingSearches = shuffled.slice(0, 10);
+    const trendingSearches = shuffled.slice(0, TRENDING_COUNT);
     
-    console.log('Trending searches:', trendingSearches);
+    log(`Retrieved ${trendingSearches.length} trending keywords`);
     
     return trendingSearches;
   } catch (error) {
-    console.error('Error fetching trending keywords:', error);
-    throw error;
+    log(`Error fetching trending keywords: ${error instanceof Error ? error.message : String(error)}`);
+    // Return a subset of keywords as fallback
+    return TRENDING_KEYWORDS.slice(0, 5);
   }
-} 
+}
