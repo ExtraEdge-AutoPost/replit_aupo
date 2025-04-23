@@ -66,6 +66,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     { path: '', router: instagramAccountsRouter },  // Handles /api/instagram-accounts/*
     { path: '', router: sharedPromptsRouter },      // Handles /api/shared-prompt
     { path: '', router: trendsRouter },             // Handles /api/trending-keywords
+    { path: '/ai', router: aiRouter },              // Handles /api/ai/*
   ];
 
   // Mount all route modules

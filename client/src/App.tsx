@@ -13,6 +13,7 @@ import PostPreview from "@/pages/PostPreview";
 import UploadImages from "@/pages/UploadImages";
 import Auth from "@/pages/Auth";
 import Profile from "@/pages/Profile";
+import AIAssistant from "@/pages/AIAssistant";
 
 // Auth and internationalization
 import { onAuthStateChanged, signOut, User } from "firebase/auth";
