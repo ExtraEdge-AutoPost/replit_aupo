@@ -31,6 +31,8 @@ import {
   FiTag,
   FiHash,
   FiCheck,
+  FiPenTool,
+  FiSave,
 } from "react-icons/fi";
 import {
   AlertDialog,
@@ -54,6 +56,7 @@ import {
 } from "@/components/ui/dialog";
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { useMutation } from '@tanstack/react-query';
 
 interface ImageData {
   originalName: string;
@@ -73,6 +76,17 @@ interface ImageData {
 interface TrendingResponse {
   success: boolean;
   keywords: string[];
+}
+
+interface SharedPromptResponse {
+  success: boolean;
+  prompt: {
+    id: number;
+    promptText: string;
+    lastUpdatedBy: number | null;
+    updatedAt: string;
+    createdAt: string;
+  } | null;
 }
 
 // Function to generate related content based on the image filename and index
@@ -196,6 +210,8 @@ export default function PostPreview() {
   });
   const [pendingImages, setPendingImages] = useState<{index: number, files: File[]}[]>([]);
   const [isProcessingImage, setIsProcessingImage] = useState(false);
+  const [sharedPrompt, setSharedPrompt] = useState<string>("");
+  const [isEditingPrompt, setIsEditingPrompt] = useState(false);
 
   // Fetch trending keywords
   const { data: trendingData, isLoading: isLoadingTrends, error: trendsError } = useQuery<TrendingResponse>({
@@ -209,11 +225,68 @@ export default function PostPreview() {
     }
   });
 
+  // Fetch shared prompt
+  const { data: sharedPromptData, isLoading: isLoadingSharedPrompt, error: sharedPromptError, refetch: refetchSharedPrompt } = useQuery<SharedPromptResponse>({
+    queryKey: ['shared-prompt'],
+    queryFn: async () => {
+      const response = await fetch('/api/shared-prompt');
+      if (!response.ok) {
+        throw new Error(t('error.fetchSharedPrompt'));
+      }
+      return response.json();
+    }
+  });
+
+  // Save shared prompt mutation
+  const saveSharedPromptMutation = useMutation({
+    mutationFn: async (promptText: string) => {
+      const response = await fetch('/api/shared-prompt', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          promptText,
+          lastUpdatedBy: userId
+        })
+      });
+      
+      if (!response.ok) {
+        throw new Error(t('error.saveSharedPrompt'));
+      }
+      
+      return response.json();
+    },
+    onSuccess: () => {
+      setIsEditingPrompt(false);
+      refetchSharedPrompt();
+      toast({
+        title: t('sharedPrompt.saveSuccess.title', 'Prompt Saved'),
+        description: t('sharedPrompt.saveSuccess.description', 'Your prompt is now available to all users.'),
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: t('sharedPrompt.saveError.title', 'Save Failed'),
+        description: t('sharedPrompt.saveError.description', 'Could not save the shared prompt.'),
+        variant: 'destructive'
+      });
+      console.error('Error saving shared prompt:', error);
+    }
+  });
+
   useEffect(() => {
     if (trendingData?.success) {
       setTrendingKeywords(trendingData.keywords);
     }
   }, [trendingData]);
+
+  // Effect to update shared prompt state from query data
+  useEffect(() => {
+    if (sharedPromptData?.success && sharedPromptData.prompt) {
+      setSharedPrompt(sharedPromptData.prompt.promptText);
+    }
+  }, [sharedPromptData]);
 
   // Fetch account data and draft posts from server
   useEffect(() => {
