@@ -294,7 +294,7 @@ export default function Profile() {
       <Link href="/">
         <div className="absolute left-6 top-6 text-xl font-semibold flex items-center cursor-pointer">
           <div className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">
-            {t('common:appName')}
+            Auto Post
           </div>
         </div>
       </Link>
