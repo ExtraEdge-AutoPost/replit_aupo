@@ -46,10 +46,11 @@ export default function Profile() {
                     const accountsData = await accountsResponse.json();
                     
                     if (accountsData.success && accountsData.accounts && accountsData.accounts.length > 0) {
-                      // Set Instagram account ID in user data
+                      // Set Instagram account data in user data
                       setUserData((prevState: any) => ({
                         ...prevState,
-                        instagramAccountId: accountsData.accounts[0].id
+                        instagramAccountId: accountsData.accounts[0].id,
+                        instagramAccount: accountsData.accounts[0]
                       }));
                     } else {
                       // No Instagram account found, create one automatically
