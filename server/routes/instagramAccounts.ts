@@ -47,7 +47,7 @@ router.get('/instagram-accounts/:userId', async (req: Request, res: Response) =>
 // POST create a new Instagram account
 router.post('/instagram-accounts', async (req: Request, res: Response) => {
   try {
-    const { userId, accountName, accountType, accessToken } = req.body;
+    const { userId, accountName, accountType, accessToken, bio, businessName } = req.body;
     
     // Validate required fields
     if (!userId || !accountName) {
@@ -69,6 +69,8 @@ router.post('/instagram-accounts', async (req: Request, res: Response) => {
     const accountData = insertInstagramAccountSchema.parse({
       userId: parsedUserId,
       accountName,
+      bio: bio || "Business information", // Default if not provided
+      businessName: businessName || "Business name", // Default if not provided
       accountType: accountType || "business", // Default to business
       accessToken: accessToken || null, // Optional
     });
@@ -96,12 +98,13 @@ router.put('/instagram-accounts/:accountId', async (req: Request, res: Response)
   const { accountId: accountIdParam } = req.params;
   try {
     const accountId = parseIdParam(accountIdParam);
-    const { accountName, accessToken, accountType, bio } = req.body;
+    const { accountName, accessToken, accountType, bio, businessName } = req.body;
     
     console.log(`Attempting to update Instagram account ID: ${accountId}`); // Info log
 
     // Check if any updateable fields were provided
-    if (accountName === undefined && accessToken === undefined && accountType === undefined && bio === undefined) {
+    if (accountName === undefined && accessToken === undefined && 
+        accountType === undefined && bio === undefined && businessName === undefined) {
       console.warn(`Update IG account info: No fields provided for update for ID: ${accountId}`); // Warn log
       return res.status(400).json({ success: false, error: 'No valid fields provided to update' });
     }
@@ -119,23 +122,13 @@ router.put('/instagram-accounts/:accountId', async (req: Request, res: Response)
     if (accountName !== undefined) updateData.accountName = accountName;
     if (accessToken !== undefined) updateData.accessToken = accessToken;
     if (accountType !== undefined) updateData.accountType = accountType;
-    
-    // --- Bio Handling Placeholder --- //
-    // The 'bio' field is not in the database schema.
-    // If you need to store bio, add it to the `instagramAccounts` table in `shared/schema.ts`
-    // and update the `insertInstagramAccountSchema` accordingly.
-    // For now, updating bio is ignored or could potentially update accountName as a workaround.
-    if (bio !== undefined) {
-       console.warn(`Update IG account info: 'bio' field provided but not stored in schema for account ID: ${accountId}. Ignoring bio update.`);
-      // Example workaround (not recommended): updateData.accountName = accountName || `${account.accountName} (Bio: ${String(bio).substring(0, 20)}...)`;
-    }
-    // --- End Placeholder --- //
+    if (bio !== undefined) updateData.bio = bio;
+    if (businessName !== undefined) updateData.businessName = businessName;
 
     // Prevent sending empty update
     if (Object.keys(updateData).length === 0) {
       console.log(`Update IG account info: No schema fields to update for ID: ${accountId}`); // Info log
-      // Return success because bio was ignored, or 400 if only bio was provided and it's considered an error
-      return res.status(200).json({ success: true, account: account, message: "No updatable fields provided (bio ignored)" });
+      return res.status(200).json({ success: true, account: account, message: "No updatable fields provided" });
     }
     
     console.log(`Updating IG account ID: ${accountId} with data:`, updateData); // Info log

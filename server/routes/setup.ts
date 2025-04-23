@@ -7,7 +7,7 @@ const router = Router();
 // API route for setting up account
 router.post('/setup-account', async (req: Request, res: Response) => {
   try {
-    const { accountName, accountBio, images } = req.body;
+    const { accountName, accountBio, images, businessName } = req.body;
     
     if (!accountName) {
       console.error("Setup error: Account name missing."); // Added error log

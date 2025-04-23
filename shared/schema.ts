@@ -19,6 +19,8 @@ export const instagramAccounts = pgTable("instagram_accounts", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
   accountName: varchar("account_name", { length: 255 }).notNull(),
+  bio: text("bio").default("Business information"),
+  businessName: varchar("business_name", { length: 255 }).default("Business name"),
   accessToken: varchar("access_token", { length: 1024 }),
   accountType: varchar("account_type", { length: 100 }).default("business").notNull(),
   connectedAt: timestamp("connected_at").defaultNow().notNull(),
@@ -119,8 +121,13 @@ export const insertUserSchema = createInsertSchema(users).pick({
 export const insertInstagramAccountSchema = createInsertSchema(instagramAccounts).pick({
   userId: true,
   accountName: true,
+  bio: true,
+  businessName: true,
   accessToken: true,
   accountType: true,
+}).partial({
+  bio: true,
+  businessName: true,
 });
 
 // Schema for inserting content templates
