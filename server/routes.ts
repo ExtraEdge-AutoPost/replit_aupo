@@ -10,6 +10,7 @@ import usersRouter from './routes/users';
 import authRouter from './routes/auth';
 import instagramAccountsRouter from './routes/instagramAccounts';
 import sharedPromptsRouter from './routes/sharedPrompts';
+import aiRouter from './routes/ai';
 import { getTrendingKeywords } from "./utils/trends";
 
 // Create a router for trending keywords

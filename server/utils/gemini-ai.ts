@@ -1,0 +1,168 @@
+import { GoogleGenerativeAI, GenerativeModel, HarmBlockThreshold, HarmCategory } from '@google/generative-ai';
+
+// Load API key from environment variables
+const apiKey = process.env.GOOGLE_GEMINI_API_KEY;
+
+if (!apiKey) {
+  console.error('Missing Google Gemini API key. Set GOOGLE_GEMINI_API_KEY in your environment.');
+}
+
+// Initialize the Google Generative AI library
+const genAI = new GoogleGenerativeAI(apiKey || '');
+
+// Default safety settings - adjust as needed
+const defaultSafetySettings = [
+  {
+    category: HarmCategory.HARM_CATEGORY_HARASSMENT,
+    threshold: HarmBlockThreshold.BLOCK_ONLY_HIGH,
+  },
+  {
+    category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
+    threshold: HarmBlockThreshold.BLOCK_ONLY_HIGH,
+  },
+  {
+    category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
+    threshold: HarmBlockThreshold.BLOCK_ONLY_HIGH,
+  },
+  {
+    category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
+    threshold: HarmBlockThreshold.BLOCK_ONLY_HIGH,
+  },
+];
+
+// Default generation config
+const defaultGenerationConfig = {
+  temperature: 0.7,
+  topK: 40,
+  topP: 0.95,
+  maxOutputTokens: 1024,
+};
+
+// Default Gemini model to use
+const DEFAULT_MODEL = 'gemini-1.5-pro';
+
+/**
+ * Get a configured Gemini model instance
+ * @param modelName The name of the model to use (defaults to 'gemini-1.5-pro')
+ * @returns A configured GenerativeModel instance
+ */
+export function getGeminiModel(modelName = DEFAULT_MODEL): GenerativeModel {
+  return genAI.getGenerativeModel({
+    model: modelName,
+    safetySettings: defaultSafetySettings,
+    generationConfig: defaultGenerationConfig,
+  });
+}
+
+/**
+ * Generate text content using Gemini AI
+ * @param prompt The text prompt to send to Gemini
+ * @param modelName Optional model name override
+ * @returns Generated text response
+ */
+export async function generateTextContent(prompt: string, modelName?: string): Promise<string> {
+  try {
+    const model = getGeminiModel(modelName);
+    const result = await model.generateContent(prompt);
+    return result.response.text();
+  } catch (error) {
+    console.error('Error generating content with Gemini:', error);
+    throw new Error(`Failed to generate content: ${(error as Error).message}`);
+  }
+}
+
+/**
+ * Generate social media captions using Gemini AI
+ * @param imageContext Description of the image or subject
+ * @param toneStyle Desired tone (casual, professional, humorous, etc.)
+ * @param targetPlatform Social media platform (Instagram, Twitter, etc.)
+ * @param additionalContext Any other details to consider
+ * @returns Generated caption suggestions
+ */
+export async function generateSocialMediaCaption(
+  imageContext: string, 
+  toneStyle: string = 'casual', 
+  targetPlatform: string = 'Instagram',
+  additionalContext: string = ''
+): Promise<string> {
+  const prompt = `
+    Generate a compelling social media caption for the following context:
+    
+    IMAGE DESCRIPTION: ${imageContext}
+    TONE/STYLE: ${toneStyle}
+    PLATFORM: ${targetPlatform}
+    ${additionalContext ? `ADDITIONAL CONTEXT: ${additionalContext}` : ''}
+    
+    Please provide a creative, engaging caption that would resonate with the audience on ${targetPlatform}.
+    Include appropriate hashtags if suitable for the platform.
+  `;
+  
+  return generateTextContent(prompt);
+}
+
+/**
+ * Generate trending hashtags related to a specific topic
+ * @param topic The main topic to generate hashtags for
+ * @param count Number of hashtags to generate (default 10)
+ * @returns List of trending hashtags
+ */
+export async function generateTrendingHashtags(topic: string, count: number = 10): Promise<string[]> {
+  const prompt = `
+    Generate ${count} trending hashtags related to: ${topic}
+    
+    Please return only the hashtags (including the # symbol), one per line, with no additional text.
+    Make them relevant, popular, and suitable for social media use.
+  `;
+  
+  const response = await generateTextContent(prompt);
+  return response
+    .split('\n')
+    .map(tag => tag.trim())
+    .filter(tag => tag.startsWith('#'))
+    .slice(0, count);
+}
+
+/**
+ * Generate post ideas for content creation
+ * @param niche The content niche or industry
+ * @param count Number of ideas to generate (default 5)
+ * @returns List of content post ideas
+ */
+export async function generateContentIdeas(niche: string, count: number = 5): Promise<string[]> {
+  const prompt = `
+    Generate ${count} engaging content post ideas for the following niche: ${niche}
+    
+    For each idea, provide:
+    1. A brief title/concept
+    2. A short description of what the content would include
+    
+    Make the ideas specific, actionable, and optimized for engagement.
+  `;
+  
+  const response = await generateTextContent(prompt);
+  return response
+    .split('\n\n')
+    .filter(idea => idea.trim().length > 0)
+    .slice(0, count);
+}
+
+/**
+ * Analyze an image description and suggest visual enhancements
+ * @param imageDescription Description of the current image
+ * @returns Suggestions for improving the visual content
+ */
+export async function analyzeImageContent(imageDescription: string): Promise<string> {
+  const prompt = `
+    Based on this image description, provide suggestions for visual enhancement:
+    
+    IMAGE: ${imageDescription}
+    
+    Please analyze this content and suggest:
+    1. Composition improvements
+    2. Visual elements that could be added
+    3. Potential edits to increase engagement
+    4. Best practices for this type of content
+  `;
+  
+  return generateTextContent(prompt);
+}
