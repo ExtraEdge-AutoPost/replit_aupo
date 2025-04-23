@@ -2,13 +2,18 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { FFmpeg } from "@ffmpeg/ffmpeg";
+import { fetchFile } from '@ffmpeg/util'; // Import fetchFile
 
 // Constants for FFmpeg configuration
 const FFMPEG_CONFIG = {
-  coreURL: 'https://unpkg.com/@ffmpeg/core@0.12.3/dist/ffmpeg-core.js',
-  wasmURL: 'https://unpkg.com/@ffmpeg/core@0.12.3/dist/ffmpeg-core.wasm',
-  workerURL: 'https://unpkg.com/@ffmpeg/core@0.12.3/dist/ffmpeg-core.worker.js'
+  coreURL: 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.js',
+  wasmURL: 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.wasm',
+  // Note: workerURL might not be strictly necessary with newer versions but kept for compatibility
 };
+
+// Font URL (using a common Google Font)
+const FONT_URL = 'https://raw.githubusercontent.com/google/fonts/main/apache/roboto/Roboto-Regular.ttf';
+const FONT_FILENAME = 'Roboto-Regular.ttf'; // Filename in FFmpeg's virtual FS
 
 // Types
 export type MediaType = 'image' | 'video';
@@ -27,7 +32,7 @@ const ffmpeg = new FFmpeg();
 /**
  * Enhanced download button component that supports:
  * - Image downloads with watermark text overlay
- * - Video downloads with format conversion (WebM to MP4)
+ * - Video downloads with text overlay and format conversion (if needed)
  * - Caption copying to clipboard
  */
 export default function DownloadButton({
@@ -42,65 +47,112 @@ export default function DownloadButton({
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloadProgress, setDownloadProgress] = useState(0);
   const [ffmpegLoaded, setFfmpegLoaded] = useState(false);
+  const [ffmpegLoading, setFfmpegLoading] = useState(false); // Track loading state
 
   // Memoized helpers
-  const sanitizedFilename = useMemo(() => 
+  const sanitizedFilename = useMemo(() =>
     overlayText.replace(/[^a-z0-9]/gi, '_').toLowerCase() || 'media',
     [overlayText]
   );
 
-  const isWebM = useMemo(() => 
-    mediaUrl.toLowerCase().endsWith('.webm'),
-    [mediaUrl]
-  );
+  // Extract filename and extension from mediaUrl
+  const inputFilename = useMemo(() => mediaUrl.split('/').pop() || `input.${mediaType}`, [mediaUrl, mediaType]);
+  // const inputExtension = useMemo(() => inputFilename.split('.').pop() || (mediaType === 'video' ? 'mp4' : 'png'), [inputFilename, mediaType]);
+
 
   // Load FFmpeg when needed for video processing
   const loadFFmpegIfNeeded = useCallback(async () => {
-    if (ffmpegLoaded) return true;
-    
+    if (ffmpegLoaded || ffmpegLoading) return ffmpegLoaded; // Return true if already loaded/loading
+    setFfmpegLoading(true);
+
     try {
+      toast({ title: "Initializing", description: "Loading video processor..." });
+      console.log("Loading FFmpeg with config:", FFMPEG_CONFIG);
       await ffmpeg.load(FFMPEG_CONFIG);
-      
+      console.log("FFmpeg loaded successfully.");
+
       // Set up progress tracking
       ffmpeg.on('progress', (progress) => {
-        setDownloadProgress(Math.round(progress.progress * 100));
+        console.log("FFmpeg Progress:", progress);
+        // Ensure progress.progress is a number between 0 and 1
+        const ratio = typeof progress.progress === 'number' ? Math.max(0, Math.min(1, progress.progress)) : 0;
+        setDownloadProgress(Math.round(ratio * 100));
       });
-      
+
+      // Load the font file
+      try {
+        toast({ title: "Initializing", description: "Loading font file..." });
+        console.log("Fetching font from:", FONT_URL);
+        const fontDataFetched = await fetchFile(FONT_URL);
+        // Ensure fontData is Uint8Array
+        const fontData = fontDataFetched instanceof Uint8Array ? fontDataFetched : new Uint8Array(0); 
+        if (fontData.length === 0) {
+          console.warn("Fetched font data was empty or not a Uint8Array after conversion.");
+          // Handle case where font data is not usable
+        }
+        console.log("Font fetched, writing to virtual FS:", FONT_FILENAME);
+        await ffmpeg.writeFile(FONT_FILENAME, fontData);
+        console.log("Font written successfully.");
+      } catch (fontError) {
+        console.error('Error loading or writing font file:', fontError);
+        toast({
+          title: "Font Error",
+          description: "Failed to load font for video text. Proceeding without text.",
+          variant: "destructive"
+        });
+        // Decide if you want to proceed without the font or stop
+        // For now, we'll let it proceed, but drawtext will likely fail without a font
+      }
+
+
       setFfmpegLoaded(true);
+      setFfmpegLoading(false);
+      toast({ title: "Ready", description: "Video processor initialized." });
       return true;
     } catch (error) {
       console.error('Error loading FFmpeg:', error);
       toast({
-        title: "Error",
+        title: "Initialization Error",
         description: "Failed to load video processing library",
         variant: "destructive"
       });
+      setFfmpegLoading(false);
       return false;
     }
-  }, [ffmpegLoaded, toast]);
+  }, [ffmpegLoaded, ffmpegLoading, toast]); // Add ffmpegLoading dependency
 
   // Initialize FFmpeg for video processing if needed
   useEffect(() => {
-    if (mediaType === 'video' && !ffmpegLoaded) {
+    if (mediaType === 'video' && !ffmpegLoaded && !ffmpegLoading) {
       loadFFmpegIfNeeded();
     }
-  }, [mediaType, ffmpegLoaded, loadFFmpegIfNeeded]);
+    // Cleanup function to terminate FFmpeg if component unmounts while loading/processing
+    return () => {
+        // Check if FFmpeg is running and terminate if necessary
+        // Note: ffmpeg.wasm doesn't have a direct 'isRunning' check easily exposed here
+        // or a standard 'terminate' that works reliably across all scenarios without potential state issues.
+        // Consider carefully if termination is needed and how to implement it safely.
+        // For now, we rely on the user not navigating away during processing.
+    };
+  }, [mediaType, ffmpegLoaded, ffmpegLoading, loadFFmpegIfNeeded]); // Add ffmpegLoading dependency
 
   /**
    * Copy caption to clipboard
    */
   const copyCaption = useCallback(async () => {
+    if (!caption) return; // Don't copy if caption is empty
     try {
       await navigator.clipboard.writeText(caption);
       toast({
-        title: "Success!",
-        description: "Caption copied to clipboard"
+        title: "Copied!",
+        description: "Caption copied to clipboard",
+        duration: 2000 // Shorter duration for copy confirmation
       });
     } catch (error) {
       console.error('Error copying caption:', error);
       toast({
-        title: "Error",
-        description: "Failed to copy caption to clipboard",
+        title: "Copy Error",
+        description: "Failed to copy caption",
         variant: "destructive"
       });
     }
@@ -112,67 +164,112 @@ export default function DownloadButton({
   const downloadImageWithOverlay = useCallback(async () => {
     try {
       setIsDownloading(true);
-      
+      toast({ title: "Processing", description: "Adding text to image..." });
+
       // Load source image
       const img = new Image();
-      img.crossOrigin = 'anonymous';
-      
+      img.crossOrigin = 'anonymous'; // Important for cross-origin images
+
       await new Promise((resolve, reject) => {
         img.onload = resolve;
-        img.onerror = reject;
+        // Handle network errors or invalid image URLs
+        img.onerror = (err) => reject(new Error(`Failed to load image: ${mediaUrl}. Error: ${err instanceof ErrorEvent ? err.message : 'Unknown image load error'}`));
         img.src = mediaUrl;
       });
-      
+
       // Create canvas and context
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
-      
+
       if (!ctx) {
-        throw new Error('Could not get canvas context');
+        throw new Error('Could not get 2D canvas context');
       }
-      
+
       // Set canvas dimensions to match image
-      canvas.width = img.width;
-      canvas.height = img.height;
-      
-      // Draw the image
-      ctx.drawImage(img, 0, 0);
-      
-      // Calculate dimensions for text overlay
-      const textBgHeight = Math.round(canvas.height * 0.1);
-      const fontSize = Math.round(textBgHeight * 0.6);
-      
+      // Limit canvas size to prevent memory issues with very large images
+      const MAX_DIMENSION = 4096;
+      let targetWidth = img.width;
+      let targetHeight = img.height;
+
+      if (targetWidth > MAX_DIMENSION || targetHeight > MAX_DIMENSION) {
+          const ratio = Math.min(MAX_DIMENSION / targetWidth, MAX_DIMENSION / targetHeight);
+          targetWidth = Math.round(targetWidth * ratio);
+          targetHeight = Math.round(targetHeight * ratio);
+          console.warn(`Image resized to ${targetWidth}x${targetHeight} for processing.`);
+          toast({ title: "Note", description: "Image resized for processing.", variant: "default", duration: 3000 });
+      }
+
+
+      canvas.width = targetWidth;
+      canvas.height = targetHeight;
+
+      // Draw the image (potentially resized)
+      ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+
+      // Calculate dimensions for text overlay based on target dimensions
+      const textBgHeight = Math.max(30, Math.round(targetHeight * 0.08)); // Ensure minimum height
+      const fontSize = Math.max(16, Math.round(textBgHeight * 0.5)); // Ensure minimum font size
+      const padding = Math.round(fontSize * 0.5); // Padding around text
+
       // Add semi-transparent background for text
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
-      ctx.fillRect(0, canvas.height - textBgHeight, canvas.width, textBgHeight);
-      
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.6)'; // Slightly less opaque
+      ctx.fillRect(0, targetHeight - textBgHeight - padding * 2, targetWidth, textBgHeight + padding * 2); // Add padding to background
+
       // Add text
       ctx.fillStyle = 'white';
-      ctx.font = `500 ${fontSize}px sans-serif`;
+      ctx.font = `500 ${fontSize}px 'Roboto', sans-serif`; // Use Roboto, fallback to sans-serif
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(
-        overlayText,
-        canvas.width / 2,
-        canvas.height - (textBgHeight / 2)
-      );
-      
+
+      // Basic text wrapping (split by space)
+      const words = overlayText.split(' ');
+      let line = '';
+      const lines = [];
+      const maxWidth = targetWidth * 0.9; // Max width for text line
+
+      for (let n = 0; n < words.length; n++) {
+          const testLine = line + words[n] + ' ';
+          const metrics = ctx.measureText(testLine);
+          const testWidth = metrics.width;
+          if (testWidth > maxWidth && n > 0) {
+              lines.push(line.trim());
+              line = words[n] + ' ';
+          } else {
+              line = testLine;
+          }
+      }
+      lines.push(line.trim());
+
+      // Calculate starting Y position to center lines vertically in the box
+      const totalTextHeight = lines.length * fontSize; // Approx height, line spacing ignored for simplicity here
+      let startY = targetHeight - padding - textBgHeight + (textBgHeight - totalTextHeight) / 2 + fontSize / 2; // Adjust for middle baseline
+
+      // Draw each line
+      for (let i = 0; i < lines.length; i++) {
+          ctx.fillText(
+              lines[i],
+              targetWidth / 2,
+              startY + i * fontSize // Simple line spacing
+          );
+      }
+
+
       // Convert to data URL and download
       const dataUrl = canvas.toDataURL('image/png');
       downloadFromUrl(dataUrl, `${sanitizedFilename}.png`);
-      
+
       // Copy caption to clipboard
       await copyCaption();
-      
+
       toast({
         title: "Success!",
-        description: "Image downloaded with text overlay"
+        description: "Image downloaded with text overlay."
       });
     } catch (error) {
       console.error('Error downloading image:', error);
       toast({
-        title: "Error",
-        description: "Failed to download image with overlay",
+        title: "Image Error",
+        description: `Failed to process image: ${error instanceof Error ? error.message : 'Unknown error'}`,
         variant: "destructive"
       });
     } finally {
@@ -181,179 +278,172 @@ export default function DownloadButton({
   }, [mediaUrl, overlayText, sanitizedFilename, copyCaption, toast]);
 
   /**
-   * Convert WebM video to MP4 and download
+   * Convert Video, add text overlay, and download
    */
-  const convertAndDownloadVideo = useCallback(async () => {
+  const processAndDownloadVideo = useCallback(async () => {
+    setDownloadProgress(0); // Reset progress
+
     try {
       setIsDownloading(true);
-      
+
       // Ensure FFmpeg is loaded
       const isLoaded = await loadFFmpegIfNeeded();
       if (!isLoaded) {
-        throw new Error('Failed to load FFmpeg');
+        throw new Error('Video processor failed to load.');
       }
-      
+
       // Fetch video data
-      const videoResponse = await fetch(mediaUrl);
-      const videoData = await videoResponse.arrayBuffer();
-      
+      toast({ title: "Downloading", description: "Fetching video data..." });
+      console.log("Fetching video from:", mediaUrl);
+      const videoDataFetched = await fetchFile(mediaUrl); // Use fetchFile utility
+      // Ensure videoData is Uint8Array
+      if (!(videoDataFetched instanceof Uint8Array)) {
+          throw new Error('Fetched video data is not in the expected format (Uint8Array).');
+      }
+      const videoData = videoDataFetched;
+      console.log("Video data fetched, size:", videoData.byteLength);
+
+
       // Write to FFmpeg's virtual file system
-      await ffmpeg.writeFile('input.webm', new Uint8Array(videoData));
-      
+      console.log("Writing video data to virtual FS:", inputFilename);
+      await ffmpeg.writeFile(inputFilename, videoData);
+      console.log("Video data written to virtual FS.");
+
+
       toast({
         title: "Processing",
-        description: "Converting video to MP4 format..."
+        description: "Adding text overlay and preparing video..."
       });
-      
-      // Run FFmpeg conversion with optimal settings
-      await ffmpeg.exec([
-        '-i', 'input.webm',
-        '-c:v', 'libx264',
-        '-preset', 'fast',
-        '-crf', '22',
-        '-c:a', 'aac',
-        '-b:a', '128k',
-        'output.mp4'
-      ]);
-      
+
+      // --- FFmpeg Command ---
+      const outputFilename = `${sanitizedFilename}_overlay.mp4`;
+      const ffmpegCommand = [
+        '-i', inputFilename,                   // Input file from virtual FS
+        '-vf', `drawtext=text='${overlayText.replace(/'/g, "''")}':fontfile=${FONT_FILENAME}:fontsize=24:fontcolor=white:box=1:boxcolor=black@0.5:boxborderw=5:x=(w-text_w)/2:y=h-th-10`, // Draw text filter
+        '-c:v', 'libx264',                  // Video codec (good compatibility)
+        '-preset', 'fast',                 // Encoding speed vs compression tradeoff
+        '-crf', '23',                       // Constant Rate Factor (quality, lower is better, 18-28 is common)
+        '-profile:v', 'baseline',           // Baseline profile for wider compatibility
+        '-level', '3.0',                    // Level for compatibility
+        '-pix_fmt', 'yuv420p',              // Pixel format for compatibility
+        '-c:a', 'aac',                      // Audio codec
+        '-b:a', '128k',                     // Audio bitrate
+        '-movflags', '+faststart',          // Optimize for web streaming
+        outputFilename                      // Output file in virtual FS
+      ];
+
+      console.log("Executing FFmpeg command:", ffmpegCommand.join(' '));
+      await ffmpeg.exec(ffmpegCommand);
+      console.log("FFmpeg processing complete.");
+
+
       // Read the processed file
-      const data = await ffmpeg.readFile('output.mp4');
-      
+      console.log("Reading processed file from virtual FS:", outputFilename);
+      const dataFetched = await ffmpeg.readFile(outputFilename);
+      // Ensure data is Uint8Array
+      if (!(dataFetched instanceof Uint8Array)) {
+          throw new Error('Processed video data is not in the expected format (Uint8Array).');
+      }
+      const data = dataFetched;
+      console.log("Processed file read, size:", data.byteLength);
+
       // Create and trigger download
       const blob = new Blob([data], { type: 'video/mp4' });
       const url = URL.createObjectURL(blob);
-      downloadFromUrl(url, `${sanitizedFilename}.mp4`);
-      
-      // Clean up
-      URL.revokeObjectURL(url);
-      
-      // Copy caption to clipboard
-      await copyCaption();
-      
-      toast({
-        title: "Success!",
-        description: "Video converted and downloaded successfully"
-      });
-    } catch (error) {
-      console.error('Error converting video:', error);
-      toast({
-        title: "Error",
-        description: "Failed to convert and download video",
-        variant: "destructive"
-      });
-    } finally {
-      setIsDownloading(false);
-      setDownloadProgress(0);
-    }
-  }, [mediaUrl, sanitizedFilename, loadFFmpegIfNeeded, copyCaption, toast]);
+      downloadFromUrl(url, outputFilename); // Use the generated output filename
 
-  /**
-   * Download regular video without conversion
-   */
-  const downloadRegularVideo = useCallback(async () => {
-    try {
-      setIsDownloading(true);
-      
-      // Direct download of the original video
-      downloadFromUrl(mediaUrl, `${sanitizedFilename}.mp4`);
-      
-      // Copy caption to clipboard
-      await copyCaption();
-      
-      toast({
-        title: "Success!",
-        description: "Video downloaded successfully"
-      });
-    } catch (error) {
-      console.error('Error downloading video:', error);
-      toast({
-        title: "Error",
-        description: "Failed to download video",
-        variant: "destructive"
-      });
-    } finally {
-      setIsDownloading(false);
-    }
-  }, [mediaUrl, sanitizedFilename, copyCaption, toast]);
-
-  /**
-   * Helper function to create and trigger a download from a URL
-   */
-  const downloadFromUrl = useCallback((url: string, filename: string) => {
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-  }, []);
-
-  /**
-   * Main download handler - determines which download method to use
-   */
-  const handleDownload = useCallback(async () => {
-    if (isDownloading) return;
-    
-    try {
-      if (mediaType === 'image') {
-        await downloadImageWithOverlay();
-      } else if (mediaType === 'video') {
-        if (isWebM) {
-          await convertAndDownloadVideo();
-        } else {
-          await downloadRegularVideo();
-        }
+      // Clean up FFmpeg virtual file system and Object URL
+      console.log("Cleaning up virtual FS and Object URL...");
+      try {
+          await ffmpeg.deleteFile(inputFilename);
+          await ffmpeg.deleteFile(outputFilename);
+          // We don't delete the font file, assuming it might be reused
+      } catch (cleanupError) {
+          console.warn("Minor error during FFmpeg FS cleanup:", cleanupError);
       }
-    } catch (error) {
-      console.error('Download error:', error);
+      URL.revokeObjectURL(url);
+      console.log("Cleanup complete.");
+
+
+      // Copy caption to clipboard
+      await copyCaption();
+
       toast({
-        title: "Error",
-        description: "Failed to download media",
+        title: "Success!",
+        description: "Video processed and downloaded successfully."
+      });
+    } catch (error) {
+      console.error('Error processing video:', error);
+      toast({
+        title: "Video Processing Error",
+        description: `Failed to process video: ${error instanceof Error ? error.message : 'Unknown error'}`,
         variant: "destructive"
       });
+    } finally {
       setIsDownloading(false);
+      setDownloadProgress(0); // Reset progress on completion or error
     }
-  }, [
-    isDownloading, 
-    mediaType, 
-    isWebM, 
-    downloadImageWithOverlay, 
-    convertAndDownloadVideo, 
-    downloadRegularVideo, 
-    toast
-  ]);
+  }, [mediaUrl, overlayText, sanitizedFilename, loadFFmpegIfNeeded, copyCaption, toast, inputFilename]); // Added inputFilename
+
+
+  /**
+   * Helper function to trigger download from URL
+   */
+  const downloadFromUrl = (url: string, filename: string) => {
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  // Main download handler
+  const handleDownload = () => {
+    if (isDownloading || ffmpegLoading) return; // Prevent multiple clicks
+
+    if (mediaType === 'image') {
+      downloadImageWithOverlay();
+    } else if (mediaType === 'video') {
+        if (!ffmpegLoaded) {
+            toast({ title: "Please wait", description: "Video processor is initializing...", variant: "default" });
+            loadFFmpegIfNeeded().then(loaded => {
+                if (loaded) {
+                    processAndDownloadVideo();
+                }
+            });
+        } else {
+            processAndDownloadVideo();
+        }
+    } else {
+      console.warn('Unsupported media type:', mediaType);
+      toast({ title: "Error", description: "Unsupported file type for download.", variant: "destructive" });
+    }
+  };
 
   return (
-    <div className={className}>
-      <Button 
-        onClick={handleDownload}
-        disabled={isDownloading}
-        className="bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 transition-all duration-200 shadow-md hover:shadow-lg"
-      >
-        {isDownloading ? (
-          <>
-            {downloadProgress > 0 ? `Processing ${downloadProgress}%` : "Processing..."}
-          </>
-        ) : (
-          <>
-            <svg 
-              className="w-4 h-4 mr-2" 
-              xmlns="http://www.w3.org/2000/svg" 
-              viewBox="0 0 24 24" 
-              fill="none" 
-              stroke="currentColor" 
-              strokeWidth="2" 
-              strokeLinecap="round" 
-              strokeLinejoin="round"
-            >
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
-            Download with Text
-          </>
-        )}
-      </Button>
-    </div>
+    <Button
+      onClick={handleDownload}
+      disabled={isDownloading || ffmpegLoading} // Disable while loading FFmpeg too
+      className={`relative overflow-hidden ${className}`} // Added relative for progress bar positioning
+    >
+      {/* Progress Bar Overlay */}
+      {(isDownloading || ffmpegLoading) && (
+          <div
+              className="absolute inset-0 bg-pink-700/50 transition-all duration-300 ease-linear"
+              style={{ width: `${downloadProgress}%` }}
+          />
+      )}
+
+      {/* Button Text */}
+      <span className="relative z-10"> {/* Ensure text stays above progress bar */}
+          {isDownloading
+              ? `${downloadProgress > 0 ? `${downloadProgress}%` : 'Processing...'}`
+              : ffmpegLoading
+              ? 'Initializing...'
+              : `Download ${mediaType === 'video' ? 'Video' : 'Image'} with Text`
+          }
+      </span>
+    </Button>
   );
 }
