@@ -15,7 +15,7 @@ const Hero = () => {
     url: string;
   }>>([]);
   const { toast } = useToast();
-  const { t } = useTranslation();
+  const { t } = useTranslation('common');
 
   const handleImagesChange = (images: File[]) => {
     setSelectedImages(images);
@@ -50,7 +50,9 @@ const Hero = () => {
             border border-gray-200 shadow-lg rounded-lg sm:rounded-xl p-3 sm:p-4 md:p-6 bg-white"
         >
           <div className="mb-3 sm:mb-4 md:mb-6 text-left">
-            <h2 className="text-lg sm:text-xl font-medium mb-1 sm:mb-2">{t('hero.uploadTitle')}</h2>
+            <h2 className="text-lg sm:text-xl font-medium mb-1 sm:mb-2">
+              {t('hero.uploadTitle')}
+            </h2>
             <p className="text-gray-500 text-sm sm:text-base">
               {t('hero.uploadSubtitle')}
             </p>
