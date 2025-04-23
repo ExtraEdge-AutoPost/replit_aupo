@@ -7,10 +7,28 @@ const router = Router();
 // API route for setting up account
 router.post('/setup-account', async (req: Request, res: Response) => {
   try {
-    const { accountName, accountBio, images, businessName } = req.body;
+    let { accountName, accountBio, images, businessName } = req.body;
+
+    // Trim whitespace from inputs
+    accountName = accountName?.trim();
+    accountBio = accountBio?.trim();
+    businessName = businessName?.trim();
+
+    // Use businessName as default if accountName is empty
+    if (!accountName && businessName) {
+      accountName = businessName;
+      console.log(`Using business name '${businessName}' as default account name.`); // Log default usage
+    }
+
+    // Use businessName as default if accountBio is empty
+    if (!accountBio && businessName) {
+      accountBio = businessName;
+      console.log(`Using business name '${businessName}' as default account bio.`); // Log default usage
+    }
     
+    // Check again if accountName is still empty (meaning businessName was also empty)
     if (!accountName) {
-      console.error("Setup error: Account name missing."); // Added error log
+      console.error("Setup error: Account name is required and could not be defaulted from business name."); // Updated error log
       return res.status(400).json({ error: 'Account name is required.' });
     }
     
@@ -36,9 +54,9 @@ router.post('/setup-account', async (req: Request, res: Response) => {
       // Create the Instagram account
       const accountData = insertInstagramAccountSchema.parse({
         userId: user.id,
-        accountName,
-        bio: accountBio || "Business information", // Use provided bio or default
-        businessName: businessName || "Business name", // Use provided business name or default
+        accountName, // Use potentially defaulted accountName
+        bio: accountBio || "Business information", // Use potentially defaulted bio or schema default
+        businessName: businessName || "Business name", // Use provided business name or schema default
         accountType: "business", // Defaulting to business
       });
       
@@ -58,7 +76,7 @@ router.post('/setup-account', async (req: Request, res: Response) => {
               userId: user.id,
               instagramAccountId: instagramAccount.id,
               imageUrl: image.url,
-              caption: accountBio || "", // Use provided bio or empty string
+              caption: accountBio || "", // Use potentially defaulted bio or empty string
               hashtags: "", // Default hashtags
               status: "queued", // Default status
             });
