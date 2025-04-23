@@ -6,15 +6,13 @@ import { useToast } from "@/hooks/use-toast";
 
 const Hero = () => {
   const [selectedImages, setSelectedImages] = useState<File[]>([]);
-  const [processedImages, setProcessedImages] = useState<
-    Array<{
-      originalName: string;
-      fileName: string;
-      width: number;
-      height: number;
-      url: string;
-    }>
-  >([]);
+  const [processedImages, setProcessedImages] = useState<Array<{
+    originalName: string;
+    fileName: string;
+    width: number;
+    height: number;
+    url: string;
+  }>>([]);
   const { toast } = useToast();
 
   const handleImagesChange = (images: File[]) => {
@@ -24,17 +22,21 @@ const Hero = () => {
   return (
     <section className="pt-20 sm:pt-24 md:pt-32 lg:pt-40 pb-16 sm:pb-20 md:pb-24 px-4 sm:px-6 md:px-8 lg:px-12 max-w-7xl mx-auto">
       <div className="max-w-5xl mx-auto text-center">
-        <motion.h1
+        <motion.h1 
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 1 }}
           className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-light tracking-tight mb-4 sm:mb-6 md:mb-8"
         >
-          <span className="block sm:inline">Create with freedom. {"\n"}</span>
+          <span className="block sm:inline">Create with freedom.{" "}</span>
           <span className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent font-normal">
             Post with confidence.
           </span>
           <br className="hidden xs:block" />
+          <span className="block sm:inline">Reclaim your{" "}</span>
+          <span className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent font-normal">
+            creative time.
+          </span>
         </motion.h1>
 
         <motion.p
@@ -43,8 +45,9 @@ const Hero = () => {
           transition={{ duration: 0.8 }}
           className="text-gray-500 text-base sm:text-lg md:text-xl max-w-xs sm:max-w-lg md:max-w-2xl mx-auto mb-4 sm:mb-6"
         >
-          이제 다음에 뭘 올릴지 고민하지 마세요. Auto Post는 당신의 목소리가
-          담긴 콘텐츠를 자동으로 만들어드려요.
+          Stop stressing about what to post next. Auto Post helps you create authentic, 
+          engaging content that resonates with your audience while giving you back 
+          hours of your life every week.
         </motion.p>
 
         <motion.div
@@ -55,12 +58,9 @@ const Hero = () => {
             border border-gray-200 shadow-lg rounded-lg sm:rounded-xl p-3 sm:p-4 md:p-6 bg-white"
         >
           <div className="mb-3 sm:mb-4 md:mb-6 text-left">
-            <h2 className="text-lg sm:text-xl font-medium mb-1 sm:mb-2">
-              Express Yourself Without Stress
-            </h2>
+            <h2 className="text-lg sm:text-xl font-medium mb-1 sm:mb-2">Express Yourself Without Stress</h2>
             <p className="text-gray-500 text-sm sm:text-base">
-              사진이나 영상을 드롭하세요. 당신의 톤에 맞는 콘텐츠로
-              만들어드릴게요.
+              Drop your photos and videos here. We'll turn them into engaging content that feels authentic to your voice.
             </p>
           </div>
           <ImageCropper onImagesChange={handleImagesChange} maxFiles={10} />
@@ -79,17 +79,14 @@ const Hero = () => {
               hover:border-black hover:scale-105 transition-all duration-200 
               w-full sm:w-auto text-sm sm:text-base"
           >
-            <a
-              href="#features"
-              onClick={(e) => {
-                e.preventDefault();
-                const element = document.querySelector("#features");
-                if (element) {
-                  element.scrollIntoView({ behavior: "smooth" });
-                }
-              }}
-            >
-              어떻게 작동하나요?
+            <a href="#features" onClick={(e) => {
+              e.preventDefault();
+              const element = document.querySelector("#features");
+              if (element) {
+                element.scrollIntoView({ behavior: "smooth" });
+              }
+            }}>
+              How It Works
             </a>
           </Button>
         </motion.div>
