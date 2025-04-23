@@ -981,12 +981,22 @@ export default function PostPreview() {
         </div>
         
         {isEditingPrompt ? (
-          <textarea
-            value={sharedPrompt}
-            onChange={handlePromptChange}
-            className="w-full border border-gray-300 rounded-md p-3 focus:ring-2 focus:ring-pink-500 focus:border-transparent min-h-[100px] text-sm"
-            placeholder={t('sharedPrompt.placeholder', 'Enter a prompt that others can use and build upon...')}
-          />
+          <>
+            <textarea
+              value={sharedPrompt}
+              onChange={handlePromptChange}
+              className="w-full border border-gray-300 rounded-md p-3 focus:ring-2 focus:ring-pink-500 focus:border-transparent min-h-[100px] text-sm"
+              placeholder={t('sharedPrompt.placeholder', 'Enter a prompt that others can use and build upon...')}
+            />
+            <div className="mt-2 p-2 bg-blue-50 border border-blue-100 rounded text-xs text-gray-600">
+              <p className="font-medium mb-1">{t('sharedPrompt.variableHelp.title', 'You can use these variables in your prompt:')}</p>
+              <ul className="list-disc pl-5 space-y-1">
+                <li><span className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded-sm font-medium">%subject%</span> - {t('sharedPrompt.variableHelp.subject', 'Account name')}</li>
+                <li><span className="bg-green-100 text-green-800 px-1 py-0.5 rounded-sm font-medium">%summary%</span> - {t('sharedPrompt.variableHelp.summary', 'Bio/Summary')}</li>
+                <li><span className="bg-amber-100 text-amber-800 px-1 py-0.5 rounded-sm font-medium">%business%</span> - {t('sharedPrompt.variableHelp.business', 'Business name')}</li>
+              </ul>
+            </div>
+          </>
         ) : (
           <div className="bg-white border border-gray-200 rounded-md p-3 text-sm min-h-[80px] max-h-[150px] overflow-y-auto whitespace-pre-wrap">
             {sharedPrompt ? (
@@ -1000,24 +1010,32 @@ export default function PostPreview() {
         )}
         
         {!isEditingPrompt && sharedPrompt && (
-          <div className="mt-3 flex justify-end">
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={() => {
-                // Copy prompt to clipboard
-                navigator.clipboard.writeText(sharedPrompt);
-                toast({
-                  title: t('sharedPrompt.copied.title', 'Copied!'),
-                  description: t('sharedPrompt.copied.description', 'Prompt copied to clipboard'),
-                });
-              }}
-              className="text-xs"
-            >
-              <FiCopy className="w-3 h-3 mr-1" />
-              {t('sharedPrompt.copy', 'Copy to clipboard')}
-            </Button>
-          </div>
+          <>
+            <div className="mt-2 text-xs text-gray-500 border-t border-gray-200 pt-2">
+              <span className="italic">{t('sharedPrompt.variables.hint', 'Variables in the prompt will be replaced with your account information:')}</span>{' '}
+              <span className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">%subject%</span>{' '}
+              <span className="bg-green-100 text-green-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">%summary%</span>{' '}
+              <span className="bg-amber-100 text-amber-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">%business%</span>
+            </div>
+            <div className="mt-3 flex justify-end">
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  // Copy prompt to clipboard
+                  navigator.clipboard.writeText(sharedPrompt);
+                  toast({
+                    title: t('sharedPrompt.copied.title', 'Copied!'),
+                    description: t('sharedPrompt.copied.description', 'Prompt copied to clipboard'),
+                  });
+                }}
+                className="text-xs"
+              >
+                <FiCopy className="w-3 h-3 mr-1" />
+                {t('sharedPrompt.copy', 'Copy to clipboard')}
+              </Button>
+            </div>
+          </>
         )}
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 lg:gap-8 mb-4 md:mb-6">

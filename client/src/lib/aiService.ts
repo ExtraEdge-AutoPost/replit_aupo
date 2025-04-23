@@ -94,26 +94,39 @@ export async function analyzeImage(imageDescription: string): Promise<string> {
  * @param imageContext Description of the image or content
  * @param collaborativePrompt The collaborative prompt to use as a template
  * @param targetPlatform Social media platform (default: Instagram)
+ * @param accountName Account name to replace %subject% variable
+ * @param accountBio Account bio to replace %summary% variable
+ * @param businessName Business name to replace %business% variable
  * @returns Generated caption
  */
 export async function generateCaptionWithCollaborativePrompt(
   imageContext: string,
   collaborativePrompt: string,
-  targetPlatform: string = 'Instagram'
+  targetPlatform: string = 'Instagram',
+  accountName: string = '',
+  accountBio: string = '',
+  businessName: string = ''
 ): Promise<string> {
   try {
-    // Replace placeholders in the collaborative prompt if any exist
+    // Replace variables in the collaborative prompt
     let enrichedPrompt = collaborativePrompt
+      // Replace old format placeholders (for backward compatibility)
       .replace('{IMAGE_DESCRIPTION}', imageContext)
-      .replace('{PLATFORM}', targetPlatform);
+      .replace('{PLATFORM}', targetPlatform)
+      // Replace new variable format
+      .replace(/%subject%/g, accountName)
+      .replace(/%summary%/g, accountBio)
+      .replace(/%business%/g, businessName);
     
-    // If no placeholders were found, append the image description to the prompt
-    if (!collaborativePrompt.includes('{IMAGE_DESCRIPTION}')) {
+    // Always include image description if not already in the prompt
+    if (!collaborativePrompt.includes('{IMAGE_DESCRIPTION}') && !enrichedPrompt.includes(imageContext)) {
       enrichedPrompt = `${enrichedPrompt}\n\nImage Description: ${imageContext}`;
     }
     
-    // Add platform info if not included
-    if (!collaborativePrompt.includes('{PLATFORM}') && !collaborativePrompt.toLowerCase().includes('instagram')) {
+    // Always include platform info if not already in the prompt
+    if (!collaborativePrompt.includes('{PLATFORM}') && 
+        !collaborativePrompt.toLowerCase().includes('instagram') && 
+        !enrichedPrompt.toLowerCase().includes('instagram')) {
       enrichedPrompt = `${enrichedPrompt}\n\nPlatform: ${targetPlatform}`;
     }
 
