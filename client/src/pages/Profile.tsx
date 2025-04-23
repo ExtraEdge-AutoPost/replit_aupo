@@ -3,6 +3,7 @@ import { useLocation, Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { FiMail, FiLogOut, FiX, FiInstagram, FiTrash2, FiEdit, FiCheck, FiLink } from "react-icons/fi";
 import { auth } from "../pages/Firebase";
@@ -159,6 +160,61 @@ export default function Profile() {
       setEditingField(null);
     }
   };
+  
+  // Function to save Instagram account fields
+  const saveInstagramField = async (field: string) => {
+    if (editValue.trim() && userData.instagramAccount) {
+      try {
+        // Prepare update data
+        const updateData: any = {};
+        updateData[field] = editValue;
+        
+        // Make API call to update the Instagram account
+        const response = await fetch(`/api/instagram-accounts/${userData.instagramAccount.id}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(updateData)
+        });
+        
+        if (!response.ok) {
+          throw new Error("Failed to update Instagram account");
+        }
+        
+        const data = await response.json();
+        
+        if (data.success && data.account) {
+          // Update user data with new Instagram account data
+          setUserData((prevState: any) => ({
+            ...prevState,
+            instagramAccount: {
+              ...prevState.instagramAccount,
+              [field]: editValue
+            }
+          }));
+          
+          toast({
+            title: "Account Updated",
+            description: `Your Instagram account ${field} has been updated successfully.`,
+          });
+        }
+      } catch (error) {
+        console.error("Error updating Instagram account:", error);
+        toast({
+          title: "Error",
+          description: "Failed to update Instagram account. Please try again later.",
+          variant: "destructive"
+        });
+      }
+      
+      // Reset editing state
+      setEditingField(null);
+      setEditValue("");
+    } else {
+      setEditingField(null);
+    }
+  };
 
   // Function to cancel editing
   const cancelEditing = () => {
@@ -178,6 +234,8 @@ export default function Profile() {
         body: JSON.stringify({
           userId: userId,
           accountName: username || `user_${userId}`,
+          businessName: "Business name",
+          bio: "Business information",
           accountType: "business"
         })
       });
@@ -189,10 +247,11 @@ export default function Profile() {
       const data = await response.json();
       
       if (data.success && data.account) {
-        // Update user data with new Instagram account ID only
+        // Update user data with new Instagram account data
         setUserData((prevState: any) => ({
           ...prevState,
-          instagramAccountId: data.account.id
+          instagramAccountId: data.account.id,
+          instagramAccount: data.account
         }));
         
         toast({
@@ -381,7 +440,107 @@ export default function Profile() {
                 <div className="bg-gray-100 p-2 rounded text-xs">
                   {/* Dynamically created account fields */}
                   
-                  {/* Instagram name and bio fields have been removed */}
+                  {/* Instagram Account Details */}
+                  {userData.instagramAccount && (
+                    <div className="mb-4 p-2 bg-white rounded-md border border-gray-200">
+                      <h4 className="text-xs font-medium text-gray-700 mb-2">Instagram Account Details</h4>
+                      
+                      <div className="mb-1">
+                        <span className="font-medium">Account Name: </span>
+                        <span>{userData.instagramAccount.accountName}</span>
+                      </div>
+                      
+                      <div className="mb-1 flex justify-between items-center">
+                        <div>
+                          <span className="font-medium">Business Name: </span>
+                          {editingField === "businessName" ? (
+                            <Input
+                              value={editValue}
+                              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditValue(e.target.value)}
+                              className="text-xs h-6 py-0 mt-1 w-full"
+                              autoFocus
+                            />
+                          ) : (
+                            <span>{userData.instagramAccount.businessName || "Business name"}</span>
+                          )}
+                        </div>
+                        {editingField === "businessName" ? (
+                          <div className="flex gap-1">
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              className="h-5 w-5 p-0"
+                              onClick={cancelEditing}
+                            >
+                              <FiX className="h-3 w-3" />
+                            </Button>
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              className="h-5 w-5 p-0 text-green-500"
+                              onClick={() => saveInstagramField("businessName")}
+                            >
+                              <FiCheck className="h-3 w-3" />
+                            </Button>
+                          </div>
+                        ) : (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-5 w-5 p-0 ml-1 text-gray-400 hover:text-gray-600"
+                            onClick={() => startEditing("businessName", userData.instagramAccount.businessName || "Business name")}
+                          >
+                            <FiEdit className="h-3 w-3" />
+                          </Button>
+                        )}
+                      </div>
+                      
+                      <div className="mb-1 flex justify-between items-center">
+                        <div>
+                          <span className="font-medium">Bio/Information: </span>
+                          {editingField === "bio" ? (
+                            <Textarea
+                              value={editValue}
+                              onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setEditValue(e.target.value)}
+                              className="text-xs min-h-[60px] mt-1 w-full"
+                              autoFocus
+                            />
+                          ) : (
+                            <span>{userData.instagramAccount.bio || "Business information"}</span>
+                          )}
+                        </div>
+                        {editingField === "bio" ? (
+                          <div className="flex gap-1">
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              className="h-5 w-5 p-0"
+                              onClick={cancelEditing}
+                            >
+                              <FiX className="h-3 w-3" />
+                            </Button>
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              className="h-5 w-5 p-0 text-green-500"
+                              onClick={() => saveInstagramField("bio")}
+                            >
+                              <FiCheck className="h-3 w-3" />
+                            </Button>
+                          </div>
+                        ) : (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-5 w-5 p-0 ml-1 text-gray-400 hover:text-gray-600"
+                            onClick={() => startEditing("bio", userData.instagramAccount.bio || "Business information")}
+                          >
+                            <FiEdit className="h-3 w-3" />
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  )}
                   
                   {/* Additional fields from sessionStorage */}
                   {sessionStorage.getItem("accountInfo") && 
@@ -393,7 +552,7 @@ export default function Profile() {
                               <span className="font-medium">{t(`fields.${key}`)}: </span>
                               <Input
                                 value={editValue}
-                                onChange={(e) => setEditValue(e.target.value)}
+                                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditValue(e.target.value)}
                                 className="text-xs h-6 py-0 ml-1 flex-1"
                                 autoFocus
                               />
