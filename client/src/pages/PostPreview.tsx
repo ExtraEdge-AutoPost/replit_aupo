@@ -418,24 +418,37 @@ export default function PostPreview() {
   
   // Effect to get user ID from session storage
   useEffect(() => {
-    const savedAccount = sessionStorage.getItem("accountInfo");
-    if (savedAccount) {
-      try {
-        const accountInfo = JSON.parse(savedAccount);
-        if (accountInfo.userId) setUserId(accountInfo.userId);
-      } catch (e) {
-        console.error(t('error.parsingAccountInfo'), e);
-      }
-    }
+    let foundUserId: number | null = null;
     const userInfoString = sessionStorage.getItem("userInfo");
     if (userInfoString) {
       try {
         const parsedUserInfo = JSON.parse(userInfoString);
-        setUserInfo(parsedUserInfo);
+        setUserInfo(parsedUserInfo); // Keep setting userInfo state
+        if (parsedUserInfo && parsedUserInfo.id) {
+          foundUserId = parsedUserInfo.id; // Prioritize userInfo.id
+        }
       } catch (error) {
         console.error(t('error.parsingUserInfo'), error);
       }
     }
+
+    // Fallback to accountInfo only if userId wasn't found in userInfo
+    if (foundUserId === null) {
+      const savedAccount = sessionStorage.getItem("accountInfo");
+      if (savedAccount) {
+        try {
+          const accountInfo = JSON.parse(savedAccount);
+          if (accountInfo.userId) {
+            foundUserId = accountInfo.userId; // Use accountInfo.userId as fallback
+          }
+        } catch (e) {
+          console.error(t('error.parsingAccountInfo'), e);
+        }
+      }
+    }
+    
+    setUserId(foundUserId); // Set the userId state
+
   }, [t]);
   
   // Effect to set editingTime when editingDateIndex changes
