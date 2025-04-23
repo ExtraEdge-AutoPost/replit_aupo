@@ -187,6 +187,7 @@ export default function PostPreview() {
   const { t } = useTranslation('common');
   const [images, setImages] = useState<ImageData[]>([]);
   const [accountName, setAccountName] = useState<string>("");
+  const [accountBio, setAccountBio] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [publishingAll, setPublishingAll] = useState(false);
   const [publishingIndices, setPublishingIndices] = useState<number[]>([]);
@@ -433,17 +434,23 @@ export default function PostPreview() {
     }
 
     // Fallback to accountInfo only if userId wasn't found in userInfo
-    if (foundUserId === null) {
-      const savedAccount = sessionStorage.getItem("accountInfo");
-      if (savedAccount) {
-        try {
-          const accountInfo = JSON.parse(savedAccount);
-          if (accountInfo.userId) {
-            foundUserId = accountInfo.userId; // Use accountInfo.userId as fallback
-          }
-        } catch (e) {
-          console.error(t('error.parsingAccountInfo'), e);
+    // Also extract bio here
+    const savedAccount = sessionStorage.getItem("accountInfo");
+    if (savedAccount) {
+      try {
+        const accountInfo = JSON.parse(savedAccount);
+        if (foundUserId === null && accountInfo.userId) {
+          foundUserId = accountInfo.userId; // Use accountInfo.userId as fallback
         }
+        // Set accountName and accountBio from accountInfo if available
+        if (accountInfo.username) {
+            setAccountName(accountInfo.username);
+        }
+        if (accountInfo.bio) {
+            setAccountBio(accountInfo.bio);
+        }
+      } catch (e) {
+        console.error(t('error.parsingAccountInfo'), e);
       }
     }
     
@@ -650,9 +657,9 @@ export default function PostPreview() {
     const parts = text.split(/(\%subject\%|\%summary\%)/g);
     return parts.map((part, index) => {
       if (part === '%subject%') {
-        return <span key={index} className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">{t('sharedPrompt.variable.subject', 'Account Name')}</span>;
+        return <span key={index} className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">{accountName || t('sharedPrompt.variable.subject', 'Account Name')}</span>;
       } else if (part === '%summary%') {
-        return <span key={index} className="bg-green-100 text-green-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">{t('sharedPrompt.variable.summary', 'Bio/Summary')}</span>;
+        return <span key={index} className="bg-green-100 text-green-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">{accountBio || t('sharedPrompt.variable.summary', 'Bio/Summary')}</span>;
       } else {
         return part; // Return plain text part
       }
