@@ -538,12 +538,26 @@ export default function PostPreview() {
 
         // Map over indices and generate captions concurrently
         const captionPromises = indicesToGenerate.map(async (index) => {
+          // --- Start Variable Data Gathering ---
+          const currentImage = images[index];
+          const variables = {
+             businessName: userInfo?.businessName || '',
+             accountName: userInfo?.username || '', // Assuming userInfo.username holds the account name shown
+             accountBio: userInfo?.bio || '',
+             imageDescription: currentImage?.originalName || 'image', // Simple description for now
+             selectedKeywords: selectedKeywords[index]?.join(', ') || '', // Join selected keywords
+             imageTitle: imageTitles[index] || '', // Use the specific image title if set
+             // Add more variables here as needed
+          };
+          // --- End Variable Data Gathering ---
+          
           try {
-            console.log(`Generating caption for image index ${index} with context: ${context}`);
+            console.log(`Generating caption for image index ${index} with variables:`, variables); // Log variables
             const response = await fetch('/api/ai/generate-preview-caption', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ imageContext: context }),
+              // Send the structured variable data instead of just imageContext
+              body: JSON.stringify({ variables: variables }),
             });
 
             if (!response.ok) {

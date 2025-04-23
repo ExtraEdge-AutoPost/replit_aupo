@@ -114,15 +114,38 @@ router.post('/analyze-image', async (req: Request, res: Response) => {
   }
 });
 
+// Helper function to replace variables in the prompt
+function fillPromptVariables(promptTemplate: string, variables: Record<string, string>): string {
+  let filledPrompt = promptTemplate;
+  // Regex to find {{VariableName}}
+  const variableRegex = /\{\{([^}]+)\}\}/g; 
+  
+  let match;
+  while ((match = variableRegex.exec(promptTemplate)) !== null) {
+    const variableName = match[1].trim(); // Get the name inside brackets
+    const replacementValue = variables[variableName] || ''; // Get value from variables object, default to empty string
+    
+    // Replace all occurrences of this specific variable placeholder
+    // Need another regex for replacement to handle global flag correctly
+    const placeholderRegex = new RegExp(`\\{\\{\\s*${variableName}\\s*\\}\\}`, 'g');
+    filledPrompt = filledPrompt.replace(placeholderRegex, replacementValue);
+  }
+  
+  return filledPrompt;
+}
+
 // NEW Route: Generate caption for post preview using shared prompt
 router.post('/generate-preview-caption', async (req: Request, res: Response) => {
-  log('<<<<< HIT /api/ai/generate-preview-caption >>>>>'); // Log entry
-  const { imageContext } = req.body; // Expecting some context, e.g., account bio/name
+  log('<<<<< HIT /api/ai/generate-preview-caption (Variables) >>>>>');
+  // Expect 'variables' object instead of 'imageContext'
+  const { variables } = req.body as { variables: Record<string, string> }; 
 
-  if (!imageContext) {
-    log('[/api/ai/generate-preview-caption] Error: Missing imageContext', 'error');
-    return res.status(400).json({ success: false, error: 'Image context is required.' });
+  if (!variables || typeof variables !== 'object') {
+    log('[/api/ai/generate-preview-caption] Error: Missing or invalid variables object', 'error');
+    return res.status(400).json({ success: false, error: 'Variables object is required.' });
   }
+  log('[/api/ai/generate-preview-caption] Received variables:', JSON.stringify(variables));
+
 
   try {
     log('[/api/ai/generate-preview-caption] Fetching shared prompt...');
@@ -132,37 +155,29 @@ router.post('/generate-preview-caption', async (req: Request, res: Response) => 
       log('[/api/ai/generate-preview-caption] Error: Shared prompt not found or empty', 'error');
       return res.status(404).json({ success: false, error: 'Shared prompt not found or is empty.' });
     }
-    
-    const sharedPromptText = sharedPromptData.promptText;
-    log(`[/api/ai/generate-preview-caption] Using shared prompt (ID: ${sharedPromptData.id})`);
 
-    // Construct the final prompt for Gemini
-    // Example: Combine shared prompt structure with specific image context
-    // Assuming shared prompt might be like: "Create an Instagram caption about ${topic}. Tone: ${tone}"
-    // We need a way to inject the context. Let's keep it simple for now:
-    const combinedPrompt = `
-      Generate an engaging Instagram caption based on the following:
-      
-      Context/Topic: ${imageContext} 
-      
-      Guidance from shared prompt: ${sharedPromptText}
-      
-      Please provide only the caption text, without any extra formatting or labels.
-    `;
+    const sharedPromptTemplate = sharedPromptData.promptText;
+    log(`[/api/ai/generate-preview-caption] Using shared prompt template (ID: ${sharedPromptData.id})`);
 
-    log('[/api/ai/generate-preview-caption] Calling Gemini API...');
-    const generatedCaption = await generateTextContent(combinedPrompt);
+    // --- Fill variables in the prompt template ---
+    const finalPrompt = fillPromptVariables(sharedPromptTemplate, variables);
+    log(`[/api/ai/generate-preview-caption] Final prompt after variable replacement:\n${finalPrompt}`);
+    // --- Variable replacement done ---
+
+    log('[/api/ai/generate-preview-caption] Calling Gemini API with final prompt...');
+    // Use the finalPrompt with replaced variables
+    const generatedCaption = await generateTextContent(finalPrompt); 
     log('[/api/ai/generate-preview-caption] Caption generated successfully.');
 
-    log('[/api/ai/generate-preview-caption] Sending success JSON response...'); // Log before success response
+    log('[/api/ai/generate-preview-caption] Sending success JSON response...');
     res.json({ success: true, caption: generatedCaption.trim() });
 
   } catch (error) {
-    log('<<<<< ERROR in /api/ai/generate-preview-caption >>>>>', 'error'); // Log error entry
-    console.error("Detailed error generating preview caption:", error); // Log full error
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    log(`[/api/ai/generate-preview-caption] Sending error JSON response: ${errorMessage}`, 'error'); // Log before error response
-    res.status(500).json({ success: false, error: 'Failed to generate caption', details: errorMessage });
+     log('<<<<< ERROR in /api/ai/generate-preview-caption (Variables) >>>>>', 'error'); 
+     console.error("Detailed error generating preview caption:", error); 
+     const errorMessage = error instanceof Error ? error.message : String(error);
+     log(`[/api/ai/generate-preview-caption] Sending error JSON response: ${errorMessage}`, 'error'); 
+     res.status(500).json({ success: false, error: 'Failed to generate caption', details: errorMessage });
   }
 });
 
