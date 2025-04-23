@@ -62,14 +62,19 @@ export default function DownloadButton({
 
   // Load FFmpeg when needed for video processing
   const loadFFmpegIfNeeded = useCallback(async () => {
-    if (ffmpegLoaded || ffmpegLoading) return ffmpegLoaded; // Return true if already loaded/loading
+    if (ffmpegLoaded || ffmpegLoading) {
+      console.log(`loadFFmpegIfNeeded called but already ${ffmpegLoaded ? 'loaded' : 'loading'}. Exiting.`);
+      return ffmpegLoaded;
+    }
+    console.log("loadFFmpegIfNeeded: Setting loading state to true.");
     setFfmpegLoading(true);
+    let fontLoadedSuccessfully = false; // Track font loading status
 
     try {
       toast({ title: "Initializing", description: "Loading video processor..." });
-      console.log("Loading FFmpeg with config:", FFMPEG_CONFIG);
+      console.log("loadFFmpegIfNeeded: Attempting to load FFmpeg core...");
       await ffmpeg.load(FFMPEG_CONFIG);
-      console.log("FFmpeg loaded successfully.");
+      console.log("loadFFmpegIfNeeded: FFmpeg core loaded successfully.");
 
       // Set up progress tracking
       ffmpeg.on('progress', (progress) => {
@@ -82,44 +87,55 @@ export default function DownloadButton({
       // Load the font file
       try {
         toast({ title: "Initializing", description: "Loading font file..." });
-        console.log("Fetching font from:", FONT_URL);
+        console.log("loadFFmpegIfNeeded: Attempting to fetch font from:", FONT_URL);
         const fontDataFetched = await fetchFile(FONT_URL);
-        // Ensure fontData is Uint8Array
-        const fontData = fontDataFetched instanceof Uint8Array ? fontDataFetched : new Uint8Array(0); 
+        const fontData = fontDataFetched instanceof Uint8Array ? fontDataFetched : new Uint8Array(0);
         if (fontData.length === 0) {
-          console.warn("Fetched font data was empty or not a Uint8Array after conversion.");
-          // Handle case where font data is not usable
+          console.warn("loadFFmpegIfNeeded: Fetched font data was empty or not a Uint8Array.");
+          throw new Error("Font data invalid"); // Treat as error
         }
-        console.log("Font fetched, writing to virtual FS:", FONT_FILENAME);
+        console.log(`loadFFmpegIfNeeded: Font fetched (${fontData.byteLength} bytes), writing to virtual FS:`, FONT_FILENAME);
         await ffmpeg.writeFile(FONT_FILENAME, fontData);
-        console.log("Font written successfully.");
+        console.log("loadFFmpegIfNeeded: Font written successfully.");
+        fontLoadedSuccessfully = true; // Mark font as loaded
       } catch (fontError) {
-        console.error('Error loading or writing font file:', fontError);
+        console.error('loadFFmpegIfNeeded: Error loading or writing font file:', fontError);
         toast({
           title: "Font Error",
-          description: "Failed to load font for video text. Proceeding without text.",
-          variant: "destructive"
+          description: "Failed to load font for video text. Text overlay may not work.", // Adjusted message
+          variant: "default" // Use default instead of warning/destructive
         });
-        // Decide if you want to proceed without the font or stop
-        // For now, we'll let it proceed, but drawtext will likely fail without a font
+        // Do not set ffmpegLoaded to true if font fails, but allow FFmpeg core to be considered loaded
+        // We will still set ffmpegLoading to false in the finally block.
       }
 
+      // Only set fully loaded if FFmpeg core AND font loaded
+      if (fontLoadedSuccessfully) {
+          console.log("loadFFmpegIfNeeded: FFmpeg core and font loaded. Setting loaded state.");
+          setFfmpegLoaded(true);
+          toast({ title: "Ready", description: "Video processor initialized." });
+      } else {
+          console.warn("loadFFmpegIfNeeded: FFmpeg core loaded, but font failed. Proceeding without full readiness.");
+          // We don't set ffmpegLoaded to true here, but loading is finished.
+      }
+      
+      console.log("loadFFmpegIfNeeded: Setting loading state to false (end of try block).");
+      setFfmpegLoading(false); 
+      return true; // Return true because FFmpeg core loaded, even if font didn't
 
-      setFfmpegLoaded(true);
-      setFfmpegLoading(false);
-      toast({ title: "Ready", description: "Video processor initialized." });
-      return true;
     } catch (error) {
-      console.error('Error loading FFmpeg:', error);
+      console.error('loadFFmpegIfNeeded: Error loading FFmpeg core:', error);
       toast({
         title: "Initialization Error",
         description: "Failed to load video processing library",
         variant: "destructive"
       });
+      console.log("loadFFmpegIfNeeded: Setting loading state to false (catch block).");
       setFfmpegLoading(false);
       return false;
     }
-  }, [ffmpegLoaded, ffmpegLoading, toast]); // Add ffmpegLoading dependency
+    // Removed finally block as loading state is set in both try (success/partial success) and catch paths
+  }, [ffmpegLoaded, ffmpegLoading, toast]);
 
   // Initialize FFmpeg for video processing if needed
   useEffect(() => {
@@ -399,21 +415,49 @@ export default function DownloadButton({
   };
 
   // Main download handler
-  const handleDownload = () => {
-    if (isDownloading || ffmpegLoading) return; // Prevent multiple clicks
+  const handleDownload = async () => { // Make async
+    if (isDownloading || ffmpegLoading) {
+        console.log("handleDownload: Already downloading or loading, exiting.");
+        return; 
+    }
 
     if (mediaType === 'image') {
-      downloadImageWithOverlay();
+      console.log("handleDownload: Media type is image, calling downloadImageWithOverlay.");
+      await downloadImageWithOverlay(); // Make sure to await if it becomes async internally
     } else if (mediaType === 'video') {
-        if (!ffmpegLoaded) {
-            toast({ title: "Please wait", description: "Video processor is initializing...", variant: "default" });
-            loadFFmpegIfNeeded().then(loaded => {
-                if (loaded) {
-                    processAndDownloadVideo();
-                }
-            });
+        console.log("handleDownload: Media type is video.");
+        // Check if FFmpeg core needs loading or is currently loading
+        if (!ffmpegLoaded && !ffmpegLoading) {
+            console.log("handleDownload: FFmpeg not loaded and not loading, calling loadFFmpegIfNeeded.");
+            toast({ title: "Please wait", description: "Initializing video processor...", variant: "default" });
+            const loadedCore = await loadFFmpegIfNeeded(); // Await the loading process
+            
+            // Check ffmpegLoaded state AFTER loading attempt. It's only true if core AND font succeeded.
+            if (ffmpegLoaded) { 
+                 console.log("handleDownload: FFmpeg core and font ready after loading. Calling processAndDownloadVideo.");
+                 await processAndDownloadVideo();
+            } else if (loadedCore) {
+                 // Core loaded, but font failed (ffmpegLoaded remained false)
+                 console.error("handleDownload: FFmpeg core loaded, but font failed. Cannot proceed with text overlay.");
+                 toast({ title: "Initialization Issue", description: "Font failed to load, cannot add text overlay.", variant: "destructive" });
+            } else {
+                // Core failed to load (loadFFmpegIfNeeded returned false)
+                console.error("handleDownload: loadFFmpegIfNeeded failed to load FFmpeg core.");
+                // Toast about core failure is already shown inside loadFFmpegIfNeeded's catch block
+            }
+        } else if (ffmpegLoading) {
+             console.log("handleDownload: FFmpeg is currently loading, waiting is required.");
+             toast({ title: "Initializing", description: "Video processor is still loading...", variant: "default" });
+             // Button is already disabled, so just inform the user
+        } else if (ffmpegLoaded) {
+            // FFmpeg core and font are loaded and ready
+            console.log("handleDownload: FFmpeg already loaded and ready. Calling processAndDownloadVideo.");
+            await processAndDownloadVideo();
         } else {
-            processAndDownloadVideo();
+            // This case: ffmpegLoading is false, but ffmpegLoaded is also false
+            // This means the initial load attempt finished but the font failed.
+             console.error("handleDownload: FFmpeg core might be loaded but font isn't (ffmpegLoaded is false). Cannot proceed.");
+             toast({ title: "Initialization Issue", description: "Video processor ready, but font missing for text overlay.", variant: "destructive" });
         }
     } else {
       console.warn('Unsupported media type:', mediaType);
