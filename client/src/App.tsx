@@ -1,9 +1,11 @@
 // src/App.tsx
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Switch, Route, useLocation } from "wouter";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
+
+// Page components
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
 import AccountSetup from "@/pages/AccountSetup";
@@ -11,20 +13,24 @@ import PostPreview from "@/pages/PostPreview";
 import UploadImages from "@/pages/UploadImages";
 import Auth from "@/pages/Auth";
 import Profile from "@/pages/Profile";
+
+// Auth and internationalization
 import { onAuthStateChanged, signOut, User } from "firebase/auth";
 import { auth } from "./pages/Firebase";
 import { useTranslation } from "react-i18next";
 
+/**
+ * Routes configuration component
+ * Handles navigation based on user authentication state
+ */
 function Router({ user }: { user: User | null }) {
   const [location, setLocation] = useLocation();
   const { i18n } = useTranslation();
 
+  // Redirect to post preview page if user is logged in and on the home page
   useEffect(() => {
-    if (location === "/") {
-      const userInfo = sessionStorage.getItem("userInfo") || user;
-      if (userInfo) {
-        setLocation("/post-preview");
-      }
+    if (location === "/" && user) {
+      setLocation("/post-preview");
     }
   }, [location, setLocation, user]);
 
@@ -41,25 +47,47 @@ function Router({ user }: { user: User | null }) {
   );
 }
 
+/**
+ * Main application component
+ * Manages authentication state and initialization
+ */
 function App() {
+  // State management
   const [user, setUser] = useState<User | null>(null);
-  const [firebaseInitialized, setFirebaseInitialized] =
-    useState<boolean>(false);
+  const [firebaseInitialized, setFirebaseInitialized] = useState(false);
   const { i18n } = useTranslation();
 
+  // Initialize internationalization
   useEffect(() => {
-    // Initialize i18n
     if (!i18n.isInitialized) {
       i18n.init();
     }
   }, [i18n]);
 
+  // Load user from cache if available
+  const loadCachedUser = useCallback(() => {
+    const cachedUser = sessionStorage.getItem("userInfo");
+    if (cachedUser) {
+      try {
+        const parsedUser = JSON.parse(cachedUser);
+        setUser(parsedUser);
+      } catch (error) {
+        console.error("Failed to parse cached user:", error);
+        sessionStorage.removeItem("userInfo");
+      }
+    }
+  }, []);
+
+  // Set up Firebase authentication
   useEffect(() => {
-    // Check if Firebase auth is available
     if (auth) {
       setFirebaseInitialized(true);
+      
+      // Subscribe to authentication state changes
       const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
         setUser(currentUser);
+        
+        // Update session storage
         if (currentUser) {
           sessionStorage.setItem("userInfo", JSON.stringify(currentUser));
         } else {
@@ -67,30 +95,18 @@ function App() {
         }
       });
 
+      // Clean up subscription
       return () => unsubscribe();
     } else {
-      console.warn(
-        "Firebase auth is not initialized. Checking for cached user info.",
-      );
-      // If Firebase is not initialized, try to load user from sessionStorage
-      const cachedUser = sessionStorage.getItem("userInfo");
-      if (cachedUser) {
-        try {
-          const parsedUser = JSON.parse(cachedUser);
-          setUser(parsedUser);
-        } catch (error) {
-          console.error("Failed to parse cached user:", error);
-          sessionStorage.removeItem("userInfo");
-        }
-      }
+      console.warn("Firebase auth not initialized, using cached user info");
+      loadCachedUser();
     }
-  }, []);
+  }, [loadCachedUser]);
 
-  const handleLogout = () => {
+  // Handle user logout
+  const handleLogout = useCallback(() => {
     if (!auth) {
-      console.warn(
-        "Firebase auth is not initialized. Removing user from session.",
-      );
+      console.warn("Firebase auth not initialized, manually clearing session");
       sessionStorage.removeItem("userInfo");
       setUser(null);
       return;
@@ -104,7 +120,7 @@ function App() {
       .catch((err) => {
         console.error("Logout failed:", err);
       });
-  };
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

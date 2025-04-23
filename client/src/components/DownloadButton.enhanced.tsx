@@ -1,14 +1,18 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { useEffect, useState } from "react";
-// Import FFmpeg correctly for version 0.12.x
 import { FFmpeg } from "@ffmpeg/ffmpeg";
-// import { fetchFile } from "@ffmpeg/util"; // Removed problematic import
 
-// Media type definition
-type MediaType = 'image' | 'video';
+// Constants for FFmpeg configuration
+const FFMPEG_CONFIG = {
+  coreURL: 'https://unpkg.com/@ffmpeg/core@0.12.3/dist/ffmpeg-core.js',
+  wasmURL: 'https://unpkg.com/@ffmpeg/core@0.12.3/dist/ffmpeg-core.wasm',
+  workerURL: 'https://unpkg.com/@ffmpeg/core@0.12.3/dist/ffmpeg-core.worker.js'
+};
 
-// Props interface
+// Types
+export type MediaType = 'image' | 'video';
+
 interface DownloadButtonProps {
   mediaUrl: string;
   mediaType: MediaType;
@@ -17,10 +21,15 @@ interface DownloadButtonProps {
   className?: string;
 }
 
-// Create FFmpeg instance for version 0.12.x
+// Create singleton FFmpeg instance (shared across component instances)
 const ffmpeg = new FFmpeg();
 
-// Main component
+/**
+ * Enhanced download button component that supports:
+ * - Image downloads with watermark text overlay
+ * - Video downloads with format conversion (WebM to MP4)
+ * - Caption copying to clipboard
+ */
 export default function DownloadButton({
   mediaUrl,
   mediaType,
@@ -28,45 +37,59 @@ export default function DownloadButton({
   caption,
   className = ""
 }: DownloadButtonProps) {
+  // State
   const { toast } = useToast();
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloadProgress, setDownloadProgress] = useState(0);
   const [ffmpegLoaded, setFfmpegLoaded] = useState(false);
 
-  // Load FFmpeg only if needed for video conversion
+  // Memoized helpers
+  const sanitizedFilename = useMemo(() => 
+    overlayText.replace(/[^a-z0-9]/gi, '_').toLowerCase() || 'media',
+    [overlayText]
+  );
+
+  const isWebM = useMemo(() => 
+    mediaUrl.toLowerCase().endsWith('.webm'),
+    [mediaUrl]
+  );
+
+  // Load FFmpeg when needed for video processing
+  const loadFFmpegIfNeeded = useCallback(async () => {
+    if (ffmpegLoaded) return true;
+    
+    try {
+      await ffmpeg.load(FFMPEG_CONFIG);
+      
+      // Set up progress tracking
+      ffmpeg.on('progress', (progress) => {
+        setDownloadProgress(Math.round(progress.progress * 100));
+      });
+      
+      setFfmpegLoaded(true);
+      return true;
+    } catch (error) {
+      console.error('Error loading FFmpeg:', error);
+      toast({
+        title: "Error",
+        description: "Failed to load video processing library",
+        variant: "destructive"
+      });
+      return false;
+    }
+  }, [ffmpegLoaded, toast]);
+
+  // Initialize FFmpeg for video processing if needed
   useEffect(() => {
     if (mediaType === 'video' && !ffmpegLoaded) {
-      const loadFFmpeg = async () => {
-        try {
-          // Load FFmpeg with appropriate configuration for v0.12.x
-          await ffmpeg.load({
-            coreURL: 'https://unpkg.com/@ffmpeg/core@0.12.3/dist/ffmpeg-core.js',
-            wasmURL: 'https://unpkg.com/@ffmpeg/core@0.12.3/dist/ffmpeg-core.wasm',
-            workerURL: 'https://unpkg.com/@ffmpeg/core@0.12.3/dist/ffmpeg-core.worker.js'
-          });
-          
-          // Set up progress tracking
-          ffmpeg.on('progress', (progress) => {
-            setDownloadProgress(Math.round(progress.progress * 100));
-          });
-          
-          setFfmpegLoaded(true);
-        } catch (error) {
-          console.error('Error loading FFmpeg:', error);
-          toast({
-            title: "Error",
-            description: "Failed to load video processing library",
-            variant: "destructive"
-          });
-        }
-      };
-      
-      loadFFmpeg();
+      loadFFmpegIfNeeded();
     }
-  }, [mediaType, ffmpegLoaded, toast]);
+  }, [mediaType, ffmpegLoaded, loadFFmpegIfNeeded]);
 
-  // Function to copy caption to clipboard
-  const copyCaption = async () => {
+  /**
+   * Copy caption to clipboard
+   */
+  const copyCaption = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(caption);
       toast({
@@ -81,36 +104,26 @@ export default function DownloadButton({
         variant: "destructive"
       });
     }
-  };
+  }, [caption, toast]);
 
-  // Check if file is WebM video
-  const isWebM = (url: string): boolean => {
-    return url.toLowerCase().endsWith('.webm');
-  };
-
-  // Extract filename from URL
-  const getFilenameFromUrl = (url: string): string => {
-    const urlParts = url.split('/');
-    return urlParts[urlParts.length - 1];
-  };
-
-  // Download image with text overlay
-  const downloadImageWithOverlay = async () => {
+  /**
+   * Process and download image with text overlay
+   */
+  const downloadImageWithOverlay = useCallback(async () => {
     try {
       setIsDownloading(true);
       
-      // Create image element to load the source image
+      // Load source image
       const img = new Image();
       img.crossOrigin = 'anonymous';
       
-      // Wait for image to load
       await new Promise((resolve, reject) => {
         img.onload = resolve;
         img.onerror = reject;
         img.src = mediaUrl;
       });
       
-      // Create canvas for drawing
+      // Create canvas and context
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
       
@@ -118,17 +131,18 @@ export default function DownloadButton({
         throw new Error('Could not get canvas context');
       }
       
-      // Set canvas dimensions
+      // Set canvas dimensions to match image
       canvas.width = img.width;
       canvas.height = img.height;
       
-      // Draw image
+      // Draw the image
       ctx.drawImage(img, 0, 0);
       
-      // Add semi-transparent background at the bottom
-      const textBgHeight = Math.round(canvas.height * 0.1); // 10% of image height
-      const fontSize = Math.round(textBgHeight * 0.6); // 60% of background height
+      // Calculate dimensions for text overlay
+      const textBgHeight = Math.round(canvas.height * 0.1);
+      const fontSize = Math.round(textBgHeight * 0.6);
       
+      // Add semi-transparent background for text
       ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
       ctx.fillRect(0, canvas.height - textBgHeight, canvas.width, textBgHeight);
       
@@ -145,12 +159,7 @@ export default function DownloadButton({
       
       // Convert to data URL and download
       const dataUrl = canvas.toDataURL('image/png');
-      const a = document.createElement('a');
-      a.href = dataUrl;
-      a.download = `${overlayText.replace(/[^a-z0-9]/gi, '_').toLowerCase() || 'image'}.png`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      downloadFromUrl(dataUrl, `${sanitizedFilename}.png`);
       
       // Copy caption to clipboard
       await copyCaption();
@@ -169,37 +178,26 @@ export default function DownloadButton({
     } finally {
       setIsDownloading(false);
     }
-  };
+  }, [mediaUrl, overlayText, sanitizedFilename, copyCaption, toast]);
 
-  // Convert WebM to MP4 and download
-  const convertAndDownloadVideo = async () => {
+  /**
+   * Convert WebM video to MP4 and download
+   */
+  const convertAndDownloadVideo = useCallback(async () => {
     try {
       setIsDownloading(true);
       
-      if (!ffmpegLoaded) {
-        // Load FFmpeg with appropriate configuration for v0.12.x
-        await ffmpeg.load({
-          coreURL: 'https://unpkg.com/@ffmpeg/core@0.12.3/dist/ffmpeg-core.js',
-          wasmURL: 'https://unpkg.com/@ffmpeg/core@0.12.3/dist/ffmpeg-core.wasm',
-          workerURL: 'https://unpkg.com/@ffmpeg/core@0.12.3/dist/ffmpeg-core.worker.js'
-        });
-        
-        // Set up progress tracking
-        ffmpeg.on('progress', (progress) => {
-          setDownloadProgress(Math.round(progress.progress * 100));
-        });
-        
-        setFfmpegLoaded(true);
+      // Ensure FFmpeg is loaded
+      const isLoaded = await loadFFmpegIfNeeded();
+      if (!isLoaded) {
+        throw new Error('Failed to load FFmpeg');
       }
       
-      // Get the video file
-      const filename = getFilenameFromUrl(mediaUrl);
+      // Fetch video data
       const videoResponse = await fetch(mediaUrl);
       const videoData = await videoResponse.arrayBuffer();
       
-      // Write to FFmpeg's virtual file system for v0.12.x
-      // await ffmpeg.writeFile('input.webm', await fetchFile(mediaUrl)); // Removed line using fetchFile
-      // Write directly using the ArrayBuffer for v0.12.x
+      // Write to FFmpeg's virtual file system
       await ffmpeg.writeFile('input.webm', new Uint8Array(videoData));
       
       toast({
@@ -207,7 +205,7 @@ export default function DownloadButton({
         description: "Converting video to MP4 format..."
       });
       
-      // Run FFmpeg conversion for v0.12.x
+      // Run FFmpeg conversion with optimal settings
       await ffmpeg.exec([
         '-i', 'input.webm',
         '-c:v', 'libx264',
@@ -218,22 +216,16 @@ export default function DownloadButton({
         'output.mp4'
       ]);
       
-      // Get the resulting file for v0.12.x
+      // Read the processed file
       const data = await ffmpeg.readFile('output.mp4');
       
-      // Create download link - in v0.12.x, the data is already a Uint8Array
+      // Create and trigger download
       const blob = new Blob([data], { type: 'video/mp4' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${overlayText.replace(/[^a-z0-9]/gi, '_').toLowerCase() || 'converted-video'}.mp4`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      downloadFromUrl(url, `${sanitizedFilename}.mp4`);
       
       // Clean up
       URL.revokeObjectURL(url);
-      // For v0.12.x, we don't need to manually unlink files
       
       // Copy caption to clipboard
       await copyCaption();
@@ -253,20 +245,17 @@ export default function DownloadButton({
       setIsDownloading(false);
       setDownloadProgress(0);
     }
-  };
+  }, [mediaUrl, sanitizedFilename, loadFFmpegIfNeeded, copyCaption, toast]);
 
-  // Download regular video without conversion
-  const downloadRegularVideo = async () => {
+  /**
+   * Download regular video without conversion
+   */
+  const downloadRegularVideo = useCallback(async () => {
     try {
       setIsDownloading(true);
       
-      // Just download the original video file
-      const a = document.createElement('a');
-      a.href = mediaUrl;
-      a.download = `${overlayText.replace(/[^a-z0-9]/gi, '_').toLowerCase() || 'video'}.mp4`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      // Direct download of the original video
+      downloadFromUrl(mediaUrl, `${sanitizedFilename}.mp4`);
       
       // Copy caption to clipboard
       await copyCaption();
@@ -285,17 +274,31 @@ export default function DownloadButton({
     } finally {
       setIsDownloading(false);
     }
-  };
+  }, [mediaUrl, sanitizedFilename, copyCaption, toast]);
 
-  // Main download function - determines which download method to use
-  const handleDownload = async () => {
+  /**
+   * Helper function to create and trigger a download from a URL
+   */
+  const downloadFromUrl = useCallback((url: string, filename: string) => {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }, []);
+
+  /**
+   * Main download handler - determines which download method to use
+   */
+  const handleDownload = useCallback(async () => {
     if (isDownloading) return;
     
     try {
       if (mediaType === 'image') {
         await downloadImageWithOverlay();
       } else if (mediaType === 'video') {
-        if (isWebM(mediaUrl)) {
+        if (isWebM) {
           await convertAndDownloadVideo();
         } else {
           await downloadRegularVideo();
@@ -310,7 +313,15 @@ export default function DownloadButton({
       });
       setIsDownloading(false);
     }
-  };
+  }, [
+    isDownloading, 
+    mediaType, 
+    isWebM, 
+    downloadImageWithOverlay, 
+    convertAndDownloadVideo, 
+    downloadRegularVideo, 
+    toast
+  ]);
 
   return (
     <div className={className}>
@@ -325,7 +336,16 @@ export default function DownloadButton({
           </>
         ) : (
           <>
-            <svg className="w-4 h-4 mr-2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg 
+              className="w-4 h-4 mr-2" 
+              xmlns="http://www.w3.org/2000/svg" 
+              viewBox="0 0 24 24" 
+              fill="none" 
+              stroke="currentColor" 
+              strokeWidth="2" 
+              strokeLinecap="round" 
+              strokeLinejoin="round"
+            >
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
               <polyline points="7 10 12 15 17 10"></polyline>
               <line x1="12" y1="15" x2="12" y2="3"></line>
