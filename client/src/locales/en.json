@@ -1,4 +1,82 @@
 {
   "welcome": "Welcome",
-  "changeLanguage": "Change Language"
+  "changeLanguage": "Change Language",
+  "postPreview": {
+    "error": {
+      "fetchDraftPosts": "Error fetching draft posts",
+      "parsingSavedImages": "Error parsing saved images",
+      "parsingAccountInfo": "Error parsing account info",
+      "parsingUserInfo": "Error parsing user info"
+    },
+    "log": {
+      "fallbackToSessionStorage": "Falling back to session storage",
+      "noPostId": "No post ID found"
+    }
+  },
+  "landing": {
+    "designShowcase": {
+      "title": "Effortless Design Showcase",
+      "subtitle": "Present your work beautifully without the hassle."
+    },
+    "instagramInterface": {
+      "title": "Familiar Instagram Interface",
+      "subtitle": "Manage your posts in an environment you already know."
+    },
+    "techSpecs": {
+      "title": "Under the Hood: Tech Specs",
+      "subtitle": "Discover the powerful technology that drives Auto Post."
+    },
+    "testimonials": {
+      "title": "What Our Users Say",
+      "subtitle": "Hear from creators and businesses thriving with Auto Post.",
+      "items": [
+        {
+          "name": "Sarah Kim",
+          "position": "Content Creator",
+          "content": "Auto Post gave me my weekends back. I no longer feel anxious about what to post or guilty when I miss a day. I'm more present in my actual life while still growing my online community."
+        },
+        {
+          "name": "Ryan Jackson",
+          "position": "Small Business Owner",
+          "content": "The mental relief is incredible. Before Auto Post, I'd spend hours stressing over captions and hashtags. Now I can focus on running my business while maintaining an authentic presence online."
+        },
+        {
+          "name": "Mia Patel",
+          "position": "Lifestyle Creator",
+          "content": "I was burning out from content creation pressure until I found Auto Post. Now I create from a place of joy and inspiration rather than obligation. My audience feels the difference."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Ready to Reclaim Your Time?",
+      "subtitle": "Start automating your Instagram posts today.",
+      "button": "Get Started Now"
+    },
+    "contact": {
+      "title": "Get In Touch",
+      "subtitle": "Have questions? We're here to help.",
+      "form": {
+        "name": "Name",
+        "email": "Email",
+        "message": "Message",
+        "send": "Send Message"
+      }
+    },
+    "features": {
+      "title": "Everything You Need to Shine Online",
+      "subtitle": "Auto Post combines powerful AI with intuitive tools to automate your content creation process.",
+      "feature1": {
+        "title": "AI-Generated Images",
+        "description": "Stunning visuals created specifically for your brand by our advanced AI system."
+      },
+      "feature2": {
+        "title": "Copywriting Engine",
+        "description": "Compelling captions and hashtags that engage your audience and boost reach."
+      },
+      "feature3": {
+        "title": "Analytics Integration",
+        "description": "See exactly how your content performs and gain insights for future posts."
+      }
+    }
+  }
 }

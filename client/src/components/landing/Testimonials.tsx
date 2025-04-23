@@ -1,34 +1,37 @@
 import { motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
 
 interface TestimonialsProps {
   title: string;
   subtitle: string;
 }
 
-const Testimonials = ({ title, subtitle }: TestimonialsProps) => {
+const Testimonials = ({ title: propTitle, subtitle: propSubtitle }: TestimonialsProps) => {
+  const { t } = useTranslation('landing');
+
   const testimonials = [
     {
       initials: "SK",
-      name: "Sarah Kim",
-      position: "Content Creator",
-      content:
-        "Auto Post gave me my weekends back. I no longer feel anxious about what to post or guilty when I miss a day. I'm more present in my actual life while still growing my online community.",
+      name: t('testimonials.items.0.name'),
+      position: t('testimonials.items.0.position'),
+      content: t('testimonials.items.0.content'),
     },
     {
       initials: "RJ",
-      name: "Ryan Jackson",
-      position: "Small Business Owner",
-      content:
-        "The mental relief is incredible. Before Auto Post, I'd spend hours stressing over captions and hashtags. Now I can focus on running my business while maintaining an authentic presence online.",
+      name: t('testimonials.items.1.name'),
+      position: t('testimonials.items.1.position'),
+      content: t('testimonials.items.1.content'),
     },
     {
       initials: "MP",
-      name: "Mia Patel",
-      position: "Lifestyle Creator",
-      content:
-        "I was burning out from content creation pressure until I found Auto Post. Now I create from a place of joy and inspiration rather than obligation. My audience feels the difference.",
+      name: t('testimonials.items.2.name'),
+      position: t('testimonials.items.2.position'),
+      content: t('testimonials.items.2.content'),
     },
   ];
+
+  const title = t(propTitle, { defaultValue: propTitle });
+  const subtitle = t(propSubtitle, { defaultValue: propSubtitle });
 
   return (
     <section className="py-24 px-6 md:px-12">

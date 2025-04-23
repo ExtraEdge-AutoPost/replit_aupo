@@ -53,6 +53,7 @@ import {
   DialogClose
 } from "@/components/ui/dialog";
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 
 interface ImageData {
   originalName: string;
@@ -189,6 +190,7 @@ export default function PostPreview() {
   const [captionText, setCaptionText] = useState<string>("");
   const [activeTab, setActiveTab] = useState<"trending" | "related">("trending");
   const [trendingKeywords, setTrendingKeywords] = useState<string[]>([]);
+  const { t } = useTranslation('postPreview');
 
   // Fetch trending keywords
   const { data: trendingData, isLoading: isLoadingTrends, error: trendsError } = useQuery<TrendingResponse>({
@@ -363,7 +365,7 @@ export default function PostPreview() {
           
           setPostDates(initialDates);
         } catch (e) {
-          console.error("Error parsing saved images", e);
+          console.error(t('error.parsingSavedImages'), e);
         }
       }
       
@@ -372,7 +374,7 @@ export default function PostPreview() {
           const accountInfo = JSON.parse(savedAccount);
           setAccountName(accountInfo.username || "");
         } catch (e) {
-          console.error("Error parsing account info", e);
+          console.error(t('error.parsingAccountInfo'), e);
         }
       }
     };
