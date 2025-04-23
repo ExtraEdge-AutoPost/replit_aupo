@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
+import { useQuery } from '@tanstack/react-query';
+import { generateCaptionWithCollaborativePrompt } from "@/lib/aiService";
 import {
   FiUpload,
   FiImage,
@@ -24,6 +26,17 @@ interface UploadedMedia {
   type?: 'image' | 'video';
 }
 
+interface SharedPromptResponse {
+  success: boolean;
+  prompt: {
+    id: number;
+    promptText: string;
+    lastUpdatedBy: number | null;
+    updatedAt: string;
+    createdAt: string;
+  } | null;
+}
+
 export default function UploadImages() {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
@@ -35,7 +48,27 @@ export default function UploadImages() {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
+  const [sharedPrompt, setSharedPrompt] = useState<string>("");
   const MAX_IMAGES = 30;
+  
+  // Fetch shared prompt for AI caption generation
+  const { data: sharedPromptData, isLoading: isLoadingSharedPrompt } = useQuery<SharedPromptResponse>({
+    queryKey: ['shared-prompt'],
+    queryFn: async () => {
+      const response = await fetch('/api/shared-prompt');
+      if (!response.ok) {
+        throw new Error('Failed to fetch shared prompt');
+      }
+      return response.json();
+    }
+  });
+  
+  // Effect to update shared prompt state from query data
+  useEffect(() => {
+    if (sharedPromptData?.success && sharedPromptData.prompt) {
+      setSharedPrompt(sharedPromptData.prompt.promptText);
+    }
+  }, [sharedPromptData]);
 
   // Check if user is logged in
   useEffect(() => {
@@ -242,12 +275,50 @@ export default function UploadImages() {
         // If we have a userId, save these images as draft posts
         if (userId) {
           try {
-            // Prepare post data for each image
-            const posts = data.images.map((image: UploadedMedia) => ({
-              imageUrl: image.url,
-              caption: "",
-              hashtags: ""
-            }));
+            // Generate captions using Gemini AI if shared prompt is available
+            let posts = [];
+            
+            if (sharedPrompt && sharedPrompt.trim() !== "") {
+              // Process each image to generate a caption with AI
+              posts = await Promise.all(data.images.map(async (image: UploadedMedia) => {
+                try {
+                  // Create a basic description from the filename to use in prompt
+                  const fileNameWithoutExt = image.fileName.split('.').slice(0, -1).join('.');
+                  const imageDescription = fileNameWithoutExt
+                    .replace(/[_-]/g, ' ')
+                    .replace(/([A-Z])/g, ' $1')
+                    .trim();
+                  
+                  // Use the collaborative prompt to generate a caption
+                  const generatedCaption = await generateCaptionWithCollaborativePrompt(
+                    imageDescription,
+                    sharedPrompt,
+                    'Instagram'
+                  );
+                  
+                  return {
+                    imageUrl: image.url,
+                    caption: generatedCaption || "",
+                    hashtags: ""
+                  };
+                } catch (error) {
+                  console.error("Error generating caption with AI:", error);
+                  // If caption generation fails, return post without caption
+                  return {
+                    imageUrl: image.url,
+                    caption: "",
+                    hashtags: ""
+                  };
+                }
+              }));
+            } else {
+              // If no shared prompt, use empty captions
+              posts = data.images.map((image: UploadedMedia) => ({
+                imageUrl: image.url,
+                caption: "",
+                hashtags: ""
+              }));
+            }
             
             // Create draft posts on the server
             const draftResponse = await fetch("/api/draft-posts/batch", {
@@ -275,7 +346,49 @@ export default function UploadImages() {
                   console.error("Error parsing existing images", e);
                 }
               }
-              const combinedImages = [...existingImages, ...data.images];
+              
+              // Generate captions with AI if shared prompt is available before storing in session
+              let updatedImages = [...data.images];
+              
+              if (sharedPrompt && sharedPrompt.trim() !== "") {
+                // Process each image for caption generation
+                const captionPromises = data.images.map(async (image: UploadedMedia, index: number) => {
+                  try {
+                    // Create a basic description from the filename to use in prompt
+                    const fileNameWithoutExt = image.fileName.split('.').slice(0, -1).join('.');
+                    const imageDescription = fileNameWithoutExt
+                      .replace(/[_-]/g, ' ')
+                      .replace(/([A-Z])/g, ' $1')
+                      .trim();
+                    
+                    // Use the collaborative prompt to generate a caption
+                    const generatedCaption = await generateCaptionWithCollaborativePrompt(
+                      imageDescription,
+                      sharedPrompt,
+                      'Instagram'
+                    );
+                    
+                    // Return updated image with caption
+                    return {
+                      ...image,
+                      caption: generatedCaption || ""
+                    };
+                  } catch (error) {
+                    console.error("Error generating caption with AI for session storage:", error);
+                    // If caption generation fails, just return the original image
+                    return image;
+                  }
+                });
+                
+                // Wait for all caption generation to complete
+                try {
+                  updatedImages = await Promise.all(captionPromises);
+                } catch (error) {
+                  console.error("Error processing captions for session storage:", error);
+                }
+              }
+              
+              const combinedImages = [...existingImages, ...updatedImages];
               sessionStorage.setItem("uploadedImages", JSON.stringify(combinedImages));
             }
           } catch (error) {
@@ -290,7 +403,49 @@ export default function UploadImages() {
                 console.error("Error parsing existing images", e);
               }
             }
-            const combinedImages = [...existingImages, ...data.images];
+            
+            // Generate captions with AI if shared prompt is available before storing in session
+            let updatedImages = [...data.images];
+            
+            if (sharedPrompt && sharedPrompt.trim() !== "") {
+              // Process each image for caption generation
+              const captionPromises = data.images.map(async (image: UploadedMedia, index: number) => {
+                try {
+                  // Create a basic description from the filename to use in prompt
+                  const fileNameWithoutExt = image.fileName.split('.').slice(0, -1).join('.');
+                  const imageDescription = fileNameWithoutExt
+                    .replace(/[_-]/g, ' ')
+                    .replace(/([A-Z])/g, ' $1')
+                    .trim();
+                  
+                  // Use the collaborative prompt to generate a caption
+                  const generatedCaption = await generateCaptionWithCollaborativePrompt(
+                    imageDescription,
+                    sharedPrompt,
+                    'Instagram'
+                  );
+                  
+                  // Return updated image with caption
+                  return {
+                    ...image,
+                    caption: generatedCaption || ""
+                  };
+                } catch (error) {
+                  console.error("Error generating caption with AI for session storage:", error);
+                  // If caption generation fails, just return the original image
+                  return image;
+                }
+              });
+              
+              // Wait for all caption generation to complete
+              try {
+                updatedImages = await Promise.all(captionPromises);
+              } catch (error) {
+                console.error("Error processing captions for session storage:", error);
+              }
+            }
+            
+            const combinedImages = [...existingImages, ...updatedImages];
             sessionStorage.setItem("uploadedImages", JSON.stringify(combinedImages));
           }
         } else {
@@ -304,7 +459,49 @@ export default function UploadImages() {
               console.error("Error parsing existing images", e);
             }
           }
-          const combinedImages = [...existingImages, ...data.images];
+          
+          // Generate captions if shared prompt is available before storing in session
+          let updatedImages = [...data.images];
+          
+          if (sharedPrompt && sharedPrompt.trim() !== "") {
+            // Process each image for caption generation
+            const captionPromises = data.images.map(async (image: UploadedMedia, index: number) => {
+              try {
+                // Create a basic description from the filename to use in prompt
+                const fileNameWithoutExt = image.fileName.split('.').slice(0, -1).join('.');
+                const imageDescription = fileNameWithoutExt
+                  .replace(/[_-]/g, ' ')
+                  .replace(/([A-Z])/g, ' $1')
+                  .trim();
+                
+                // Use the collaborative prompt to generate a caption
+                const generatedCaption = await generateCaptionWithCollaborativePrompt(
+                  imageDescription,
+                  sharedPrompt,
+                  'Instagram'
+                );
+                
+                // Return updated image with caption
+                return {
+                  ...image,
+                  caption: generatedCaption || ""
+                };
+              } catch (error) {
+                console.error("Error generating caption with AI for session storage:", error);
+                // If caption generation fails, just return the original image
+                return image;
+              }
+            });
+            
+            // Wait for all caption generation to complete
+            try {
+              updatedImages = await Promise.all(captionPromises);
+            } catch (error) {
+              console.error("Error processing captions for session storage:", error);
+            }
+          }
+          
+          const combinedImages = [...existingImages, ...updatedImages];
           sessionStorage.setItem("uploadedImages", JSON.stringify(combinedImages));
         }
         
