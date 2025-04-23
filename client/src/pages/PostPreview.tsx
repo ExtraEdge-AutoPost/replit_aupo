@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useLocation, Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -58,6 +58,8 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
+import { Textarea } from "@/components/ui/textarea";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface ImageData {
   originalName: string;
@@ -215,6 +217,8 @@ export default function PostPreview() {
   const [isProcessingImage, setIsProcessingImage] = useState(false);
   const [sharedPrompt, setSharedPrompt] = useState<string>("");
   const [isEditingPrompt, setIsEditingPrompt] = useState(false);
+  const [generatingCaptions, setGeneratingCaptions] = useState<{[key: number]: boolean}>({});
+  const captionsGeneratedRef = useRef(false);
 
   // Fetch trending keywords
   const { data: trendingData, isLoading: isLoadingTrends, error: trendsError } = useQuery<TrendingResponse>({
@@ -500,6 +504,99 @@ export default function PostPreview() {
       });
     }
   }, [editingDateIndex, postDates]);
+
+  // --- Caption Generation Effect ---
+  useEffect(() => {
+    const generateInitialCaptions = async () => {
+      if (images.length > 0 && userInfo && !captionsGeneratedRef.current) {
+        captionsGeneratedRef.current = true; // Mark as running
+        console.log("Starting initial caption generation...");
+
+        // Create context from user/account info
+        const context = `Business Name: ${userInfo.businessName || 'N/A'}, Bio: ${userInfo.bio || 'N/A'}`;
+
+        // Prepare indices that need caption generation
+        const indicesToGenerate = images.reduce((acc, img, index) => {
+          // Check if caption is missing or empty string (and not already generating)
+          if ((editedCaptions[index] === undefined || editedCaptions[index] === '') && !generatingCaptions[index]) {
+            acc.push(index);
+          }
+          return acc;
+        }, [] as number[]);
+
+        if (indicesToGenerate.length === 0) {
+          console.log("No captions need generation.");
+          return; // All captions exist or are being generated
+        }
+        
+        // Set loading state for relevant indices
+        setGeneratingCaptions(prev => {
+          const newState = {...prev};
+          indicesToGenerate.forEach(idx => { newState[idx] = true; });
+          return newState;
+        });
+
+        // Map over indices and generate captions concurrently
+        const captionPromises = indicesToGenerate.map(async (index) => {
+          try {
+            console.log(`Generating caption for image index ${index} with context: ${context}`);
+            const response = await fetch('/api/ai/generate-preview-caption', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ imageContext: context }),
+            });
+
+            if (!response.ok) {
+              const errorData = await response.json().catch(() => ({})); // Catch JSON parse errors too
+              throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+            console.log(`Generated caption for image index ${index}: ${data.caption}`);
+            return { index, caption: data.caption };
+
+          } catch (error) {
+            console.error(`Failed to generate caption for image index ${index}:`, error);
+            toast({
+              title: t('error.captionGenerationFailed.title'),
+              description: `${t('error.captionGenerationFailed.description')} ${error instanceof Error ? error.message : ''}`,
+              variant: "destructive"
+            });
+            return { index, caption: "" }; // Set empty caption on error
+          } finally {
+            // Loading state for this specific index will be turned off after Promise.all
+          }
+        });
+
+        // Wait for all promises
+        const results = await Promise.all(captionPromises);
+        
+        // Update captions state and turn off loading indicators
+        setEditedCaptions(prevCaptions => {
+          const newCaptions = { ...prevCaptions };
+          results.forEach(result => {
+            if (result) { // Ensure result is not undefined
+              newCaptions[result.index] = result.caption; // Update with generated or empty caption
+            }
+          });
+          return newCaptions;
+        });
+
+        setGeneratingCaptions(prevLoading => {
+           const newLoading = {...prevLoading};
+           indicesToGenerate.forEach(idx => { newLoading[idx] = false; });
+           return newLoading;
+        });
+        console.log("Initial caption generation finished.");
+      }
+    };
+
+    // Check conditions before running
+    if (images.length > 0 && userInfo && !loading && !captionsGeneratedRef.current) {
+       generateInitialCaptions();
+    }
+    // Dependencies: Run when images, userInfo, or loading state changes
+  }, [images, userInfo, loading, t, toast, editedCaptions]); // Added editedCaptions dependency
 
   const formatCaption = (text: string, hashtags: string[], index: number) => {
     if (editingCaptionIndex === index) {
@@ -1228,7 +1325,22 @@ export default function PostPreview() {
                 </div>
                 <div className="mt-1 text-xs md:text-sm line-clamp-3 md:line-clamp-none">
                   <span className="font-semibold mr-1">{accountName}</span>
-                  {formatCaption(caption, hashtags, index)}
+                  {generatingCaptions[index] ? (
+                    <div className="space-y-2 mt-2">
+                      <Skeleton className="h-4 w-full" />
+                      <Skeleton className="h-4 w-full" />
+                      <Skeleton className="h-4 w-3/4" />
+                    </div>
+                  ) : (
+                    <Textarea
+                      value={editedCaptions[index] ?? image.caption ?? ""}
+                      onChange={(e) => handleCaptionChange(index, e.target.value)}
+                      onBlur={() => saveCaptionToServer(index)}
+                      placeholder={t('captionPlaceholder')}
+                      className="w-full min-h-[80px] text-sm resize-none bg-gray-50 border-gray-200 focus:ring-purple-500 focus:border-purple-500"
+                      disabled={publishingAll || publishingIndices.includes(index)}
+                    />
+                  )}
                 </div>
                 <div className="flex items-center justify-between mt-1">
                   <div className="flex items-center gap-1 w-full">

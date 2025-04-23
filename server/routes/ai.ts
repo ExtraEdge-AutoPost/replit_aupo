@@ -3,8 +3,11 @@ import {
   generateSocialMediaCaption, 
   generateTrendingHashtags, 
   generateContentIdeas,
-  analyzeImageContent 
+  analyzeImageContent,
+  generateTextContent
 } from '../utils/gemini-ai';
+import { storage } from "../storage";
+import { log } from "../vite";
 
 const router = express.Router();
 
@@ -108,6 +111,55 @@ router.post('/analyze-image', async (req: Request, res: Response) => {
       error: 'Failed to analyze image content', 
       details: (error as Error).message 
     });
+  }
+});
+
+// NEW Route: Generate caption for post preview using shared prompt
+router.post('/generate-preview-caption', async (req: Request, res: Response) => {
+  const { imageContext } = req.body; // Expecting some context, e.g., account bio/name
+
+  if (!imageContext) {
+    log('[/api/ai/generate-preview-caption] Error: Missing imageContext', 'error');
+    return res.status(400).json({ success: false, error: 'Image context is required.' });
+  }
+
+  try {
+    log('[/api/ai/generate-preview-caption] Fetching shared prompt...');
+    const sharedPromptData = await storage.getSharedPrompt();
+
+    if (!sharedPromptData || !sharedPromptData.promptText) {
+      log('[/api/ai/generate-preview-caption] Error: Shared prompt not found or empty', 'error');
+      return res.status(404).json({ success: false, error: 'Shared prompt not found or is empty.' });
+    }
+    
+    const sharedPromptText = sharedPromptData.promptText;
+    log(`[/api/ai/generate-preview-caption] Using shared prompt (ID: ${sharedPromptData.id})`);
+
+    // Construct the final prompt for Gemini
+    // Example: Combine shared prompt structure with specific image context
+    // Assuming shared prompt might be like: "Create an Instagram caption about ${topic}. Tone: ${tone}"
+    // We need a way to inject the context. Let's keep it simple for now:
+    const combinedPrompt = `
+      Generate an engaging Instagram caption based on the following:
+      
+      Context/Topic: ${imageContext} 
+      
+      Guidance from shared prompt: ${sharedPromptText}
+      
+      Please provide only the caption text, without any extra formatting or labels.
+    `;
+
+    log('[/api/ai/generate-preview-caption] Calling Gemini API...');
+    const generatedCaption = await generateTextContent(combinedPrompt);
+    log('[/api/ai/generate-preview-caption] Caption generated successfully.');
+
+    res.json({ success: true, caption: generatedCaption.trim() });
+
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    log(`[/api/ai/generate-preview-caption] Error: ${errorMessage}`, 'error');
+    console.error("Error generating preview caption:", error); // Keep detailed console log
+    res.status(500).json({ success: false, error: 'Failed to generate caption', details: errorMessage });
   }
 });
 
