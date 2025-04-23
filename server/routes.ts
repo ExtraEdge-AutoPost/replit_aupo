@@ -9,6 +9,7 @@ import postsRouter from './routes/posts';
 import usersRouter from './routes/users';
 import authRouter from './routes/auth';
 import instagramAccountsRouter from './routes/instagramAccounts';
+import sharedPromptsRouter from './routes/sharedPrompts';
 import { getTrendingKeywords } from "./utils/trends";
 
 // Create a router for trending keywords
@@ -62,6 +63,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     { path: '', router: usersRouter },              // Handles /api/user/*, /api/users/*
     { path: '', router: authRouter },               // Handles /api/login, /api/signup
     { path: '', router: instagramAccountsRouter },  // Handles /api/instagram-accounts/*
+    { path: '', router: sharedPromptsRouter },      // Handles /api/shared-prompt
     { path: '', router: trendsRouter },             // Handles /api/trending-keywords
   ];
 

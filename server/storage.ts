@@ -17,7 +17,7 @@ import {
   postStatusEnum,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and, lte, gte } from "drizzle-orm";
+import { eq, and, lte, gte, desc } from "drizzle-orm";
 import { deleteMediaFile } from "./utils/image-processor";
 
 export interface IStorage {
@@ -141,6 +141,42 @@ export class DatabaseStorage implements IStorage {
   
   async deleteContentTemplate(id: number): Promise<void> {
     await db.delete(contentTemplates).where(eq(contentTemplates.id, id));
+  }
+  
+  // Shared Prompts operations
+  async getSharedPrompt(): Promise<SharedPrompt | undefined> {
+    // Get the most recently created/updated shared prompt
+    const [prompt] = await db.select()
+      .from(sharedPrompts)
+      .orderBy(desc(sharedPrompts.updatedAt))
+      .limit(1);
+    return prompt;
+  }
+  
+  async createOrUpdateSharedPrompt(prompt: InsertSharedPrompt): Promise<SharedPrompt> {
+    // Check if we have any prompt already
+    const existingPrompt = await this.getSharedPrompt();
+    
+    if (existingPrompt) {
+      // Update the existing prompt
+      const [updatedPrompt] = await db
+        .update(sharedPrompts)
+        .set({
+          promptText: prompt.promptText,
+          lastUpdatedBy: prompt.lastUpdatedBy,
+          updatedAt: new Date()
+        })
+        .where(eq(sharedPrompts.id, existingPrompt.id))
+        .returning();
+      return updatedPrompt;
+    } else {
+      // Create a new prompt
+      const [newPrompt] = await db
+        .insert(sharedPrompts)
+        .values(prompt)
+        .returning();
+      return newPrompt;
+    }
   }
   
   // Posts operations
