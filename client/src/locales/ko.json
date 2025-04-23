@@ -163,3 +163,29 @@
     }
   }
 }
+{
+  "keywordsDialog": {
+    "title": "키워드 선택",
+    "description": "포스트에 추가할 키워드를 선택하세요",
+    "tabTrending": "트렌딩",
+    "tabRelated": "관련",
+    "captionPlaceholder": "캡션을 입력하세요",
+    "applyButton": "적용하기",
+    "trendingError": "트렌드를 불러오는데 실패했습니다",
+    "noTrendingKeywords": "트렌드 키워드가 없습니다",
+    "related": {
+      "term1": "압구정",
+      "term2": "레이어드컷",
+      "term3": "여성 레이어드컷",
+      "term4": "남성 히피펌",
+      "term5": "C컬",
+      "term6": "남주혁 머리",
+      "term7": "바바샵",
+      "term8": "글램웨이브",
+      "term9": "발레아쥬"
+    }
+  },
+  "downloadButton": {
+    "label": "텍스트와 함께 다운로드"
+  }
+}

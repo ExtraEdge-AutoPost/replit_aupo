@@ -109,3 +109,29 @@
     }
   }
 }
+{
+  "keywordsDialog": {
+    "title": "Select Keywords",
+    "description": "Choose keywords to add to your post",
+    "tabTrending": "Trending",
+    "tabRelated": "Related",
+    "captionPlaceholder": "Enter your caption",
+    "applyButton": "Apply",
+    "trendingError": "Failed to load trending keywords",
+    "noTrendingKeywords": "No trending keywords available",
+    "related": {
+      "term1": "Apgujeong",
+      "term2": "Layered Cut",
+      "term3": "Women's Layered Cut",
+      "term4": "Men's Hippie Perm",
+      "term5": "C-curl",
+      "term6": "Nam Joo-hyuk Hair",
+      "term7": "Barber Shop",
+      "term8": "Glam Wave",
+      "term9": "Balayage"
+    }
+  },
+  "downloadButton": {
+    "label": "Download with Text"
+  }
+}
