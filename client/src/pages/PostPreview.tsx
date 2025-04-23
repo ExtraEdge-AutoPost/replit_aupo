@@ -644,6 +644,20 @@ export default function PostPreview() {
   const handlePromptChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setSharedPrompt(e.target.value);
   };
+
+  // Helper function to render prompt text with variable highlighting
+  const renderPromptWithVariables = (text: string) => {
+    const parts = text.split(/(\%subject\%|\%summary\%)/g);
+    return parts.map((part, index) => {
+      if (part === '%subject%') {
+        return <span key={index} className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">{t('sharedPrompt.variable.subject', 'Account Name')}</span>;
+      } else if (part === '%summary%') {
+        return <span key={index} className="bg-green-100 text-green-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">{t('sharedPrompt.variable.summary', 'Bio/Summary')}</span>;
+      } else {
+        return part; // Return plain text part
+      }
+    });
+  };
   
   // Function to delete a post
   const handleDeletePost = async (index: number) => {
@@ -955,8 +969,10 @@ export default function PostPreview() {
             placeholder={t('sharedPrompt.placeholder', 'Enter a prompt that others can use and build upon...')}
           />
         ) : (
-          <div className="bg-white border border-gray-200 rounded-md p-3 text-sm min-h-[80px]">
-            {sharedPrompt || (
+          <div className="bg-white border border-gray-200 rounded-md p-3 text-sm min-h-[80px] max-h-[150px] overflow-y-auto whitespace-pre-wrap">
+            {sharedPrompt ? (
+              renderPromptWithVariables(sharedPrompt)
+            ) : (
               <span className="text-gray-400 italic">
                 {t('sharedPrompt.empty', 'No prompt has been shared yet.')}
               </span>
