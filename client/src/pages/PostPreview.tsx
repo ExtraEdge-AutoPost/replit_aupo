@@ -169,7 +169,7 @@ const generatePostDate = (index: number): string => {
 export default function PostPreview() {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
-  const { t } = useTranslation('postPreview');
+  const { t } = useTranslation('common');
   const [images, setImages] = useState<ImageData[]>([]);
   const [accountName, setAccountName] = useState<string>("");
   const [loading, setLoading] = useState(true);
