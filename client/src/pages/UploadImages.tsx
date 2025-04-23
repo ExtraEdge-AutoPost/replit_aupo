@@ -49,6 +49,9 @@ export default function UploadImages() {
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [sharedPrompt, setSharedPrompt] = useState<string>("");
+  const [accountName, setAccountName] = useState<string>("");
+  const [accountBio, setAccountBio] = useState<string>("");
+  const [businessName, setBusinessName] = useState<string>("");
   const MAX_IMAGES = 30;
   
   // Fetch shared prompt for AI caption generation
@@ -70,12 +73,25 @@ export default function UploadImages() {
     }
   }, [sharedPromptData]);
 
-  // Check if user is logged in
+  // Check if user is logged in and load account info
   useEffect(() => {
     const userInfo = sessionStorage.getItem("userInfo");
     if (!userInfo) {
       // Redirect to auth page with return URL
       setLocation(`/auth?returnUrl=${encodeURIComponent('/upload-images')}`);
+    }
+    
+    // Load account information for variables in caption generation
+    const accountInfoJson = sessionStorage.getItem("accountInfo");
+    if (accountInfoJson) {
+      try {
+        const accountInfo = JSON.parse(accountInfoJson);
+        setAccountName(accountInfo.username || "");
+        setAccountBio(accountInfo.bio || "");
+        setBusinessName(accountInfo.businessName || "");
+      } catch (e) {
+        console.error("Error parsing account info for caption variables", e);
+      }
     }
   }, [setLocation]);
 
@@ -293,7 +309,10 @@ export default function UploadImages() {
                   const generatedCaption = await generateCaptionWithCollaborativePrompt(
                     imageDescription,
                     sharedPrompt,
-                    'Instagram'
+                    'Instagram',
+                    accountName,
+                    accountBio,
+                    businessName
                   );
                   
                   return {
@@ -365,7 +384,10 @@ export default function UploadImages() {
                     const generatedCaption = await generateCaptionWithCollaborativePrompt(
                       imageDescription,
                       sharedPrompt,
-                      'Instagram'
+                      'Instagram',
+                      accountName,
+                      accountBio,
+                      businessName
                     );
                     
                     // Return updated image with caption
@@ -422,7 +444,10 @@ export default function UploadImages() {
                   const generatedCaption = await generateCaptionWithCollaborativePrompt(
                     imageDescription,
                     sharedPrompt,
-                    'Instagram'
+                    'Instagram',
+                    accountName,
+                    accountBio,
+                    businessName
                   );
                   
                   // Return updated image with caption
@@ -478,7 +503,10 @@ export default function UploadImages() {
                 const generatedCaption = await generateCaptionWithCollaborativePrompt(
                   imageDescription,
                   sharedPrompt,
-                  'Instagram'
+                  'Instagram',
+                  accountName,
+                  accountBio,
+                  businessName
                 );
                 
                 // Return updated image with caption
