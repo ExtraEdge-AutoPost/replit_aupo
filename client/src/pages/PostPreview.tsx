@@ -708,7 +708,7 @@ export default function PostPreview() {
             className="bg-gradient-to-r from-pink-500 to-purple-500 text-white text-sm h-9 flex items-center gap-1"
           >
             <FiPlus className="h-4 w-4" />
-            {t('shareStoryButton')}
+            {t('postPreview.shareStoryButton')}
           </Button>
           {userInfo && (
             <Link href="/profile">
@@ -725,16 +725,16 @@ export default function PostPreview() {
         </div>
       </div>
       <h1 className="text-2xl md:text-3xl font-bold mb-3 md:mb-6 text-center bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">
-        {t('pageTitle')}
+        {t('postPreview.pageTitle')}
       </h1>
       <p className="text-center text-gray-600 text-sm md:text-base mb-2">
-        {t('pageSubtitle', { count: images.length })}
+        {t('postPreview.pageSubtitle', { count: images.length })}
       </p>
       <p className="text-center text-pink-600 text-xs md:text-sm mb-1 font-medium">
-        {t('captionEditHint')}
+        {t('postPreview.captionEditHint')}
       </p>
       <p className="text-center text-gray-600 text-xs mb-3">
-        {t('captionEditHintEnter')}
+        {t('postPreview.captionEditHintEnter')}
       </p>
       <div className="flex justify-center mb-6 md:mb-8">
         <Button
@@ -748,7 +748,7 @@ export default function PostPreview() {
               {t('publishingButton.publishing')}
             </span>
           ) : (
-            t('publishAllButton')
+            t('postPreview.publishAllButton')
           )}
         </Button>
       </div>
@@ -781,7 +781,7 @@ export default function PostPreview() {
                   <button
                     onClick={() => setMenuOpenIndex(menuOpenIndex === index ? null : index)}
                     className="hover:bg-gray-100 rounded-full p-1"
-                    aria-label={t('aria.moreOptions')}
+                    aria-label={t('postPreview.aria.moreOptions')}
                   >
                     <FiMoreHorizontal className="w-5 h-5 md:w-6 md:h-6" />
                   </button>
@@ -793,7 +793,7 @@ export default function PostPreview() {
                         className="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-gray-100 flex items-center gap-2"
                       >
                         <FiTrash2 className="w-4 h-4" />
-                        {t('deletePostButton')}
+                        {t('postPreview.deletePostButton')}
                       </button>
                     </div>
                   )}
