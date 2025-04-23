@@ -143,7 +143,7 @@ export default function Auth() {
           description: t('toast.loginSuccess.description'),
         });
 
-        setLocation(returnUrl);
+        setLocation("/post-preview");
       } else {
         const errorData = await response.json();
         throw new Error(errorData.error || "Login failed");
@@ -182,7 +182,7 @@ export default function Auth() {
           description: t('toast.signupSuccess.description'),
         });
 
-        setLocation(returnUrl);
+        setLocation("/post-preview");
       } else {
         const errorData = await response.json();
         throw new Error(errorData.error || "Signup failed");
