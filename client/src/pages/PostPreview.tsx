@@ -251,14 +251,23 @@ export default function PostPreview() {
           const data = await response.json();
 
           if (data.success && Array.isArray(data.posts) && data.posts.length > 0) {
-            const draftImages = data.posts.map((post: any) => ({
-              url: post.imageUrl,
-              originalName: post.imageUrl.split('/').pop() || 'image.jpg',
-              fileName: post.imageUrl.split('/').pop() || 'image.jpg',
-              width: 500, height: 500, id: post.id, caption: post.caption,
-              hashtags: post.hashtags,
-              scheduledFor: post.scheduledFor ? new Date(post.scheduledFor) : null
-            }));
+            const draftImages = data.posts.map((post: any) => {
+              const isVideo = /\.(mp4|mov|webm|avi|mkv)$/i.test(post.imageUrl || '');
+              return {
+                url: post.imageUrl,
+                originalName: post.imageUrl.split('/').pop() || 'media.unknown', // More generic default
+                fileName: post.imageUrl.split('/').pop() || 'media.unknown', // More generic default
+                width: 500, // Placeholder, ideally backend provides this
+                height: 500, // Placeholder, ideally backend provides this
+                id: post.id, 
+                caption: post.caption, 
+                hashtags: post.hashtags,
+                scheduledFor: post.scheduledFor ? new Date(post.scheduledFor) : null,
+                isVideo: isVideo, // Set based on extension
+                type: isVideo ? 'video' : 'image' as ('video' | 'image'), // Set type
+                // duration: null, // Ideally backend provides this for videos
+              };
+            });
             setImages(draftImages);
             setImageTitles(
               draftImages.map((_: any, index: number) => t('imageTitleDefault', { index: index + 1 }))
