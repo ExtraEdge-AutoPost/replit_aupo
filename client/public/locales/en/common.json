@@ -50,6 +50,7 @@
     }
   },
   "common": {
+    "appName": "Auto Post",
     "loading": "Loading...",
     "error": "An error occurred",
     "save": "Save",
