@@ -36,6 +36,15 @@ export const contentTemplates = pgTable("content_templates", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// Shared prompt model
+export const sharedPrompts = pgTable("shared_prompts", {
+  id: serial("id").primaryKey(),
+  promptText: text("prompt_text").notNull(),
+  lastUpdatedBy: integer("last_updated_by").references(() => users.id),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // Post status enum
 export const postStatusEnum = pgEnum("post_status", ["draft", "queued", "processing", "published", "failed"]);
 
@@ -58,6 +67,7 @@ export const usersRelations = relations(users, ({ many }) => ({
   instagramAccounts: many(instagramAccounts),
   contentTemplates: many(contentTemplates),
   posts: many(posts),
+  updatedPrompts: many(sharedPrompts, { relationName: "updatedBy" }),
 }));
 
 export const instagramAccountsRelations = relations(instagramAccounts, ({ one, many }) => ({
@@ -83,6 +93,13 @@ export const postsRelations = relations(posts, ({ one }) => ({
   instagramAccount: one(instagramAccounts, {
     fields: [posts.instagramAccountId],
     references: [instagramAccounts.id],
+  }),
+}));
+
+export const sharedPromptsRelations = relations(sharedPrompts, ({ one }) => ({
+  updatedBy: one(users, {
+    fields: [sharedPrompts.lastUpdatedBy],
+    references: [users.id],
   }),
 }));
 
@@ -127,6 +144,12 @@ export const insertPostSchema = createInsertSchema(posts).pick({
   scheduledFor: true,
 });
 
+// Schema for inserting shared prompts
+export const insertSharedPromptSchema = createInsertSchema(sharedPrompts).pick({
+  promptText: true,
+  lastUpdatedBy: true,
+});
+
 // Export types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
@@ -139,3 +162,6 @@ export type ContentTemplate = typeof contentTemplates.$inferSelect;
 
 export type InsertPost = z.infer<typeof insertPostSchema>;
 export type Post = typeof posts.$inferSelect;
+
+export type InsertSharedPrompt = z.infer<typeof insertSharedPromptSchema>;
+export type SharedPrompt = typeof sharedPrompts.$inferSelect;

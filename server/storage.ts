@@ -11,6 +11,9 @@ import {
   posts,
   type Post,
   type InsertPost,
+  sharedPrompts,
+  type SharedPrompt,
+  type InsertSharedPrompt,
   postStatusEnum,
 } from "@shared/schema";
 import { db } from "./db";
@@ -38,6 +41,10 @@ export interface IStorage {
   createContentTemplate(template: InsertContentTemplate): Promise<ContentTemplate>;
   updateContentTemplate(id: number, template: Partial<InsertContentTemplate>): Promise<ContentTemplate>;
   deleteContentTemplate(id: number): Promise<void>;
+  
+  // Shared Prompts operations
+  getSharedPrompt(): Promise<SharedPrompt | undefined>;
+  createOrUpdateSharedPrompt(prompt: InsertSharedPrompt): Promise<SharedPrompt>;
   
   // Posts operations
   getPost(id: number): Promise<Post | undefined>;
