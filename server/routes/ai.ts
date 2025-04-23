@@ -116,6 +116,7 @@ router.post('/analyze-image', async (req: Request, res: Response) => {
 
 // NEW Route: Generate caption for post preview using shared prompt
 router.post('/generate-preview-caption', async (req: Request, res: Response) => {
+  log('<<<<< HIT /api/ai/generate-preview-caption >>>>>'); // Log entry
   const { imageContext } = req.body; // Expecting some context, e.g., account bio/name
 
   if (!imageContext) {
@@ -153,12 +154,14 @@ router.post('/generate-preview-caption', async (req: Request, res: Response) => 
     const generatedCaption = await generateTextContent(combinedPrompt);
     log('[/api/ai/generate-preview-caption] Caption generated successfully.');
 
+    log('[/api/ai/generate-preview-caption] Sending success JSON response...'); // Log before success response
     res.json({ success: true, caption: generatedCaption.trim() });
 
   } catch (error) {
+    log('<<<<< ERROR in /api/ai/generate-preview-caption >>>>>', 'error'); // Log error entry
+    console.error("Detailed error generating preview caption:", error); // Log full error
     const errorMessage = error instanceof Error ? error.message : String(error);
-    log(`[/api/ai/generate-preview-caption] Error: ${errorMessage}`, 'error');
-    console.error("Error generating preview caption:", error); // Keep detailed console log
+    log(`[/api/ai/generate-preview-caption] Sending error JSON response: ${errorMessage}`, 'error'); // Log before error response
     res.status(500).json({ success: false, error: 'Failed to generate caption', details: errorMessage });
   }
 });
