@@ -34,7 +34,9 @@ export default function DownloadButton({
     if (!ffmpegLoaded) {
       try {
         setIsLoading(true);
-        const { createFFmpeg } = await import('@ffmpeg/ffmpeg');
+        const ffmpegModule = await import('@ffmpeg/ffmpeg');
+        // Access createFFmpeg from the module
+        const { createFFmpeg } = ffmpegModule as any;
         ffmpeg = createFFmpeg({ log: true });
         await ffmpeg.load();
         ffmpegLoaded = true;
@@ -138,7 +140,9 @@ export default function DownloadButton({
         if (!success) return;
         
         // Fetch the WebM video
-        const fetchFile = (await import('@ffmpeg/ffmpeg')).fetchFile;
+        const ffmpegModule = await import('@ffmpeg/ffmpeg');
+        // Access fetchFile from the module
+        const { fetchFile } = ffmpegModule as any;
         const response = await fetch(mediaUrl);
         const videoData = await response.arrayBuffer();
         

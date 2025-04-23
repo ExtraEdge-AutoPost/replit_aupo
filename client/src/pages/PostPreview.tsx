@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { Calendar } from "@/components/ui/calendar";
 import { ImageCropper } from "@/components/ui/image-cropper";
+import DownloadButton from "@/components/DownloadButton.enhanced";
 import {
   FiHeart,
   FiMessageCircle,
@@ -1575,8 +1576,20 @@ export default function PostPreview() {
                 </div>
               )}
 
-              {/* Individual Post Publish Button */}
-              <div className="px-2 md:px-3 pb-2 md:pb-3 mt-auto">
+              {/* Individual Post Buttons */}
+              <div className="px-2 md:px-3 pb-2 md:pb-3 mt-auto flex flex-col gap-2">
+                {/* Download with Text Overlay and Copy Caption Button */}
+                <div>
+                  <DownloadButton
+                    mediaUrl={image.url}
+                    mediaType={image.isVideo ? "video" : "image"}
+                    overlayText={imageTitles[index] || `Photo ${index + 1}`}
+                    caption={editedCaptions[index] || image.caption || ""}
+                    className="w-full text-xs md:text-sm h-8 md:h-9 bg-gradient-to-r from-pink-500 to-purple-500"
+                  />
+                </div>
+                
+                {/* Publish Button */}
                 <Button
                   onClick={() => {
                     publishSinglePost(index);
@@ -1592,7 +1605,7 @@ export default function PostPreview() {
                       Publishing...
                     </span>
                   ) : (
-                    "Share Your Creative Voice"
+                    "Publish to Instagram"
                   )}
                 </Button>
               </div>
