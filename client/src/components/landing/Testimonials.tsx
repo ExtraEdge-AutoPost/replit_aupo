@@ -1,6 +1,11 @@
 import { motion } from "framer-motion";
 
-const Testimonials = () => {
+interface TestimonialsProps {
+  title: string;
+  subtitle: string;
+}
+
+const Testimonials = ({ title, subtitle }: TestimonialsProps) => {
   const testimonials = [
     {
       initials: "SK",
@@ -36,10 +41,7 @@ const Testimonials = () => {
             transition={{ duration: 0.6 }}
             className="text-3xl md:text-5xl font-light mb-6"
           >
-            Stories of{" "}
-            <span className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent font-normal">
-              transformation
-            </span>
+            {title}
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -48,8 +50,7 @@ const Testimonials = () => {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="text-gray-500 text-lg max-w-2xl mx-auto"
           >
-            Hear from creators who've found balance between digital presence and real life.
-            Their stories might sound familiar.
+            {subtitle}
           </motion.p>
         </div>
 

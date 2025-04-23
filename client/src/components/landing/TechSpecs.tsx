@@ -1,6 +1,11 @@
 import { motion } from "framer-motion";
 
-const TechSpecs = () => {
+interface TechSpecsProps {
+  title: string;
+  subtitle: string;
+}
+
+const TechSpecs = ({ title, subtitle }: TechSpecsProps) => {
   const specs = [
     {
       title: "AI-Generated Images",
@@ -35,10 +40,7 @@ const TechSpecs = () => {
             transition={{ duration: 0.6 }}
             className="text-3xl md:text-5xl font-light mb-6"
           >
-            Your content{" "}
-            <span className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent font-normal">
-              gallery
-            </span>
+            {title}
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -47,8 +49,7 @@ const TechSpecs = () => {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="text-gray-400 text-lg max-w-2xl mx-auto"
           >
-            Here's what we can create for you. Ten beautiful posts in just five seconds,
-            ready to capture your audience's attention.
+            {subtitle}
           </motion.p>
         </div>
 

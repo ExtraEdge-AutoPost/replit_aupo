@@ -1,7 +1,12 @@
 import { motion } from "framer-motion";
 import { Check } from "lucide-react";
 
-const InstagramInterface = () => {
+interface InstagramInterfaceProps {
+  title: string;
+  subtitle: string;
+}
+
+const InstagramInterface = ({ title, subtitle }: InstagramInterfaceProps) => {
   return (
     <section id="interface" className="py-16 px-6 md:px-12 bg-gray-50">
       <div className="max-w-7xl mx-auto">
@@ -13,13 +18,10 @@ const InstagramInterface = () => {
           className="text-center mb-12"
         >
           <h2 className="text-3xl md:text-4xl font-light mb-4">
-            <span className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent font-normal">
-              Instagram automation
-            </span>{" "}
-            interface
+            {title}
           </h2>
           <p className="text-gray-600 max-w-2xl mx-auto">
-            Our intuitive interface makes Instagram automation simple. Design, schedule, and post with just a few clicks.
+            {subtitle}
           </p>
         </motion.div>
         

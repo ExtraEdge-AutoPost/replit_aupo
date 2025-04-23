@@ -3,6 +3,7 @@ import { useLocation, Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "react-i18next";
 import {
   FiUpload,
   FiImage,
@@ -26,6 +27,7 @@ interface UploadedMedia {
 export default function UploadImages() {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const dropAreaRef = useRef<HTMLDivElement>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
@@ -79,8 +81,8 @@ export default function UploadImages() {
         
         if (droppedFiles.length === 0) {
           toast({
-            title: "Looking for visual stories",
-            description: "Your creative journey is visual - please share image or video files only.",
+            title: t('upload.toast.visualOnly.title'),
+            description: t('upload.toast.visualOnly.description'),
             variant: "destructive",
           });
           return;
@@ -93,8 +95,8 @@ export default function UploadImages() {
         
         if (oversizedVideos.length > 0) {
           toast({
-            title: "Your story needs focus",
-            description: "Brief moments create stronger impact. Please choose videos under 3 minutes (180MB) to maintain viewer engagement.",
+            title: t('upload.toast.videoLimit.title'),
+            description: t('upload.toast.videoLimit.description'),
             variant: "destructive"
           });
           return;
@@ -103,8 +105,8 @@ export default function UploadImages() {
         // Check if total files exceed the limit
         if (selectedFiles.length + droppedFiles.length > MAX_IMAGES) {
           toast({
-            title: "Your collection is growing",
-            description: `We appreciate your creative energy! For the best experience, focus on up to ${MAX_IMAGES} of your favorite moments.`,
+            title: t('upload.toast.maxImages.title'),
+            description: t('upload.toast.maxImages.description', { maxImages: MAX_IMAGES }),
             variant: "destructive",
           });
           return;
@@ -125,45 +127,42 @@ export default function UploadImages() {
       dropArea.removeEventListener('dragleave', handleDragLeave);
       dropArea.removeEventListener('drop', handleDrop);
     };
-  }, [selectedFiles, toast]);
+  }, [selectedFiles, toast, t]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
       const fileArray = Array.from(e.target.files);
       
-      // Filter for images and videos
       const validFiles = fileArray.filter(
         file => file.type.startsWith('image/') || file.type.startsWith('video/')
       );
       
       if (validFiles.length === 0) {
         toast({
-          title: "Looking for visual stories",
-          description: "Your creative journey is visual - please share image or video files only.",
+          title: t('upload.toast.visualOnly.title'),
+          description: t('upload.toast.visualOnly.description'),
           variant: "destructive",
         });
         return;
       }
       
-      // Check video file size (180MB limit for 3 min video)
       const oversizedVideos = validFiles.filter(
         file => file.type.startsWith('video/') && file.size > 180 * 1024 * 1024
       );
       
       if (oversizedVideos.length > 0) {
         toast({
-          title: "Your story needs focus",
-          description: "Brief moments create stronger impact. Please choose videos under 3 minutes (180MB) to maintain viewer engagement.",
+          title: t('upload.toast.videoLimit.title'),
+          description: t('upload.toast.videoLimit.description'),
           variant: "destructive"
         });
         return;
       }
       
-      // Check if total files exceed the limit
       if (selectedFiles.length + validFiles.length > MAX_IMAGES) {
         toast({
-          title: "Your collection is growing",
-          description: `We appreciate your creative energy! For the best experience, focus on up to ${MAX_IMAGES} of your favorite moments.`,
+          title: t('upload.toast.maxImages.title'),
+          description: t('upload.toast.maxImages.description', { maxImages: MAX_IMAGES }),
           variant: "destructive",
         });
         return;
@@ -184,8 +183,8 @@ export default function UploadImages() {
   const handleUpload = async () => {
     if (selectedFiles.length === 0) {
       toast({
-        title: "Ready to capture your story",
-        description: "Select an image or video that represents a moment worth sharing with your audience.",
+        title: t('upload.toast.noImages.title'),
+        description: t('upload.toast.noImages.description'),
         variant: "destructive",
       });
       return;
@@ -310,8 +309,8 @@ export default function UploadImages() {
         }
         
         toast({
-          title: "Your Vision is Captured!",
-          description: `${data.images.length} creative moments are ready for you to enhance with captions and inspire your audience.`,
+          title: t('upload.toast.uploadSuccess.title'),
+          description: t('upload.toast.uploadSuccess.description', { count: data.images.length }),
         });
         
         // Redirect to post preview to see all images
@@ -322,8 +321,8 @@ export default function UploadImages() {
     } catch (error) {
       console.error("Error uploading images:", error);
       toast({
-        title: "Your creative moment is paused",
-        description: "We hit a small bump on the creative journey. Let's try again - your vision deserves to be shared.",
+        title: t('upload.toast.uploadError.title'),
+        description: t('upload.toast.uploadError.description'),
         variant: "destructive",
       });
     } finally {
@@ -349,7 +348,7 @@ export default function UploadImages() {
         </Link>
         
         <div className="text-xl font-semibold text-center flex-grow">
-          Express Your Creative Vision
+          {t('upload.title')}
         </div>
         
         <div className="w-24"></div> {/* Empty div for alignment */}
@@ -357,10 +356,10 @@ export default function UploadImages() {
 
       {/* Upload section */}
       <Card className="p-6">
-        <div className="text-lg font-medium mb-4">Share Your Authentic Moments</div>
+        <div className="text-lg font-medium mb-4">{t('upload.header')}</div>
         <p className="text-sm text-gray-500 mb-6">
-          Choose up to {MAX_IMAGES} images or videos that represent your creative voice. Each one will become a unique expression of your story.
-          <span className="block mt-1 text-xs text-blue-500">Videos under 3 minutes (approximately 180MB) capture the perfect moment without overwhelming.</span>
+          {t('upload.description', { maxImages: MAX_IMAGES })}
+          <span className="block mt-1 text-xs text-blue-500">{t('upload.videoLimit')}</span>
         </p>
 
         <div 
@@ -383,7 +382,7 @@ export default function UploadImages() {
           <div className="flex flex-col items-center">
             <FiImage className={`h-12 w-12 mb-4 ${isDragging ? "text-pink-500" : "text-gray-400"}`} />
             <p className="text-sm text-gray-600 mb-2">
-              {isDragging ? "Release to Capture Your Vision" : "Share your story by dropping your images or videos here, or click to explore your memories"}
+              {isDragging ? t('upload.dropzone.dragging') : t('upload.dropzone.default')}
             </p>
             <Button
               onClick={(e) => {
@@ -393,7 +392,7 @@ export default function UploadImages() {
               className="mt-2 bg-gradient-to-r from-pink-500 to-purple-500 text-white"
             >
               <FiUpload className="h-4 w-4 mr-2" />
-              Unveil Your Creativity
+              {t('upload.dropzone.button')}
             </Button>
           </div>
         </div>
@@ -402,7 +401,7 @@ export default function UploadImages() {
         {selectedFiles.length > 0 && (
           <div className="mt-4">
             <div className="text-sm font-medium mb-2">
-              Selected Media ({selectedFiles.length}/{MAX_IMAGES})
+              {t('upload.selectedMedia.title', { count: selectedFiles.length, max: MAX_IMAGES })}
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {selectedFiles.map((file, index) => (
@@ -458,13 +457,13 @@ export default function UploadImages() {
             >
               {isUploading ? (
                 <>
-                  <span className="animate-pulse">Bringing your vision to life...</span>
+                  <span className="animate-pulse">{t('upload.uploadButton.loading')}</span>
                   <span className="ml-2">{uploadProgress}%</span>
                 </>
               ) : (
                 <>
                   <FiCheck className="h-4 w-4 mr-2" />
-                  Begin Your Creative Journey
+                  {t('upload.uploadButton.default')}
                 </>
               )}
             </Button>

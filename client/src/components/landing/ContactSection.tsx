@@ -17,13 +17,24 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
+interface ContactSectionProps {
+  title: string;
+  subtitle: string;
+  formLabels: {
+    name: string;
+    email: string;
+    message: string;
+    send: string;
+  };
+}
+
 const formSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
   email: z.string().email({ message: "Please enter a valid email address." }),
   message: z.string().min(10, { message: "Message must be at least 10 characters." }),
 });
 
-const ContactSection = () => {
+const ContactSection = ({ title, subtitle, formLabels }: ContactSectionProps) => {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   
@@ -79,14 +90,10 @@ const ContactSection = () => {
             transition={{ duration: 0.6 }}
           >
             <h2 className="text-3xl md:text-5xl font-light mb-6">
-              Let's discuss your{" "}
-              <span className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent font-normal">
-                creative journey
-              </span>
+              {title}
             </h2>
             <p className="text-gray-500 text-lg mb-8">
-              Struggling with content burnout? Feeling overwhelmed by social media demands?
-              Our team understands and is here to help you find balance.
+              {subtitle}
             </p>
 
             <div className="space-y-6">
@@ -130,10 +137,10 @@ const ContactSection = () => {
                     name="name"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Name</FormLabel>
+                        <FormLabel>{formLabels.name}</FormLabel>
                         <FormControl>
                           <Input 
-                            placeholder="Your name" 
+                            placeholder={formLabels.name} 
                             className="px-4 py-3 rounded-lg border" 
                             {...field} 
                           />
@@ -148,10 +155,10 @@ const ContactSection = () => {
                     name="email"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Email</FormLabel>
+                        <FormLabel>{formLabels.email}</FormLabel>
                         <FormControl>
                           <Input 
-                            placeholder="your@email.com" 
+                            placeholder={formLabels.email} 
                             type="email" 
                             className="px-4 py-3 rounded-lg border" 
                             {...field} 
@@ -167,10 +174,10 @@ const ContactSection = () => {
                     name="message"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Message</FormLabel>
+                        <FormLabel>{formLabels.message}</FormLabel>
                         <FormControl>
                           <Textarea 
-                            placeholder="What are your creative struggles? How can we help restore balance to your content creation?" 
+                            placeholder={formLabels.message} 
                             className="px-4 py-3 rounded-lg border" 
                             rows={4} 
                             {...field} 
@@ -186,7 +193,7 @@ const ContactSection = () => {
                     disabled={isSubmitting}
                     className="w-full px-6 py-4 rounded-lg bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:opacity-90 hover:scale-105 transition-all duration-200"
                   >
-                    {isSubmitting ? "Connecting..." : "Start the Conversation"}
+                    {isSubmitting ? "Connecting..." : formLabels.send}
                   </Button>
                 </div>
               </form>

@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "react-i18next";
 
 interface UploadedImage {
   originalName: string;
@@ -17,6 +18,7 @@ interface UploadedImage {
 const AccountSetup = () => {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { t } = useTranslation();
   
   // Get images from state passed through navigation
   const location = window.location;
@@ -35,8 +37,8 @@ const AccountSetup = () => {
     
     if (!accountName.trim()) {
       toast({
-        title: "Account name required",
-        description: "Please enter your Instagram account name to continue.",
+        title: t('accountSetup.toast.nameRequired.title'),
+        description: t('accountSetup.toast.nameRequired.description'),
         variant: "destructive"
       });
       return;
@@ -44,8 +46,8 @@ const AccountSetup = () => {
 
     if (uploadedImages.length === 0) {
       toast({
-        title: "No images available",
-        description: "Please go back and upload at least one image.",
+        title: t('accountSetup.toast.noImages.title'),
+        description: t('accountSetup.toast.noImages.description'),
         variant: "destructive"
       });
       return;
@@ -69,20 +71,20 @@ const AccountSetup = () => {
       const data = await response.json();
       
       if (!response.ok) {
-        throw new Error(data.error || 'Failed to set up account');
+        throw new Error(data.error || t('accountSetup.toast.setupError.defaultMessage'));
       }
       
       // Save the data in session storage for the preview page
       sessionStorage.setItem("uploadedImages", JSON.stringify(uploadedImages));
       sessionStorage.setItem("accountInfo", JSON.stringify({
-        userId: data.user.id,  // Store the user ID from the response
+        userId: data.user.id,
         username: accountName,
         bio: accountBio
       }));
       
       toast({
-        title: "Success!",
-        description: "Your account has been set up. Redirecting to post preview..."
+        title: t('accountSetup.toast.success.title'),
+        description: t('accountSetup.toast.success.description')
       });
       
       // Redirect to the post preview page
@@ -93,8 +95,8 @@ const AccountSetup = () => {
     } catch (error) {
       console.error("Error setting up account:", error);
       toast({
-        title: "Error",
-        description: error instanceof Error ? error.message : "There was a problem setting up your account. Please try again.",
+        title: t('accountSetup.toast.error.title'),
+        description: error instanceof Error ? error.message : t('accountSetup.toast.error.description'),
         variant: "destructive"
       });
     } finally {
@@ -111,28 +113,31 @@ const AccountSetup = () => {
         className="w-full"
       >
         <h1 className="text-2xl sm:text-3xl md:text-4xl font-light text-center mb-2">
-          Set Up Your <span className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent font-normal">Instagram Account</span>
+          {t('accountSetup.title.prefix')}{' '}
+          <span className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent font-normal">
+            {t('accountSetup.title.highlight')}
+          </span>
         </h1>
         <p className="text-gray-500 text-sm sm:text-base text-center mb-6 md:mb-8">
-          We'll use this information to schedule your posts.
+          {t('accountSetup.subtitle')}
         </p>
 
         {uploadedImages.length > 0 ? (
           <>
             <div className="text-center text-sm sm:text-base mb-6 md:mb-8">
               <p className="text-gray-600">
-                {uploadedImages.length} {uploadedImages.length === 1 ? 'image' : 'images'} uploaded successfully
+                {t('accountSetup.uploadStatus', { count: uploadedImages.length })}
               </p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5 md:space-y-6 max-w-xl mx-auto">
               <div>
                 <label htmlFor="accountName" className="block text-sm font-medium text-gray-700 mb-1">
-                  Instagram Account Name
+                  {t('accountSetup.form.accountName.label')}
                 </label>
                 <Input
                   id="accountName"
-                  placeholder="@youraccount"
+                  placeholder={t('accountSetup.form.accountName.placeholder')}
                   value={accountName}
                   onChange={e => setAccountName(e.target.value)}
                   className="w-full h-10 md:h-11 text-sm md:text-base"
@@ -142,11 +147,11 @@ const AccountSetup = () => {
               
               <div>
                 <label htmlFor="accountBio" className="block text-sm font-medium text-gray-700 mb-1">
-                  Account Bio (Optional)
+                  {t('accountSetup.form.bio.label')}
                 </label>
                 <Textarea
                   id="accountBio"
-                  placeholder="Tell us about your account or the style of content you want..."
+                  placeholder={t('accountSetup.form.bio.placeholder')}
                   value={accountBio}
                   onChange={e => setAccountBio(e.target.value)}
                   className="w-full min-h-[80px] sm:min-h-[100px] text-sm md:text-base"
@@ -164,22 +169,24 @@ const AccountSetup = () => {
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                     </svg>
-                    Setting Up Account...
+                    {t('accountSetup.form.button.loading')}
                   </span>
                 ) : (
-                  "Let's Do Some Magic ✨"
+                  t('accountSetup.form.button.default')
                 )}
               </Button>
             </form>
           </>
         ) : (
           <div className="text-center py-8 sm:py-10">
-            <p className="text-gray-500 text-sm md:text-base mb-4">No images were uploaded.</p>
+            <p className="text-gray-500 text-sm md:text-base mb-4">
+              {t('accountSetup.noImages')}
+            </p>
             <Button
               onClick={() => setLocation("/")}
               className="px-5 sm:px-6 py-2 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:opacity-90 text-sm md:text-base"
             >
-              Go Back to Upload
+              {t('accountSetup.backButton')}
             </Button>
           </div>
         )}

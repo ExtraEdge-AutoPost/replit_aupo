@@ -1,7 +1,12 @@
 import { motion } from "framer-motion";
 import { Check } from "lucide-react";
 
-const DesignShowcase = () => {
+interface DesignShowcaseProps {
+  title: string;
+  subtitle: string;
+}
+
+const DesignShowcase = ({ title, subtitle }: DesignShowcaseProps) => {
   const features = [
     "Feel confident sharing your authentic voice with your audience",
     "Build meaningful connections instead of chasing metrics",
@@ -20,14 +25,10 @@ const DesignShowcase = () => {
             className="md:w-1/2 md:pr-12 mb-12 md:mb-0"
           >
             <h2 className="text-3xl md:text-5xl font-light mb-6">
-              Rediscover your{" "}
-              <span className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent font-normal">
-                creative joy
-              </span>
+              {title}
             </h2>
             <p className="text-gray-500 text-lg mb-8">
-              Remember when sharing your passion was fun? We help you reclaim that feeling
-              by removing the stress of content creation while preserving your unique voice.
+              {subtitle}
             </p>
             <ul className="space-y-4">
               {features.map((feature, index) => (

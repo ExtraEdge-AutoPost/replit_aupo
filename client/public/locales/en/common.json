@@ -56,5 +56,212 @@
     "cancel": "Cancel",
     "delete": "Delete",
     "edit": "Edit"
+  },
+  "upload": {
+    "title": "Express Your Creative Vision",
+    "header": "Share Your Authentic Moments",
+    "description": "Choose up to {maxImages} images or videos that represent your creative voice. Each one will become a unique expression of your story.",
+    "videoLimit": "Videos under 3 minutes (approximately 180MB) capture the perfect moment without overwhelming.",
+    "dropzone": {
+      "default": "Share your story by dropping your images or videos here, or click to explore your memories",
+      "dragging": "Release to Capture Your Vision",
+      "button": "Unveil Your Creativity"
+    },
+    "selectedMedia": {
+      "title": "Selected Media ({count}/{max})"
+    },
+    "uploadButton": {
+      "default": "Begin Your Creative Journey",
+      "loading": "Bringing your vision to life..."
+    },
+    "toast": {
+      "visualOnly": {
+        "title": "Looking for visual stories",
+        "description": "Your creative journey is visual - please share image or video files only."
+      },
+      "videoLimit": {
+        "title": "Your story needs focus",
+        "description": "Brief moments create stronger impact. Please choose videos under 3 minutes (180MB) to maintain viewer engagement."
+      },
+      "maxImages": {
+        "title": "Your collection is growing",
+        "description": "We appreciate your creative energy! For the best experience, focus on up to {maxImages} of your favorite moments."
+      },
+      "noImages": {
+        "title": "Ready to capture your story",
+        "description": "Select an image or video that represents a moment worth sharing with your audience."
+      },
+      "uploadError": {
+        "title": "Your creative moment is paused",
+        "description": "We hit a small bump on the creative journey. Let's try again - your vision deserves to be shared."
+      },
+      "uploadSuccess": {
+        "title": "Your Vision is Captured!",
+        "description": "{count} creative moments are ready for you to enhance with captions and inspire your audience."
+      }
+    }
+  },
+  "auth": {
+    "welcome": {
+      "title": "Welcome to Your Creative Journey",
+      "subtitle": "Join our community of creators and reclaim your time and authenticity"
+    },
+    "tabs": {
+      "login": "Welcome Back",
+      "signup": "Join Our Community"
+    },
+    "form": {
+      "email": "Email",
+      "emailPlaceholder": "email@example.com",
+      "password": "Password",
+      "passwordPlaceholder": "••••••"
+    },
+    "buttons": {
+      "login": "Continue Your Journey",
+      "signup": "Start Creating Today",
+      "google": "Continue with Google",
+      "backToHome": "Back to Home"
+    },
+    "loading": {
+      "login": "Logging in...",
+      "signup": "Signing up..."
+    },
+    "toast": {
+      "loginSuccess": {
+        "title": "Welcome Back, Creator!",
+        "description": "We've missed your creative energy. Ready to express yourself?"
+      },
+      "loginError": {
+        "title": "We Couldn't Log You In",
+        "description": "Let's double-check your credentials and try once more. We're here to help you reconnect!"
+      },
+      "signupSuccess": {
+        "title": "Welcome to Your Creative Freedom!",
+        "description": "Your journey of authentic expression begins now. We're excited to see what you'll create!"
+      },
+      "signupError": {
+        "title": "A Small Hurdle on Your Path",
+        "description": "It seems this email might already be on a creative journey with us. Try another, and let's get you started!"
+      },
+      "googleError": {
+        "title": "Google Login Failed",
+        "description": "Something went wrong. Please try again!",
+        "popupClosed": "You closed the login window. Please try again.",
+        "popupBlocked": "Pop-up was blocked by your browser. Please allow pop-ups for this site.",
+        "cancelled": "The authentication request was cancelled. Please try again.",
+        "unauthorized": "This domain is not authorized for OAuth operations. Please contact support."
+      }
+    },
+    "terms": "By continuing, you agree to our Terms of Service and Privacy Policy."
+  },
+  "landing": {
+    "designShowcase": {
+      "title": "Beautiful by Design",
+      "subtitle": "Our interface is crafted to inspire creativity while maintaining simplicity"
+    },
+    "instagramInterface": {
+      "title": "Seamless Instagram Integration",
+      "subtitle": "Connect your Instagram account and manage your content effortlessly"
+    },
+    "techSpecs": {
+      "title": "Powered by Innovation",
+      "subtitle": "Advanced AI technology working behind the scenes to enhance your creative process"
+    },
+    "testimonials": {
+      "title": "Creator Stories",
+      "subtitle": "Hear from creators who have transformed their content creation process"
+    },
+    "cta": {
+      "title": "Start Your Creative Journey",
+      "subtitle": "Join thousands of creators who have reclaimed their time and authenticity",
+      "button": "Begin Creating"
+    },
+    "contact": {
+      "title": "Let's Connect",
+      "subtitle": "Have questions? We're here to help you on your creative journey",
+      "form": {
+        "name": "Your Name",
+        "email": "Your Email",
+        "message": "Your Message",
+        "send": "Send Message"
+      }
+    }
+  },
+  "profile": {
+    "defaultUsername": "User",
+    "toast": {
+      "logout": {
+        "title": "See You Soon",
+        "description": "You've been logged out. We'll be here when you're ready to create again."
+      },
+      "logoutError": {
+        "title": "Logout Error",
+        "description": "There was a problem logging out. Please try again."
+      }
+    },
+    "accountInfo": {
+      "title": "Account Information",
+      "email": "Email",
+      "instagram": "Instagram Account",
+      "connected": "Connected",
+      "notConnected": "Not connected",
+      "details": "Account Info"
+    },
+    "fields": {
+      "username": "Username",
+      "bio": "Bio"
+    },
+    "buttons": {
+      "connect": "Connect",
+      "logout": "Log out",
+      "deleteAccount": "Delete account"
+    }
+  },
+  "notFound": {
+    "title": "404 Page Not Found",
+    "message": "Did you forget to add the page to the router?"
+  },
+  "accountSetup": {
+    "title": {
+      "prefix": "Set Up Your",
+      "highlight": "Instagram Account"
+    },
+    "subtitle": "We'll use this information to schedule your posts.",
+    "uploadStatus": "{count} {count, plural, one {image} other {images}} uploaded successfully",
+    "noImages": "No images were uploaded.",
+    "backButton": "Go Back to Upload",
+    "form": {
+      "accountName": {
+        "label": "Instagram Account Name",
+        "placeholder": "@youraccount"
+      },
+      "bio": {
+        "label": "Account Bio (Optional)",
+        "placeholder": "Tell us about your account or the style of content you want..."
+      },
+      "button": {
+        "loading": "Setting Up Account...",
+        "default": "Let's Do Some Magic ✨"
+      }
+    },
+    "toast": {
+      "nameRequired": {
+        "title": "Account name required",
+        "description": "Please enter your Instagram account name to continue."
+      },
+      "noImages": {
+        "title": "No images available",
+        "description": "Please go back and upload at least one image."
+      },
+      "setupError": {
+        "defaultMessage": "Failed to set up account",
+        "title": "Error",
+        "description": "There was a problem setting up your account. Please try again."
+      },
+      "success": {
+        "title": "Success!",
+        "description": "Your account has been set up. Redirecting to post preview..."
+      }
+    }
   }
 } 

@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "react-i18next";
 import {
   Form,
   FormControl,
@@ -44,6 +45,7 @@ const signupSchema = z.object({
 export default function Auth() {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [isLoading, setIsLoading] = useState(false);
 
   // Get the return URL from query parameters
@@ -123,7 +125,6 @@ export default function Auth() {
   const onLoginSubmit = async (values: z.infer<typeof loginSchema>) => {
     setIsLoading(true);
     try {
-      // Make API call to log in
       const response = await fetch("/api/login", {
         method: "POST",
         headers: {
@@ -134,19 +135,14 @@ export default function Auth() {
 
       if (response.ok) {
         const data = await response.json();
-        // Store user info in session storage
         sessionStorage.setItem("userInfo", JSON.stringify(data.user));
-
-        // Transfer any unsaved posts to the user's account
         await transferUnsavedPosts(data.user.id);
 
         toast({
-          title: "Welcome Back, Creator!",
-          description:
-            "We've missed your creative energy. Ready to express yourself?",
+          title: t('auth.toast.loginSuccess.title'),
+          description: t('auth.toast.loginSuccess.description'),
         });
 
-        // Redirect back to the original page
         setLocation(returnUrl);
       } else {
         const errorData = await response.json();
@@ -155,11 +151,8 @@ export default function Auth() {
     } catch (error) {
       console.error("Login error:", error);
       toast({
-        title: "We Couldn't Log You In",
-        description:
-          error instanceof Error
-            ? error.message
-            : "Let's double-check your credentials and try once more. We're here to help you reconnect!",
+        title: t('auth.toast.loginError.title'),
+        description: error instanceof Error ? error.message : t('auth.toast.loginError.description'),
         variant: "destructive",
       });
     } finally {
@@ -171,33 +164,24 @@ export default function Auth() {
   const onSignupSubmit = async (values: z.infer<typeof signupSchema>) => {
     setIsLoading(true);
     try {
-      // Make API call to sign up
       const response = await fetch("/api/signup", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          email: values.email,
-          password: values.password,
-        }),
+        body: JSON.stringify(values),
       });
 
       if (response.ok) {
         const data = await response.json();
-        // Store user info in session storage
         sessionStorage.setItem("userInfo", JSON.stringify(data.user));
-
-        // Transfer any unsaved posts to the new user's account
         await transferUnsavedPosts(data.user.id);
 
         toast({
-          title: "Welcome to Your Creative Freedom!",
-          description:
-            "Your journey of authentic expression begins now. We're excited to see what you'll create!",
+          title: t('auth.toast.signupSuccess.title'),
+          description: t('auth.toast.signupSuccess.description'),
         });
 
-        // Redirect back to the original page
         setLocation(returnUrl);
       } else {
         const errorData = await response.json();
@@ -206,11 +190,8 @@ export default function Auth() {
     } catch (error) {
       console.error("Signup error:", error);
       toast({
-        title: "A Small Hurdle on Your Path",
-        description:
-          error instanceof Error
-            ? error.message
-            : "It seems this email might already be on a creative journey with us. Try another, and let's get you started!",
+        title: t('auth.toast.signupError.title'),
+        description: error instanceof Error ? error.message : t('auth.toast.signupError.description'),
         variant: "destructive",
       });
     } finally {
@@ -219,47 +200,41 @@ export default function Auth() {
   };
 
   const handleLogin = async () => {
-    // Check if Firebase auth is initialized
     if (!auth) {
       console.error("Firebase authentication is not initialized");
       toast({
-        title: "Authentication Error",
-        description: "Firebase authentication is not initialized. Please check your Firebase configuration.",
+        title: t('auth.toast.googleError.title'),
+        description: t('auth.toast.googleError.description'),
         variant: "destructive",
       });
       return;
     }
 
     try {
-      // Use the existing provider if available, otherwise create a new one
       const googleProvider = provider || getGoogleProvider();
       const result = await signInWithPopup(auth, googleProvider);
       const user = result.user;
 
-      // Save user info to session storage
       sessionStorage.setItem("userInfo", JSON.stringify(user));
-
-      // Redirect to post preview page
       setLocation("/post-preview");
-    } catch (error: any) { // Type error as any to access properties
+    } catch (error: any) {
       console.error("Google login failed:", error);
       
-      // Handle specific Firebase auth errors
-      let errorMessage = "We couldn't sign you in. Please try again.";
+      let errorMessage = t('auth.toast.googleError.description');
       
       if (error?.code === 'auth/popup-closed-by-user') {
-        errorMessage = "You closed the login window. Please try again.";
+        errorMessage = t('auth.toast.googleError.popupClosed');
       } else if (error?.code === 'auth/popup-blocked') {
-        errorMessage = "Pop-up was blocked by your browser. Please allow pop-ups for this site.";
+        errorMessage = t('auth.toast.googleError.popupBlocked');
       } else if (error?.code === 'auth/cancelled-popup-request') {
-        errorMessage = "The authentication request was cancelled. Please try again.";
+        errorMessage = t('auth.toast.googleError.cancelled');
       } else if (error?.code === 'auth/unauthorized-domain') {
-        errorMessage = "This domain is not authorized for OAuth operations. Please contact support.";
+        errorMessage = t('auth.toast.googleError.unauthorized');
       }
       
       toast({
-        title: "Google Login Failed",
-        description: error instanceof Error ? errorMessage : "Something went wrong. Please try again!",
+        title: t('auth.toast.googleError.title'),
+        description: errorMessage,
         variant: "destructive",
       });
     }
@@ -270,17 +245,16 @@ export default function Auth() {
       <Card className="w-full">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl font-bold">
-            Welcome to Your Creative Journey
+            {t('auth.welcome.title')}
           </CardTitle>
           <CardDescription>
-            Join our community of creators and reclaim your time and
-            authenticity
+            {t('auth.welcome.subtitle')}
           </CardDescription>
         </CardHeader>
         <Tabs defaultValue="login" className="w-full">
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="login">Welcome Back</TabsTrigger>
-            <TabsTrigger value="signup">Join Our Community</TabsTrigger>
+            <TabsTrigger value="login">{t('auth.tabs.login')}</TabsTrigger>
+            <TabsTrigger value="signup">{t('auth.tabs.signup')}</TabsTrigger>
           </TabsList>
 
           {/* Login Form */}
@@ -296,9 +270,9 @@ export default function Auth() {
                     name="email"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Email</FormLabel>
+                        <FormLabel>{t('auth.form.email')}</FormLabel>
                         <FormControl>
-                          <Input placeholder="email@example.com" {...field} />
+                          <Input placeholder={t('auth.form.emailPlaceholder')} {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -309,11 +283,11 @@ export default function Auth() {
                     name="password"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Password</FormLabel>
+                        <FormLabel>{t('auth.form.password')}</FormLabel>
                         <FormControl>
                           <Input
                             type="password"
-                            placeholder="••••••"
+                            placeholder={t('auth.form.passwordPlaceholder')}
                             {...field}
                           />
                         </FormControl>
@@ -325,10 +299,10 @@ export default function Auth() {
                     {isLoading ? (
                       <span className="flex items-center justify-center">
                         <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
-                        Logging in...
+                        {t('auth.loading.login')}
                       </span>
                     ) : (
-                      "Continue Your Journey"
+                      t('auth.buttons.login')
                     )}
                   </Button>
 
@@ -344,7 +318,7 @@ export default function Auth() {
                       alt="Google Logo"
                       className="w-5 h-5"
                     />
-                    Continue with Google
+                    {t('auth.buttons.google')}
                   </Button>
                 </form>
               </Form>
@@ -364,9 +338,9 @@ export default function Auth() {
                     name="email"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Email</FormLabel>
+                        <FormLabel>{t('auth.form.email')}</FormLabel>
                         <FormControl>
-                          <Input placeholder="email@example.com" {...field} />
+                          <Input placeholder={t('auth.form.emailPlaceholder')} {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -377,11 +351,11 @@ export default function Auth() {
                     name="password"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Password</FormLabel>
+                        <FormLabel>{t('auth.form.password')}</FormLabel>
                         <FormControl>
                           <Input
                             type="password"
-                            placeholder="••••••"
+                            placeholder={t('auth.form.passwordPlaceholder')}
                             {...field}
                           />
                         </FormControl>
@@ -394,10 +368,10 @@ export default function Auth() {
                     {isLoading ? (
                       <span className="flex items-center justify-center">
                         <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
-                        Signing up...
+                        {t('auth.loading.signup')}
                       </span>
                     ) : (
-                      "Start Creating Today"
+                      t('auth.buttons.signup')
                     )}
                   </Button>
                 </form>
@@ -406,9 +380,7 @@ export default function Auth() {
           </TabsContent>
         </Tabs>
         <CardFooter className="flex justify-center text-center text-sm text-gray-500 pt-2">
-          <p>
-            By continuing, you agree to our Terms of Service and Privacy Policy.
-          </p>
+          <p>{t('auth.terms')}</p>
         </CardFooter>
       </Card>
 
@@ -418,7 +390,7 @@ export default function Auth() {
           onClick={() => setLocation("/")}
           className="text-sm"
         >
-          Back to Home
+          {t('auth.buttons.backToHome')}
         </Button>
       </div>
     </div>
