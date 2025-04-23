@@ -24,6 +24,34 @@ app.use('/uploads', (req, res, next) => {
   next();
 }, express.static(UPLOADS_DIR));
 
+// Serve static demo files from public directory with CORS enabled
+const PUBLIC_DIR = path.join(process.cwd(), 'public');
+app.use('/demo', (req, res, next) => {
+  // Enable CORS for all origins
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept');
+  
+  // Set cache control headers
+  res.setHeader('Cache-Control', 'no-cache');
+  
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(200);
+  }
+  
+  next();
+}, express.static(PUBLIC_DIR));
+
+// Specific route for the demo page with CORS enabled
+app.get('/demo', (req, res) => {
+  // Enable CORS for all origins
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept');
+  
+  res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
+});
+
 app.use((req, res, next) => {
   const start = Date.now();
   const path = req.path;
