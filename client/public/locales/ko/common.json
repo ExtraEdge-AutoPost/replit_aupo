@@ -1,0 +1,60 @@
+{
+  "navbar": {
+    "home": "홈",
+    "features": "기능",
+    "howItWorks": "이용 방법",
+    "examples": "예시",
+    "contact": "문의하기"
+  },
+  "footer": {
+    "solutions": "솔루션",
+    "benefits": "크리에이티브 혜택",
+    "plan": "자유 플랜",
+    "stories": "성공 사례",
+    "community": "커뮤니티",
+    "network": "크리에이터 네트워크",
+    "wellness": "정신 건강",
+    "balance": "창작 균형",
+    "resources": "크리에이터 리소스",
+    "calendar": "콘텐츠 캘린더",
+    "prevention": "번아웃 예방",
+    "growth": "진정성 있는 성장",
+    "trust": "신뢰",
+    "privacy": "개인정보 보호",
+    "terms": "크리에이터 약관",
+    "data": "내 데이터",
+    "copyright": "Auto Post. 진정성 있는 크리에이터를 위한 서비스.",
+    "switchToKorean": "한국어",
+    "switchToEnglish": "English"
+  },
+  "hero": {
+    "title": "의미 있는 콘텐츠 제작",
+    "subtitle": "다음 게시물에 대한 걱정은 그만하세요. Auto Post는 여러분의 시간을 절약하면서 청중과 공감할 수 있는 진정성 있는 콘텐츠를 만들 수 있도록 도와드립니다.",
+    "uploadTitle": "스트레스 없는 자기표현",
+    "uploadSubtitle": "사진과 동영상을 여기에 올려주세요. 여러분의 목소리를 담은 매력적인 콘텐츠로 만들어드립니다."
+  },
+  "features": {
+    "title": "목적이 있는 창작",
+    "subtitle": "콘텐츠 제작이 삶을 지배해서는 안 됩니다. 청중과의 깊은 유대감을 형성하면서 공유의 즐거움을 되찾아드립니다.",
+    "feature1": {
+      "title": "콘텐츠 불안 해소",
+      "description": "더 이상 빈 화면을 바라보며 고민하지 마세요. 몇 초 만에 몇 주치의 매력적인 콘텐츠를 만들고 안도감을 느껴보세요."
+    },
+    "feature2": {
+      "title": "진정성 있는 표현",
+      "description": "당신의 목소리를 증폭시켜드립니다. 우리의 도구는 시간을 절약하면서도 당신만의 독특한 콘텐츠를 만들 수 있도록 도와드립니다."
+    },
+    "feature3": {
+      "title": "자유로운 삶",
+      "description": "저녁과 주말을 되찾으세요. 전체 콘텐츠 일정을 계획하고 공유할 가치가 있는 경험에 집중하세요."
+    }
+  },
+  "common": {
+    "loading": "로딩 중...",
+    "error": "오류가 발생했습니다",
+    "save": "저장",
+    "cancel": "취소",
+    "delete": "삭제",
+    "edit": "수정"
+  }
+} 

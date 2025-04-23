@@ -1,25 +1,25 @@
 import { motion } from "framer-motion";
 import { Clock, Sparkles, Zap } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 const Features = () => {
+  const { t } = useTranslation();
+
   const features = [
     {
       icon: <Zap className="h-6 w-6 text-white" />,
-      title: "End Content Anxiety",
-      description:
-        "No more staring at a blank screen. Create weeks of engaging content in seconds and feel the relief instantly.",
+      title: t('features.feature1.title'),
+      description: t('features.feature1.description'),
     },
     {
       icon: <Sparkles className="h-6 w-6 text-white" />,
-      title: "Authentic Expression",
-      description:
-        "Your voice, amplified. Our tools help you craft content that feels uniquely yours while saving hours of time.",
+      title: t('features.feature2.title'),
+      description: t('features.feature2.description'),
     },
     {
       icon: <Clock className="h-6 w-6 text-white" />,
-      title: "Life Freedom",
-      description:
-        "Reclaim your evenings and weekends. Schedule your entire content calendar and focus on living experiences worth sharing.",
+      title: t('features.feature3.title'),
+      description: t('features.feature3.description'),
     },
   ];
 
@@ -55,10 +55,7 @@ const Features = () => {
             transition={{ duration: 0.6 }}
             className="text-3xl md:text-5xl font-light mb-6"
           >
-            Create with{" "}
-            <span className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent font-normal">
-              purpose
-            </span>
+            {t('features.title')}
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -67,8 +64,7 @@ const Features = () => {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="text-gray-500 text-lg max-w-2xl mx-auto"
           >
-            Content creation shouldn't consume your life. We put the joy back into sharing 
-            while helping you build deeper connections with your audience.
+            {t('features.subtitle')}
           </motion.p>
         </div>
 

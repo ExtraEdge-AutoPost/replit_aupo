@@ -1,39 +1,43 @@
 import { Link } from "wouter";
 import { motion } from "framer-motion";
 import { Twitter, Instagram, Facebook } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import LanguageSwitcher from "../common/LanguageSwitcher";
 
 const Footer = () => {
+  const { t } = useTranslation();
+  
   const footerLinks = [
     {
-      title: "Our Solution",
+      title: t("footer.solutions"),
       links: [
-        { name: "Creative Benefits", href: "#features" },
-        { name: "Freedom Plan", href: "#pricing" },
-        { name: "Success Stories", href: "#examples" },
+        { name: t("footer.benefits"), href: "#features" },
+        { name: t("footer.plan"), href: "#pricing" },
+        { name: t("footer.stories"), href: "#examples" },
       ],
     },
     {
-      title: "Community",
+      title: t("footer.community"),
       links: [
-        { name: "Creator Network", href: "#" },
-        { name: "Mental Wellness", href: "#" },
-        { name: "Creative Balance", href: "#" },
+        { name: t("footer.network"), href: "#" },
+        { name: t("footer.wellness"), href: "#" },
+        { name: t("footer.balance"), href: "#" },
       ],
     },
     {
-      title: "Creator Resources",
+      title: t("footer.resources"),
       links: [
-        { name: "Content Calendar", href: "#" },
-        { name: "Burnout Prevention", href: "#" },
-        { name: "Authentic Growth", href: "#" },
+        { name: t("footer.calendar"), href: "#" },
+        { name: t("footer.prevention"), href: "#" },
+        { name: t("footer.growth"), href: "#" },
       ],
     },
     {
-      title: "Trust",
+      title: t("footer.trust"),
       links: [
-        { name: "Privacy Promise", href: "#" },
-        { name: "Creator Terms", href: "#" },
-        { name: "Your Data", href: "#" },
+        { name: t("footer.privacy"), href: "#" },
+        { name: t("footer.terms"), href: "#" },
+        { name: t("footer.data"), href: "#" },
       ],
     },
   ];
@@ -90,7 +94,8 @@ const Footer = () => {
             </Link>
           </div>
 
-          <div className="flex space-x-6">
+          <div className="flex items-center space-x-6">
+            <LanguageSwitcher />
             {socialLinks.map((link, index) => (
               <a
                 key={index}
@@ -104,7 +109,7 @@ const Footer = () => {
           </div>
 
           <p className="text-gray-400 text-sm mt-4 md:mt-0">
-            &copy; {new Date().getFullYear()} Auto Post. Empowering authentic creators.
+            &copy; {new Date().getFullYear()} {t("footer.copyright")}
           </p>
         </div>
       </div>
