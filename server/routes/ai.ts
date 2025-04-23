@@ -25,9 +25,24 @@ router.post('/generate-caption', async (req: Request, res: Response) => {
     } = req.body;
 
     if (!imageContext) {
-      return res.status(400).json({ error: 'Image context is required' });
+      return res.status(400).json({ 
+        success: false, 
+        error: 'Image context is required' 
+      });
     }
 
+    // Validate the API key is available
+    if (!process.env.GOOGLE_GEMINI_API_KEY) {
+      console.error('Missing Gemini API key in environment variables');
+      return res.status(500).json({
+        success: false,
+        error: 'Missing API credentials',
+        details: 'The Gemini API key is missing. Please provide a valid API key.'
+      });
+    }
+
+    console.log(`Generating caption for: ${imageContext.substring(0, 50)}... (${toneStyle}, ${targetPlatform})`);
+    
     const caption = await generateSocialMediaCaption(
       imageContext,
       toneStyle,
@@ -35,12 +50,30 @@ router.post('/generate-caption', async (req: Request, res: Response) => {
       additionalContext
     );
 
-    res.json({ caption });
+    console.log(`Caption generated successfully (${caption.length} chars)`);
+    res.json({ success: true, caption });
   } catch (error) {
     console.error('Error generating caption:', error);
+    
+    // Send more helpful error message to client
+    let errorMessage = 'Failed to generate caption';
+    let details = (error instanceof Error) ? error.message : 'Unknown error';
+    
+    // Customize error message based on error type
+    if (error instanceof Error) {
+      if (error.message.includes('API key')) {
+        errorMessage = 'API authentication error';
+      } else if (error.message.includes('rate limit')) {
+        errorMessage = 'API rate limit exceeded';
+      } else if (error.message.includes('invalid request')) {
+        errorMessage = 'Invalid request to AI service';
+      }
+    }
+    
     res.status(500).json({ 
-      error: 'Failed to generate caption', 
-      details: (error as Error).message 
+      success: false,
+      error: errorMessage, 
+      details: details
     });
   }
 });
@@ -162,6 +195,16 @@ router.post('/generate-preview-caption', async (req: Request, res: Response) => 
   }
   log('[/api/ai/generate-preview-caption] Received variables:', JSON.stringify(variables));
 
+  // Validate the API key is available
+  if (!process.env.GOOGLE_GEMINI_API_KEY) {
+    const errorMsg = 'Missing Gemini API key in environment variables';
+    log(`[/api/ai/generate-preview-caption] Error: ${errorMsg}`, 'error');
+    return res.status(500).json({
+      success: false,
+      error: 'Missing API credentials',
+      details: 'The Gemini API key is missing. Please provide a valid API key.'
+    });
+  }
 
   try {
     log('[/api/ai/generate-preview-caption] Fetching shared prompt...');
@@ -181,19 +224,44 @@ router.post('/generate-preview-caption', async (req: Request, res: Response) => 
     // --- Variable replacement done ---
 
     log('[/api/ai/generate-preview-caption] Calling Gemini API with final prompt...');
-    // Use the finalPrompt with replaced variables
-    const generatedCaption = await generateTextContent(finalPrompt); 
-    log('[/api/ai/generate-preview-caption] Caption generated successfully.');
+    
+    try {
+      // Use the finalPrompt with replaced variables
+      const generatedCaption = await generateTextContent(finalPrompt); 
+      log(`[/api/ai/generate-preview-caption] Caption generated successfully (${generatedCaption.length} chars).`);
 
-    log('[/api/ai/generate-preview-caption] Sending success JSON response...');
-    res.json({ success: true, caption: generatedCaption.trim() });
-
+      log('[/api/ai/generate-preview-caption] Sending success JSON response...');
+      return res.json({ success: true, caption: generatedCaption.trim() });
+    } catch (aiError) {
+      // Handle specific AI-related errors separately for better error messages
+      log(`[/api/ai/generate-preview-caption] AI generation error: ${aiError}`, 'error');
+      
+      // Customize error message based on error type
+      let errorMessage = 'Failed to generate caption';
+      let details = (aiError instanceof Error) ? aiError.message : 'Unknown error';
+      
+      if (aiError instanceof Error) {
+        if (aiError.message.includes('API key')) {
+          errorMessage = 'API authentication error';
+        } else if (aiError.message.includes('rate limit')) {
+          errorMessage = 'API rate limit exceeded';
+        } else if (aiError.message.includes('invalid request')) {
+          errorMessage = 'Invalid request to AI service';
+        }
+      }
+      
+      return res.status(500).json({ 
+        success: false, 
+        error: errorMessage, 
+        details: details
+      });
+    }
   } catch (error) {
      log('<<<<< ERROR in /api/ai/generate-preview-caption (Variables) >>>>>', 'error'); 
      console.error("Detailed error generating preview caption:", error); 
      const errorMessage = error instanceof Error ? error.message : String(error);
      log(`[/api/ai/generate-preview-caption] Sending error JSON response: ${errorMessage}`, 'error'); 
-     res.status(500).json({ success: false, error: 'Failed to generate caption', details: errorMessage });
+     res.status(500).json({ success: false, error: 'Failed to process request', details: errorMessage });
   }
 });
 

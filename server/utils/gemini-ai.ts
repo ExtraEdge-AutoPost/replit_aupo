@@ -61,13 +61,44 @@ export function getGeminiModel(modelName = DEFAULT_MODEL): GenerativeModel {
  * @returns Generated text response
  */
 export async function generateTextContent(prompt: string, modelName?: string): Promise<string> {
+  if (!apiKey) {
+    console.error('Missing Google Gemini API key. Set GOOGLE_GEMINI_API_KEY in your environment.');
+    throw new Error('Missing Gemini API key');
+  }
+
   try {
     const model = getGeminiModel(modelName);
+    
+    // Add extra logging for debugging
+    console.log(`Sending prompt to Gemini API (length: ${prompt.length} chars)`);
+    
     const result = await model.generateContent(prompt);
-    return result.response.text();
+    
+    if (!result || !result.response) {
+      console.error('Gemini API returned empty response');
+      throw new Error('Received empty response from Gemini API');
+    }
+    
+    const text = result.response.text();
+    console.log(`Received response from Gemini (length: ${text.length} chars)`);
+    
+    return text;
   } catch (error) {
+    // Detailed error logging
     console.error('Error generating content with Gemini:', error);
-    throw new Error(`Failed to generate content: ${(error as Error).message}`);
+    
+    // More specific error handling
+    if (error instanceof Error) {
+      if (error.message.includes('429') || error.message.includes('rate limit')) {
+        throw new Error('Gemini API rate limit exceeded. Please try again later.');
+      } else if (error.message.includes('401') || error.message.includes('auth')) {
+        throw new Error('Invalid Gemini API key. Please check your API credentials.');
+      } else if (error.message.includes('400') || error.message.includes('invalid request')) {
+        throw new Error('Invalid request to Gemini API. The prompt may contain prohibited content.');
+      }
+    }
+    
+    throw new Error(`Failed to generate content: ${(error instanceof Error) ? error.message : 'Unknown error'}`);
   }
 }
 
