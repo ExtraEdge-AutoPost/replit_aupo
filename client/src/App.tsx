@@ -1,8 +1,6 @@
 // src/App.tsx
 import { useEffect } from "react";
 import { Switch, Route, useLocation } from "wouter";
-import { QueryClientProvider } from "@tanstack/react-query";
-import { queryClient } from "./lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
 import { useAuth } from "./context/AuthContext";
 import { useTranslation } from "react-i18next";
@@ -80,7 +78,6 @@ function Router() {
 
 /**
  * Main application component
- * Auth state is now managed by AuthProvider
  */
 function App() {
   const { i18n } = useTranslation();
@@ -92,11 +89,10 @@ function App() {
   }, [i18n]);
 
   return (
-    <QueryClientProvider client={queryClient}>
-      {/* Render the Router component defined above */} 
+    <>
       <Router /> 
       <Toaster />
-    </QueryClientProvider>
+    </>
   );
 }
 
