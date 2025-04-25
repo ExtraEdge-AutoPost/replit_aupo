@@ -1,8 +1,8 @@
 // src/App.tsx
-import { useEffect } from "react";
+import { useEffect, useContext } from "react";
 import { Switch, Route, useLocation } from "wouter";
 import { Toaster } from "@/components/ui/toaster";
-import { useAuth } from "./context/AuthContext";
+import { AuthContext } from "./context/AuthContext";
 import { useTranslation } from "react-i18next";
 
 // Page components
@@ -26,11 +26,18 @@ import ConnectMetaPage from "@/pages/ConnectMetaPage";
  * Handles navigation based on user authentication state from context
  */
 function Router() {
-  // --- RE-ENABLE useAuth --- 
-  const { isAuthenticated, isLoading } = useAuth(); 
-  // const isAuthenticated = true; // Hardcode for testing
-  // const isLoading = false;       // Hardcode for testing
-  // --- END RE-ENABLE ---
+  // --- Use useContext directly --- 
+  const authContextValue = useContext(AuthContext);
+  
+  // Check if context value is available
+  if (!authContextValue) {
+      // This is the same error condition as in useAuth
+      throw new Error("Router: AuthContext value is undefined. Check Provider.");
+  }
+  
+  // Destructure values from the context
+  const { isAuthenticated, isLoading } = authContextValue; 
+  // --- END Use useContext directly --- 
   
   const [location, setLocation] = useLocation();
   const { i18n } = useTranslation();
