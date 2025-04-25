@@ -1,15 +1,13 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Link, useLocation } from "wouter";
-import { Menu, X, User } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/context/AuthContext";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [, setLocation] = useLocation();
-  const { isAuthenticated } = useAuth();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -42,12 +40,15 @@ const Navbar = () => {
     if (isOpen) closeMenu();
   };
 
+  // Always show login/signup buttons while developing without auth
+  const isAuthenticated = false;
+
   return (
     <motion.nav
       initial={{ y: -100 }}
       animate={{ y: 0 }}
       transition={{ duration: 0.5 }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled || isOpen ? "bg-white shadow-md" : "bg-transparent"}`}>
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled || isOpen ? "bg-white shadow-md" : "bg-background"}`}>
       <div className="container mx-auto px-6 py-4 flex justify-between items-center">
         <Link href="/">
           <motion.div 
@@ -64,7 +65,7 @@ const Navbar = () => {
               href={link.href}
               onClick={(e) => { e.preventDefault(); document.querySelector(link.href)?.scrollIntoView({ behavior: 'smooth' }); }}
               whileHover={{ scale: 1.1, color: "#ec4899" }}
-              className={`text-sm ${scrolled || isOpen ? 'text-gray-800' : 'text-white'} hover:text-pink-500 font-medium cursor-pointer`}
+              className="text-sm text-foreground hover:text-pink-500 font-medium cursor-pointer"
             >
               {link.label}
             </motion.a>
@@ -72,27 +73,19 @@ const Navbar = () => {
         </div>
 
         <div className="hidden md:flex items-center space-x-4">
-          {isAuthenticated ? (
-            <Button onClick={() => handleNavigate('/post-preview')} variant="default" size="sm">
-              Go to App
-            </Button>
-          ) : (
-            <>
-              <Button onClick={() => handleNavigate('/auth')} variant="outline" size="sm" className={scrolled || isOpen ? "" : "border-white text-white hover:bg-white hover:text-gray-800"}>
-                Login
-              </Button>
-              <Button onClick={() => handleNavigate('/auth')} variant="default" size="sm">
-                Sign Up
-              </Button>
-            </>
-          )}
+          <Button onClick={() => handleNavigate('/auth')} variant="outline" size="sm">
+            Login
+          </Button>
+          <Button onClick={() => handleNavigate('/auth')} variant="default" size="sm">
+            Sign Up
+          </Button>
         </div>
 
         <div className="md:hidden">
           <motion.button
             whileTap={{ scale: 0.95 }}
             onClick={toggleMenu}
-            className={`focus:outline-none ${scrolled || isOpen ? 'text-gray-800' : 'text-white'}`}
+            className="focus:outline-none text-foreground"
           >
             {isOpen ? <X size={24} /> : <Menu size={24} />}
           </motion.button>
@@ -117,20 +110,12 @@ const Navbar = () => {
             </a>
           ))}
           <hr />
-          {isAuthenticated ? (
-            <Button onClick={() => handleNavigate('/post-preview')} className="w-full" variant="default">
-              Go to App
-            </Button>
-          ) : (
-            <>
-              <Button onClick={() => handleNavigate('/auth')} className="w-full" variant="outline">
-                Login
-              </Button>
-              <Button onClick={() => handleNavigate('/auth')} className="w-full" variant="default">
-                Sign Up
-              </Button>
-            </>
-          )}
+          <Button onClick={() => handleNavigate('/auth')} className="w-full" variant="outline">
+            Login
+          </Button>
+          <Button onClick={() => handleNavigate('/auth')} className="w-full" variant="default">
+            Sign Up
+          </Button>
         </div>
       </motion.div>
     </motion.nav>

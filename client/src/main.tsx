@@ -3,18 +3,14 @@ import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./index.css";
 import "./lib/i18n";
-import { AuthProvider } from "./context/AuthContext";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
 
 const root = createRoot(document.getElementById("root")!);
 
 /**
- * Application rendering with proper provider hierarchy:
- * 1. Suspense for i18n loading
- * 2. QueryClientProvider for React Query (must come first as auth uses its apiRequest)
- * 3. AuthProvider for authentication 
- * 4. App component with routing
+ * Simplified application rendering without auth context initially
+ * This will help us debug step by step
  */
 root.render(
   <React.StrictMode>
@@ -24,9 +20,7 @@ root.render(
       </div>
     }>
       <QueryClientProvider client={queryClient}>
-        <AuthProvider>
-          <App />
-        </AuthProvider>
+        <App />
       </QueryClientProvider>
     </Suspense>
   </React.StrictMode>
