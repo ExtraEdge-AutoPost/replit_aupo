@@ -1,22 +1,20 @@
-import React, { Suspense } from "react";
+import React from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./index.css";
 import "./lib/i18n";
 import { AuthProvider } from "./context/AuthContext";
-import { QueryClientProvider } from "@tanstack/react-query";
-import { queryClient } from "./lib/queryClient";
+// import { QueryClientProvider } from "@tanstack/react-query";
+// import { queryClient } from "./lib/queryClient";
+// import { Suspense } from "react";
 
-const root = createRoot(document.getElementById("root")!);
+const root = createRoot(document.getElementById("root")!); 
 
 root.render(
   <React.StrictMode>
-    <Suspense fallback="Loading...">
-      <QueryClientProvider client={queryClient}>
-        <AuthProvider>
-          <App />
-        </AuthProvider>
-      </QueryClientProvider>
-    </Suspense>
+    {/* Simplify: Only AuthProvider wrapping App */}
+    <AuthProvider>
+       <App />
+    </AuthProvider>
   </React.StrictMode>
 );
