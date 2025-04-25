@@ -26,7 +26,12 @@ import ConnectMetaPage from "@/pages/ConnectMetaPage";
  * Handles navigation based on user authentication state from context
  */
 function Router() {
-  const { isAuthenticated, isLoading } = useAuth(); // Get auth state from context
+  // --- TEMPORARILY DISABLE useAuth FOR DIAGNOSTICS ---
+  // const { isAuthenticated, isLoading } = useAuth(); 
+  const isAuthenticated = true; // Hardcode for testing
+  const isLoading = false;       // Hardcode for testing
+  // --- END TEMPORARY DISABLE ---
+  
   const [location, setLocation] = useLocation();
   const { i18n } = useTranslation();
 
