@@ -900,38 +900,22 @@ export default function PostPreview() {
   };
 
   const publishAllPosts = async () => {
-    // TODO: Add logic here to check if Meta account is actually connected.
-    // For now, we always redirect.
-    setLocation("/connect-meta");
-
-    /* PREVIOUS LOGIC (commented out):
+    const userInfo = sessionStorage.getItem("userInfo");
+    if (!userInfo) { setLocation(`/auth?returnUrl=${encodeURIComponent('/post-preview')}`); return; }
     setPublishingAll(true);
-    setPublishingIndices([]); // Clear single post statuses
-    setPublishError(null);
-    
     try {
-      // ... (rest of the original publishing logic) ...
-      // Example: call API endpoint
-      // await api.publishAll(images.map(img => ({ id: img.id, caption: img.caption, hashtags: img.hashtags })));
-      
-      toast({
-        title: t('postPreview.publishAllSuccessTitle'),
-        description: t('postPreview.publishAllSuccessDesc'),
-      });
-      // Maybe redirect or clear images after successful publish
-      // setImages([]); 
-    } catch (error: any) {
-      console.error("Failed to publish all posts:", error);
-      setPublishError(error.message || t('postPreview.publishAllError'));
-      toast({
-        title: t('postPreview.publishAllErrorTitle'),
-        description: error.message || t('postPreview.publishAllError'),
-        variant: "destructive",
-      });
+      // const response = await fetch("/api/publish-all-posts", { method: "POST", headers: {"Content-Type": "application/json"} }); // Assuming endpoint exists
+      // Mock success for now
+      await new Promise(resolve => setTimeout(resolve, 2000)); // Simulate network delay
+      // if (response.ok) { const data = await response.json();
+        toast({ title: t('toast.publishAllSuccess.title'), description: t('toast.publishAllSuccess.description', { count: images.length }) });
+      // } else { throw new Error("Failed to publish posts"); }
+    } catch (error) {
+      console.error(t('error.publishAllError'), error);
+      toast({ title: t('toast.publishError.title'), description: t('toast.publishError.description'), variant: "destructive" });
     } finally {
       setPublishingAll(false);
     }
-    */
   };
 
   if (loading) {
