@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200" viewBox="0 0 400 200">
+  <rect width="400" height="200" fill="#f8f9fa" rx="10" ry="10" />
+  <g transform="translate(50, 70)">
+    <!-- Facebook icon -->
+    <circle cx="50" cy="30" r="30" fill="#1877F2" />
+    <path d="M62,30 L55,30 L55,55 L45,55 L45,30 L38,30 L38,20 L45,20 L45,15 C45,7 50,2 58,2 C61,2 64,3 64,3 L64,11 L60,11 C56,11 55,13 55,15 L55,20 L63,20 L62,30 Z" fill="white" />
+    
+    <!-- Instagram icon -->
+    <circle cx="220" cy="30" r="30" fill="#E1306C" />
+    <rect x="200" y="10" width="40" height="40" rx="10" ry="10" fill="white" />
+    <rect x="205" y="15" width="30" height="30" rx="8" ry="8" fill="#E1306C" />
+    <circle cx="220" cy="30" r="8" fill="white" />
+    <circle cx="230" cy="20" r="2" fill="white" />
+    
+    <!-- Connection arrow -->
+    <path d="M90,30 L180,30" stroke="#333333" stroke-width="3" stroke-dasharray="5,5" />
+    <polygon points="180,25 190,30 180,35" fill="#333333" />
+  </g>
+  <text x="200" y="140" font-family="Arial" font-size="16" text-anchor="middle" fill="#333333">Connect your Meta account</text>
+  <text x="200" y="165" font-family="Arial" font-size="14" text-anchor="middle" fill="#666666">Link Facebook and Instagram for posting</text>
+</svg>

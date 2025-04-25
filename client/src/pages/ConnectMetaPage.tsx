@@ -1,7 +1,7 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom'; // Assuming you use react-router
-import metaLinkImage from '@/assets/meta-link.png'; // Adjust path as needed
+import metaLinkImage from '@/assets/meta-link.svg';
 
 const ConnectMetaPage: React.FC = () => {
   const handleConnect = () => {
