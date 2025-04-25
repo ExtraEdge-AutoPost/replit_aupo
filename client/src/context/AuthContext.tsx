@@ -25,8 +25,8 @@ interface AuthContextType {
   // Add signup function if needed
 }
 
-// Explicitly export AuthContext
-export const AuthContext = createContext<AuthContextType | undefined>(undefined);
+// Create the context with a default value
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 // Define the props for the provider
 interface AuthProviderProps {

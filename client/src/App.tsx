@@ -1,9 +1,10 @@
 // src/App.tsx
-import { useEffect, useContext } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Switch, Route, useLocation } from "wouter";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { queryClient } from "./lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
-import { AuthContext } from "./context/AuthContext";
-import { useTranslation } from "react-i18next";
+import { useAuth } from "./context/AuthContext"; // Import useAuth
 
 // Page components
 import NotFound from "@/pages/not-found";
@@ -19,26 +20,14 @@ import ConnectMetaPage from "@/pages/ConnectMetaPage";
 // Auth and internationalization (Firebase parts might be removed if useAuth handles everything)
 // import { onAuthStateChanged, signOut, User } from "firebase/auth";
 // import { auth } from "./pages/Firebase";
+import { useTranslation } from "react-i18next";
 
-// --- Define Router component OUTSIDE of App --- 
 /**
  * Routes configuration component
  * Handles navigation based on user authentication state from context
  */
-function Router() {
-  // --- Use useContext directly --- 
-  const authContextValue = useContext(AuthContext);
-  
-  // Check if context value is available
-  if (!authContextValue) {
-      // This is the same error condition as in useAuth
-      throw new Error("Router: AuthContext value is undefined. Check Provider.");
-  }
-  
-  // Destructure values from the context
-  const { isAuthenticated, isLoading } = authContextValue; 
-  // --- END Use useContext directly --- 
-  
+function Router() { // No longer needs isAuthenticated prop
+  const { isAuthenticated, isLoading } = useAuth(); // Get auth state from context
   const [location, setLocation] = useLocation();
   const { i18n } = useTranslation();
 
@@ -86,13 +75,15 @@ function Router() {
     </Switch>
   );
 }
-// --- End Router definition --- 
 
 /**
  * Main application component
+ * Auth state is now managed by AuthProvider
  */
 function App() {
   const { i18n } = useTranslation();
+  // Auth state (isAuthenticated, user, isLoading, login, logout) comes from AuthProvider
+  // No need for local useState for auth here
 
   useEffect(() => {
     if (!i18n.isInitialized) {
@@ -100,11 +91,14 @@ function App() {
     }
   }, [i18n]);
 
+  // The initializeAuth logic is now inside AuthProvider
+  // The handleLogout logic is now inside AuthProvider (accessed via useAuth().logout)
+
   return (
-    <>
-      <Router /> 
+    <QueryClientProvider client={queryClient}>
+      <Router />
       <Toaster />
-    </>
+    </QueryClientProvider>
   );
 }
 
