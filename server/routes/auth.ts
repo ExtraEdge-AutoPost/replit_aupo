@@ -2,14 +2,6 @@ import { Router, Request, Response } from "express";
 import { storage } from "../storage";
 import { insertUserSchema } from "../../shared/schema";
 import { ZodError } from "zod";
-import jwt from 'jsonwebtoken'; // Import jsonwebtoken
-
-// Load JWT secret from environment
-const JWT_SECRET = process.env.JWT_SECRET;
-if (!JWT_SECRET) {
-  console.error('FATAL ERROR: JWT_SECRET is not defined in environment variables.');
-  process.exit(1); // Exit if secret is not set
-}
 
 const router = Router();
 
@@ -49,18 +41,7 @@ router.post('/login', async (req: Request, res: Response) => {
     const { password: _, ...userWithoutPassword } = user;
     console.log(`Login successful for user ID: ${user.id}`); // Info log
 
-    // --- Generate JWT --- //
-    const tokenPayload = { userId: user.id, email: user.email };
-    // Set token expiration (e.g., 1 hour) - adjust as needed
-    const token = jwt.sign(tokenPayload, JWT_SECRET, { expiresIn: '1h' });
-    // --- End JWT Generation --- //
-
-    // Return user info and the token
-    res.status(200).json({
-      success: true,
-      user: userWithoutPassword,
-      token: token // <<< Include the token in the response
-    });
+    res.status(200).json({ success: true, user: userWithoutPassword });
 
   } catch (error) {
     console.error('Login error:', error); // Error log

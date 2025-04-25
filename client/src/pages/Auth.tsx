@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
-import { useAuth } from "@/context/AuthContext";
 import {
   Form,
   FormControl,
@@ -48,7 +47,6 @@ export default function Auth() {
   const { toast } = useToast();
   const { t } = useTranslation('auth');
   const [isLoading, setIsLoading] = useState(false);
-  const { login, user } = useAuth();
 
   // Get the return URL from query parameters
   const searchParams = new URLSearchParams(window.location.search);
@@ -72,11 +70,7 @@ export default function Auth() {
   });
 
   // Function to transfer posts from sessionStorage to user's account
-  const transferUnsavedPosts = async (userId: number | undefined) => {
-    if (!userId) {
-      console.error("Cannot transfer posts: User ID is missing.");
-      return;
-    }
+  const transferUnsavedPosts = async (userId: number) => {
     try {
       // Check if there are uploaded images in sessionStorage
       const uploadedImagesStr = sessionStorage.getItem("uploadedImages");
@@ -127,27 +121,35 @@ export default function Auth() {
     }
   };
 
-  // Handle login submission using context login
+  // Handle login submission
   const onLoginSubmit = async (values: z.infer<typeof loginSchema>) => {
     setIsLoading(true);
     try {
-      const loginSuccess = await login(values);
-      
-      if (loginSuccess) {
+      const response = await fetch("/api/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(values),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        sessionStorage.setItem("userInfo", JSON.stringify(data.user));
+        await transferUnsavedPosts(data.user.id);
+
         toast({
           title: t('toast.loginSuccess.title'),
           description: t('toast.loginSuccess.description'),
         });
-        setLocation(returnUrl);
+
+        setLocation("/post-preview");
       } else {
-        toast({
-          title: t('toast.loginError.title'),
-          description: t('toast.loginError.description'),
-          variant: "destructive",
-        });
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Login failed");
       }
     } catch (error) {
-      console.error("Login form submission error:", error);
+      console.error("Login error:", error);
       toast({
         title: t('toast.loginError.title'),
         description: error instanceof Error ? error.message : t('toast.loginError.description'),
@@ -158,11 +160,10 @@ export default function Auth() {
     }
   };
 
-  // Handle signup submission - Needs adjustment based on whether signup logs in
+  // Handle signup submission
   const onSignupSubmit = async (values: z.infer<typeof signupSchema>) => {
     setIsLoading(true);
     try {
-      // Call the signup API endpoint directly first
       const response = await fetch("/api/signup", {
         method: "POST",
         headers: {
@@ -171,20 +172,20 @@ export default function Auth() {
         body: JSON.stringify(values),
       });
 
-      const data = await response.json(); // Always parse the response
+      if (response.ok) {
+        const data = await response.json();
+        sessionStorage.setItem("userInfo", JSON.stringify(data.user));
+        await transferUnsavedPosts(data.user.id);
 
-      if (response.ok && data.success) {
         toast({
           title: t('toast.signupSuccess.title'),
-          description: t('toast.signupSuccess.description') + " Please log in.", // Inform user to log in
+          description: t('toast.signupSuccess.description'),
         });
-        // Optionally switch to login tab or clear signup form
-        signupForm.reset(); 
-        // You might want to automatically switch the tab here:
-        // document.querySelector('button[data-state="inactive"][value="login"]')?.click();
+
+        setLocation("/post-preview");
       } else {
-        // Throw error with message from backend if available
-        throw new Error(data.error || "Signup failed");
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Signup failed");
       }
     } catch (error) {
       console.error("Signup error:", error);
@@ -198,7 +199,7 @@ export default function Auth() {
     }
   };
 
-  const handleGoogleLogin = async () => {
+  const handleLogin = async () => {
     if (!auth) {
       console.error("Firebase authentication is not initialized");
       toast({
@@ -307,7 +308,7 @@ export default function Auth() {
 
                   <Button
                     type="button"
-                    onClick={handleGoogleLogin}
+                    onClick={handleLogin}
                     className="w-full mt-2 gap-2"
                     variant="outline"
                     disabled={isLoading}

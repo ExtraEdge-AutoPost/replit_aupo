@@ -38,16 +38,6 @@ async function handleApiError(response: Response, skipErrorToast = false): Promi
   let errorMessage = ERROR_MESSAGES.default;
   let errorData: any = null;
   
-  // Check for authentication errors (401 Unauthorized, 403 Forbidden)
-  if (response.status === 401 || response.status === 403) {
-    // Clear the token from localStorage
-    localStorage.removeItem('authToken');
-    // Redirect to login page, preserving the intended destination
-    // Note: This assumes a router is available globally or you use window.location
-    const currentPath = window.location.pathname + window.location.search;
-    window.location.href = `/auth?returnUrl=${encodeURIComponent(currentPath)}`;
-  }
-  
   try {
     // Try to parse error response as JSON
     errorData = await response.json();
@@ -136,13 +126,6 @@ export async function apiRequest<T = any>(
   if (data && method !== 'GET') {
     requestHeaders['Content-Type'] = 'application/json';
   }
-  
-  // --- Add JWT Token to Header --- //
-  const token = localStorage.getItem('authToken');
-  if (token) {
-    requestHeaders['Authorization'] = `Bearer ${token}`;
-  }
-  // --- End JWT Token Add --- //
   
   try {
     // Create fetch promise

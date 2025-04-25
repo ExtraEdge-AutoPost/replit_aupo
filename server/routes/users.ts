@@ -1,7 +1,5 @@
 import { Router, Request, Response } from "express";
 import { storage } from "../storage";
-// Import the middleware request type
-import { AuthenticatedRequest } from "../middleware/auth"; 
 
 const router = Router();
 
@@ -13,44 +11,6 @@ const parseIdParam = (param: string): number => {
   }
   return id;
 };
-
-// GET Current User Info (/api/users/me)
-// This route relies on the authenticateToken middleware having run first
-router.get('/me', async (req: AuthenticatedRequest, res: Response) => {
-  // The user ID should be available from the authenticated request
-  const userId = req.user?.userId;
-  
-  if (!userId) {
-    // This should technically not happen if middleware is applied correctly
-    console.error('Get /me error: No user ID found on authenticated request.');
-    return res.status(401).json({ success: false, error: 'Authentication error: User ID missing.' });
-  }
-  
-  try {
-    console.log(`Getting current user info for authenticated user ID: ${userId}`); // Info log
-    
-    const user = await storage.getUser(userId);
-    if (!user) {
-      console.error(`Get /me error: User not found in DB for ID: ${userId}, but token was valid.`); // Critical Error log
-      // If token is valid but user doesn't exist, something is wrong (e.g., user deleted after token issued)
-      localStorage.removeItem('authToken'); // Force logout on client side if possible? Or let handleApiError do it.
-      return res.status(404).json({ success: false, error: 'User associated with token not found' });
-    }
-    
-    // Exclude password before sending response
-    const { password: _, ...userWithoutPassword } = user;
-    console.log(`Successfully retrieved info for current user ID: ${userId}`); // Info log
-
-    res.status(200).json({
-      success: true,
-      user: userWithoutPassword
-    });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown error';
-    console.error(`Error getting current user info for ID ${userId}:`, error); // Error log
-    res.status(500).json({ success: false, error: 'Failed to get user information', details: message });
-  }
-});
 
 // GET user info by ID
 router.get('/user/:userId', async (req: Request, res: Response) => {

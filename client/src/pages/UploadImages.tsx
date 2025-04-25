@@ -73,24 +73,20 @@ export default function UploadImages() {
     }
   }, [sharedPromptData]);
 
-  // Check if user is logged in using the auth token
+  // Check if user is logged in and load account info
   useEffect(() => {
-    const token = localStorage.getItem('authToken');
-    if (!token) {
-      // Redirect to auth page with return URL if not authenticated
-      console.log("UploadImages: No auth token found, redirecting to login.");
+    const userInfo = sessionStorage.getItem("userInfo");
+    if (!userInfo) {
+      // Redirect to auth page with return URL
       setLocation(`/auth?returnUrl=${encodeURIComponent('/upload-images')}`);
-      return; // Stop further execution in this effect
     }
-
+    
     // Load account information for variables in caption generation
-    // This part still relies on sessionStorage, consider moving accountInfo
-    // to localStorage or fetching it via API if needed here.
-    const accountInfoJson = sessionStorage.getItem("accountInfo"); // Keep as is for now
+    const accountInfoJson = sessionStorage.getItem("accountInfo");
     if (accountInfoJson) {
       try {
         const accountInfo = JSON.parse(accountInfoJson);
-        setAccountName(accountInfo.username || ""); // Assuming username maps to accountName
+        setAccountName(accountInfo.username || "");
         setAccountBio(accountInfo.bio || "");
         setBusinessName(accountInfo.businessName || "");
       } catch (e) {
