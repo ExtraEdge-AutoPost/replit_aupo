@@ -11,12 +11,12 @@ const root = createRoot(document.getElementById("root")!);
 
 root.render(
   <React.StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <Suspense fallback="Loading...">
+    <Suspense fallback="Loading...">
+      <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <App />
         </AuthProvider>
-      </Suspense>
-    </QueryClientProvider>
+      </QueryClientProvider>
+    </Suspense>
   </React.StrictMode>
 );
