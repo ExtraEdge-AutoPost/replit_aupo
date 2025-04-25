@@ -1,10 +1,11 @@
 // src/App.tsx
-import { useEffect, useState, useCallback } from "react";
+import { useEffect } from "react";
 import { Switch, Route, useLocation } from "wouter";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
-import { useAuth } from "./context/AuthContext"; // Import useAuth
+import { useAuth } from "./context/AuthContext";
+import { useTranslation } from "react-i18next";
 
 // Page components
 import NotFound from "@/pages/not-found";
@@ -20,13 +21,13 @@ import ConnectMetaPage from "@/pages/ConnectMetaPage";
 // Auth and internationalization (Firebase parts might be removed if useAuth handles everything)
 // import { onAuthStateChanged, signOut, User } from "firebase/auth";
 // import { auth } from "./pages/Firebase";
-import { useTranslation } from "react-i18next";
 
+// --- Define Router component OUTSIDE of App --- 
 /**
  * Routes configuration component
  * Handles navigation based on user authentication state from context
  */
-function Router() { // No longer needs isAuthenticated prop
+function Router() {
   const { isAuthenticated, isLoading } = useAuth(); // Get auth state from context
   const [location, setLocation] = useLocation();
   const { i18n } = useTranslation();
@@ -75,6 +76,7 @@ function Router() { // No longer needs isAuthenticated prop
     </Switch>
   );
 }
+// --- End Router definition --- 
 
 /**
  * Main application component
@@ -82,8 +84,6 @@ function Router() { // No longer needs isAuthenticated prop
  */
 function App() {
   const { i18n } = useTranslation();
-  // Auth state (isAuthenticated, user, isLoading, login, logout) comes from AuthProvider
-  // No need for local useState for auth here
 
   useEffect(() => {
     if (!i18n.isInitialized) {
@@ -91,12 +91,10 @@ function App() {
     }
   }, [i18n]);
 
-  // The initializeAuth logic is now inside AuthProvider
-  // The handleLogout logic is now inside AuthProvider (accessed via useAuth().logout)
-
   return (
     <QueryClientProvider client={queryClient}>
-      <Router />
+      {/* Render the Router component defined above */} 
+      <Router /> 
       <Toaster />
     </QueryClientProvider>
   );
