@@ -3,12 +3,13 @@ import { motion } from "framer-motion";
 import { Link, useLocation } from "wouter";
 import { Menu, X, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/context/AuthContext";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [, setLocation] = useLocation();
-  const [userInfo, setUserInfo] = useState<any>(null);
+  const { isAuthenticated } = useAuth();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -19,19 +20,6 @@ const Navbar = () => {
     return () => {
       window.removeEventListener("scroll", handleScroll);
     };
-  }, []);
-  
-  // Effect to get user info from session storage
-  useEffect(() => {
-    const storedUserInfo = sessionStorage.getItem("userInfo");
-    if (storedUserInfo) {
-      try {
-        const parsedUserInfo = JSON.parse(storedUserInfo);
-        setUserInfo(parsedUserInfo);
-      } catch (error) {
-        console.error("Error parsing user info", error);
-      }
-    }
   }, []);
 
   const toggleMenu = () => {
@@ -49,149 +37,103 @@ const Navbar = () => {
     { href: "#contact", label: "Contact" },
   ];
 
+  const handleNavigate = (path: string) => {
+    setLocation(path);
+    if (isOpen) closeMenu();
+  };
+
   return (
-    <header
-      className={`fixed w-full z-50 transition-all duration-300 ease-in-out ${
-        scrolled
-          ? "bg-white/80 backdrop-blur-xl shadow-sm"
-          : "bg-transparent"
-      }`}
-    >
-      <nav className="px-6 md:px-12 py-6 flex justify-between items-center max-w-7xl mx-auto">
+    <motion.nav
+      initial={{ y: -100 }}
+      animate={{ y: 0 }}
+      transition={{ duration: 0.5 }}
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled || isOpen ? "bg-white shadow-md" : "bg-transparent"}`}>
+      <div className="container mx-auto px-6 py-4 flex justify-between items-center">
         <Link href="/">
-          <div className="text-2xl font-semibold flex items-center">
-            <motion.span
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5 }}
-              className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent"
-            >
-              Auto Post
-            </motion.span>
-          </div>
+          <motion.div 
+            whileHover={{ scale: 1.05 }}
+            className="text-2xl font-bold bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent cursor-pointer">
+            Auto Post
+          </motion.div>
         </Link>
 
-        <div className="hidden md:flex space-x-10 text-sm">
+        <div className="hidden md:flex space-x-8">
           {navLinks.map((link) => (
-            <a
+            <motion.a
               key={link.href}
               href={link.href}
-              className="relative hover:text-primary transition-colors duration-200 after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[1px] after:bg-current after:transition-all after:duration-300 hover:after:w-full"
-              onClick={(e) => {
-                e.preventDefault();
-                const element = document.querySelector(link.href);
-                if (element) {
-                  element.scrollIntoView({ behavior: "smooth" });
-                }
-              }}
+              onClick={(e) => { e.preventDefault(); document.querySelector(link.href)?.scrollIntoView({ behavior: 'smooth' }); }}
+              whileHover={{ scale: 1.1, color: "#ec4899" }}
+              className={`text-sm ${scrolled || isOpen ? 'text-gray-800' : 'text-white'} hover:text-pink-500 font-medium cursor-pointer`}
             >
               {link.label}
-            </a>
+            </motion.a>
           ))}
         </div>
 
         <div className="hidden md:flex items-center space-x-4">
-          {userInfo ? (
-            <Link href="/post-preview">
-              <div className="flex items-center space-x-2 group cursor-pointer">
-                <div className="w-8 h-8 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full flex items-center justify-center transition-transform group-hover:scale-110">
-                  {userInfo.profilePicture ? (
-                    <img 
-                      src={userInfo.profilePicture} 
-                      alt={userInfo.username || "User"}
-                      className="w-full h-full rounded-full object-cover" 
-                    />
-                  ) : (
-                    <div className="text-white font-semibold text-sm">
-                      {userInfo.username ? userInfo.username.charAt(0).toUpperCase() : "U"}
-                    </div>
-                  )}
-                </div>
-                <span className="text-sm font-medium group-hover:text-pink-600">
-                  {userInfo.username || "My Profile"}
-                </span>
-              </div>
-            </Link>
-          ) : (
-            <Button
-              asChild
-              className="rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:opacity-90 hover:scale-105 transition-all duration-200"
-            >
-              <Link href="/auth">Try Free</Link>
+          {isAuthenticated ? (
+            <Button onClick={() => handleNavigate('/post-preview')} variant="default" size="sm">
+              Go to App
             </Button>
+          ) : (
+            <>
+              <Button onClick={() => handleNavigate('/auth')} variant="outline" size="sm" className={scrolled || isOpen ? "" : "border-white text-white hover:bg-white hover:text-gray-800"}>
+                Login
+              </Button>
+              <Button onClick={() => handleNavigate('/auth')} variant="default" size="sm">
+                Sign Up
+              </Button>
+            </>
           )}
         </div>
 
-        <button
-          className="md:hidden text-foreground"
-          onClick={toggleMenu}
-          aria-label="Toggle menu"
-        >
-          {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-        </button>
-      </nav>
+        <div className="md:hidden">
+          <motion.button
+            whileTap={{ scale: 0.95 }}
+            onClick={toggleMenu}
+            className={`focus:outline-none ${scrolled || isOpen ? 'text-gray-800' : 'text-white'}`}
+          >
+            {isOpen ? <X size={24} /> : <Menu size={24} />}
+          </motion.button>
+        </div>
+      </div>
 
-      {/* Mobile menu */}
-      {isOpen && (
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -20 }}
-          transition={{ duration: 0.2 }}
-          className="px-6 py-4 bg-white md:hidden"
-        >
-          <div className="flex flex-col space-y-4">
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="py-2 hover:text-primary transition-colors duration-200"
-                onClick={(e) => {
-                  e.preventDefault();
-                  const element = document.querySelector(link.href);
-                  if (element) {
-                    element.scrollIntoView({ behavior: "smooth" });
-                    closeMenu();
-                  }
-                }}
-              >
-                {link.label}
-              </a>
-            ))}
-            
-            {userInfo ? (
-              <Link href="/post-preview">
-                <div className="py-2 flex items-center space-x-2 hover:text-primary transition-colors duration-200" onClick={closeMenu}>
-                  <div className="w-6 h-6 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full flex items-center justify-center">
-                    {userInfo.profilePicture ? (
-                      <img 
-                        src={userInfo.profilePicture} 
-                        alt={userInfo.username || "User"}
-                        className="w-full h-full rounded-full object-cover" 
-                      />
-                    ) : (
-                      <div className="text-white font-semibold text-xs">
-                        {userInfo.username ? userInfo.username.charAt(0).toUpperCase() : "U"}
-                      </div>
-                    )}
-                  </div>
-                  <span>My Profile</span>
-                </div>
-              </Link>
-            ) : (
-              <Button
-                asChild
-                className="w-full rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:opacity-90"
-              >
-                <Link href="/auth" onClick={closeMenu}>
-                  Login / Sign Up
-                </Link>
+      <motion.div
+        initial={{ opacity: 0, height: 0 }}
+        animate={{ opacity: isOpen ? 1 : 0, height: isOpen ? "auto" : 0 }}
+        transition={{ duration: 0.3 }}
+        className="md:hidden bg-white shadow-lg overflow-hidden"
+      >
+        <div className="px-6 py-4 flex flex-col space-y-4">
+          {navLinks.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              onClick={(e) => { e.preventDefault(); document.querySelector(link.href)?.scrollIntoView({ behavior: 'smooth' }); closeMenu(); }}
+              className="text-gray-800 hover:text-pink-500"
+            >
+              {link.label}
+            </a>
+          ))}
+          <hr />
+          {isAuthenticated ? (
+            <Button onClick={() => handleNavigate('/post-preview')} className="w-full" variant="default">
+              Go to App
+            </Button>
+          ) : (
+            <>
+              <Button onClick={() => handleNavigate('/auth')} className="w-full" variant="outline">
+                Login
               </Button>
-            )}
-          </div>
-        </motion.div>
-      )}
-    </header>
+              <Button onClick={() => handleNavigate('/auth')} className="w-full" variant="default">
+                Sign Up
+              </Button>
+            </>
+          )}
+        </div>
+      </motion.div>
+    </motion.nav>
   );
 };
 

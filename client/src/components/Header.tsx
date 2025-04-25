@@ -4,74 +4,61 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { FiMenu, FiX } from "react-icons/fi";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useAuth } from "@/context/AuthContext";
 
 export default function Header() {
   const [location] = useLocation();
   const isMobile = useIsMobile();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [userInfo, setUserInfo] = useState<any>(null);
-  
+  const { isAuthenticated, user } = useAuth();
+
   useEffect(() => {
-    // Get user from session storage
-    const storedUserInfo = sessionStorage.getItem("userInfo");
-    if (storedUserInfo) {
-      try {
-        const parsedUserInfo = JSON.parse(storedUserInfo);
-        setUserInfo(parsedUserInfo);
-      } catch (error) {
-        console.error("Error parsing user info", error);
-      }
-    }
-  }, [location]); // Re-run when location changes to update header after login/logout
-  
+    setMobileMenuOpen(false);
+  }, [location]);
+
+  const toggleMobileMenu = () => {
+    setMobileMenuOpen(!mobileMenuOpen);
+  };
+
+  const navLinks = [
+    ...(isAuthenticated ? [
+      { href: "/post-preview", label: "My Posts" },
+      { href: "/ai-assistant", label: "AI Assistant" },
+    ] : []),
+    ...(isAuthenticated ? [
+      { href: "/profile", label: "My Profile" },
+    ] : []),
+  ];
+
   return (
-    <header className="bg-white shadow-sm">
-      <div className="container mx-auto px-4 py-3 flex items-center justify-between">
-        <div className="flex items-center">
-          <Link href="/">
-            <a className="text-xl font-bold bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">
-              Auto Post
-            </a>
-          </Link>
-        </div>
-        
+    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="container flex h-14 items-center justify-between">
+        <Link href={isAuthenticated ? "/post-preview" : "/"}> 
+          <a className="font-bold text-lg">AutoPo</a>
+        </Link>
+
         {isMobile ? (
           <>
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label="Toggle menu"
-            >
-              {mobileMenuOpen ? <FiX size={24} /> : <FiMenu size={24} />}
+            <Button variant="ghost" size="icon" onClick={toggleMobileMenu}>
+              {mobileMenuOpen ? <FiX /> : <FiMenu />}
             </Button>
             
             {mobileMenuOpen && (
               <div className="absolute top-16 right-0 left-0 bg-white shadow-md z-50 py-4">
                 <nav className="container mx-auto px-4 flex flex-col space-y-4">
-                  <Link href="/">
-                    <a className={`px-2 py-1 rounded text-sm ${location === "/" ? "font-medium" : ""}`}>
-                      Home
-                    </a>
-                  </Link>
-                  {userInfo ? (
-                    <>
-                      <Link href="/profile">
-                        <a className={`px-2 py-1 rounded text-sm ${location === "/profile" ? "font-medium" : ""}`}>
-                          My Profile
-                        </a>
-                      </Link>
-                      <Link href="/post-preview">
-                        <a className={`px-2 py-1 rounded text-sm ${location === "/post-preview" ? "font-medium" : ""}`}>
-                          My Posts
-                        </a>
-                      </Link>
-                      <Link href="/ai-assistant">
-                        <a className={`px-2 py-1 rounded text-sm ${location === "/ai-assistant" ? "font-medium" : ""}`}>
-                          AI Assistant
-                        </a>
-                      </Link>
-                    </>
+                  {navLinks.map((link) => (
+                    <Link key={link.href} href={link.href}>
+                      <a className={`px-2 py-1 rounded text-sm ${location === link.href ? "font-medium" : ""}`}>
+                        {link.label}
+                      </a>
+                    </Link>
+                  ))}
+                  {isAuthenticated ? (
+                    <Link href="/profile">
+                      <a className={`px-2 py-1 rounded text-sm ${location === "/profile" ? "font-medium" : ""}`}>
+                        {user?.username || "Profile"}
+                      </a>
+                    </Link>
                   ) : (
                     <Link href="/auth">
                       <a className={`px-2 py-1 rounded text-sm ${location === "/auth" ? "font-medium" : ""}`}>
@@ -84,44 +71,25 @@ export default function Header() {
             )}
           </>
         ) : (
-          <nav className="flex items-center space-x-6">
-            <Link href="/">
-              <a className={`px-2 py-1 rounded hover:bg-gray-100 text-sm ${location === "/" ? "font-medium" : ""}`}>
-                Home
-              </a>
-            </Link>
-            {userInfo ? (
-              <>
-                <Link href="/post-preview">
-                  <a className={`px-2 py-1 rounded hover:bg-gray-100 text-sm ${location === "/post-preview" ? "font-medium" : ""}`}>
-                    My Posts
-                  </a>
-                </Link>
-                <Link href="/ai-assistant">
-                  <a className={`px-2 py-1 rounded hover:bg-gray-100 text-sm ${location === "/ai-assistant" ? "font-medium" : ""}`}>
-                    AI Assistant
-                  </a>
-                </Link>
-                <Link href="/profile">
-                  <a className="flex items-center space-x-2 group">
-                    <Avatar className="w-8 h-8 transition-transform group-hover:scale-110">
-                      {userInfo.profilePicture ? (
-                        <AvatarImage 
-                          src={userInfo.profilePicture}
-                          alt={userInfo.username || "User"} 
-                        />
-                      ) : (
-                        <AvatarFallback className="bg-gradient-to-r from-pink-500 to-purple-500 text-white">
-                          {userInfo.username ? userInfo.username.charAt(0).toUpperCase() : "U"}
-                        </AvatarFallback>
-                      )}
-                    </Avatar>
-                    <span className="text-sm font-medium group-hover:text-pink-600">
-                      {userInfo.username || "Profile"}
-                    </span>
-                  </a>
-                </Link>
-              </>
+          <nav className="flex items-center space-x-4">
+            {navLinks.map((link) => (
+              <Link key={link.href} href={link.href}>
+                <a className={`px-2 py-1 rounded hover:bg-gray-100 text-sm ${location === link.href ? "font-medium" : ""}`}>
+                  {link.label}
+                </a>
+              </Link>
+            ))}
+            
+            {isAuthenticated ? (
+              <Link href="/profile">
+                <a>
+                  <Avatar className="h-8 w-8">
+                    <AvatarFallback>
+                      {user?.username ? user.username.charAt(0).toUpperCase() : "P"}
+                    </AvatarFallback>
+                  </Avatar>
+                </a>
+              </Link>
             ) : (
               <Link href="/auth">
                 <a className="px-2 py-1 rounded hover:bg-gray-100 text-sm">

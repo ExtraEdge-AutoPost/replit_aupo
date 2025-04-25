@@ -1,6 +1,7 @@
 import { type Express, Router, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { log } from "./vite";
+import { authenticateToken } from './middleware/auth';
 
 // Import modular routers
 import uploadsRouter from './routes/uploads';
@@ -46,6 +47,10 @@ const API_INFO = {
  */
 export async function registerRoutes(app: Express): Promise<Server> {
   const apiRouter = Router();
+  const protectedApiRouter = Router();
+
+  // Apply the authentication middleware to the protected router
+  protectedApiRouter.use(authenticateToken);
 
   // Register API info route
   apiRouter.get('/info', (req, res) => {
@@ -73,6 +78,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
   routeModules.forEach(({ path, router }) => {
     apiRouter.use(path, router);
   });
+
+  // Mount the authentication routes (login, signup) directly on apiRouter so they are public
+  apiRouter.use('', authRouter); // Handles /api/login, /api/signup
+
+  // Mount the protected route modules under the protected router
+  const protectedRouteModules = [
+    { path: '', router: uploadsRouter },            // Handles /api/upload-images
+    { path: '', router: setupRouter },              // Handles /api/setup-account (Maybe needs adjustment?)
+    { path: '', router: postsRouter },              // Handles /api/posts/*, etc.
+    { path: '', router: usersRouter },              // Handles /api/user/*, /api/users/*
+    { path: '', router: instagramAccountsRouter },  // Handles /api/instagram-accounts/*
+    { path: '', router: sharedPromptsRouter },      // Handles /api/shared-prompt
+    { path: '', router: trendsRouter },             // Handles /api/trending-keywords (Should this be protected?)
+    { path: '/ai', router: aiRouter },              // Handles /api/ai/*
+  ];
+
+  // Mount all protected route modules under the protected router
+  protectedRouteModules.forEach(({ path, router }) => {
+    protectedApiRouter.use(path, router);
+  });
+
+  // Mount the protected router onto the main API router
+  // All routes under this will now require authentication
+  apiRouter.use(protectedApiRouter);
 
   // Mount the main API router under /api
   app.use('/api', apiRouter);
