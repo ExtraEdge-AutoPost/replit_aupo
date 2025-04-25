@@ -14,6 +14,7 @@ import UploadImages from "@/pages/UploadImages";
 import Auth from "@/pages/Auth";
 import Profile from "@/pages/Profile";
 import AIAssistant from "@/pages/AIAssistant";
+import ConnectMetaPage from "@/pages/ConnectMetaPage";
 
 // Auth and internationalization
 import { onAuthStateChanged, signOut, User } from "firebase/auth";
@@ -44,6 +45,7 @@ function Router({ user }: { user: User | null }) {
       <Route path="/auth" component={Auth} />
       <Route path="/profile" component={Profile} />
       <Route path="/ai-assistant" component={AIAssistant} />
+      <Route path="/connect-meta" component={ConnectMetaPage} />
       <Route component={NotFound} />
     </Switch>
   );
