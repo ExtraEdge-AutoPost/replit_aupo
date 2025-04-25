@@ -883,6 +883,12 @@ export default function PostPreview() {
   const publishSinglePost = async (index: number) => {
     const userInfo = sessionStorage.getItem("userInfo");
     if (!userInfo) { setLocation(`/auth?returnUrl=${encodeURIComponent('/post-preview')}`); return; }
+    
+    // Redirect to Connect Meta account page instead of publishing
+    setLocation('/connect-meta');
+    return;
+    
+    // The code below is now unreachable, kept for reference
     setPublishingIndices((prev) => [...prev, index]);
     try {
       // const response = await fetch(`/api/publish-post/${index}`, { method: "POST", headers: {"Content-Type": "application/json"} }); // Assuming endpoint exists
@@ -902,6 +908,12 @@ export default function PostPreview() {
   const publishAllPosts = async () => {
     const userInfo = sessionStorage.getItem("userInfo");
     if (!userInfo) { setLocation(`/auth?returnUrl=${encodeURIComponent('/post-preview')}`); return; }
+    
+    // Redirect to Connect Meta account page instead of publishing
+    setLocation('/connect-meta');
+    return;
+    
+    // The code below is now unreachable, kept for reference
     setPublishingAll(true);
     try {
       // const response = await fetch("/api/publish-all-posts", { method: "POST", headers: {"Content-Type": "application/json"} }); // Assuming endpoint exists

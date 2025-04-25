@@ -222,6 +222,12 @@
     "title": "404 Page Not Found",
     "message": "Did you forget to add the page to the router?"
   },
+  "connectMeta": {
+    "title": "To post on Instagram, please link your Meta account.",
+    "connectButton": "Connect Account",
+    "privacyNote": "We only request permissions needed to post content on your behalf.",
+    "connectingInfo": "In a real implementation, this would open the Meta/Instagram OAuth flow."
+  },
   "accountSetup": {
     "title": {
       "prefix": "Set Up Your",
