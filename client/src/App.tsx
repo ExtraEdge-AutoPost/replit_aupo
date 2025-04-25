@@ -1,8 +1,6 @@
 // src/App.tsx
 import { useEffect } from "react";
 import { Switch, Route, useLocation } from "wouter";
-import { QueryClientProvider } from "@tanstack/react-query";
-import { queryClient } from "./lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
 import { useAuth } from "./context/AuthContext";
 import { useTranslation } from "react-i18next";
@@ -18,19 +16,20 @@ import Profile from "@/pages/Profile";
 import AIAssistant from "@/pages/AIAssistant";
 import ConnectMetaPage from "@/pages/ConnectMetaPage";
 
-// Auth and internationalization (Firebase parts might be removed if useAuth handles everything)
-// import { onAuthStateChanged, signOut, User } from "firebase/auth";
-// import { auth } from "./pages/Firebase";
-
-// --- Define Router component OUTSIDE of App --- 
 /**
- * Routes configuration component
- * Handles navigation based on user authentication state from context
+ * Main application component that handles routing
+ * This component now directly renders routes since providers are in main.tsx
  */
-function Router() {
-  const { isAuthenticated, isLoading } = useAuth(); // Get auth state from context
-  const [location, setLocation] = useLocation();
+function App() {
   const { i18n } = useTranslation();
+  const { isAuthenticated, isLoading } = useAuth();
+  const [location, setLocation] = useLocation();
+
+  useEffect(() => {
+    if (!i18n.isInitialized) {
+      i18n.init(); // Keep i18n initialization
+    }
+  }, [i18n]);
 
   useEffect(() => {
     // Wait for auth check to complete before redirecting
@@ -58,45 +57,25 @@ function Router() {
   }
 
   return (
-    <Switch>
-      {/* Public Routes */}
-      <Route path="/" component={Home} />
-      <Route path="/auth" component={Auth} />
-      
-      {/* Protected Routes - Consider wrapping them or checking auth inside */}
-      {/* Alternatively, the redirect logic above handles unauthorized access */} 
-      <Route path="/account-setup" component={AccountSetup} />
-      <Route path="/post-preview" component={PostPreview} />
-      <Route path="/upload-images" component={UploadImages} />
-      <Route path="/profile" component={Profile} />
-      <Route path="/ai-assistant" component={AIAssistant} />
-      <Route path="/connect-meta" component={ConnectMetaPage} />
-      
-      <Route component={NotFound} />
-    </Switch>
-  );
-}
-// --- End Router definition --- 
-
-/**
- * Main application component
- * Auth state is now managed by AuthProvider
- */
-function App() {
-  const { i18n } = useTranslation();
-
-  useEffect(() => {
-    if (!i18n.isInitialized) {
-      i18n.init(); // Keep i18n initialization
-    }
-  }, [i18n]);
-
-  return (
-    <QueryClientProvider client={queryClient}>
-      {/* Render the Router component defined above */} 
-      <Router /> 
+    <>
+      <Switch>
+        {/* Public Routes */}
+        <Route path="/" component={Home} />
+        <Route path="/auth" component={Auth} />
+        
+        {/* Protected Routes - Consider wrapping them or checking auth inside */}
+        {/* Alternatively, the redirect logic above handles unauthorized access */} 
+        <Route path="/account-setup" component={AccountSetup} />
+        <Route path="/post-preview" component={PostPreview} />
+        <Route path="/upload-images" component={UploadImages} />
+        <Route path="/profile" component={Profile} />
+        <Route path="/ai-assistant" component={AIAssistant} />
+        <Route path="/connect-meta" component={ConnectMetaPage} />
+        
+        <Route component={NotFound} />
+      </Switch>
       <Toaster />
-    </QueryClientProvider>
+    </>
   );
 }
 
