@@ -1,6 +1,6 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
-import { Link } from 'react-router-dom'; // Assuming you use react-router
+import { Link } from 'wouter'; // Use Link from wouter instead of react-router-dom
 import metaLinkImage from '@/assets/meta-link.svg';
 
 const ConnectMetaPage: React.FC = () => {
@@ -35,7 +35,7 @@ const ConnectMetaPage: React.FC = () => {
         </Button>
         
         {/* Optional: Add a link to go back or skip */}
-        <Link to="/post-preview" className="mt-4 inline-block text-sm text-gray-500 hover:text-gray-700">
+        <Link href="/post-preview" className="mt-4 inline-block text-sm text-gray-500 hover:text-gray-700">
           Maybe later
         </Link>
       </div>
