@@ -116,13 +116,36 @@ export async function generateSocialMediaCaption(
   targetPlatform: string = 'Instagram',
   additionalContext: string = ''
 ): Promise<string> {
+  // Extract account information from additionalContext if available
+  let accountInfo = '';
+  if (additionalContext) {
+    console.log('--- Generating Caption with Server-side Function ---');
+    console.log('Additional Context provided:', additionalContext);
+    
+    // Look for account information patterns
+    const businessMatch = additionalContext.match(/Business Name:?\s*([^,]+)/i);
+    const bioMatch = additionalContext.match(/Bio:?\s*([^,]+)/i);
+    const accountMatch = additionalContext.match(/Account Name:?\s*([^,]+)/i);
+    
+    if (businessMatch || bioMatch || accountMatch) {
+      accountInfo = 'ACCOUNT INFORMATION:\n';
+      if (businessMatch) accountInfo += `Business Name: ${businessMatch[1].trim()}\n`;
+      if (bioMatch) accountInfo += `Account Bio: ${bioMatch[1].trim()}\n`;
+      if (accountMatch) accountInfo += `Account Name: ${accountMatch[1].trim()}\n`;
+      
+      console.log('--- Extracted Account Information ---');
+      console.log(accountInfo);
+    }
+  }
+  
   const prompt = `
     Generate a compelling social media caption for the following context:
     
     IMAGE DESCRIPTION: ${imageContext}
     TONE/STYLE: ${toneStyle}
     PLATFORM: ${targetPlatform}
-    ${additionalContext ? `ADDITIONAL CONTEXT: ${additionalContext}` : ''}
+    ${accountInfo ? accountInfo : ''}
+    ${additionalContext && !accountInfo ? `ADDITIONAL CONTEXT: ${additionalContext}` : ''}
     
     Please provide a creative, engaging caption that would resonate with the audience on ${targetPlatform}.
     Include appropriate hashtags if suitable for the platform.

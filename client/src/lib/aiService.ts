@@ -117,6 +117,10 @@ export async function generateCaptionWithCollaborativePrompt(
   console.log(`  Business Name (%business%): ${businessName}`);
 
   try {
+    // First, create a structured context with account info for better extraction on server side
+    const accountContext = `Account Name: ${accountName || 'N/A'}, Business Name: ${businessName || 'N/A'}, Bio: ${accountBio || 'N/A'}`;
+    console.log('Account Context being passed to additionalContext:', accountContext);
+    
     // Replace variables in the collaborative prompt
     let enrichedPrompt = collaborativePrompt
       // Replace old format placeholders (for backward compatibility)
@@ -145,7 +149,8 @@ export async function generateCaptionWithCollaborativePrompt(
     const response = await axios.post('/api/ai/generate-caption', {
       imageContext: enrichedPrompt, // Use the entire enriched prompt as context
       toneStyle: 'custom', // Indicate we're using a custom prompt
-      targetPlatform
+      targetPlatform,
+      additionalContext: accountContext // Add structured account information as additionalContext
     });
     
     console.log('--- Caption Generation Successful ---');

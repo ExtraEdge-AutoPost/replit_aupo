@@ -593,7 +593,16 @@ export default function PostPreview() {
              selectedKeywords: selectedKeywords[index]?.join(', ') || '', // Join selected keywords
              imageTitle: imageTitles[index] || '', // Use the specific image title if set
           };
-          console.log("Variables being sent to generate-preview-caption:", variables);
+          
+          // Add the same style of debug logs as in generateCaptionWithCollaborativePrompt
+          console.log('--- Generating Caption from PostPreview Page ---');
+          console.log('Variables being sent to generate-preview-caption:');
+          console.log(`  Business Name: ${variables.businessName || '(empty)'}`);
+          console.log(`  Account Name: ${variables.accountName || '(empty)'}`);
+          console.log(`  Account Bio: ${variables.accountBio || '(empty)'}`);
+          console.log(`  Image Description: ${variables.imageDescription}`);
+          console.log(`  Selected Keywords: ${variables.selectedKeywords || '(none)'}`);
+          console.log(`  Image Title: ${variables.imageTitle || '(none)'}`);
           // --- End Variable Data Gathering ---
           
           try {
