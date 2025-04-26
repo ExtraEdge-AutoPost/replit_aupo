@@ -117,40 +117,25 @@ export async function generateCaptionWithCollaborativePrompt(
   console.log(`  Business Name (%business%): ${businessName}`);
 
   try {
-    // First, create a structured context with account info for better extraction on server side
-    const accountContext = `Account Name: ${accountName || 'N/A'}, Business Name: ${businessName || 'N/A'}, Bio: ${accountBio || 'N/A'}`;
-    console.log('Account Context being passed to additionalContext:', accountContext);
+    // Instead of sending to /api/ai/generate-caption, we'll use the same endpoint
+    // that works well in PostPreview: /api/ai/generate-preview-caption
     
-    // Replace variables in the collaborative prompt
-    let enrichedPrompt = collaborativePrompt
-      // Replace old format placeholders (for backward compatibility)
-      .replace('{IMAGE_DESCRIPTION}', imageContext)
-      .replace('{PLATFORM}', targetPlatform)
-      // Replace new variable format
-      .replace(/%subject%/g, accountName)
-      .replace(/%summary%/g, accountBio)
-      .replace(/%business%/g, businessName);
+    // Create a variables object in the same structure used by PostPreview
+    const variables = {
+      imageDescription: imageContext,
+      accountName: accountName || '',
+      accountBio: accountBio || '',
+      businessName: businessName || '',
+      selectedKeywords: '',
+      imageTitle: ''
+    };
     
-    // Always include image description if not already in the prompt
-    if (!collaborativePrompt.includes('{IMAGE_DESCRIPTION}') && !enrichedPrompt.includes(imageContext)) {
-      enrichedPrompt = `${enrichedPrompt}\n\nImage Description: ${imageContext}`;
-    }
+    console.log('Using the successful PostPreview approach with variables object:');
+    console.log(variables);
     
-    // Always include platform info if not already in the prompt
-    if (!collaborativePrompt.includes('{PLATFORM}') && 
-        !collaborativePrompt.toLowerCase().includes('instagram') && 
-        !enrichedPrompt.toLowerCase().includes('instagram')) {
-      enrichedPrompt = `${enrichedPrompt}\n\nPlatform: ${targetPlatform}`;
-    }
-
-    console.log('Enriched Prompt (Sent to API):');
-    console.log(enrichedPrompt);
-
-    const response = await axios.post('/api/ai/generate-caption', {
-      imageContext: enrichedPrompt, // Use the entire enriched prompt as context
-      toneStyle: 'custom', // Indicate we're using a custom prompt
-      targetPlatform,
-      additionalContext: accountContext // Add structured account information as additionalContext
+    // Send the request to generate-preview-caption which is known to work
+    const response = await axios.post('/api/ai/generate-preview-caption', {
+      variables: variables
     });
     
     console.log('--- Caption Generation Successful ---');
