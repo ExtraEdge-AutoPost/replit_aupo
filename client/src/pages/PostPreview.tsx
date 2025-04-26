@@ -383,9 +383,22 @@ export default function PostPreview() {
               return date;
             });
             setPostDates(initialDates);
+            // Create a caption map from database content and ensure non-empty values
             const captionsMap: {[key: number]: string} = {};
-            draftImages.forEach((image: any, index: number) => { if (image.caption) captionsMap[index] = image.caption; });
+            draftImages.forEach((image: any, index: number) => { 
+              // Only add captions that exist and aren't empty
+              if (image.caption && image.caption.trim() !== '') {
+                captionsMap[index] = image.caption;
+                console.log(`Loaded existing caption from database for image ${index}: "${image.caption.substring(0, 30)}..."`);
+              }
+            });
             setEditedCaptions(captionsMap);
+            
+            // Mark captions as already loaded if any exist to prevent regeneration
+            if (Object.keys(captionsMap).length > 0) {
+              captionsGeneratedRef.current = true;
+              console.log("Using existing captions from database - caption generation skipped");
+            }
           } else {
             fallbackToSessionStorage();
           }
@@ -513,13 +526,21 @@ export default function PostPreview() {
         console.log("Starting initial caption generation...");
 
         // Create context from user/account info
-        const context = `Business Name: ${userInfo.businessName || 'N/A'}, Bio: ${userInfo.bio || 'N/A'}`;
+        const context = `Business Name: ${userInfo?.businessName || 'N/A'}, Bio: ${userInfo?.bio || 'N/A'}`;
 
         // Prepare indices that need caption generation
         const indicesToGenerate = images.reduce((acc, img, index) => {
-          // Check if caption is missing or empty string (and not already generating)
-          if ((editedCaptions[index] === undefined || editedCaptions[index] === '') && !generatingCaptions[index]) {
+          // Check if the image already has a caption from the database
+          const hasExistingCaption = img.caption && img.caption.trim() !== '';
+          
+          // Only generate captions for images without captions from database and not already generating
+          if (!hasExistingCaption && (editedCaptions[index] === undefined || editedCaptions[index] === '') && !generatingCaptions[index]) {
             acc.push(index);
+          } else if (hasExistingCaption && (editedCaptions[index] === undefined || editedCaptions[index] === '')) {
+            // If image has caption from database but not in state, update state without generating
+            const updatedCaptions = {...editedCaptions};
+            updatedCaptions[index] = img.caption || ""; // Add fallback empty string to satisfy TypeScript
+            setEditedCaptions(updatedCaptions);
           }
           return acc;
         }, [] as number[]);
