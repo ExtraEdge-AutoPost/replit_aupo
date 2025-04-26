@@ -596,12 +596,29 @@ export default function PostPreview() {
           return newCaptions;
         });
 
+        // Save generated captions to server
+        for (const result of results) {
+          if (result && images[result.index]?.id) {
+            try {
+              const postId = images[result.index].id;
+              console.log(`Saving generated caption for post ID ${postId}`);
+              await fetch(`/api/draft-posts/${postId}`, {
+                method: "PUT",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({ caption: result.caption })
+              });
+            } catch (error) {
+              console.error(`Error saving caption to server for index ${result.index}:`, error);
+            }
+          }
+        }
+
         setGeneratingCaptions(prevLoading => {
            const newLoading = {...prevLoading};
            indicesToGenerate.forEach(idx => { newLoading[idx] = false; });
            return newLoading;
         });
-        console.log("Initial caption generation finished.");
+        console.log("Initial caption generation finished and saved to server.");
       }
     };
 
