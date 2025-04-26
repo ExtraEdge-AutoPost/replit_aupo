@@ -43,6 +43,38 @@ router.post('/generate-caption', async (req: Request, res: Response) => {
 
     console.log(`Generating caption for: ${imageContext.substring(0, 50)}... (${toneStyle}, ${targetPlatform})`);
     
+    // Log if there's an additionalContext parameter with account details
+    if (additionalContext) {
+      console.log('--- Generating Caption with Direct API Call ---');
+      console.log('Additional Context:', additionalContext);
+    }
+    
+    // Extract possible account info from the additionalContext
+    let accountName = '';
+    let accountBio = '';
+    let businessName = '';
+    
+    try {
+      if (additionalContext && typeof additionalContext === 'string') {
+        // Try to extract account info if it exists in additionalContext
+        // Looking for patterns like "Account Name: X, Business Name: Y, Bio: Z"
+        const nameMatch = additionalContext.match(/Account Name:?\s*([^,]+)/i);
+        const bioMatch = additionalContext.match(/Bio:?\s*([^,]+)/i);
+        const businessMatch = additionalContext.match(/Business Name:?\s*([^,]+)/i);
+        
+        accountName = nameMatch ? nameMatch[1].trim() : '';
+        accountBio = bioMatch ? bioMatch[1].trim() : '';
+        businessName = businessMatch ? businessMatch[1].trim() : '';
+        
+        console.log('--- Extracted Account Information ---');
+        console.log('Account Name:', accountName || '(not found)');
+        console.log('Business Name:', businessName || '(not found)');
+        console.log('Account Bio:', accountBio || '(not found)');
+      }
+    } catch (e) {
+      console.error('Error parsing additionalContext:', e);
+    }
+    
     const caption = await generateSocialMediaCaption(
       imageContext,
       toneStyle,
