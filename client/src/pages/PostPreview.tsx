@@ -326,20 +326,36 @@ export default function PostPreview() {
         if (userId) {
           // First, fetch Instagram account information to get bio and business name
           try {
+            console.log('Fetching Instagram account data for user ID:', userId);
             const accountsResponse = await fetch(`/api/instagram-accounts/${userId}`);
             if (accountsResponse.ok) {
               const accountsData = await accountsResponse.json();
+              console.log('Raw Instagram account data response:', accountsData);
               
               if (accountsData.success && accountsData.accounts && accountsData.accounts.length > 0) {
                 const instagramAccount = accountsData.accounts[0];
+                console.log('Raw Instagram account object properties:', Object.keys(instagramAccount));
                 
-                // Set Instagram account information
-                setAccountName(instagramAccount.accountName || "");
-                setBusinessName(instagramAccount.businessName || "Business name");
-                setAccountBio(instagramAccount.bio || "Business information");
+                // Check all properties to see what we actually have in the account object
+                for (const key in instagramAccount) {
+                  console.log(`Instagram account property "${key}":`, instagramAccount[key]);
+                }
                 
-                console.log('Instagram account data loaded:', instagramAccount);
+                // Set Instagram account information using correct property names
+                // We need to be careful about the exact property names coming from the server
+                setAccountName(instagramAccount.username || instagramAccount.accountName || "");
+                setBusinessName(instagramAccount.businessName || "");
+                setAccountBio(instagramAccount.bio || "");
+                
+                console.log('Instagram account info set to:');
+                console.log('- Account name:', instagramAccount.username || instagramAccount.accountName || "(empty)");
+                console.log('- Business name:', instagramAccount.businessName || "(empty)");
+                console.log('- Account bio:', instagramAccount.bio || "(empty)");
+              } else {
+                console.log('No Instagram accounts found in response or empty accounts array');
               }
+            } else {
+              console.error('Failed to fetch Instagram accounts, response status:', accountsResponse.status);
             }
           } catch (error) {
             console.error('Error fetching Instagram account data:', error);
@@ -568,15 +584,14 @@ export default function PostPreview() {
           console.log("-----------------------------------");
 
           const currentImage = images[index];
+          // Use state variables that should have been populated from Instagram account
           const variables = {
-             // Use state variables that are populated from Instagram account
-             businessName: businessName || '',
-             accountName: accountName || '', 
-             accountBio: accountBio || '',
+             businessName: businessName || '',  // This should have been set from Instagram account
+             accountName: accountName || '',    // This should have been set from Instagram account
+             accountBio: accountBio || '',      // This should have been set from Instagram account
              imageDescription: currentImage?.originalName || 'image', // Simple description for now
              selectedKeywords: selectedKeywords[index]?.join(', ') || '', // Join selected keywords
              imageTitle: imageTitles[index] || '', // Use the specific image title if set
-             // Add more variables here as needed
           };
           console.log("Variables being sent to generate-preview-caption:", variables);
           // --- End Variable Data Gathering ---
@@ -656,8 +671,8 @@ export default function PostPreview() {
     if (images.length > 0 && userInfo && !loading && !captionsGeneratedRef.current) {
        generateInitialCaptions();
     }
-    // Dependencies: Run when images, userInfo, or loading state changes
-  }, [images, userInfo, loading, t, toast, editedCaptions]); // Added editedCaptions dependency
+    // Dependencies: Run when images, userInfo, account info, or loading state changes
+  }, [images, userInfo, loading, t, toast, editedCaptions, businessName, accountName, accountBio]); // Added account variables
 
   const formatCaption = (text: string, hashtags: string[], index: number) => {
     if (editingCaptionIndex === index) {
