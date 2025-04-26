@@ -107,6 +107,15 @@ export async function generateCaptionWithCollaborativePrompt(
   accountBio: string = '',
   businessName: string = ''
 ): Promise<string> {
+  console.log('--- Generating Caption with Collaborative Prompt ---');
+  console.log('Inputs:');
+  console.log(`  Image Context: ${imageContext}`);
+  console.log(`  Collaborative Prompt (Template): ${collaborativePrompt}`);
+  console.log(`  Target Platform: ${targetPlatform}`);
+  console.log(`  Account Name (%subject%): ${accountName}`);
+  console.log(`  Account Bio (%summary%): ${accountBio}`);
+  console.log(`  Business Name (%business%): ${businessName}`);
+
   try {
     // Replace variables in the collaborative prompt
     let enrichedPrompt = collaborativePrompt
@@ -130,15 +139,20 @@ export async function generateCaptionWithCollaborativePrompt(
       enrichedPrompt = `${enrichedPrompt}\n\nPlatform: ${targetPlatform}`;
     }
 
+    console.log('Enriched Prompt (Sent to API):');
+    console.log(enrichedPrompt);
+
     const response = await axios.post('/api/ai/generate-caption', {
       imageContext: enrichedPrompt, // Use the entire enriched prompt as context
       toneStyle: 'custom', // Indicate we're using a custom prompt
       targetPlatform
     });
     
+    console.log('--- Caption Generation Successful ---');
     return response.data.caption;
   } catch (error) {
     console.error('Error generating caption with collaborative prompt:', error);
+    console.log('--- Caption Generation Failed ---');
     throw new Error('Failed to generate caption with collaborative prompt');
   }
 }
