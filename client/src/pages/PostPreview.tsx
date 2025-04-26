@@ -560,16 +560,25 @@ export default function PostPreview() {
         // Map over indices and generate captions concurrently
         const captionPromises = indicesToGenerate.map(async (index) => {
           // --- Start Variable Data Gathering ---
+          console.log("---- Debug: Instagram Account Info ----");
+          console.log("UserInfo object:", userInfo);
+          console.log("Business Name:", businessName);
+          console.log("Account Bio:", accountBio); 
+          console.log("Account Name:", accountName);
+          console.log("-----------------------------------");
+
           const currentImage = images[index];
           const variables = {
-             businessName: userInfo?.businessName || '',
-             accountName: userInfo?.username || '', // Assuming userInfo.username holds the account name shown
-             accountBio: userInfo?.bio || '',
+             // Use state variables that are populated from Instagram account
+             businessName: businessName || '',
+             accountName: accountName || '', 
+             accountBio: accountBio || '',
              imageDescription: currentImage?.originalName || 'image', // Simple description for now
              selectedKeywords: selectedKeywords[index]?.join(', ') || '', // Join selected keywords
              imageTitle: imageTitles[index] || '', // Use the specific image title if set
              // Add more variables here as needed
           };
+          console.log("Variables being sent to generate-preview-caption:", variables);
           // --- End Variable Data Gathering ---
           
           try {
