@@ -1,0 +1,41 @@
+Generating caption for: You have a 10 years of expereince and experties in... (custom, Instagram)
+--- Generating Caption with Direct API Call ---
+Additional Context: Account Name: N/A, Business Name: N/A, Bio: N/A
+--- Extracted Account Information ---
+Account Name: N/A
+Business Name: N/A
+Account Bio: N/A
+Sending prompt to Gemini API (length: 1220 chars)
+Received response from Gemini (length: 315 chars)
+Caption generated successfully (315 chars)
+2:51:04 AM [express] POST /api/ai/generate-caption 200 in 4991ms :: {"success":true,"caption":"인스타그램…
+Starting batch draft post creation for user ID: 132
+No account ID provided for user 132, checking existing accounts...
+Using existing account ID: 126
+Batch draft: Successfully created post ID 436 (index 0)
+Batch draft complete for user 132: 1 succeeded, 0 failed.
+2:51:04 AM [express] POST /api/draft-posts/batch 200 in 125ms :: {"success":true,"posts":[{"id":436,…
+Getting Instagram accounts for user ID: 132
+Found 1 Instagram accounts for user ID: 132
+2:51:05 AM [express] GET /api/instagram-accounts/132 304 in 66ms :: {"success":true,"accounts":[{"id…
+Getting Instagram accounts for user ID: 132
+Found 1 Instagram accounts for user ID: 132
+2:51:05 AM [express] GET /api/instagram-accounts/132 304 in 67ms :: {"success":true,"accounts":[{"id…
+Retrieving draft posts for user ID: 132
+Found 4 draft posts for user ID: 132
+2:51:05 AM [express] GET /api/draft-posts/132 200 in 32ms :: {"success":true,"posts":[{"id":433,"use…
+Retrieving draft posts for user ID: 132
+Found 4 draft posts for user ID: 132
+2:51:05 AM [express] GET /api/draft-posts/132 304 in 34ms :: {"success":true,"posts":[{"id":433,"use…
+Attempting to update draft post ID: 436
+Updating post ID: 436 with data: {
+  caption: '인스타그램 마케팅, 10년의 노하우를 전수합니다!✨\n' +
+    '\n' +
+    '매출로 이어지는 마법같은 인스타그램 캡션, 궁금하시죠?🤔 10년 동안 수많은 비즈니스 고객들을 만족시킨 제 비결을 지금 공개합니다!🤫  팔로우하고 좋아요❤️ 눌러주시면 더 많은 꿀팁들을  만나보실 수 있어요!\n' +
+    '\n' +
+    '인스타그램 운영에 어려움을 느끼시는 분들, 매력적인 콘텐츠로  고객의 마음을 사로잡고 싶으신 분들께  도움을 드릴 수 있습니다.💯  함께 성장하는 기쁨을 누려봐요!🤝\n' +
+    '\n' +
+    '#인스타그램마케팅 #인스타마케팅 #마케팅 #캡션 #인스타캡션 #비즈니스 #마케팅팁 #꿀팁 #성장 #노하우 #팔로우 #좋아요\n'
+}
+Successfully updated draft post ID: 436
+2:51:31 AM [express] PUT /api/draft-posts/436 200 in 76ms :: {"success":true,"post":{"id":436,"userI…

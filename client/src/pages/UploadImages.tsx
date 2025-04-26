@@ -75,24 +75,62 @@ export default function UploadImages() {
 
   // Check if user is logged in and load account info
   useEffect(() => {
-    const userInfo = sessionStorage.getItem("userInfo");
-    if (!userInfo) {
-      // Redirect to auth page with return URL
-      setLocation(`/auth?returnUrl=${encodeURIComponent('/upload-images')}`);
-    }
-    
-    // Load account information for variables in caption generation
-    const accountInfoJson = sessionStorage.getItem("accountInfo");
-    if (accountInfoJson) {
-      try {
-        const accountInfo = JSON.parse(accountInfoJson);
-        setAccountName(accountInfo.username || "");
-        setAccountBio(accountInfo.bio || "");
-        setBusinessName(accountInfo.businessName || "");
-      } catch (e) {
-        console.error("Error parsing account info for caption variables", e);
+    const fetchUserAndAccountInfo = async () => {
+      const userInfoJson = sessionStorage.getItem("userInfo");
+      if (!userInfoJson) {
+        // Redirect to auth page with return URL
+        setLocation(`/auth?returnUrl=${encodeURIComponent('/upload-images')}`);
+        return;
       }
-    }
+      
+      try {
+        // First parse user info to get userId
+        const userInfo = JSON.parse(userInfoJson);
+        const userId = userInfo?.id;
+        
+        if (userId) {
+          // Directly fetch Instagram account info from API like in PostPreview
+          console.log('Fetching Instagram account data for user ID:', userId);
+          const accountsResponse = await fetch(`/api/instagram-accounts/${userId}`);
+          
+          if (accountsResponse.ok) {
+            const accountsData = await accountsResponse.json();
+            console.log('Raw Instagram account data response:', accountsData);
+            
+            if (accountsData.success && accountsData.accounts && accountsData.accounts.length > 0) {
+              const instagramAccount = accountsData.accounts[0];
+              console.log('Instagram account data loaded:', instagramAccount);
+              
+              // Set Instagram account information using property names from API response
+              setAccountName(instagramAccount.accountName || "");
+              setBusinessName(instagramAccount.businessName || "");
+              setAccountBio(instagramAccount.bio || "");
+              
+              console.log('Instagram account info set for caption generation:');
+              console.log('- Account name:', instagramAccount.accountName || "(empty)");
+              console.log('- Business name:', instagramAccount.businessName || "(empty)");
+              console.log('- Account bio:', instagramAccount.bio || "(empty)");
+              
+              return; // Exit since we successfully loaded account info
+            }
+          }
+        }
+        
+        // Fallback to sessionStorage if API fetch fails
+        const accountInfoJson = sessionStorage.getItem("accountInfo");
+        if (accountInfoJson) {
+          const accountInfo = JSON.parse(accountInfoJson);
+          setAccountName(accountInfo.username || accountInfo.accountName || "");
+          setAccountBio(accountInfo.bio || "");
+          setBusinessName(accountInfo.businessName || "");
+          console.log('Using account info from sessionStorage as fallback');
+        }
+      } catch (e) {
+        console.error("Error loading Instagram account info:", e);
+      }
+    };
+    
+    fetchUserAndAccountInfo();
   }, [setLocation]);
 
   // Setup drag and drop event listeners
