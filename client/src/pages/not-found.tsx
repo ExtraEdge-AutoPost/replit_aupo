@@ -1,6 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { AlertCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { FloatingButton } from "@/components/ui/FloatingButton";
 
 export default function NotFound() {
   const { t } = useTranslation('notFound');
@@ -19,6 +20,7 @@ export default function NotFound() {
           </p>
         </CardContent>
       </Card>
+      <FloatingButton />
     </div>
   );
 }

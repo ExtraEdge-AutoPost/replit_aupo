@@ -14,6 +14,7 @@ import {
   FiPlus,
   FiArrowLeft,
 } from "react-icons/fi";
+import { FloatingButton } from "@/components/ui/FloatingButton";
 
 interface UploadedMedia {
   originalName: string;
@@ -733,6 +734,7 @@ export default function UploadImages() {
           </div>
         )}
       </Card>
+      <FloatingButton />
     </div>
   );
 }

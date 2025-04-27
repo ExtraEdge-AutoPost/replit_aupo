@@ -9,9 +9,15 @@ import Testimonials from "@/components/landing/Testimonials";
 import CtaSection from "@/components/landing/CtaSection";
 import ContactSection from "@/components/landing/ContactSection";
 import Footer from "@/components/landing/Footer";
+import { FloatingButton } from "@/components/ui/FloatingButton";
 
 export default function Home() {
   const { t } = useTranslation();
+
+  const handleFloatingButtonClick = () => {
+    // Add your click handler logic here
+    console.log('Floating button clicked');
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -50,6 +56,7 @@ export default function Home() {
         }}
       />
       <Footer />
+      <FloatingButton onClick={handleFloatingButtonClick} />
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { FiMail, FiLogOut, FiX, FiInstagram, FiTrash2, FiEdit, FiCheck, FiLink }
 import { auth } from "../pages/Firebase";
 import { signOut } from "firebase/auth";
 import { useTranslation } from "react-i18next";
+import { FloatingButton } from "@/components/ui/FloatingButton";
 
 export default function Profile() {
   const [location, setLocation] = useLocation();
@@ -629,6 +630,7 @@ export default function Profile() {
           </div>
         </CardContent>
       </Card>
+      <FloatingButton />
     </div>
   );
 }

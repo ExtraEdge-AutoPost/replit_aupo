@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import AiContentGenerator from '@/components/AiContentGenerator';
+import { FloatingButton } from "@/components/ui/FloatingButton";
 
 export default function AIAssistant() {
   // Set document title
@@ -20,6 +21,7 @@ export default function AIAssistant() {
         </p>
         <AiContentGenerator />
       </div>
+      <FloatingButton />
     </div>
   );
 }
