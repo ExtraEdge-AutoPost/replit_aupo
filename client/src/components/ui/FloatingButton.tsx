@@ -2,6 +2,9 @@ import { Button } from "@/components/ui/button";
 
 const FEEDBACK_FORM_URL = "https://forms.gle/ZW24ynatV6HTpGKP9";
 
+// Import the GIF directly
+import floatingMonkeyGif from "/assets/floating-monkey.gif";
+
 export function FloatingButton() {
   const handleClick = () => {
     window.open(FEEDBACK_FORM_URL, '_blank');
@@ -18,7 +21,7 @@ export function FloatingButton() {
     >
       <div className="w-full h-full flex items-center justify-center">
         <img 
-          src="/assets/floating-monkey.gif" 
+          src={floatingMonkeyGif}
           alt="Feedback Button"
           className="w-full h-full object-cover"
         />
