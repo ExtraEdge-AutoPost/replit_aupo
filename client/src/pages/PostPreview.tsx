@@ -60,6 +60,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
+import { FloatingButton } from "@/components/ui/FloatingButton";
 
 interface ImageData {
   originalName: string;
@@ -1556,6 +1557,7 @@ export default function PostPreview() {
         })}
       </div>
       <div className="h-10 md:h-12"></div>
+      <FloatingButton />
     </div>
   );
 }
