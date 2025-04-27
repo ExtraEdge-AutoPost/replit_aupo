@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 const FEEDBACK_FORM_URL = "https://forms.gle/ZW24ynatV6HTpGKP9";
 
 // Import the GIF directly
-import floatingMonkeyGif from "/assets/floating-monkey.gif";
+import floatingMonkeyGif from "/src/assets/floating-monkey.gif";
 
 export function FloatingButton() {
   const handleClick = () => {
@@ -28,4 +28,4 @@ export function FloatingButton() {
       </div>
     </Button>
   );
-} 
+}
