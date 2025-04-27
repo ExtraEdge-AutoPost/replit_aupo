@@ -15,7 +15,7 @@ export function FloatingButton() {
       className="fixed bottom-6 right-6 w-[70px] h-[70px] rounded-full p-0 overflow-hidden shadow-lg hover:shadow-xl transition-shadow z-50"
       onClick={handleClick}
       style={{
-        background: '#00A67E', // Green background color
+        background: 'transparent',
         border: 'none',
       }}
     >
