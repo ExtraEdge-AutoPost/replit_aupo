@@ -1,5 +1,5 @@
 import { initializeApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider, Auth } from "firebase/auth";
+import { getAuth, GoogleAuthProvider, Auth, setPersistence, browserLocalPersistence } from "firebase/auth";
 
 // Required Firebase config keys
 const REQUIRED_KEYS = ['VITE_FIREBASE_API_KEY', 'VITE_FIREBASE_PROJECT_ID', 'VITE_FIREBASE_APP_ID'];
@@ -56,7 +56,18 @@ if (!missingKeys.length) {
   try {
     const app = initializeApp(firebaseConfig);
     auth = getAuth(app);
-    provider = new GoogleAuthProvider();
+    
+    // Set persistence to local storage to keep users logged in
+    setPersistence(auth, browserLocalPersistence)
+      .then(() => {
+        console.log("Firebase auth persistence set to local.");
+        // Initialize the Google provider after setting persistence
+        provider = new GoogleAuthProvider(); 
+      })
+      .catch((error) => {
+        console.error("Error setting Firebase auth persistence:", error);
+      });
+
     console.log("Firebase initialized successfully");
   } catch (error: any) {
     console.error("Error initializing Firebase:", error);
