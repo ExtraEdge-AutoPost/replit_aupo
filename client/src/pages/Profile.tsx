@@ -352,7 +352,7 @@ export default function Profile() {
   return (
     <div className="container max-w-3xl mx-auto px-4 py-8 relative">
       {/* Logo in the top left */}
-      <Link href="/">
+      <Link href="/post-preview">
         <div className="absolute left-6 top-6 text-xl font-semibold flex items-center cursor-pointer">
           <div className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">
             Auto Post
