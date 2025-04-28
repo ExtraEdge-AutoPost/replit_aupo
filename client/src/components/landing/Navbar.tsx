@@ -58,7 +58,7 @@ const Navbar = () => {
       }`}
     >
       <nav className="px-6 md:px-12 py-6 flex justify-between items-center max-w-7xl mx-auto">
-        <Link href="/">
+        <Link href={userInfo ? "/post-preview" : "/"}>
           <div className="text-2xl font-semibold flex items-center">
             <motion.span
               initial={{ opacity: 0 }}
