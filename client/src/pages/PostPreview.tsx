@@ -1014,7 +1014,7 @@ export default function PostPreview() {
     return (
       <div className="container mx-auto px-4 py-6 md:py-8 max-w-4xl">
         <div className="flex justify-between items-center mb-6">
-          <Link href="/">
+          <Link href={userInfo ? "/post-preview" : "/"}>
             <div className="text-2xl font-semibold flex items-center cursor-pointer">
               <div className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">
                 {t('common:appName')}
@@ -1065,7 +1065,7 @@ export default function PostPreview() {
   return (
     <div className="container mx-auto px-4 py-6 md:py-8 max-w-4xl">
       <div className="flex justify-between items-center mb-6">
-        <Link href="/">
+        <Link href={userInfo ? "/post-preview" : "/"}>
           <div className="text-2xl font-semibold flex items-center cursor-pointer">
             <div className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">
               {t('common:appName')}
