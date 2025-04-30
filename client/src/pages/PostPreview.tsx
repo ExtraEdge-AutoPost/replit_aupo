@@ -299,6 +299,26 @@ export default function PostPreview() {
   // Fetch account data and draft posts from server
   useEffect(() => {
     const fetchDraftPosts = async () => {
+      // --- Start Changes ---
+      // Check for the upload flag from UploadImages.tsx
+      const uploadFlag = sessionStorage.getItem('uploadInitiated');
+      if (uploadFlag === 'true') {
+        console.log('Upload initiated detected, fetching latest drafts...');
+        // Remove the flag so this doesn't run on subsequent renders
+        sessionStorage.removeItem('uploadInitiated');
+        // Reset the caption generated flag to allow generation for new images
+        captionsGeneratedRef.current = false;
+      } else {
+        // If not a new upload, check if captions were already generated/loaded
+        // to prevent unnecessary re-generation on normal page loads/refreshes.
+        // (This assumes captionsGeneratedRef is managed correctly elsewhere)
+        // If captionsGeneratedRef is true here, we might skip generation.
+      }
+      // --- End Changes ---
+
+      // Set loading to true at the start of the fetch process
+      setLoading(true);
+
       try {
         const savedAccount = sessionStorage.getItem("accountInfo");
         const userInfoJson = sessionStorage.getItem("userInfo");
@@ -538,9 +558,12 @@ export default function PostPreview() {
   // --- Caption Generation Effect ---
   useEffect(() => {
     const generateInitialCaptions = async () => {
-      if (images.length > 0 && userInfo && !captionsGeneratedRef.current) {
-        captionsGeneratedRef.current = true; // Mark as running
-        console.log("Starting initial caption generation...");
+      // Trigger condition: images loaded, user info available, loading finished, AND 
+      // captions haven't been marked as generated/loaded for this batch yet.
+      // This allows it to run after a new upload where captionsGeneratedRef is reset.
+      if (images.length > 0 && userInfo && !loading && !captionsGeneratedRef.current) {
+        captionsGeneratedRef.current = true; // Mark as running/processed for this batch
+        console.log("Starting initial caption generation check...");
 
         // Create context from user/account info
         const context = `Business Name: ${userInfo?.businessName || 'N/A'}, Bio: ${userInfo?.bio || 'N/A'}`;
