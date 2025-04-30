@@ -1,99 +1,36 @@
 {
-  "welcome": "어서오세요",
+  "welcome": "환영합니다",
   "changeLanguage": "언어 변경",
   "postPreview": {
     "error": {
-      "fetchDraftPosts": "초안 게시물 가져오기 오류",
-      "parsingSavedImages": "저장된 이미지 구문 분석 오류",
-      "parsingAccountInfo": "계정 정보 구문 분석 오류",
-      "parsingUserInfo": "사용자 정보 구문 분석 오류",
-      "updateCaptionError": "캡션 업데이트 오류...",
-      "updateScheduleError": "일정 업데이트 오류...",
-      "fetchKeywordsError": "인기 키워드를 가져오지 못했습니다",
-      "updateCaptionServerError": "서버에서 캡션을 업데이트하지 못했습니다",
-      "updateScheduleServerError": "서버에서 일정을 업데이트하지 못했습니다"
+      "fetchDraftPosts": "임시 게시물 불러오기 오류",
+      "parsingSavedImages": "저장된 이미지 파싱 오류",
+      "parsingAccountInfo": "계정 정보 파싱 오류",
+      "parsingUserInfo": "사용자 정보 파싱 오류"
     },
     "log": {
-      "fallbackToSessionStorage": "세션 저장소로 대체",
-      "noPostId": "게시물 ID를 찾을 수 없음"
-    },
-    "title": "창의적인 목소리 모음",
-    "amplifyTitle": "창의적인 목소리 증폭하기",
-    "shareStoryButton": "이야기 공유하기",
-    "magicButton": "마법을 부려보세요",
-    "cancelButton": "취소",
-    "saveScheduleButton": "일정 저장",
-    "keepMomentButton": "이 순간 간직하기",
-    "letGoButton": "보내주기",
-    "publishButton": "인스타그램에 게시하기",
-    "shareJourneyButton": "당신의 여정을 세상과 공유하세요",
-    "changeImageButton": "이미지 변경",
-    "releaseMomentTitle": "이 창의적인 순간을 놓아주시겠어요?",
-    "schedulePostTitle": "게시물 예약",
-    "draftsDescription": "연결될 준비가 된 진정한 순간들...",
-    "captionPlaceholder": "별가루를 뿌려보세요!...",
-    "captionPlaceholderMultiline": "여러 줄의 주문을 원하시면 Enter를 누르세요...",
-    "keywordsPlaceholder": "공감을 불러일으키는 단어를 선택하세요...",
-    "timeLabel": "시간 (24시간 형식, KST)",
-    "selectDateTimeLabel": "새 날짜 및 시간 선택:",
-    "kstNote": "참고: 모든 시간은 한국 표준시(KST) 기준입니다.",
-    "uploadImageDescription": "새 이미지를 업로드하세요...",
-    "confirmReleaseDescription": "놓아줄 준비가 되셨나요...",
-    "selectedKeywordsPlaceholder": "선택한 키워드가 여기에 표시됩니다...",
-    "processingImageText": "이미지 처리 중",
-    "loadKeywordsError": "인기 키워드를 로드하지 못했습니다...",
-    "noKeywordsAvailable": "사용 가능한 인기 키워드가 없습니다...",
-    "magicCompleteToast": "마법 완료!",
-    "magicCompleteDescription": "캡션에 키워드를 성공적으로 추가했습니다!",
-    "invalidTimeToast": "잘못된 시간",
-    "invalidTimeDescription": "유효한 시간을 입력해주세요...",
-    "scheduleUpdatedToast": "일정 업데이트됨",
-    "errorToast": "오류",
-    "deleteFailedDescription": "삭제하지 못했습니다...",
-    "postDeletedToast": "게시물 삭제됨",
-    "imageUpdatedToast": "이미지 업데이트됨",
-    "processFailedDescription": "처리하지 못했습니다...",
-    "uploadFailedDescription": "업로드하지 못했습니다...",
-    "publishSuccessToast": "당신의 목소리가 공유되었습니다!",
-    "publishSuccessDescription": "당신의 창의적인 표현이 이제 영감을 주고 있습니다...",
-    "publishFailedDescription": "게시물을 게시하지 못했습니다",
-    "collectionLiveToast": "창의적인 컬렉션이 활성화되었습니다!",
-    "collectionLiveDescription": "총 {{count}}개의 진정한 순간이 이제 영감을 주고 있습니다...",
-    "journeyBeginsToast": "창의적인 여정이 여기서 시작됩니다",
-    "journeyBeginsDescription": "자신을 진정성 있게 표현하세요...",
-    "beginExpressionButton": "창의적인 표현 시작하기",
-    "trendNowLabel": "지금 인기",
-    "relatedKeywordsLabel": "관련 키워드",
-    "hourLabel": "시",
-    "minuteLabel": "분",
-    "photoLabel": "사진 {{index}}",
-    "postLabel": "게시물 #{{item}}",
-    "relatedKeywords": {
-      "apgujeong": "압구정",
-      "layeredCut": "레이어드컷",
-      "sinsa": "신사",
-      "cafe": "카페",
-      "stylist": "스타일리스트"
+      "fallbackToSessionStorage": "세션 저장소로 대체합니다",
+      "noPostId": "게시물 ID를 찾을 수 없습니다"
     }
   },
   "landing": {
     "designShowcase": {
       "title": "손쉬운 디자인 쇼케이스",
-      "subtitle": "번거로움 없이 당신의 작품을 아름답게 선보이세요.",
-      "feature1": "청중과 진정한 목소리를 자신 있게 공유하세요",
-      "feature2": "지표를 쫓는 대신 의미 있는 관계를 구축하세요",
-      "feature3": "압박감 없이 창의적인 과정을 다시 즐기세요",
+      "subtitle": "수고 없이도 멋지게 작품을 선보이세요.",
+      "feature1": "당신의 진짜 목소리를 자신 있게 공유하세요",
+      "feature2": "지표보다 진정한 연결을 만들어보세요",
+      "feature3": "압박 없이 창작의 즐거움을 되찾으세요",
       "mockup": {
         "title": "인스타그램 자동화 대시보드",
         "contentQueue": {
           "title": "콘텐츠 대기열",
-          "scheduled": "10개 게시물 예약됨",
-          "drafts": "3개 초안 진행 중"
+          "scheduled": "예약된 게시물 10개",
+          "drafts": "작성 중인 초안 3개"
         },
         "analytics": {
           "title": "분석",
-          "engagement": "+24% 참여율",
-          "followers": "752명 신규 팔로워"
+          "engagement": "참여율 +24%",
+          "followers": "신규 팔로워 752명"
         },
         "recentPosts": {
           "title": "최근 게시물",
@@ -103,41 +40,50 @@
     },
     "instagramInterface": {
       "title": "익숙한 인스타그램 인터페이스",
-      "subtitle": "이미 알고 있는 환경에서 게시물을 관리하세요."
+      "subtitle": "이미 익숙한 환경에서 게시물을 관리하세요.",
+      "point1": "직관적인 디자인",
+      "point2": "드래그 앤 드롭 에디터",
+      "point3": "원클릭 예약 게시",
+      "yourPosts": "내 게시물",
+      "newPostButton": "+ 새 게시물",
+      "postPreview": "게시물 미리보기 {{number}}",
+      "postNumber": "게시물 #{{number}}",
+      "scheduledStatus": "예약됨",
+      "scheduledDate": "2025년 4월 {{date}}일"
     },
     "techSpecs": {
-      "title": "내부 기술: 기술 사양",
-      "subtitle": "Auto Post를 구동하는 강력한 기술을 알아보세요."
+      "title": "기술 사양",
+      "subtitle": "Auto Post를 움직이는 강력한 기술을 확인하세요."
     },
     "testimonials": {
-      "title": "사용자 후기",
-      "subtitle": "Auto Post로 성공을 거둔 크리에이터와 비즈니스의 이야기를 들어보세요.",
+      "title": "사용자들의 이야기",
+      "subtitle": "Auto Post로 성장 중인 창작자와 비즈니스의 이야기",
       "items": [
         {
-          "name": "김사라",
+          "name": "Sarah Kim",
           "position": "콘텐츠 크리에이터",
-          "content": "Auto Post 덕분에 주말을 되찾았어요. 더 이상 무엇을 게시할지 불안해하거나 하루를 놓쳤을 때 죄책감을 느끼지 않아요. 온라인 커뮤니티를 계속 성장시키면서 실제 삶에 더 집중할 수 있게 되었어요."
+          "content": "Auto Post 덕분에 주말이 돌아왔어요. 이제는 게시물에 대한 불안감 없이 실제 삶에 더 집중하면서도 온라인 커뮤니티를 키워가고 있어요."
         },
         {
-          "name": "라이언 잭슨",
+          "name": "Ryan Jackson",
           "position": "소상공인",
-          "content": "정신적인 안도감이 정말 놀라워요. Auto Post 이전에는 캡션과 해시태그 때문에 몇 시간씩 스트레스를 받았어요. 이제는 온라인에서 진정한 존재감을 유지하면서 사업 운영에 집중할 수 있어요."
+          "content": "정신적인 여유가 정말 커졌어요. 예전엔 캡션과 해시태그 때문에 몇 시간을 썼는데, 이제는 사업 운영에 집중하면서도 온라인에서 존재감을 유지할 수 있어요."
         },
         {
-          "name": "미아 파텔",
+          "name": "Mia Patel",
           "position": "라이프스타일 크리에이터",
-          "content": "Auto Post를 찾기 전까지 콘텐츠 제작 압박감에 지쳐 있었어요. 이제는 의무감보다는 기쁨과 영감으로 창작해요. 제 팔로워들도 그 차이를 느껴요."
+          "content": "콘텐츠 제작 압박에 지쳐 있었는데 Auto Post를 만나고 나서 창작의 기쁨을 되찾았어요. 제 관객들도 그 차이를 느껴요."
         }
       ]
     },
     "cta": {
-      "title": "시간을 되찾을 준비가 되셨나요?",
-      "subtitle": "오늘 바로 인스타그램 게시물 자동화를 시작하세요.",
+      "title": "당신의 시간을 되찾을 준비가 되셨나요?",
+      "subtitle": "지금 바로 인스타그램 게시물을 자동화해보세요.",
       "button": "지금 시작하기"
     },
     "contact": {
       "title": "문의하기",
-      "subtitle": "궁금한 점이 있으신가요? 저희가 도와드리겠습니다.",
+      "subtitle": "궁금한 점이 있으신가요? 언제든 도와드릴게요.",
       "form": {
         "name": "이름",
         "email": "이메일",
@@ -146,42 +92,40 @@
       }
     },
     "features": {
-      "title": "온라인에서 빛나기 위해 필요한 모든 것",
-      "subtitle": "Auto Post는 강력한 AI와 직관적인 도구를 결합하여 콘텐츠 제작 프로세스를 자동화합니다.",
+      "title": "온라인에서 빛나기 위한 모든 기능",
+      "subtitle": "Auto Post는 강력한 AI와 직관적인 도구로 콘텐츠 제작을 자동화합니다.",
       "feature1": {
         "title": "AI 생성 이미지",
-        "description": "첨단 AI 시스템이 귀하의 브랜드를 위해 특별히 제작한 놀라운 비주얼입니다."
+        "description": "브랜드에 맞춰 AI가 제작한 놀라운 시각 자료를 만나보세요."
       },
       "feature2": {
         "title": "카피라이팅 엔진",
-        "description": "청중의 참여를 유도하고 도달 범위를 넓히는 매력적인 캡션과 해시태그입니다."
+        "description": "청중을 사로잡고 도달 범위를 높이는 캡션과 해시태그를 자동 생성합니다."
       },
       "feature3": {
         "title": "분석 통합",
-        "description": "콘텐츠 성과를 정확히 확인하고 향후 게시물에 대한 통찰력을 얻으세요."
+        "description": "콘텐츠 성과를 정확히 파악하고 다음 게시물에 대한 인사이트를 얻으세요."
       }
     }
-  }
-}
-{
+  },
   "keywordsDialog": {
     "title": "키워드 선택",
-    "description": "포스트에 추가할 키워드를 선택하세요",
-    "tabTrending": "트렌딩",
-    "tabRelated": "관련",
+    "description": "게시물에 추가할 키워드를 선택하세요",
+    "tabTrending": "트렌드",
+    "tabRelated": "연관",
     "captionPlaceholder": "캡션을 입력하세요",
-    "applyButton": "적용하기",
-    "trendingError": "트렌드를 불러오는데 실패했습니다",
-    "noTrendingKeywords": "트렌드 키워드가 없습니다",
+    "applyButton": "적용",
+    "trendingError": "트렌드 키워드를 불러오지 못했습니다",
+    "noTrendingKeywords": "사용 가능한 트렌드 키워드가 없습니다",
     "related": {
       "term1": "압구정",
-      "term2": "레이어드컷",
-      "term3": "여성 레이어드컷",
-      "term4": "남성 히피펌",
+      "term2": "레이어드 컷",
+      "term3": "여성 레이어드 컷",
+      "term4": "남자 히피펌",
       "term5": "C컬",
       "term6": "남주혁 머리",
-      "term7": "바바샵",
-      "term8": "글램웨이브",
+      "term7": "바버샵",
+      "term8": "글램 웨이브",
       "term9": "발레아쥬"
     }
   },

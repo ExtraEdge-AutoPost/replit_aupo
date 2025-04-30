@@ -107,9 +107,7 @@
         "description": "See exactly how your content performs and gain insights for future posts."
       }
     }
-  }
-}
-{
+  },
   "keywordsDialog": {
     "title": "Select Keywords",
     "description": "Choose keywords to add to your post",
