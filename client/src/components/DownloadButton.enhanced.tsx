@@ -222,56 +222,86 @@ export default function DownloadButton({
       // Draw the image (potentially resized)
       ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
 
-      // Calculate dimensions for text overlay based on target dimensions
-      const textBgHeight = Math.max(30, Math.round(targetHeight * 0.08)); // Ensure minimum height
-      const fontSize = Math.max(16, Math.round(textBgHeight * 0.5)); // Ensure minimum font size
-      const padding = Math.round(fontSize * 0.5); // Padding around text
+      // --- Text Overlay Enhancements ---
 
-      // Add semi-transparent background for text
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.6)'; // Slightly less opaque
-      ctx.fillRect(0, targetHeight - textBgHeight - padding * 2, targetWidth, textBgHeight + padding * 2); // Add padding to background
+      // 1. Calculate dimensions for the background box and text
+      const maxBgWidth = targetWidth * 0.9; // 90% width like in UI
+      const fontSize = Math.max(16, Math.round(targetHeight * 0.04)); // Adjust font size relative to height
+      const lineHeight = fontSize * 1.3; // Line height for multiline text
+      const xPadding = Math.round(fontSize * 0.7); // Horizontal padding inside the box
+      const yPadding = Math.round(fontSize * 0.4); // Vertical padding inside the box
+      const textMaxWidth = maxBgWidth - 2 * xPadding; // Max width for text *inside* the padding
 
-      // Add text
-      ctx.fillStyle = 'white';
-      ctx.font = `500 ${fontSize}px 'Roboto', sans-serif`; // Use Roboto, fallback to sans-serif
+      // 2. Prepare text: split by newlines and perform word wrapping
+      ctx.font = `500 ${fontSize}px 'Roboto', sans-serif`; // Set font *before* measuring text
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
-      // Basic text wrapping (split by space)
-      const words = overlayText.split(' ');
-      let line = '';
-      const lines = [];
-      const maxWidth = targetWidth * 0.9; // Max width for text line
+      const inputLines = overlayText.split('\\n');
+      const wrappedLines: string[] = [];
 
-      for (let n = 0; n < words.length; n++) {
-          const testLine = line + words[n] + ' ';
+      inputLines.forEach(inputLine => {
+        if (inputLine === '') { // Handle empty lines (explicit newlines)
+          wrappedLines.push('');
+          return;
+        }
+        const words = inputLine.split(' ');
+        let currentLine = '';
+        for (let n = 0; n < words.length; n++) {
+          const testLine = currentLine + words[n] + (n === words.length - 1 ? '' : ' '); // Don't add space for last word
           const metrics = ctx.measureText(testLine);
           const testWidth = metrics.width;
-          if (testWidth > maxWidth && n > 0) {
-              lines.push(line.trim());
-              line = words[n] + ' ';
+          if (testWidth > textMaxWidth && n > 0) {
+            wrappedLines.push(currentLine.trim()); // Add the previous line
+            currentLine = words[n] + ' '; // Start new line
           } else {
-              line = testLine;
+            currentLine = testLine; // Add word to current line
           }
-      }
-      lines.push(line.trim());
+        }
+        wrappedLines.push(currentLine.trim()); // Add the last line
+      });
+      
+      const numLines = wrappedLines.length;
+      const totalTextHeight = numLines * lineHeight;
 
-      // Calculate starting Y position to center lines vertically in the box
-      const totalTextHeight = lines.length * fontSize; // Approx height, line spacing ignored for simplicity here
-      let startY = targetHeight - padding - textBgHeight + (textBgHeight - totalTextHeight) / 2 + fontSize / 2; // Adjust for middle baseline
+      // 3. Calculate background box dimensions and position
+      const textBgHeight = totalTextHeight + 2 * yPadding;
+      const bgWidth = maxBgWidth; // Use the 90% width
+      const bgX = (targetWidth - bgWidth) / 2; // Center the background box
+      const bgY = targetHeight - textBgHeight - yPadding; // Position from bottom, adjust slightly for visual balance
 
-      // Draw each line
-      for (let i = 0; i < lines.length; i++) {
-          ctx.fillText(
-              lines[i],
-              targetWidth / 2,
-              startY + i * fontSize // Simple line spacing
-          );
-      }
+      // 4. Draw semi-transparent background
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.7)'; // Match UI style
+      ctx.beginPath();
+      // Create a rounded rectangle path (optional, but matches UI better)
+      const cornerRadius = 8; 
+      ctx.moveTo(bgX + cornerRadius, bgY);
+      ctx.lineTo(bgX + bgWidth - cornerRadius, bgY);
+      ctx.quadraticCurveTo(bgX + bgWidth, bgY, bgX + bgWidth, bgY + cornerRadius);
+      ctx.lineTo(bgX + bgWidth, bgY + textBgHeight - cornerRadius);
+      ctx.quadraticCurveTo(bgX + bgWidth, bgY + textBgHeight, bgX + bgWidth - cornerRadius, bgY + textBgHeight);
+      ctx.lineTo(bgX + cornerRadius, bgY + textBgHeight);
+      ctx.quadraticCurveTo(bgX, bgY + textBgHeight, bgX, bgY + textBgHeight - cornerRadius);
+      ctx.lineTo(bgX, bgY + cornerRadius);
+      ctx.quadraticCurveTo(bgX, bgY, bgX + cornerRadius, bgY);
+      ctx.closePath();
+      ctx.fill();
 
 
-      // Convert to data URL and download
-      const dataUrl = canvas.toDataURL('image/png');
+      // 5. Draw the text lines
+      ctx.fillStyle = 'white';
+      const startY = bgY + yPadding + (lineHeight / 2); // Start drawing from top padding + half line height
+
+      wrappedLines.forEach((line, index) => {
+        const currentY = startY + index * lineHeight;
+        // Draw text centered horizontally within the entire canvas width
+        ctx.fillText(line, targetWidth / 2, currentY, textMaxWidth); 
+      });
+
+      // --- End Text Overlay Enhancements ---
+
+      // Trigger download
+      const dataUrl = canvas.toDataURL('image/png'); // Use PNG for transparency support
       downloadFromUrl(dataUrl, `${sanitizedFilename}.png`);
 
       // Copy caption to clipboard
