@@ -260,11 +260,11 @@ export default function PostPreview() {
           lastUpdatedBy: userId
         })
       });
-      
+
       if (!response.ok) {
         throw new Error(t('error.saveSharedPrompt'));
       }
-      
+
       return response.json();
     },
     onSuccess: () => {
@@ -361,22 +361,22 @@ export default function PostPreview() {
             if (accountsResponse.ok) {
               const accountsData = await accountsResponse.json();
               console.log('Raw Instagram account data response:', accountsData);
-              
+
               if (accountsData.success && accountsData.accounts && accountsData.accounts.length > 0) {
                 const instagramAccount = accountsData.accounts[0];
                 console.log('Raw Instagram account object properties:', Object.keys(instagramAccount));
-                
+
                 // Check all properties to see what we actually have in the account object
                 for (const key in instagramAccount) {
                   console.log(`Instagram account property "${key}":`, instagramAccount[key]);
                 }
-                
+
                 // Set Instagram account information using correct property names
                 // We need to be careful about the exact property names coming from the server
                 setAccountName(instagramAccount.username || instagramAccount.accountName || "");
                 setBusinessName(instagramAccount.businessName || "");
                 setAccountBio(instagramAccount.bio || "");
-                
+
                 console.log('Instagram account info set to:');
                 console.log('- Account name:', instagramAccount.username || instagramAccount.accountName || "(empty)");
                 console.log('- Business name:', instagramAccount.businessName || "(empty)");
@@ -390,7 +390,7 @@ export default function PostPreview() {
           } catch (error) {
             console.error('Error fetching Instagram account data:', error);
           }
-          
+
           // Then fetch the draft posts
           const response = await fetch(`/api/draft-posts/${userId}`);
           if (!response.ok) {
@@ -439,7 +439,7 @@ export default function PostPreview() {
               }
             });
             setEditedCaptions(captionsMap);
-            
+
             // Mark captions as already loaded if any exist to prevent regeneration
             if (Object.keys(captionsMap).length > 0) {
               captionsGeneratedRef.current = true;
@@ -508,7 +508,7 @@ export default function PostPreview() {
       textarea.style.height = `${textarea.scrollHeight}px`;
     });
   }, [imageTitles]);
-  
+
   // Effect to get user ID from session storage
   useEffect(() => {
     let foundUserId: number | null = null;
@@ -548,11 +548,11 @@ export default function PostPreview() {
         console.error(t('error.parsingAccountInfo'), e);
       }
     }
-    
+
     setUserId(foundUserId); // Set the userId state
 
   }, [t]);
-  
+
   // Effect to set editingTime when editingDateIndex changes
   useEffect(() => {
     if (editingDateIndex !== null && postDates[editingDateIndex]) {
@@ -578,7 +578,7 @@ export default function PostPreview() {
         const indicesToGenerate = images.reduce((acc, img, index) => {
           // Check if the image already has a caption from the database
           const hasExistingCaption = img.caption && img.caption.trim() !== '';
-          
+
           // Only generate captions for images without captions from database and not already generating
           if (!hasExistingCaption && (editedCaptions[index] === undefined || editedCaptions[index] === '') && !generatingCaptions[index]) {
             acc.push(index);
@@ -595,7 +595,7 @@ export default function PostPreview() {
           console.log("No captions need generation.");
           return; // All captions exist or are being generated
         }
-        
+
         // Set loading state for relevant indices
         setGeneratingCaptions(prev => {
           const newState = {...prev};
@@ -623,7 +623,7 @@ export default function PostPreview() {
              selectedKeywords: selectedKeywords[index]?.join(', ') || '', // Join selected keywords
              imageTitle: imageTitles[index] || '', // Use the specific image title if set
           };
-          
+
           // Add the same style of debug logs as in generateCaptionWithCollaborativePrompt
           console.log('--- Generating Caption from PostPreview Page ---');
           console.log('Variables being sent to generate-preview-caption:');
@@ -634,7 +634,7 @@ export default function PostPreview() {
           console.log(`  Selected Keywords: ${variables.selectedKeywords || '(none)'}`);
           console.log(`  Image Title: ${variables.imageTitle || '(none)'}`);
           // --- End Variable Data Gathering ---
-          
+
           try {
             console.log(`Generating caption for image index ${index} with variables:`, variables); // Log variables
             const response = await fetch('/api/ai/generate-preview-caption', {
@@ -668,7 +668,7 @@ export default function PostPreview() {
 
         // Wait for all promises
         const results = await Promise.all(captionPromises);
-        
+
         // Update captions state and turn off loading indicators
         setEditedCaptions(prevCaptions => {
           const newCaptions = { ...prevCaptions };
@@ -751,7 +751,7 @@ export default function PostPreview() {
     updatedCaptions[index] = newCaption;
     setEditedCaptions(updatedCaptions);
   };
-  
+
   // Function to save caption changes to the server
   const saveCaptionToServer = async (index: number) => {
     const image = images[index];
@@ -767,7 +767,7 @@ export default function PostPreview() {
       console.error(t('error.updateCaptionServerError'), error);
     }
   };
-  
+
   // Effect to update caption text when keywords change
   useEffect(() => {
     if (textGenerateIndex !== null) {
@@ -786,22 +786,22 @@ export default function PostPreview() {
     if (!updatedKeywords[index]) {
       updatedKeywords[index] = [];
     }
-    
+
     // Add keyword if not already selected, remove if already there (toggle)
     if (updatedKeywords[index].includes(keyword)) {
       updatedKeywords[index] = updatedKeywords[index].filter(k => k !== keyword);
     } else {
       updatedKeywords[index].push(keyword);
     }
-    
+
     setSelectedKeywords(updatedKeywords);
   };
-  
+
   // Function to handle caption text input change
   const handleCaptionTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setCaptionText(e.target.value);
   };
-  
+
   // Function to apply selected keywords to caption
   const applyKeywordsToCaption = (index: number) => {
     const currentCaption = editedCaptions[index] || "";
@@ -812,21 +812,21 @@ export default function PostPreview() {
     setTextGenerateIndex(null);
     toast({ title: t('toast.magicComplete.title'), description: t('toast.magicComplete.description') });
   };
-  
+
   // Function to handle date changes
   const handleDateChange = (index: number, date: Date | undefined) => {
     if (date) {
       const newDates = [...postDates];
-      
+
       // Keep the time from the original date if it exists
       if (postDates[index]) {
         date.setHours(postDates[index].getHours());
         date.setMinutes(postDates[index].getMinutes());
       }
-      
+
       newDates[index] = date;
       setPostDates(newDates);
-      
+
       // Set the editing time to match the selected date's time
       setEditingTime({
         hour: date.getHours().toString().padStart(2, '0'),
@@ -834,7 +834,7 @@ export default function PostPreview() {
       });
     }
   };
-  
+
   // Function to handle time changes
   const handleTimeChange = (index: number) => {
     const hour = parseInt(editingTime.hour, 10); const minute = parseInt(editingTime.minute, 10);
@@ -855,7 +855,7 @@ export default function PostPreview() {
       }),
     });
   };
-  
+
   // Function to save schedule to server
   const saveScheduleToServer = async (index: number, scheduledDate: Date) => {
     const image = images[index];
@@ -871,12 +871,12 @@ export default function PostPreview() {
       console.error(t('error.updateScheduleServerError'), error);
     }
   };
-  
+
   // Function to handle shared prompt editing
   const handleEditPrompt = () => {
     setIsEditingPrompt(true);
   };
-  
+
   // Function to save the shared prompt
   const handleSavePrompt = () => {
     if (!userId) {
@@ -887,10 +887,10 @@ export default function PostPreview() {
       });
       return;
     }
-    
+
     saveSharedPromptMutation.mutate(sharedPrompt);
   };
-  
+
   // Function to handle prompt text changes
   const handlePromptChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setSharedPrompt(e.target.value);
@@ -911,7 +911,7 @@ export default function PostPreview() {
       }
     });
   };
-  
+
   // New handler for account-specific prompt changes
   const handleAccountPromptChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setAccountSpecificPrompt(e.target.value);
@@ -951,19 +951,19 @@ export default function PostPreview() {
     toast({ title: t('toast.postDeleted.title'), description: t('toast.postDeleted.description', { index: index + 1 }) });
     setDeleteConfirmIndex(null);
   };
-  
+
   // Function to handle temporary image change
   const handleImageSelect = (newImages: File[]) => {
     if (newImages && newImages.length > 0) {
       setPendingImages([{ index: editingImageIndex as number, files: newImages }]);
-      
+
       // Auto-process the image when selected
       if (editingImageIndex !== null) {
         handleImageChange(editingImageIndex);
       }
     }
   };
-  
+
   // Function to process and replace the image
   const handleImageChange = (index: number) => {
     const pendingImage = pendingImages.find(p => p.index === index); if (!pendingImage || !pendingImage.files.length) return;
@@ -1002,11 +1002,11 @@ export default function PostPreview() {
   const publishSinglePost = async (index: number) => {
     const userInfo = sessionStorage.getItem("userInfo");
     if (!userInfo) { setLocation(`/auth?returnUrl=${encodeURIComponent('/post-preview')}`); return; }
-    
+
     // Redirect to Connect Meta account page instead of publishing
     setLocation('/connect-meta');
     return;
-    
+
     // The code below is now unreachable, kept for reference
     setPublishingIndices((prev) => [...prev, index]);
     try {
@@ -1027,11 +1027,11 @@ export default function PostPreview() {
   const publishAllPosts = async () => {
     const userInfo = sessionStorage.getItem("userInfo");
     if (!userInfo) { setLocation(`/auth?returnUrl=${encodeURIComponent('/post-preview')}`); return; }
-    
+
     // Redirect to Connect Meta account page instead of publishing
     setLocation('/connect-meta');
     return;
-    
+
     // The code below is now unreachable, kept for reference
     setPublishingAll(true);
     try {
@@ -1169,7 +1169,7 @@ export default function PostPreview() {
           )}
         </Button>
       </div>
-      
+
       {/* Shared Prompt Section */}
       <div className="mb-8 bg-gray-50 rounded-lg p-4 border border-gray-200">
         <div className="flex justify-between items-center mb-3">
@@ -1219,7 +1219,7 @@ export default function PostPreview() {
             </Button>
           )}
         </div>
-        
+
         <div className="mb-1 text-sm text-gray-500">
           {isLoadingSharedPrompt ? (
             <div className="flex items-center space-x-2">
@@ -1243,7 +1243,7 @@ export default function PostPreview() {
             </div>
           )}
         </div>
-        
+
         {isEditingPrompt ? (
           <>
             <textarea
@@ -1272,7 +1272,7 @@ export default function PostPreview() {
             )}
           </div>
         )}
-        
+
         {!isEditingPrompt && sharedPrompt && (
           <>
             <div className="mt-2 text-xs text-gray-500 border-t border-gray-200 pt-2">
@@ -1352,13 +1352,13 @@ export default function PostPreview() {
             </Button>
           )}
         </div>
-        
+
         <div className="mb-1 text-sm text-gray-500">
           <div className="text-xs text-gray-500 mb-2">
             Variables in the prompt will be replaced with your account information: <code className="text-xs bg-gray-100 dark:bg-gray-700 p-1 rounded">%subject%</code> <code className="text-xs bg-gray-100 dark:bg-gray-700 p-1 rounded">%summary%</code> <code className="text-xs bg-gray-100 dark:bg-gray-700 p-1 rounded">%business%</code> {/* Variable Description */}
           </div>
         </div>
-        
+
         {isEditingAccountPrompt ? (
           <>
             <textarea
@@ -1405,7 +1405,7 @@ export default function PostPreview() {
                     {accountName}
                   </span>
                 </div>
-                
+
                 <div className="relative">
                   <button
                     onClick={() => setMenuOpenIndex(menuOpenIndex === index ? null : index)}
@@ -1414,7 +1414,7 @@ export default function PostPreview() {
                   >
                     <FiMoreHorizontal className="w-5 h-5 md:w-6 md:h-6" />
                   </button>
-                  
+
                   {menuOpenIndex === index && (
                     <div className="absolute right-0 top-full mt-1 bg-white shadow-md rounded-md py-1 z-20 w-32">
                       <button
@@ -1445,7 +1445,7 @@ export default function PostPreview() {
                     style={{ maxHeight: "450px" }}
                   />
                 )}
-                
+
                 <button 
                   onClick={() => setEditingImageIndex(index)}
                   className="absolute top-2 right-2 bg-white/80 hover:bg-white text-blue-500 hover:text-blue-700 rounded-full p-2 shadow-md"
@@ -1453,7 +1453,7 @@ export default function PostPreview() {
                 >
                   <FiEdit className="w-4 h-4" />
                 </button>
-                
+
                 <div className="absolute bottom-0 left-0 right-0 flex justify-center mb-2 sm:mb-3 md:mb-4 px-2">
                   <div className="bg-black/70 px-2 sm:px-3 py-1 rounded max-w-[90%]">
                     <textarea
