@@ -218,6 +218,8 @@ export default function PostPreview() {
   const [isProcessingImage, setIsProcessingImage] = useState(false);
   const [sharedPrompt, setSharedPrompt] = useState<string>("");
   const [isEditingPrompt, setIsEditingPrompt] = useState(false);
+  const [accountSpecificPrompt, setAccountSpecificPrompt] = useState<string>(""); // New state for account-specific prompt
+  const [isEditingAccountPrompt, setIsEditingAccountPrompt] = useState(false); // New state for editing account-specific prompt
   const [generatingCaptions, setGeneratingCaptions] = useState<{[key: number]: boolean}>({});
   const captionsGeneratedRef = useRef(false);
 
@@ -280,6 +282,33 @@ export default function PostPreview() {
         variant: 'destructive'
       });
       console.error('Error saving shared prompt:', error);
+    }
+  });
+
+  // TODO: Implement saving logic for account-specific prompt if needed
+  // const saveAccountSpecificPromptMutation = useMutation({...});
+
+  // Fetch user info (including account details)
+  const { data: userData, isLoading: isLoadingUser, error: userError } = useQuery({
+    queryKey: ['user-info'],
+    queryFn: async () => {
+      const response = await fetch('/api/user-info');
+      if (!response.ok) {
+        throw new Error(t('error.fetchUserInfo'));
+      }
+      return response.json();
+    },
+    onSuccess: (data) => {
+      if (data.success && data.user) {
+        setUserInfo(data.user);
+        setUserId(data.user.id);
+        setAccountName(data.user.username || "");
+        setAccountBio(data.user.bio || "");
+        setBusinessName(data.user.businessName || "");
+      }
+    },
+    onError: (error) => {
+      console.error('Error fetching user info:', error);
     }
   });
 
@@ -883,6 +912,24 @@ export default function PostPreview() {
     });
   };
   
+  // New handler for account-specific prompt changes
+  const handleAccountPromptChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setAccountSpecificPrompt(e.target.value);
+  };
+
+  // New handler for saving account-specific prompt (placeholder)
+  const handleSaveAccountPrompt = () => {
+    // TODO: Implement save logic if needed, potentially using a mutation
+    console.log("Saving account-specific prompt:", accountSpecificPrompt);
+    setIsEditingAccountPrompt(false);
+    toast({ title: "Account prompt saved (placeholder)", variant: "default" });
+  };
+
+  // New handler for editing account-specific prompt
+  const handleEditAccountPrompt = () => {
+    setIsEditingAccountPrompt(true);
+  };
+
   // Function to delete a post
   const handleDeletePost = async (index: number) => {
     const image = images[index]; const postId = image?.id;
@@ -1255,6 +1302,85 @@ export default function PostPreview() {
           </>
         )}
       </div>
+
+      {/* Account-Specific Prompt Section - NEW */}
+      <div className="mb-8 bg-gray-50 rounded-lg p-4 border border-gray-200">
+        <div className="flex justify-between items-center mb-3">
+          <h3 className="text-lg font-medium text-gray-800 flex items-center">
+            <FiPenTool className="mr-2 text-pink-500" />
+            Account-Specific Prompt {/* New Title */}
+          </h3>
+          {isEditingAccountPrompt ? (
+            <div className="flex gap-2">
+              <Button 
+                size="sm" 
+                variant="ghost" 
+                onClick={() => setIsEditingAccountPrompt(false)}
+                className="text-gray-500"
+              >
+                <FiX className="w-4 h-4 mr-1" />
+                {t('sharedPrompt.cancel', 'Cancel')}
+              </Button>
+              <Button 
+                size="sm" 
+                onClick={handleSaveAccountPrompt}
+                className="bg-gradient-to-r from-pink-500 to-purple-500 text-white"
+                /* disabled={saveAccountSpecificPromptMutation.isPending} */ > {/* Add disable logic when mutation exists */}
+              >
+                {/* {saveAccountSpecificPromptMutation.isPending ? (
+                  <span className="flex items-center">
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-1"></div>
+                    {t('sharedPrompt.saving', 'Saving...')}
+                  </span>
+                ) : ( */}
+                  <>
+                    <FiSave className="w-4 h-4 mr-1" />
+                    {t('sharedPrompt.save', 'Save')}
+                  </>
+                {/* )} */}
+              </Button>
+            </div>
+          ) : (
+            <Button 
+              size="sm" 
+              variant="outline"
+              onClick={handleEditAccountPrompt}
+              className="text-pink-600 border-pink-300 hover:bg-pink-50"
+            >
+              <FiEdit className="w-4 h-4 mr-1" />
+              {t('sharedPrompt.edit', 'Edit')}
+            </Button>
+          )}
+        </div>
+        
+        <div className="mb-1 text-sm text-gray-500">
+          <div className="text-xs text-gray-500 mb-2">
+            Variables in the prompt will be replaced with your account information: <code className="text-xs bg-gray-100 dark:bg-gray-700 p-1 rounded">%subject%</code> <code className="text-xs bg-gray-100 dark:bg-gray-700 p-1 rounded">%summary%</code> <code className="text-xs bg-gray-100 dark:bg-gray-700 p-1 rounded">%business%</code> {/* Variable Description */}
+          </div>
+        </div>
+        
+        {isEditingAccountPrompt ? (
+          <>
+            <textarea
+              value={accountSpecificPrompt}
+              onChange={handleAccountPromptChange}
+              className="w-full border border-gray-300 rounded-md p-3 focus:ring-2 focus:ring-pink-500 focus:border-transparent min-h-[100px] text-sm"
+              placeholder="Enter your account-specific prompt template here..." // New Placeholder
+            />
+          </>
+        ) : (
+          <div className="bg-white border border-gray-200 rounded-md p-3 text-sm min-h-[80px] max-h-[150px] overflow-y-auto whitespace-pre-wrap">
+            {accountSpecificPrompt ? (
+              renderPromptWithVariables(accountSpecificPrompt)
+            ) : (
+              <span className="text-gray-400 italic">
+                No account-specific prompt has been set yet.
+              </span>
+            )}
+          </div>
+        )}
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 lg:gap-8 mb-4 md:mb-6">
         {images.map((image, index) => {
           const { caption, hashtags } = generateContentForImage(image.fileName, index);
