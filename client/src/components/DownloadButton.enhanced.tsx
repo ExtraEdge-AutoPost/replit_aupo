@@ -6,9 +6,11 @@ import { fetchFile } from '@ffmpeg/util';
 
 // Constants for FFmpeg configuration
 const FFMPEG_CONFIG = {
-  // Loading from local paths to avoid CORS issues
+  // Using local files we copied from node_modules
   coreURL: '/ffmpeg/ffmpeg-core.js',
   wasmURL: '/ffmpeg/ffmpeg-core.wasm',
+  // Set a shorter timeout value for initialization
+  promptTimeout: 5000, // 5 seconds timeout
 };
 
 // We'll skip using fonts to reduce complexity
@@ -317,14 +319,11 @@ export default function DownloadButton({
     setIsDownloading(true);
 
     try {
-      // Try to load FFmpeg with a timeout
-      const isLoaded = await loadFFmpegIfNeeded();
-      
-      // If FFmpeg failed to load, we'll use a simple direct download instead
-      if (!isLoaded) {
+      // First, attempt direct download for immediate feedback
+      const performDirectDownload = async () => {
         toast({ 
           title: "Simple Download", 
-          description: "Using direct download without processing.", 
+          description: "Starting download without processing...", 
           duration: 3000 
         });
         
@@ -344,8 +343,14 @@ export default function DownloadButton({
           description: "Video downloaded without processing.",
           duration: 3000
         });
-        
-        // Early return after direct download
+      };
+      
+      // Try to load FFmpeg with a timeout
+      const isLoaded = await loadFFmpegIfNeeded();
+      
+      // If FFmpeg failed to load, just use the direct download
+      if (!isLoaded) {
+        await performDirectDownload();
         setIsDownloading(false);
         return;
       }
@@ -465,25 +470,45 @@ export default function DownloadButton({
         `y=h-text_h-${Math.round(fontSize * 0.5)}`
       ].join(':');
 
-      // Build and execute FFmpeg command
+      // Build and execute FFmpeg command with a simpler approach for better compatibility
       const ffmpegCommand = [
         '-i', inputFilename,
         '-vf', `drawtext=${drawtextFilter}`,
         '-c:v', 'libx264',
-        '-preset', 'fast',
-        '-crf', '23',
-        '-profile:v', 'baseline',
-        '-level', '3.0',
+        '-preset', 'ultrafast', // Use ultrafast preset to reduce processing time
+        '-crf', '28', // Use a higher CRF (more compression) for faster processing
         '-pix_fmt', 'yuv420p',
-        '-c:a', 'aac',
-        '-b:a', '128k',
-        '-movflags', '+faststart',
+        '-c:a', 'copy', // Copy audio to avoid processing issues
         outputFilename
       ];
 
-      console.log("Executing FFmpeg command");
-      await ffmpeg.exec(ffmpegCommand);
-      console.log("FFmpeg processing complete");
+      console.log("Executing FFmpeg command - this may take some time");
+      try {
+        // Run FFmpeg with a timeout
+        const ffmpegPromise = ffmpeg.exec(ffmpegCommand);
+        
+        // Set a timeout for the FFmpeg command
+        const timeoutPromise = new Promise((_, reject) => {
+          setTimeout(() => reject(new Error("FFmpeg processing timed out after 30 seconds")), 30000);
+        });
+        
+        // Race between FFmpeg processing and timeout
+        await Promise.race([ffmpegPromise, timeoutPromise]);
+        console.log("FFmpeg processing complete");
+      } catch (ffmpegError) {
+        console.error("FFmpeg processing failed:", ffmpegError);
+        // Fallback to direct download if FFmpeg processing fails
+        toast({
+          title: "Processing Error",
+          description: "Video processing failed, using direct download instead.",
+          variant: "destructive",
+          duration: 3000
+        });
+        
+        // Perform direct download as fallback
+        await performDirectDownload();
+        return;
+      }
 
       // Read the processed file
       console.log("Reading processed file:", outputFilename);
