@@ -248,5 +248,5 @@ export default function PostPreview() {
 								// ... (rest of state updates) ... \n
 								console.log(`Refresh attempt ${refreshAttempt}: Fetch successful, ${draftImages.length} posts.`);
 
-								// Check if successful or max attempts reached AFTER state update\n
+								// Check if successful or max attempts reached AFTER state update
 
