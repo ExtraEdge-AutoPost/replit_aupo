@@ -286,50 +286,313 @@ export default function UploadImages() {
       formData.append("images", file);
     });
 
-    // 1. Signal PostPreview page about the new upload
-    sessionStorage.setItem('uploadInitiated', Date.now().toString());
+    try {
+      const response = await fetch("/api/upload-images", {
+        method: "POST",
+        body: formData,
+      });
 
-    // 2. Redirect immediately
-    setLocation("/post-preview");
+      if (!response.ok) {
+        throw new Error("Failed to upload images");
+      }
 
-    // 3. Start the upload in the background (fire and forget from the UI perspective)
-    fetch("/api/upload-images", {
-      method: "POST",
-      body: formData,
-    })
-    .then(async (response) => {
-        // Basic check if the request itself failed network-wise, log if so.
-        // The actual processing result is now handled by backend and PostPreview reload.
-        if (!response.ok) {
-          console.error("Upload request failed:", response.statusText);
-          // Maybe show a generic error toast here? Or rely on PostPreview finding no new posts?
-          // For now, just log it. Error handling for failed background uploads might need more thought.
-           try {
-             const errorData = await response.json();
-             console.error("Upload error details:", errorData);
-           } catch (e) {
-             // Ignore if response body isn't JSON
-           }
-        } else {
-            console.log("Upload request sent successfully in the background.");
-            // Optionally: Could signal success for background task start via another session storage item
-            // if needed, but PostPreview's refresh should be the main indicator.
+      const data = await response.json();
+      
+      if (data.success) {
+        setUploadedMedia(data.images);
+        
+        // Get user info from session storage
+        const userInfoJson = sessionStorage.getItem("userInfo");
+        let userId = null;
+        let instagramAccountId = null;
+        
+        if (userInfoJson) {
+          try {
+            const userInfo = JSON.parse(userInfoJson);
+            userId = userInfo.id;
+          } catch (e) {
+            console.error("Error parsing user info", e);
+          }
         }
-    })
-    .catch((error) => {
-        // Handle network errors or exceptions during fetch initiation
-        console.error("Error initiating upload fetch:", error);
-        // Potentially inform the user that the upload couldn't even start
-        sessionStorage.removeItem('uploadInitiated'); // Clear flag if fetch failed to start
+        
+        // If no user ID, use the default account info
+        const accountInfoJson = sessionStorage.getItem("accountInfo");
+        if (accountInfoJson && !userId) {
+          try {
+            const accountInfo = JSON.parse(accountInfoJson);
+            userId = accountInfo.userId;
+            instagramAccountId = accountInfo.id;
+          } catch (e) {
+            console.error("Error parsing account info", e);
+          }
+        }
+        
+        // If we have a userId, save these images as draft posts
+        if (userId) {
+          try {
+            // Generate captions using Gemini AI if shared prompt is available
+            let posts = [];
+            
+            if (sharedPrompt && sharedPrompt.trim() !== "") {
+              // Process each image to generate a caption with AI
+              posts = await Promise.all(data.images.map(async (image: UploadedMedia) => {
+                try {
+                  // Create a basic description from the filename to use in prompt
+                  const fileNameWithoutExt = image.fileName.split('.').slice(0, -1).join('.');
+                  const imageDescription = fileNameWithoutExt
+                    .replace(/[_-]/g, ' ')
+                    .replace(/([A-Z])/g, ' $1')
+                    .trim();
+                  
+                  // Use the collaborative prompt to generate a caption
+                  const generatedCaption = await generateCaptionWithCollaborativePrompt(
+                    imageDescription,
+                    sharedPrompt,
+                    'Instagram',
+                    accountName,
+                    accountBio,
+                    businessName
+                  );
+                  
+                  return {
+                    imageUrl: image.url,
+                    caption: generatedCaption || "",
+                    hashtags: ""
+                  };
+                } catch (error) {
+                  console.error("Error generating caption with AI:", error);
+                  // If caption generation fails, return post without caption
+                  return {
+                    imageUrl: image.url,
+                    caption: "",
+                    hashtags: ""
+                  };
+                }
+              }));
+            } else {
+              // If no shared prompt, use empty captions
+              posts = data.images.map((image: UploadedMedia) => ({
+                imageUrl: image.url,
+                caption: "",
+                hashtags: ""
+              }));
+            }
+            
+            // Create draft posts on the server
+            const draftResponse = await fetch("/api/draft-posts/batch", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({
+                userId,
+                // Instagram account will be created on the server if needed
+                instagramAccountId: instagramAccountId,
+                posts
+              })
+            });
+            
+            if (!draftResponse.ok) {
+              console.error("Error saving draft posts. Using session storage as fallback.");
+              // Fallback to session storage
+              const existingImagesJson = sessionStorage.getItem("uploadedImages");
+              let existingImages = [];
+              if (existingImagesJson) {
+                try {
+                  existingImages = JSON.parse(existingImagesJson);
+                } catch (e) {
+                  console.error("Error parsing existing images", e);
+                }
+              }
+              
+              // Generate captions with AI if shared prompt is available before storing in session
+              let updatedImages = [...data.images];
+              
+              if (sharedPrompt && sharedPrompt.trim() !== "") {
+                // Process each image for caption generation
+                const captionPromises = data.images.map(async (image: UploadedMedia, index: number) => {
+                  try {
+                    // Create a basic description from the filename to use in prompt
+                    const fileNameWithoutExt = image.fileName.split('.').slice(0, -1).join('.');
+                    const imageDescription = fileNameWithoutExt
+                      .replace(/[_-]/g, ' ')
+                      .replace(/([A-Z])/g, ' $1')
+                      .trim();
+                    
+                    // Use the collaborative prompt to generate a caption
+                    const generatedCaption = await generateCaptionWithCollaborativePrompt(
+                      imageDescription,
+                      sharedPrompt,
+                      'Instagram',
+                      accountName,
+                      accountBio,
+                      businessName
+                    );
+                    
+                    // Return updated image with caption
+                    return {
+                      ...image,
+                      caption: generatedCaption || ""
+                    };
+                  } catch (error) {
+                    console.error("Error generating caption with AI for session storage:", error);
+                    // If caption generation fails, just return the original image
+                    return image;
+                  }
+                });
+                
+                // Wait for all caption generation to complete
+                try {
+                  updatedImages = await Promise.all(captionPromises);
+                } catch (error) {
+                  console.error("Error processing captions for session storage:", error);
+                }
+              }
+              
+              const combinedImages = [...existingImages, ...updatedImages];
+              sessionStorage.setItem("uploadedImages", JSON.stringify(combinedImages));
+            }
+          } catch (error) {
+            console.error("Error saving draft posts:", error);
+            // Fallback to session storage
+            const existingImagesJson = sessionStorage.getItem("uploadedImages");
+            let existingImages = [];
+            if (existingImagesJson) {
+              try {
+                existingImages = JSON.parse(existingImagesJson);
+              } catch (e) {
+                console.error("Error parsing existing images", e);
+              }
+            }
+            
+            // Generate captions with AI if shared prompt is available before storing in session
+            let updatedImages = [...data.images];
+            
+            if (sharedPrompt && sharedPrompt.trim() !== "") {
+              // Process each image for caption generation
+              const captionPromises = data.images.map(async (image: UploadedMedia, index: number) => {
+                try {
+                  // Create a basic description from the filename to use in prompt
+                  const fileNameWithoutExt = image.fileName.split('.').slice(0, -1).join('.');
+                  const imageDescription = fileNameWithoutExt
+                    .replace(/[_-]/g, ' ')
+                    .replace(/([A-Z])/g, ' $1')
+                    .trim();
+                  
+                  // Use the collaborative prompt to generate a caption
+                  const generatedCaption = await generateCaptionWithCollaborativePrompt(
+                    imageDescription,
+                    sharedPrompt,
+                    'Instagram',
+                    accountName,
+                    accountBio,
+                    businessName
+                  );
+                  
+                  // Return updated image with caption
+                  return {
+                    ...image,
+                    caption: generatedCaption || ""
+                  };
+                } catch (error) {
+                  console.error("Error generating caption with AI for session storage:", error);
+                  // If caption generation fails, just return the original image
+                  return image;
+                }
+              });
+              
+              // Wait for all caption generation to complete
+              try {
+                updatedImages = await Promise.all(captionPromises);
+              } catch (error) {
+                console.error("Error processing captions for session storage:", error);
+              }
+            }
+            
+            const combinedImages = [...existingImages, ...updatedImages];
+            sessionStorage.setItem("uploadedImages", JSON.stringify(combinedImages));
+          }
+        } else {
+          // No user ID, fallback to session storage
+          const existingImagesJson = sessionStorage.getItem("uploadedImages");
+          let existingImages = [];
+          if (existingImagesJson) {
+            try {
+              existingImages = JSON.parse(existingImagesJson);
+            } catch (e) {
+              console.error("Error parsing existing images", e);
+            }
+          }
+          
+          // Generate captions if shared prompt is available before storing in session
+          let updatedImages = [...data.images];
+          
+          if (sharedPrompt && sharedPrompt.trim() !== "") {
+            // Process each image for caption generation
+            const captionPromises = data.images.map(async (image: UploadedMedia, index: number) => {
+              try {
+                // Create a basic description from the filename to use in prompt
+                const fileNameWithoutExt = image.fileName.split('.').slice(0, -1).join('.');
+                const imageDescription = fileNameWithoutExt
+                  .replace(/[_-]/g, ' ')
+                  .replace(/([A-Z])/g, ' $1')
+                  .trim();
+                
+                // Use the collaborative prompt to generate a caption
+                const generatedCaption = await generateCaptionWithCollaborativePrompt(
+                  imageDescription,
+                  sharedPrompt,
+                  'Instagram',
+                  accountName,
+                  accountBio,
+                  businessName
+                );
+                
+                // Return updated image with caption
+                return {
+                  ...image,
+                  caption: generatedCaption || ""
+                };
+              } catch (error) {
+                console.error("Error generating caption with AI for session storage:", error);
+                // If caption generation fails, just return the original image
+                return image;
+              }
+            });
+            
+            // Wait for all caption generation to complete
+            try {
+              updatedImages = await Promise.all(captionPromises);
+            } catch (error) {
+              console.error("Error processing captions for session storage:", error);
+            }
+          }
+          
+          const combinedImages = [...existingImages, ...updatedImages];
+          sessionStorage.setItem("uploadedImages", JSON.stringify(combinedImages));
+        }
+        
         toast({
-            title: t('toast.uploadError.title'),
-            description: t('toast.uploadError.description') + ' Please try again.', // Added context
-            variant: "destructive",
+          title: t('toast.uploadSuccess.title'),
+          description: t('toast.uploadSuccess.description', { count: data.images.length }),
         });
-        // Redirect back or stay? For now, let the redirect happen, but clear the flag.
-        // If we want to prevent redirect on immediate error, move setLocation into .then()
-        // But the request was immediate redirect, so we stick to that.
-    });
+        
+        // Redirect to post preview to see all images
+        setLocation("/post-preview");
+      } else {
+        throw new Error(data.message || "Failed to upload images");
+      }
+    } catch (error) {
+      console.error("Error uploading images:", error);
+      toast({
+        title: t('toast.uploadError.title'),
+        description: t('toast.uploadError.description'),
+        variant: "destructive",
+      });
+    } finally {
+      setIsUploading(false);
+      setUploadProgress(100);
+    }
   };
 
   const triggerFileInput = () => {
