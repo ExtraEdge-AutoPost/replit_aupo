@@ -93,6 +93,11 @@ interface SharedPromptResponse {
   } | null;
 }
 
+interface AccountPromptResponse {
+  success: boolean;
+  prompt: string;
+}
+
 // Function to generate related content based on the image filename and index
 const generateContentForImage = (
   fileName: string,
@@ -217,7 +222,10 @@ export default function PostPreview() {
   const [pendingImages, setPendingImages] = useState<{index: number, files: File[]}[]>([]);
   const [isProcessingImage, setIsProcessingImage] = useState(false);
   const [sharedPrompt, setSharedPrompt] = useState<string>("");
+  const [accountPrompt, setAccountPrompt] = useState<string>("");
   const [isEditingPrompt, setIsEditingPrompt] = useState(false);
+  const [isEditingAccountPrompt, setIsEditingAccountPrompt] = useState(false);
+  const [currentInstagramAccountId, setCurrentInstagramAccountId] = useState<number | null>(null);
   const [generatingCaptions, setGeneratingCaptions] = useState<{[key: number]: boolean}>({});
   const captionsGeneratedRef = useRef(false);
 
@@ -295,6 +303,76 @@ export default function PostPreview() {
       setSharedPrompt(sharedPromptData.prompt.promptText);
     }
   }, [sharedPromptData]);
+  
+  // Fetch account-specific prompt
+  const { 
+    data: accountPromptData, 
+    isLoading: isLoadingAccountPrompt, 
+    error: accountPromptError, 
+    refetch: refetchAccountPrompt 
+  } = useQuery<AccountPromptResponse>({
+    queryKey: ['account-prompt', currentInstagramAccountId],
+    queryFn: async () => {
+      if (!currentInstagramAccountId) {
+        throw new Error('No Instagram account ID available');
+      }
+      
+      const response = await fetch(`/api/account-prompt/${currentInstagramAccountId}`);
+      if (!response.ok) {
+        throw new Error(t('error.fetchAccountPrompt', 'Failed to fetch account prompt'));
+      }
+      return response.json();
+    },
+    enabled: !!currentInstagramAccountId, // Only run if we have an account ID
+  });
+  
+  // Effect to update account prompt state from query data
+  useEffect(() => {
+    if (accountPromptData?.success && accountPromptData.prompt) {
+      setAccountPrompt(accountPromptData.prompt);
+    }
+  }, [accountPromptData]);
+
+  // Save account prompt mutation
+  const saveAccountPromptMutation = useMutation({
+    mutationFn: async (promptText: string) => {
+      if (!currentInstagramAccountId) {
+        throw new Error('No Instagram account ID available');
+      }
+      
+      const response = await fetch(`/api/account-prompt/${currentInstagramAccountId}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          promptText
+        })
+      });
+      
+      if (!response.ok) {
+        throw new Error(t('error.saveAccountPrompt', 'Failed to save account prompt'));
+      }
+      
+      return response.json();
+    },
+    onSuccess: () => {
+      setIsEditingAccountPrompt(false);
+      refetchAccountPrompt();
+      toast({
+        title: t('accountPrompt.saveSuccess.title', 'Account Prompt Saved'),
+        description: t('accountPrompt.saveSuccess.description', 'Your prompt is now available for this account.'),
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: t('accountPrompt.saveError.title', 'Save Failed'),
+        description: t('accountPrompt.saveError.description', 'Could not save the account prompt.'),
+        variant: 'destructive'
+      });
+      console.error('Error saving account prompt:', error);
+    }
+  });
 
   // Fetch account data and draft posts from server
   useEffect(() => {
@@ -347,8 +425,10 @@ export default function PostPreview() {
                 setAccountName(instagramAccount.username || instagramAccount.accountName || "");
                 setBusinessName(instagramAccount.businessName || "");
                 setAccountBio(instagramAccount.bio || "");
+                setCurrentInstagramAccountId(instagramAccount.id);
                 
                 console.log('Instagram account info set to:');
+                console.log('- Account ID:', instagramAccount.id || "(unknown)");
                 console.log('- Account name:', instagramAccount.username || instagramAccount.accountName || "(empty)");
                 console.log('- Business name:', instagramAccount.businessName || "(empty)");
                 console.log('- Account bio:', instagramAccount.bio || "(empty)");
@@ -608,11 +688,28 @@ export default function PostPreview() {
           
           try {
             console.log(`Generating caption for image index ${index} with variables:`, variables); // Log variables
-            const response = await fetch('/api/ai/generate-preview-caption', {
+            
+            // If we have an account-specific prompt and a valid Instagram account ID, use it
+            // Otherwise fall back to the shared prompt
+            let endpoint = '/api/ai/generate-preview-caption';
+            let requestData = { variables: variables };
+            
+            if (accountPrompt && currentInstagramAccountId) {
+              console.log('Using account-specific prompt for caption generation');
+              endpoint = '/api/ai/generate-account-caption';
+              // Use type assertion to allow adding accountId to requestData
+              requestData = { 
+                variables: variables, 
+                accountId: currentInstagramAccountId
+              } as any;
+            } else {
+              console.log('Using shared prompt for caption generation (no account prompt available)');
+            }
+            
+            const response = await fetch(endpoint, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              // Send the structured variable data instead of just imageContext
-              body: JSON.stringify({ variables: variables }),
+              body: JSON.stringify(requestData),
             });
 
             if (!response.ok) {
@@ -865,6 +962,39 @@ export default function PostPreview() {
   // Function to handle prompt text changes
   const handlePromptChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setSharedPrompt(e.target.value);
+  };
+  
+  // Function to handle account prompt editing
+  const handleEditAccountPrompt = () => {
+    setIsEditingAccountPrompt(true);
+  };
+  
+  // Function to save the account prompt
+  const handleSaveAccountPrompt = () => {
+    if (!userId) {
+      toast({
+        title: t('accountPrompt.loginRequired.title', 'Login Required'),
+        description: t('accountPrompt.loginRequired.description', 'Please log in to save an account prompt.'),
+        variant: 'destructive'
+      });
+      return;
+    }
+    
+    if (!currentInstagramAccountId) {
+      toast({
+        title: t('accountPrompt.accountRequired.title', 'Account Required'),
+        description: t('accountPrompt.accountRequired.description', 'Please select an Instagram account first.'),
+        variant: 'destructive'
+      });
+      return;
+    }
+    
+    saveAccountPromptMutation.mutate(accountPrompt);
+  };
+  
+  // Function to handle account prompt text changes
+  const handleAccountPromptChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setAccountPrompt(e.target.value);
   };
 
   // Helper function to render prompt text with variable highlighting
@@ -1250,6 +1380,146 @@ export default function PostPreview() {
               >
                 <FiCopy className="w-3 h-3 mr-1" />
                 {t('sharedPrompt.copy', 'Copy to clipboard')}
+              </Button>
+            </div>
+          </>
+        )}
+      </div>
+      
+      {/* Account-Specific Prompt Section */}
+      <div className="mb-8 bg-gray-50 rounded-lg p-4 border border-gray-200">
+        <div className="flex justify-between items-center mb-3">
+          <h3 className="text-lg font-medium text-gray-800 flex items-center">
+            <FiUser className="mr-2 text-purple-500" />
+            {t('accountPrompt.title', 'Account-Specific Prompt')}
+          </h3>
+          {isEditingAccountPrompt ? (
+            <div className="flex gap-2">
+              <Button 
+                size="sm" 
+                variant="ghost" 
+                onClick={() => setIsEditingAccountPrompt(false)}
+                className="text-gray-500"
+              >
+                <FiX className="w-4 h-4 mr-1" />
+                {t('accountPrompt.cancel', 'Cancel')}
+              </Button>
+              <Button 
+                size="sm" 
+                onClick={handleSaveAccountPrompt}
+                className="bg-gradient-to-r from-purple-500 to-indigo-500 text-white"
+                disabled={saveAccountPromptMutation.isPending}
+              >
+                {saveAccountPromptMutation.isPending ? (
+                  <span className="flex items-center">
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-1"></div>
+                    {t('accountPrompt.saving', 'Saving...')}
+                  </span>
+                ) : (
+                  <>
+                    <FiSave className="w-4 h-4 mr-1" />
+                    {t('accountPrompt.save', 'Save')}
+                  </>
+                )}
+              </Button>
+            </div>
+          ) : (
+            <Button 
+              size="sm" 
+              variant="outline"
+              onClick={handleEditAccountPrompt}
+              className="text-purple-600 border-purple-300 hover:bg-purple-50"
+              disabled={!currentInstagramAccountId}
+            >
+              <FiEdit className="w-4 h-4 mr-1" />
+              {t('accountPrompt.edit', 'Edit')}
+            </Button>
+          )}
+        </div>
+        
+        <div className="mb-1 text-sm text-gray-500">
+          {isLoadingAccountPrompt ? (
+            <div className="flex items-center space-x-2">
+              <div className="w-4 h-4 border-2 border-gray-300 border-t-gray-600 rounded-full animate-spin"></div>
+              <span>{t('accountPrompt.loading', 'Loading prompt...')}</span>
+            </div>
+          ) : accountPromptError ? (
+            <div className="text-red-500">
+              {!currentInstagramAccountId 
+                ? t('accountPrompt.noAccount', 'No Instagram account selected.')
+                : t('accountPrompt.error', 'Failed to load account prompt')}
+            </div>
+          ) : (
+            <div className="text-xs text-gray-500 mb-2">
+              {accountPromptData?.success && accountPromptData.prompt ? (
+                <>
+                  {t('accountPrompt.lastUpdated', 'Prompt for')}: {' '}
+                  <span className="font-medium">{accountName}</span>
+                </>
+              ) : (
+                currentInstagramAccountId 
+                  ? t('accountPrompt.noPromptYet', 'No account-specific prompt yet. Create one for this account!')
+                  : t('accountPrompt.selectAccount', 'Select an Instagram account to manage its prompt.')
+              )}
+            </div>
+          )}
+        </div>
+        
+        {isEditingAccountPrompt ? (
+          <>
+            <textarea
+              value={accountPrompt}
+              onChange={handleAccountPromptChange}
+              className="w-full border border-gray-300 rounded-md p-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent min-h-[100px] text-sm"
+              placeholder={t('accountPrompt.placeholder', 'Enter a prompt specific to this Instagram account...')}
+            />
+            <div className="mt-2 p-2 bg-indigo-50 border border-indigo-100 rounded text-xs text-gray-600">
+              <p className="font-medium mb-1">{t('accountPrompt.variableHelp.title', 'You can use these variables in your prompt:')}</p>
+              <ul className="list-disc pl-5 space-y-1">
+                <li><span className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded-sm font-medium">%subject%</span> - {t('accountPrompt.variableHelp.subject', 'Account name')}</li>
+                <li><span className="bg-green-100 text-green-800 px-1 py-0.5 rounded-sm font-medium">%summary%</span> - {t('accountPrompt.variableHelp.summary', 'Bio/Summary')}</li>
+                <li><span className="bg-amber-100 text-amber-800 px-1 py-0.5 rounded-sm font-medium">%business%</span> - {t('accountPrompt.variableHelp.business', 'Business name')}</li>
+              </ul>
+            </div>
+          </>
+        ) : (
+          <div className="bg-white border border-gray-200 rounded-md p-3 text-sm min-h-[80px] max-h-[150px] overflow-y-auto whitespace-pre-wrap">
+            {accountPrompt ? (
+              renderPromptWithVariables(accountPrompt)
+            ) : (
+              <span className="text-gray-400 italic">
+                {!currentInstagramAccountId 
+                  ? t('accountPrompt.selectAccountToView', 'Select an Instagram account to view or create its prompt.')
+                  : t('accountPrompt.empty', 'No account-specific prompt has been created yet.')}
+              </span>
+            )}
+          </div>
+        )}
+        
+        {!isEditingAccountPrompt && accountPrompt && (
+          <>
+            <div className="mt-2 text-xs text-gray-500 border-t border-gray-200 pt-2">
+              <span className="italic">{t('accountPrompt.variables.hint', 'Variables in the prompt will be replaced with your account information:')}</span>{' '}
+              <span className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">%subject%</span>{' '}
+              <span className="bg-green-100 text-green-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">%summary%</span>{' '}
+              <span className="bg-amber-100 text-amber-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">%business%</span>
+            </div>
+            <div className="mt-3 flex justify-end">
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  // Copy prompt to clipboard
+                  navigator.clipboard.writeText(accountPrompt);
+                  toast({
+                    title: t('accountPrompt.copied.title', 'Copied!'),
+                    description: t('accountPrompt.copied.description', 'Account prompt copied to clipboard'),
+                  });
+                }}
+                className="text-xs"
+              >
+                <FiCopy className="w-3 h-3 mr-1" />
+                {t('accountPrompt.copy', 'Copy to clipboard')}
               </Button>
             </div>
           </>

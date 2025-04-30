@@ -297,4 +297,108 @@ router.post('/generate-preview-caption', async (req: Request, res: Response) => 
   }
 });
 
+/**
+ * POST /api/ai/generate-account-caption
+ * Generates captions using account-specific prompt
+ */
+router.post('/generate-account-caption', async (req: Request, res: Response) => {
+  log('<<<<< HIT /api/ai/generate-account-caption (Variables) >>>>>');
+  // Expect variables object and accountId
+  const { variables, accountId } = req.body as { 
+    variables: Record<string, string>,
+    accountId: number 
+  }; 
+
+  if (!variables || typeof variables !== 'object') {
+    log('[/api/ai/generate-account-caption] Error: Missing or invalid variables object', 'error');
+    return res.status(400).json({ success: false, error: 'Variables object is required.' });
+  }
+
+  if (!accountId || isNaN(accountId)) {
+    log('[/api/ai/generate-account-caption] Error: Missing or invalid accountId', 'error');
+    return res.status(400).json({ success: false, error: 'Valid account ID is required.' });
+  }
+
+  log('[/api/ai/generate-account-caption] Received variables:', JSON.stringify(variables));
+  log(`[/api/ai/generate-account-caption] Account ID: ${accountId}`);
+
+  // Validate the API key is available
+  if (!process.env.GOOGLE_GEMINI_API_KEY) {
+    const errorMsg = 'Missing Gemini API key in environment variables';
+    log(`[/api/ai/generate-account-caption] Error: ${errorMsg}`, 'error');
+    return res.status(500).json({
+      success: false,
+      error: 'Missing API credentials',
+      details: 'The Gemini API key is missing. Please provide a valid API key.'
+    });
+  }
+
+  try {
+    log('[/api/ai/generate-account-caption] Fetching account prompt...');
+    const account = await storage.getInstagramAccount(accountId);
+
+    if (!account) {
+      log('[/api/ai/generate-account-caption] Error: Instagram account not found', 'error');
+      return res.status(404).json({ success: false, error: 'Instagram account not found.' });
+    }
+
+    if (!account.promptText) {
+      log('[/api/ai/generate-account-caption] Error: Account has no prompt set', 'error');
+      return res.status(404).json({ 
+        success: false, 
+        error: 'Account prompt not found or is empty.',
+        message: 'This account does not have a prompt set. Please create an account-specific prompt first.' 
+      });
+    }
+
+    const accountPromptTemplate = account.promptText;
+    log(`[/api/ai/generate-account-caption] Using account prompt template for account ID: ${accountId}`);
+
+    // --- Fill variables in the prompt template ---
+    const finalPrompt = fillPromptVariables(accountPromptTemplate, variables);
+    log(`[/api/ai/generate-account-caption] Final prompt after variable replacement:\n${finalPrompt}`);
+    // --- Variable replacement done ---
+
+    log('[/api/ai/generate-account-caption] Calling Gemini API with final prompt...');
+    
+    try {
+      // Use the finalPrompt with replaced variables
+      const generatedCaption = await generateTextContent(finalPrompt); 
+      log(`[/api/ai/generate-account-caption] Caption generated successfully (${generatedCaption.length} chars).`);
+
+      log('[/api/ai/generate-account-caption] Sending success JSON response...');
+      return res.json({ success: true, caption: generatedCaption.trim() });
+    } catch (aiError) {
+      // Handle specific AI-related errors separately for better error messages
+      log(`[/api/ai/generate-account-caption] AI generation error: ${aiError}`, 'error');
+      
+      // Customize error message based on error type
+      let errorMessage = 'Failed to generate caption';
+      let details = (aiError instanceof Error) ? aiError.message : 'Unknown error';
+      
+      if (aiError instanceof Error) {
+        if (aiError.message.includes('API key')) {
+          errorMessage = 'API authentication error';
+        } else if (aiError.message.includes('rate limit')) {
+          errorMessage = 'API rate limit exceeded';
+        } else if (aiError.message.includes('invalid request')) {
+          errorMessage = 'Invalid request to AI service';
+        }
+      }
+      
+      return res.status(500).json({ 
+        success: false, 
+        error: errorMessage,
+        details: details
+      });
+    }
+  } catch (error) {
+    log(`[/api/ai/generate-account-caption] Server error: ${error}`, 'error');
+    return res.status(500).json({ 
+      success: false, 
+      error: 'Server error while generating caption' 
+    });
+  }
+});
+
 export default router;
