@@ -77,7 +77,9 @@ export default function DownloadButton({
       console.log("loadFFmpegIfNeeded: FFmpeg core loaded successfully.");
 
       // Set up progress tracking
-      ffmpeg.on('progress', (progress) => {
+      // Define a type for the progress event object (based on ffmpeg.wasm documentation/examples)
+      type FFmpegProgressEvent = { progress: number; time: number };
+      ffmpeg.on('progress', (progress: FFmpegProgressEvent) => {
         console.log("FFmpeg Progress:", progress);
         // Ensure progress.progress is a number between 0 and 1
         const ratio = typeof progress.progress === 'number' ? Math.max(0, Math.min(1, progress.progress)) : 0;
@@ -328,54 +330,170 @@ export default function DownloadButton({
    */
   const processAndDownloadVideo = useCallback(async () => {
     setDownloadProgress(0); // Reset progress
+    setIsDownloading(true);
 
     try {
-      setIsDownloading(true);
-
       // Ensure FFmpeg is loaded
       const isLoaded = await loadFFmpegIfNeeded();
       if (!isLoaded) {
-        throw new Error('Video processor failed to load.');
+        // Check if only the font failed
+        if (ffmpeg.loaded && !ffmpegLoaded) { // Access internal loaded state if needed, or rely on toast message
+          toast({ title: "Initialization Issue", description: "Font failed to load, cannot add text overlay.", variant: "destructive" });
+        } else {
+          toast({ title: "Initialization Error", description: "Video processor failed to load.", variant: "destructive" });
+        }
+        throw new Error('Video processor not fully ready.');
+      }
+
+      toast({ title: "Preparing", description: "Getting video details..." });
+
+      // --- 1. Get Video Dimensions --- 
+      let videoWidth = 1280; // Default width 
+      let videoHeight = 720; // Default height
+      try {
+        const videoElement = document.createElement('video');
+        videoElement.preload = 'metadata'; // Only load metadata
+        await new Promise<void>((resolve, reject) => {
+          videoElement.onloadedmetadata = () => {
+            videoWidth = videoElement.videoWidth;
+            videoHeight = videoElement.videoHeight;
+            console.log(`Video dimensions detected: ${videoWidth}x${videoHeight}`);
+            resolve();
+          };
+          videoElement.onerror = (e) => {
+            console.warn("Could not get video dimensions from element, using defaults.", e);
+            reject(new Error("Failed to load video metadata"));
+          };
+          videoElement.src = mediaUrl;
+        });
+      } catch (dimError) {
+          console.warn("Falling back to default video dimensions due to error:", dimError);
+          toast({ title: "Warning", description: "Could not get video dimensions, using defaults for overlay.", variant: "default" });
       }
 
       // Fetch video data
       toast({ title: "Downloading", description: "Fetching video data..." });
       console.log("Fetching video from:", mediaUrl);
       const videoDataFetched = await fetchFile(mediaUrl); // Use fetchFile utility
-      // Ensure videoData is Uint8Array
       if (!(videoDataFetched instanceof Uint8Array)) {
-          throw new Error('Fetched video data is not in the expected format (Uint8Array).');
+        throw new Error('Fetched video data is not in the expected format (Uint8Array).');
       }
       const videoData = videoDataFetched;
       console.log("Video data fetched, size:", videoData.byteLength);
-
 
       // Write to FFmpeg's virtual file system
       console.log("Writing video data to virtual FS:", inputFilename);
       await ffmpeg.writeFile(inputFilename, videoData);
       console.log("Video data written to virtual FS.");
 
+      // --- 2. Generate ASS Subtitle --- 
+      toast({ title: "Processing", description: "Generating text overlay..." });
 
-      toast({
-        title: "Processing",
-        description: "Adding text overlay and preparing video..."
+      // Create a temporary canvas context for text measurement (similar to image overlay)
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error("Failed to create measurement context");
+
+      // Calculate layout based on *video* dimensions
+      const maxBgWidth = videoWidth * 0.9;
+      const fontSize = Math.max(16, Math.round(videoHeight * 0.04));
+      const lineHeight = fontSize * 1.3;
+      const xPadding = Math.round(fontSize * 0.7);
+      const yPadding = Math.round(fontSize * 0.4);
+      const textMaxWidth = maxBgWidth - 2 * xPadding;
+
+      ctx.font = `500 ${fontSize}px 'Roboto', sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      const inputLines = overlayText.split('\n');
+      const wrappedLines: string[] = [];
+      inputLines.forEach(inputLine => {
+        if (inputLine === '') {
+          wrappedLines.push(''); return;
+        }
+        const words = inputLine.split(' ');
+        let currentLine = '';
+        for (let n = 0; n < words.length; n++) {
+          const testLine = currentLine + words[n] + (n === words.length - 1 ? '' : ' ');
+          const metrics = ctx.measureText(testLine);
+          const testWidth = metrics.width;
+          if (testWidth > textMaxWidth && n > 0) {
+            wrappedLines.push(currentLine.trim());
+            currentLine = words[n] + ' ';
+          } else {
+            currentLine = testLine;
+          }
+        }
+        wrappedLines.push(currentLine.trim());
       });
 
-      // --- FFmpeg Command ---
+      const numLines = wrappedLines.length;
+      const totalTextHeight = numLines * lineHeight;
+      const textBgHeight = totalTextHeight + 2 * yPadding;
+      const bgWidth = maxBgWidth;
+      const bgX = (videoWidth - bgWidth) / 2;
+      const bgY = videoHeight - textBgHeight - yPadding;
+
+      // ASS Style Definition (approximating the visual)
+      // Note: ASS uses its own units and syntax. This is an approximation.
+      // Colors are in &HBBGGRR format (hex)
+      const assFontSize = Math.round(fontSize * 0.9); // Adjust mapping if needed
+      const assOutline = 1;
+      const assShadow = 1;
+      const assPrimaryColour = "&HFFFFFF"; // White text
+      const assSecondaryColour = "&HFFFFFF"; // Karaoke effect color (unused here)
+      const assOutlineColour = "&H000000"; // Black outline
+      const assBackColour = "&H80000000"; // Shadow/Background (black with alpha - &HAABBGGRR)
+      const assAlignment = 5; // 5 = Middle Center alignment
+      const assMarginV = yPadding; // Vertical margin from bottom edge
+      const assEncoding = 0; // Plain ASCII/UTF-8
+
+      // ASS Text Content (escape ASS special chars if necessary: {, }, \, #)
+      // Add \N for newlines between wrapped lines
+      const assText = wrappedLines.map(line => line.replace(/\{/g, '\\{').replace(/\}/g, '\\}').replace(/\\/g, '\\')).join('\\N');
+      
+      const assContent = `
+[Script Info]
+Title: Overlay Subtitles
+ScriptType: v4.00+
+PlayResX: ${videoWidth}
+PlayResY: ${videoHeight}
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: OverlayStyle,Roboto,${assFontSize},${assPrimaryColour},${assSecondaryColour},${assOutlineColour},${assBackColour},0,0,0,0,100,100,0,0,1,${assOutline},${assShadow},${assAlignment},0,0,${assMarginV},${assEncoding}
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,99:59:59.99,OverlayStyle,,0,0,0,,${assText}
+`;
+
+      const assFilename = 'overlay.ass';
+      console.log("Writing ASS data to virtual FS:", assFilename);
+      await ffmpeg.writeFile(assFilename, assContent);
+      console.log("ASS data written.");
+
+      // --- 3. Modify FFmpeg Command --- 
+      toast({ title: "Processing", description: "Adding text overlay to video..." });
+
       const outputFilename = `${sanitizedFilename}_overlay.mp4`;
       const ffmpegCommand = [
-        '-i', inputFilename,                   // Input file from virtual FS
-        '-vf', `drawtext=text='${overlayText.replace(/'/g, "''")}':fontfile=${FONT_FILENAME}:fontsize=24:fontcolor=white:box=1:boxcolor=black@0.5:boxborderw=5:x=(w-text_w)/2:y=h-th-10`, // Draw text filter
-        '-c:v', 'libx264',                  // Video codec (good compatibility)
-        '-preset', 'fast',                 // Encoding speed vs compression tradeoff
-        '-crf', '23',                       // Constant Rate Factor (quality, lower is better, 18-28 is common)
-        '-profile:v', 'baseline',           // Baseline profile for wider compatibility
-        '-level', '3.0',                    // Level for compatibility
-        '-pix_fmt', 'yuv420p',              // Pixel format for compatibility
-        '-c:a', 'aac',                      // Audio codec
-        '-b:a', '128k',                     // Audio bitrate
-        '-movflags', '+faststart',          // Optimize for web streaming
-        outputFilename                      // Output file in virtual FS
+        '-i', inputFilename,
+        // Use the subtitles filter instead of drawtext
+        '-vf', `subtitles=${assFilename}`,
+        '-c:v', 'libx264',
+        '-preset', 'fast',
+        '-crf', '23',
+        '-profile:v', 'baseline',
+        '-level', '3.0',
+        '-pix_fmt', 'yuv420p',
+        '-c:a', 'aac',
+        '-b:a', '128k',
+        '-movflags', '+faststart',
+        outputFilename
       ];
 
       console.log("Executing FFmpeg command:", ffmpegCommand.join(' '));
@@ -403,6 +521,7 @@ export default function DownloadButton({
       try {
           await ffmpeg.deleteFile(inputFilename);
           await ffmpeg.deleteFile(outputFilename);
+          await ffmpeg.deleteFile(assFilename); // Also delete the ASS file
           // We don't delete the font file, assuming it might be reused
       } catch (cleanupError) {
           console.warn("Minor error during FFmpeg FS cleanup:", cleanupError);
@@ -429,7 +548,7 @@ export default function DownloadButton({
       setIsDownloading(false);
       setDownloadProgress(0); // Reset progress on completion or error
     }
-  }, [mediaUrl, overlayText, sanitizedFilename, loadFFmpegIfNeeded, copyCaption, toast, inputFilename]); // Added inputFilename
+  }, [mediaUrl, overlayText, sanitizedFilename, loadFFmpegIfNeeded, copyCaption, toast, inputFilename, ffmpegLoaded]); // Added ffmpegLoaded and mediaType dependencies
 
 
   /**
