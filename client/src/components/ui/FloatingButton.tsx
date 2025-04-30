@@ -7,7 +7,7 @@ import floatingMonkeyGif from "../../assets/floating-monkey.gif";
 
 export function FloatingButton() {
   const handleClick = () => {
-    window.open(FEEDBACK_FORM_URL, '_blank');
+    window.open(FEEDBACK_FORM_URL, "_blank");
   };
 
   return (
@@ -15,12 +15,12 @@ export function FloatingButton() {
       className="fixed bottom-6 right-6 w-[70px] h-[70px] rounded-full p-0 overflow-hidden shadow-lg hover:shadow-xl transition-shadow z-50"
       onClick={handleClick}
       style={{
-        background: 'transparent',
-        border: 'none',
+        background: "transparent",
+        border: "none",
       }}
     >
       <div className="w-full h-full flex items-center justify-center">
-        <img 
+        <img
           src={floatingMonkeyGif}
           alt="Feedback Button"
           className="w-full h-full object-cover"

@@ -15,6 +15,7 @@ import Auth from "@/pages/Auth";
 import Profile from "@/pages/Profile";
 import AIAssistant from "@/pages/AIAssistant";
 import ConnectMetaPage from "@/pages/ConnectMetaPage";
+import AdminLogin from "@/admin/AdminLogin";
 
 // Auth and internationalization
 import { onAuthStateChanged, signOut, User } from "firebase/auth";
@@ -46,6 +47,7 @@ function Router({ user }: { user: User | null }) {
       <Route path="/profile" component={Profile} />
       <Route path="/ai-assistant" component={AIAssistant} />
       <Route path="/connect-meta" component={ConnectMetaPage} />
+      <Route path="/admin" component={AdminLogin} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -86,11 +88,11 @@ function App() {
   useEffect(() => {
     if (auth) {
       setFirebaseInitialized(true);
-      
+
       // Subscribe to authentication state changes
       const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
         setUser(currentUser);
-        
+
         // Update session storage
         if (currentUser) {
           sessionStorage.setItem("userInfo", JSON.stringify(currentUser));
