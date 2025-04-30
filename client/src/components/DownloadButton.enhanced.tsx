@@ -12,7 +12,9 @@ const FFMPEG_CONFIG = {
 };
 
 // Font URL (using a common Google Font)
-const FONT_URL = 'https://raw.githubusercontent.com/google/fonts/main/apache/roboto/Roboto-Regular.ttf';
+// const FONT_URL = 'https://raw.githubusercontent.com/google/fonts/main/apache/roboto/Roboto-Regular.ttf';
+// Use a locally hosted font file instead to avoid CORS issues and external dependency failures.
+const FONT_URL = '/fonts/Roboto-Regular.ttf'; // Assumes font is in public/fonts/
 const FONT_FILENAME = 'Roboto-Regular.ttf'; // Filename in FFmpeg's virtual FS
 
 // Types
@@ -63,10 +65,10 @@ export default function DownloadButton({
   // Load FFmpeg when needed for video processing
   const loadFFmpegIfNeeded = useCallback(async () => {
     if (ffmpegLoaded || ffmpegLoading) {
-      console.log(`loadFFmpegIfNeeded called but already ${ffmpegLoaded ? 'loaded' : 'loading'}. Exiting.`);
+      console.log("loadFFmpegIfNeeded called but already loaded/loading. Exiting.");
       return ffmpegLoaded;
     }
-    console.log("loadFFmpegIfNeeded: Setting loading state to true.");
+    console.log("loadFFmpegIfNeeded: Starting initialization. Setting loading state to true.");
     setFfmpegLoading(true);
     let fontLoadedSuccessfully = false; // Track font loading status
 
@@ -96,7 +98,7 @@ export default function DownloadButton({
           console.warn("loadFFmpegIfNeeded: Fetched font data was empty or not a Uint8Array.");
           throw new Error("Font data invalid"); // Treat as error
         }
-        console.log(`loadFFmpegIfNeeded: Font fetched (${fontData.byteLength} bytes), writing to virtual FS:`, FONT_FILENAME);
+        console.log("loadFFmpegIfNeeded: Font fetched, attempting to write to virtual FS:", FONT_FILENAME);
         await ffmpeg.writeFile(FONT_FILENAME, fontData);
         console.log("loadFFmpegIfNeeded: Font written successfully.");
         fontLoadedSuccessfully = true; // Mark font as loaded
@@ -113,15 +115,15 @@ export default function DownloadButton({
 
       // Only set fully loaded if FFmpeg core AND font loaded
       if (fontLoadedSuccessfully) {
-          console.log("loadFFmpegIfNeeded: FFmpeg core and font loaded. Setting loaded state.");
+          console.log("loadFFmpegIfNeeded: FFmpeg core and font loaded. Setting ffmpegLoaded = true.");
           setFfmpegLoaded(true);
           toast({ title: "Ready", description: "Video processor initialized." });
       } else {
-          console.warn("loadFFmpegIfNeeded: FFmpeg core loaded, but font failed. Proceeding without full readiness.");
+          console.warn("loadFFmpegIfNeeded: FFmpeg core loaded, but font failed. ffmpegLoaded remains false.");
           // We don't set ffmpegLoaded to true here, but loading is finished.
       }
       
-      console.log("loadFFmpegIfNeeded: Setting loading state to false (end of try block).");
+      console.log("loadFFmpegIfNeeded: Initialization attempt finished. Setting ffmpegLoading = false.");
       setFfmpegLoading(false); 
       return true; // Return true because FFmpeg core loaded, even if font didn't
 
@@ -132,7 +134,7 @@ export default function DownloadButton({
         description: "Failed to load video processing library",
         variant: "destructive"
       });
-      console.log("loadFFmpegIfNeeded: Setting loading state to false (catch block).");
+      console.log("loadFFmpegIfNeeded: Initialization attempt finished. Setting ffmpegLoading = false.");
       setFfmpegLoading(false);
       return false;
     }
@@ -395,16 +397,17 @@ export default function DownloadButton({
       if (!ctx) throw new Error("Failed to create measurement context");
 
       // Calculate layout based on *video* dimensions
-      const maxBgWidth = videoWidth * 0.9;
+      const maxTextWidth = videoWidth * 0.9; // Max width allowed for text
       const fontSize = Math.max(16, Math.round(videoHeight * 0.04));
-      const lineHeight = fontSize * 1.3;
-      const xPadding = Math.round(fontSize * 0.7);
-      const yPadding = Math.round(fontSize * 0.4);
-      const textMaxWidth = maxBgWidth - 2 * xPadding;
+      // No need for line height/padding calculations here, drawtext handles it
+      // const lineHeight = fontSize * 1.3;
+      // const xPadding = Math.round(fontSize * 0.7);
+      // const yPadding = Math.round(fontSize * 0.4);
+      // const textMaxWidth = maxBgWidth - 2 * xPadding;
 
-      ctx.font = `500 ${fontSize}px 'Roboto', sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
+      ctx.font = `500 ${fontSize}px 'Roboto', sans-serif`; // Still needed for measurement
+      // ctx.textAlign = 'center'; // Not needed for measurement loop
+      // ctx.textBaseline = 'middle'; // Not needed for measurement loop
 
       const inputLines = overlayText.split('\n');
       const wrappedLines: string[] = [];
@@ -416,9 +419,10 @@ export default function DownloadButton({
         let currentLine = '';
         for (let n = 0; n < words.length; n++) {
           const testLine = currentLine + words[n] + (n === words.length - 1 ? '' : ' ');
-          const metrics = ctx.measureText(testLine);
+          const metrics = ctx.measureText(testLine); // Measure using canvas
           const testWidth = metrics.width;
-          if (testWidth > textMaxWidth && n > 0) {
+          // Use maxTextWidth for wrapping constraint
+          if (testWidth > maxTextWidth && n > 0) { 
             wrappedLines.push(currentLine.trim());
             currentLine = words[n] + ' ';
           } else {
@@ -428,62 +432,33 @@ export default function DownloadButton({
         wrappedLines.push(currentLine.trim());
       });
 
-      const numLines = wrappedLines.length;
-      const totalTextHeight = numLines * lineHeight;
-      const textBgHeight = totalTextHeight + 2 * yPadding;
-      const bgWidth = maxBgWidth;
-      const bgX = (videoWidth - bgWidth) / 2;
-      const bgY = videoHeight - textBgHeight - yPadding;
-
-      // ASS Style Definition (approximating the visual)
-      // Note: ASS uses its own units and syntax. This is an approximation.
-      // Colors are in &HBBGGRR format (hex)
-      const assFontSize = Math.round(fontSize * 0.9); // Adjust mapping if needed
-      const assOutline = 1;
-      const assShadow = 1;
-      const assPrimaryColour = "&HFFFFFF"; // White text
-      const assSecondaryColour = "&HFFFFFF"; // Karaoke effect color (unused here)
-      const assOutlineColour = "&H000000"; // Black outline
-      const assBackColour = "&H80000000"; // Shadow/Background (black with alpha - &HAABBGGRR)
-      const assAlignment = 5; // 5 = Middle Center alignment
-      const assMarginV = yPadding; // Vertical margin from bottom edge
-      const assEncoding = 0; // Plain ASCII/UTF-8
-
-      // ASS Text Content (escape ASS special chars if necessary: {, }, \, #)
-      // Add \N for newlines between wrapped lines
-      const assText = wrappedLines.map(line => line.replace(/\{/g, '\\{').replace(/\}/g, '\\}').replace(/\\/g, '\\')).join('\\N');
+      // Prepare the final multiline text string for drawtext
+      const multilineText = wrappedLines.join('\n');
       
-      const assContent = `
-[Script Info]
-Title: Overlay Subtitles
-ScriptType: v4.00+
-PlayResX: ${videoWidth}
-PlayResY: ${videoHeight}
-WrapStyle: 0
-ScaledBorderAndShadow: yes
+      // Escape single quotes for FFmpeg drawtext filter
+      // Replacing ' with '\'' which becomes a literal single quote inside the filter string
+      const escapedText = multilineText.replace(/'/g, "'\\\''"); 
 
-[V4+ Styles]
-Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: OverlayStyle,Roboto,${assFontSize},${assPrimaryColour},${assSecondaryColour},${assOutlineColour},${assBackColour},0,0,0,0,100,100,0,0,1,${assOutline},${assShadow},${assAlignment},0,0,${assMarginV},${assEncoding}
-
-[Events]
-Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-Dialogue: 0,0:00:00.00,99:59:59.99,OverlayStyle,,0,0,0,,${assText}
-`;
-
-      const assFilename = 'overlay.ass';
-      console.log("Writing ASS data to virtual FS:", assFilename);
-      await ffmpeg.writeFile(assFilename, assContent);
-      console.log("ASS data written.");
-
-      // --- 3. Modify FFmpeg Command --- 
+      // --- 3. FFmpeg Command using drawtext --- 
       toast({ title: "Processing", description: "Adding text overlay to video..." });
 
       const outputFilename = `${sanitizedFilename}_overlay.mp4`;
+      // Define drawtext parameters
+      const drawtextFilter = [
+        `fontfile=${FONT_FILENAME}`,       // Use the font file from virtual FS
+        `text='${escapedText}'`,            // Escaped multiline text
+        `fontsize=${fontSize}`,
+        `fontcolor=white`,
+        `box=1`,                            // Enable background box
+        `boxcolor=black@0.7`,             // Box color and opacity
+        `boxborderw=${Math.round(fontSize * 0.5)}`, // Padding around text inside box (adjust factor as needed)
+        `x=(w-text_w)/2`,                 // Center horizontally
+        `y=h-text_h-${Math.round(fontSize * 0.5)}` // Position near bottom with padding
+      ].join(':'); // Join parameters with colons
+
       const ffmpegCommand = [
         '-i', inputFilename,
-        // Use the subtitles filter instead of drawtext
-        '-vf', `subtitles=${assFilename}`,
+        '-vf', `drawtext=${drawtextFilter}`,
         '-c:v', 'libx264',
         '-preset', 'fast',
         '-crf', '23',
@@ -521,7 +496,8 @@ Dialogue: 0,0:00:00.00,99:59:59.99,OverlayStyle,,0,0,0,,${assText}
       try {
           await ffmpeg.deleteFile(inputFilename);
           await ffmpeg.deleteFile(outputFilename);
-          await ffmpeg.deleteFile(assFilename); // Also delete the ASS file
+          // No ASS file to delete now
+          // await ffmpeg.deleteFile(assFilename); 
           // We don't delete the font file, assuming it might be reused
       } catch (cleanupError) {
           console.warn("Minor error during FFmpeg FS cleanup:", cleanupError);
@@ -565,8 +541,9 @@ Dialogue: 0,0:00:00.00,99:59:59.99,OverlayStyle,,0,0,0,,${assText}
 
   // Main download handler
   const handleDownload = async () => { // Make async
+    console.log(`handleDownload: Clicked. isDownloading=${isDownloading}, ffmpegLoading=${ffmpegLoading}, ffmpegLoaded=${ffmpegLoaded}`);
     if (isDownloading || ffmpegLoading) {
-        console.log("handleDownload: Already downloading or loading, exiting.");
+        console.log("handleDownload: Already downloading or loading FFmpeg, exiting.");
         return; 
     }
 
@@ -614,6 +591,14 @@ Dialogue: 0,0:00:00.00,99:59:59.99,OverlayStyle,,0,0,0,,${assText}
     }
   };
 
+  // Determine button text based on state
+  const getButtonText = () => {
+    if (ffmpegLoading) return 'Initializing...'; // Highest priority: show loading FFmpeg
+    if (isDownloading) return `${downloadProgress > 0 ? `${downloadProgress}%` : 'Processing...'}`; // Show download/processing progress
+    // Default text if not loading or downloading
+    return `Download ${mediaType === 'video' ? 'Video' : 'Image'} with Text`; 
+  };
+
   return (
     <Button
       onClick={handleDownload}
@@ -621,7 +606,7 @@ Dialogue: 0,0:00:00.00,99:59:59.99,OverlayStyle,,0,0,0,,${assText}
       className={`relative overflow-hidden ${className}`} // Added relative for progress bar positioning
     >
       {/* Progress Bar Overlay */}
-      {(isDownloading || ffmpegLoading) && (
+      {(isDownloading) && ( // Only show progress bar during actual download/processing, not ffmpeg init
           <div
               className="absolute inset-0 bg-pink-700/50 transition-all duration-300 ease-linear"
               style={{ width: `${downloadProgress}%` }}
@@ -630,12 +615,7 @@ Dialogue: 0,0:00:00.00,99:59:59.99,OverlayStyle,,0,0,0,,${assText}
 
       {/* Button Text */}
       <span className="relative z-10"> {/* Ensure text stays above progress bar */}
-          {isDownloading
-              ? `${downloadProgress > 0 ? `${downloadProgress}%` : 'Processing...'}`
-              : ffmpegLoading
-              ? 'Initializing...'
-              : `Download ${mediaType === 'video' ? 'Video' : 'Image'} with Text`
-          }
+        {getButtonText()} {/* Use helper function for text */} 
       </span>
     </Button>
   );
