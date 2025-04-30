@@ -237,7 +237,7 @@ export default function DownloadButton({
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
-      const inputLines = overlayText.split('\\n');
+      const inputLines = overlayText.split('\n');
       const wrappedLines: string[] = [];
 
       inputLines.forEach(inputLine => {
