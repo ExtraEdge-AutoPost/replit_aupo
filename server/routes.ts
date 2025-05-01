@@ -10,6 +10,7 @@ import usersRouter from './routes/users';
 import authRouter from './routes/auth';
 import instagramAccountsRouter from './routes/instagramAccounts';
 import sharedPromptsRouter from './routes/sharedPrompts';
+import accountPromptsRouter from './routes/accountPrompts';
 import aiRouter from './routes/ai';
 import { getTrendingKeywords } from "./utils/trends";
 
@@ -65,6 +66,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     { path: '', router: authRouter },               // Handles /api/login, /api/signup
     { path: '', router: instagramAccountsRouter },  // Handles /api/instagram-accounts/*
     { path: '', router: sharedPromptsRouter },      // Handles /api/shared-prompt
+    { path: '', router: accountPromptsRouter },     // Handles /api/account-prompt/*
     { path: '', router: trendsRouter },             // Handles /api/trending-keywords
     { path: '/ai', router: aiRouter },              // Handles /api/ai/*
   ];

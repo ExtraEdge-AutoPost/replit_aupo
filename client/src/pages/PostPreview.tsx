@@ -900,10 +900,49 @@ export default function PostPreview() {
   
   // Function to save the custom prompt
   const handleSaveCustomPrompt = () => {
-    setIsEditingCustomPrompt(false);
-    toast({
-      title: t('customPrompt.saveSuccess.title', 'Custom Prompt Saved'),
-      description: t('customPrompt.saveSuccess.description', 'Your custom prompt has been saved.'),
+    if (!currentInstagramAccountId) {
+      toast({
+        title: t('customPrompt.error.title', 'No Account Selected'),
+        description: t('customPrompt.error.description', 'Please select an Instagram account first.'),
+        variant: 'destructive'
+      });
+      return;
+    }
+    
+    // Save to server using the account-prompt endpoint
+    fetch(`/api/account-prompt/${currentInstagramAccountId}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        promptText: customPrompt
+      })
+    })
+    .then(response => {
+      if (!response.ok) {
+        throw new Error('Failed to save account prompt');
+      }
+      return response.json();
+    })
+    .then(data => {
+      if (data.success) {
+        setIsEditingCustomPrompt(false);
+        toast({
+          title: t('customPrompt.saveSuccess.title', 'Account Prompt Saved'),
+          description: t('customPrompt.saveSuccess.description', 'Your account-specific prompt has been saved.'),
+        });
+      } else {
+        throw new Error(data.message || 'Failed to save account prompt');
+      }
+    })
+    .catch(error => {
+      console.error('Error saving account prompt:', error);
+      toast({
+        title: t('customPrompt.saveError.title', 'Save Failed'),
+        description: t('customPrompt.saveError.description', 'Could not save the account prompt.'),
+        variant: 'destructive'
+      });
     });
   };
   
@@ -911,6 +950,31 @@ export default function PostPreview() {
   const handleCustomPromptChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setCustomPrompt(e.target.value);
   };
+  
+  // Effect to load account prompt data when available
+  useEffect(() => {
+    if (currentInstagramAccountId) {
+      // Fetch account prompt data from server
+      fetch(`/api/account-prompt/${currentInstagramAccountId}`)
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Failed to fetch account prompt');
+          }
+          return response.json();
+        })
+        .then(data => {
+          if (data.success && data.prompt) {
+            // Set both customPrompt and accountPrompt to the same value
+            setCustomPrompt(data.prompt);
+            
+            console.log('Loaded account-specific prompt:', data.prompt);
+          }
+        })
+        .catch(error => {
+          console.error('Error fetching account prompt:', error);
+        });
+    }
+  }, [currentInstagramAccountId]);
 
   // Helper function to render prompt text with variable highlighting
   const renderPromptWithVariables = (text: string) => {
