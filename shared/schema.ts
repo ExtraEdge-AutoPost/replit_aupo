@@ -21,6 +21,7 @@ export const instagramAccounts = pgTable("instagram_accounts", {
   accountName: varchar("account_name", { length: 255 }).notNull(),
   bio: text("bio").default("Business information"),
   businessName: varchar("business_name", { length: 255 }).default("Business name"),
+  promptText: text("prompt_text"),  // Account-specific prompt
   accessToken: varchar("access_token", { length: 1024 }),
   accountType: varchar("account_type", { length: 100 }).default("business").notNull(),
   connectedAt: timestamp("connected_at").defaultNow().notNull(),
@@ -123,11 +124,13 @@ export const insertInstagramAccountSchema = createInsertSchema(instagramAccounts
   accountName: true,
   bio: true,
   businessName: true,
+  promptText: true,
   accessToken: true,
   accountType: true,
 }).partial({
   bio: true,
   businessName: true,
+  promptText: true,
 });
 
 // Schema for inserting content templates
