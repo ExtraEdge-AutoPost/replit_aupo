@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
-import { FloatingButton } from "@/components/ui/floating-button";
+import { FloatingButton } from "@/components/ui/FloatingButton";
 
 interface UploadedImage {
   originalName: string;
