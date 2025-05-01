@@ -219,6 +219,8 @@ export default function PostPreview() {
   const [sharedPrompt, setSharedPrompt] = useState<string>("");
   const [isEditingPrompt, setIsEditingPrompt] = useState(false);
   const [generatingCaptions, setGeneratingCaptions] = useState<{[key: number]: boolean}>({});
+  const [customPrompt, setCustomPrompt] = useState<string>(""); // Add custom prompt state
+  const [isEditingCustomPrompt, setIsEditingCustomPrompt] = useState(false); // Add custom prompt editing state
 
   // Fetch trending keywords
   const { data: trendingData, isLoading: isLoadingTrends, error: trendsError } = useQuery<TrendingResponse>({
@@ -1264,37 +1266,76 @@ export default function PostPreview() {
       <div className="mb-8 bg-gray-50 rounded-lg p-4 border border-gray-200">
         <div className="flex justify-between items-center mb-3">
           <h3 className="text-lg font-medium text-gray-800 flex items-center">
-            <FiPenTool className="mr-2 text-purple-500" /> {/* Changed icon color */}
-            {t('customPrompt.title', 'Custom Prompt')} {/* Changed title */}
+            <FiPenTool className="mr-2 text-purple-500" />
+            {t('customPrompt.title', 'Custom Prompt')}
           </h3>
-          {/* TODO: Implement editing logic for custom prompt */}
-          {/* <Button 
-            size="sm" 
-            variant="outline"
-            // onClick={handleEditCustomPrompt} // Need new handler
-            className="text-purple-600 border-purple-300 hover:bg-purple-50"
-          >
-            <FiEdit className="w-4 h-4 mr-1" />
-            {t('customPrompt.edit', 'Edit')}
-          </Button> */}
+          {isEditingCustomPrompt ? (
+            <div className="flex gap-2">
+              <Button 
+                size="sm" 
+                variant="ghost" 
+                onClick={handleCancelCustomPrompt}
+                className="text-gray-500"
+              >
+                <FiX className="w-4 h-4 mr-1" />
+                {t('customPrompt.cancel', 'Cancel')}
+              </Button>
+              <Button 
+                size="sm" 
+                onClick={handleSaveCustomPrompt}
+                className="bg-gradient-to-r from-pink-500 to-purple-500 text-white"
+              >
+                {/* Add loading state if needed */} 
+                <FiSave className="w-4 h-4 mr-1" />
+                {t('customPrompt.save', 'Save')}
+              </Button>
+            </div>
+          ) : (
+            <Button 
+              size="sm" 
+              variant="outline"
+              onClick={handleEditCustomPrompt}
+              className="text-purple-600 border-purple-300 hover:bg-purple-50"
+            >
+              <FiEdit className="w-4 h-4 mr-1" />
+              {t('customPrompt.edit', 'Edit')}
+            </Button>
+          )}
         </div>
         
-        {/* TODO: Implement state and logic for custom prompt display/editing */}
-        <div className="bg-white border border-gray-200 rounded-md p-3 text-sm min-h-[80px] max-h-[150px] overflow-y-auto whitespace-pre-wrap">
-          {/* {customPrompt ? (
-            renderPromptWithVariables(customPrompt) // Need custom prompt state
-          ) : ( */}
-            <span className="text-gray-400 italic">
-              {t('customPrompt.empty', 'Enter your custom prompt here.')} {/* Changed placeholder */}
-            </span>
-          {/* )} */}
-        </div>
+        {isEditingCustomPrompt ? (
+          <>
+            <textarea
+              value={customPrompt}
+              onChange={handleCustomPromptChange}
+              className="w-full border border-gray-300 rounded-md p-3 focus:ring-2 focus:ring-pink-500 focus:border-transparent min-h-[100px] text-sm"
+              placeholder={t('customPrompt.placeholder', 'Enter your custom prompt...')}
+            />
+            <div className="mt-2 p-2 bg-blue-50 border border-blue-100 rounded text-xs text-gray-600">
+              <p className="font-medium mb-1">{t('customPrompt.variableHelp.title', 'You can use these variables in your prompt:')}</p>
+              <ul className="list-disc pl-5 space-y-1">
+                <li><span className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded-sm font-medium">%subject%</span> - {t('customPrompt.variableHelp.subject', 'Account name')}</li>
+                <li><span className="bg-green-100 text-green-800 px-1 py-0.5 rounded-sm font-medium">%summary%</span> - {t('customPrompt.variableHelp.summary', 'Bio/Summary')}</li>
+                <li><span className="bg-amber-100 text-amber-800 px-1 py-0.5 rounded-sm font-medium">%business%</span> - {t('customPrompt.variableHelp.business', 'Business name')}</li>
+              </ul>
+            </div>
+          </>
+        ) : (
+          <div className="bg-white border border-gray-200 rounded-md p-3 text-sm min-h-[80px] max-h-[150px] overflow-y-auto whitespace-pre-wrap">
+            {customPrompt ? (
+              renderPromptWithVariables(customPrompt)
+            ) : (
+              <span className="text-gray-400 italic">
+                {t('customPrompt.empty', 'Enter your custom prompt here.')}
+              </span>
+            )}
+          </div>
+        )}
         
-        {/* TODO: Implement variable hint and copy logic for custom prompt */}
-        {/* {customPrompt && (
+        {!isEditingCustomPrompt && customPrompt && (
           <>
             <div className="mt-2 text-xs text-gray-500 border-t border-gray-200 pt-2">
-              <span className="italic">{t('sharedPrompt.variables.hint', 'Variables in the prompt will be replaced with your account information:')}</span>{' '}
+              <span className="italic">{t('customPrompt.variables.hint', 'Variables in the prompt will be replaced with your account information:')}</span>{' '}
               <span className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">%subject%</span>{' '}
               <span className="bg-green-100 text-green-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">%summary%</span>{' '}
               <span className="bg-amber-100 text-amber-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">%business%</span>
@@ -1303,13 +1344,23 @@ export default function PostPreview() {
               <Button
                 size="sm"
                 variant="secondary"
-                // onClick={() => { // Need custom copy logic
-                //   navigator.clipboard.writeText(customPrompt);
-                //   toast({
-                //     title: t('customPrompt.copied.title', 'Copied!'),
-                //     description: t('customPrompt.copied.description', 'Custom prompt copied to clipboard'),
-                //   });
-                // }}
+                onClick={() => {
+                  try {
+                    navigator.clipboard.writeText(customPrompt);
+                    toast({
+                      title: t('customPrompt.copied.title', 'Copied!'),
+                      description: t('customPrompt.copied.description', 'Custom prompt copied to clipboard'),
+                    });
+                    console.log("Custom prompt copied to clipboard."); // Add log
+                  } catch (err) {
+                    console.error('Failed to copy custom prompt: ', err); // Add error log
+                     toast({
+                      title: t('customPrompt.copyError.title', 'Copy Failed'),
+                      description: t('customPrompt.copyError.description', 'Could not copy the custom prompt to clipboard.'),
+                      variant: 'destructive'
+                    });
+                  }
+                }}
                 className="text-xs"
               >
                 <FiCopy className="w-3 h-3 mr-1" />
@@ -1317,7 +1368,7 @@ export default function PostPreview() {
               </Button>
             </div>
           </>
-        )} */}
+        )}
       </div>
 
       {/* Existing Post Grid */}
