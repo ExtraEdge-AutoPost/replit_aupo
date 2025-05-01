@@ -1,0 +1,42 @@
+
+DOMException {}
+
+at t.value (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:17465)
+at new t (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:12630)
+at t.value (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:32766)
+at https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:34400
+handleEditCustomPrompt is not defined
+at PostPreview (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/src/pages/PostPreview.tsx?t=1746087343536:1522:22)
+at renderWithHooks (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/node_modules/.vite/deps/chunk-7SSXMLWA.js?v=9c149f02:11548:26)
+at updateFunctionComponent (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/node_modules/.vite/deps/chunk-7SSXMLWA.js?v=9c149f02:14582:28)
+at beginWork (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/node_modules/.vite/deps/chunk-7SSXMLWA.js?v=9c149f02:15924:22)
+at HTMLUnknownElement.callCallback2 (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/node_modules/.vite/deps/chunk-7SSXMLWA.js?v=9c149f02:3674:22)
+at Object.invokeGuardedCallbackDev (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/node_modules/.vite/deps/chunk-7SSXMLWA.js?v=9c149f02:3699:24)
+at invokeGuardedCallback (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/node_modules/.vite/deps/chunk-7SSXMLWA.js?v=9c149f02:3733:39)
+at beginWork$1 (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/node_modules/.vite/deps/chunk-7SSXMLWA.js?v=9c149f02:19765:15)
+at performUnitOfWork (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/node_modules/.vite/deps/chunk-7SSXMLWA.js?v=9c149f02:19198:20)
+at workLoopSync (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/node_modules/.vite/deps/chunk-7SSXMLWA.js?v=9c149f02:19137:13)
+handleEditCustomPrompt is not defined
+at PostPreview (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/src/pages/PostPreview.tsx?t=1746087343536:1522:22)
+at renderWithHooks (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/node_modules/.vite/deps/chunk-7SSXMLWA.js?v=9c149f02:11548:26)
+at updateFunctionComponent (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/node_modules/.vite/deps/chunk-7SSXMLWA.js?v=9c149f02:14582:28)
+at beginWork (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/node_modules/.vite/deps/chunk-7SSXMLWA.js?v=9c149f02:15924:22)
+at HTMLUnknownElement.callCallback2 (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/node_modules/.vite/deps/chunk-7SSXMLWA.js?v=9c149f02:3674:22)
+at Object.invokeGuardedCallbackDev (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/node_modules/.vite/deps/chunk-7SSXMLWA.js?v=9c149f02:3699:24)
+at invokeGuardedCallback (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/node_modules/.vite/deps/chunk-7SSXMLWA.js?v=9c149f02:3733:39)
+at beginWork$1 (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/node_modules/.vite/deps/chunk-7SSXMLWA.js?v=9c149f02:19765:15)
+at performUnitOfWork (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/node_modules/.vite/deps/chunk-7SSXMLWA.js?v=9c149f02:19198:20)
+at workLoopSync (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/node_modules/.vite/deps/chunk-7SSXMLWA.js?v=9c149f02:19137:13)
+The above error occurred in the <PostPreview> component:
+
+    at PostPreview (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/src/pages/PostPreview.tsx?t=1746087343536:134:35)
+    at Route (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/node_modules/.vite/deps/wouter.js?v=9c149f02:280:16)
+    at Switch (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/node_modules/.vite/deps/wouter.js?v=9c149f02:336:17)
+    at Router (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/src/App.tsx?t=1746087343536&v=-JUiv9cmn5uuzQbSRZGAC:36:19)
+    at QueryClientProvider (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/node_modules/.vite/deps/@tanstack_react-query.js?v=9c149f02:2875:3)
+    at App (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/src/App.tsx?t=1746087343536&v=-JUiv9cmn5uuzQbSRZGAC:108:27)
+    at Suspense
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+handleEditCustomPrompt is not defined

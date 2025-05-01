@@ -93,6 +93,11 @@ interface SharedPromptResponse {
   } | null;
 }
 
+interface AccountPromptResponse {
+  success: boolean;
+  prompt: string | null;
+}
+
 // Function to generate related content based on the image filename and index
 const generateContentForImage = (
   fileName: string,
@@ -221,6 +226,9 @@ export default function PostPreview() {
   const [generatingCaptions, setGeneratingCaptions] = useState<{[key: number]: boolean}>({});
   const [customPrompt, setCustomPrompt] = useState<string>(""); // Add custom prompt state
   const [isEditingCustomPrompt, setIsEditingCustomPrompt] = useState(false); // Add custom prompt editing state
+  const [accountPrompt, setAccountPrompt] = useState<string>(""); // Account-specific prompt
+  const [isEditingAccountPrompt, setIsEditingAccountPrompt] = useState(false); // Account prompt editing state
+  const [currentInstagramAccountId, setCurrentInstagramAccountId] = useState<number | null>(null); // Current account ID
 
   // Fetch trending keywords
   const { data: trendingData, isLoading: isLoadingTrends, error: trendsError } = useQuery<TrendingResponse>({
@@ -348,8 +356,10 @@ export default function PostPreview() {
                 setAccountName(instagramAccount.username || instagramAccount.accountName || "");
                 setBusinessName(instagramAccount.businessName || "");
                 setAccountBio(instagramAccount.bio || "");
+                setCurrentInstagramAccountId(instagramAccount.id);
                 
                 console.log('Instagram account info set to:');
+                console.log('- Account ID:', instagramAccount.id || "(unknown)");
                 console.log('- Account name:', instagramAccount.username || instagramAccount.accountName || "(empty)");
                 console.log('- Business name:', instagramAccount.businessName || "(empty)");
                 console.log('- Account bio:', instagramAccount.bio || "(empty)");
@@ -871,6 +881,35 @@ export default function PostPreview() {
   // Function to handle prompt text changes
   const handlePromptChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setSharedPrompt(e.target.value);
+  };
+  
+  // Function to handle account prompt changes
+  const handleAccountPromptChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setAccountPrompt(e.target.value);
+  };
+  
+  // Function to handle custom prompt editing
+  const handleEditCustomPrompt = () => {
+    setIsEditingCustomPrompt(true);
+  };
+  
+  // Function to handle custom prompt cancellation
+  const handleCancelCustomPrompt = () => {
+    setIsEditingCustomPrompt(false);
+  };
+  
+  // Function to save the custom prompt
+  const handleSaveCustomPrompt = () => {
+    setIsEditingCustomPrompt(false);
+    toast({
+      title: t('customPrompt.saveSuccess.title', 'Custom Prompt Saved'),
+      description: t('customPrompt.saveSuccess.description', 'Your custom prompt has been saved.'),
+    });
+  };
+  
+  // Function to handle custom prompt text changes
+  const handleCustomPromptChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setCustomPrompt(e.target.value);
   };
 
   // Helper function to render prompt text with variable highlighting
