@@ -1259,7 +1259,69 @@ export default function PostPreview() {
           </>
         )}
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 lg:gap-8 mb-4 md:mb-6">
+
+      {/* Custom Prompt Section */}
+      <div className="mb-8 bg-gray-50 rounded-lg p-4 border border-gray-200">
+        <div className="flex justify-between items-center mb-3">
+          <h3 className="text-lg font-medium text-gray-800 flex items-center">
+            <FiPenTool className="mr-2 text-purple-500" /> {/* Changed icon color */}
+            {t('customPrompt.title', 'Custom Prompt')} {/* Changed title */}
+          </h3>
+          {/* TODO: Implement editing logic for custom prompt */}
+          {/* <Button 
+            size="sm" 
+            variant="outline"
+            // onClick={handleEditCustomPrompt} // Need new handler
+            className="text-purple-600 border-purple-300 hover:bg-purple-50"
+          >
+            <FiEdit className="w-4 h-4 mr-1" />
+            {t('customPrompt.edit', 'Edit')}
+          </Button> */}
+        </div>
+        
+        {/* TODO: Implement state and logic for custom prompt display/editing */}
+        <div className="bg-white border border-gray-200 rounded-md p-3 text-sm min-h-[80px] max-h-[150px] overflow-y-auto whitespace-pre-wrap">
+          {/* {customPrompt ? (
+            renderPromptWithVariables(customPrompt) // Need custom prompt state
+          ) : ( */}
+            <span className="text-gray-400 italic">
+              {t('customPrompt.empty', 'Enter your custom prompt here.')} {/* Changed placeholder */}
+            </span>
+          {/* )} */}
+        </div>
+        
+        {/* TODO: Implement variable hint and copy logic for custom prompt */}
+        {/* {customPrompt && (
+          <>
+            <div className="mt-2 text-xs text-gray-500 border-t border-gray-200 pt-2">
+              <span className="italic">{t('sharedPrompt.variables.hint', 'Variables in the prompt will be replaced with your account information:')}</span>{' '}
+              <span className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">%subject%</span>{' '}
+              <span className="bg-green-100 text-green-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">%summary%</span>{' '}
+              <span className="bg-amber-100 text-amber-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">%business%</span>
+            </div>
+            <div className="mt-3 flex justify-end">
+              <Button
+                size="sm"
+                variant="secondary"
+                // onClick={() => { // Need custom copy logic
+                //   navigator.clipboard.writeText(customPrompt);
+                //   toast({
+                //     title: t('customPrompt.copied.title', 'Copied!'),
+                //     description: t('customPrompt.copied.description', 'Custom prompt copied to clipboard'),
+                //   });
+                // }}
+                className="text-xs"
+              >
+                <FiCopy className="w-3 h-3 mr-1" />
+                {t('customPrompt.copy', 'Copy to clipboard')}
+              </Button>
+            </div>
+          </>
+        )} */}
+      </div>
+
+      {/* Existing Post Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6 lg:gap-8">
         {images.map((image, index) => {
           const { caption, hashtags } = generateContentForImage(image.fileName, index);
           const IconComponent = iconComponents[index % iconComponents.length];
