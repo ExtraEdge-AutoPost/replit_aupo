@@ -1,10 +1,10 @@
-import React from 'react';
+import React from "react";
 
 export default function AdminLogin() {
   return (
-    <section>
+    <div className="container w-3xs border-black">
       <div>
-        ID: <input />
+        IDtest: <input className="border-black" />
       </div>
       <div>
         PW: <input />
@@ -12,6 +12,6 @@ export default function AdminLogin() {
       <div>
         <button>Login</button>
       </div>
-    </section>
+    </div>
   );
 }
