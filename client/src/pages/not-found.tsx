@@ -1,7 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { AlertCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { FloatingButton } from "@/components/ui/FloatingButton";
+import { FloatingButton } from "@/components/ui/floating-button";
 import { Link } from "wouter";
 import { useEffect, useState } from "react";
 

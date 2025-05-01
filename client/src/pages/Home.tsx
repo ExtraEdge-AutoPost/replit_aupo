@@ -9,7 +9,7 @@ import Testimonials from "@/components/landing/Testimonials";
 import CtaSection from "@/components/landing/CtaSection";
 import ContactSection from "@/components/landing/ContactSection";
 import Footer from "@/components/landing/Footer";
-import { FloatingButton } from "@/components/ui/FloatingButton";
+import { FloatingButton } from "@/components/ui/floating-button";
 
 export default function Home() {
   const { t } = useTranslation();
