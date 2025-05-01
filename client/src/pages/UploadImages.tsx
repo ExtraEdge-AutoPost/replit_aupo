@@ -330,53 +330,12 @@ export default function UploadImages() {
         // If we have a userId, save these images as draft posts
         if (userId) {
           try {
-            // Generate captions using Gemini AI if shared prompt is available
-            let posts = [];
-            
-            if (sharedPrompt && sharedPrompt.trim() !== "") {
-              // Process each image to generate a caption with AI
-              posts = await Promise.all(data.images.map(async (image: UploadedMedia) => {
-                try {
-                  // Create a basic description from the filename to use in prompt
-                  const fileNameWithoutExt = image.fileName.split('.').slice(0, -1).join('.');
-                  const imageDescription = fileNameWithoutExt
-                    .replace(/[_-]/g, ' ')
-                    .replace(/([A-Z])/g, ' $1')
-                    .trim();
-                  
-                  // Use the collaborative prompt to generate a caption
-                  const generatedCaption = await generateCaptionWithCollaborativePrompt(
-                    imageDescription,
-                    sharedPrompt,
-                    'Instagram',
-                    accountName,
-                    accountBio,
-                    businessName
-                  );
-                  
-                  return {
-                    imageUrl: image.url,
-                    caption: generatedCaption || "",
-                    hashtags: ""
-                  };
-                } catch (error) {
-                  console.error("Error generating caption with AI:", error);
-                  // If caption generation fails, return post without caption
-                  return {
-                    imageUrl: image.url,
-                    caption: "",
-                    hashtags: ""
-                  };
-                }
-              }));
-            } else {
-              // If no shared prompt, use empty captions
-              posts = data.images.map((image: UploadedMedia) => ({
-                imageUrl: image.url,
-                caption: "",
-                hashtags: ""
-              }));
-            }
+            // If no shared prompt, use empty captions
+            let posts = data.images.map((image: UploadedMedia) => ({
+              imageUrl: image.url,
+              caption: "",
+              hashtags: ""
+            }));
             
             // Create draft posts on the server
             const draftResponse = await fetch("/api/draft-posts/batch", {
@@ -406,50 +365,7 @@ export default function UploadImages() {
               }
               
               // Generate captions with AI if shared prompt is available before storing in session
-              let updatedImages = [...data.images];
-              
-              if (sharedPrompt && sharedPrompt.trim() !== "") {
-                // Process each image for caption generation
-                const captionPromises = data.images.map(async (image: UploadedMedia, index: number) => {
-                  try {
-                    // Create a basic description from the filename to use in prompt
-                    const fileNameWithoutExt = image.fileName.split('.').slice(0, -1).join('.');
-                    const imageDescription = fileNameWithoutExt
-                      .replace(/[_-]/g, ' ')
-                      .replace(/([A-Z])/g, ' $1')
-                      .trim();
-                    
-                    // Use the collaborative prompt to generate a caption
-                    const generatedCaption = await generateCaptionWithCollaborativePrompt(
-                      imageDescription,
-                      sharedPrompt,
-                      'Instagram',
-                      accountName,
-                      accountBio,
-                      businessName
-                    );
-                    
-                    // Return updated image with caption
-                    return {
-                      ...image,
-                      caption: generatedCaption || ""
-                    };
-                  } catch (error) {
-                    console.error("Error generating caption with AI for session storage:", error);
-                    // If caption generation fails, just return the original image
-                    return image;
-                  }
-                });
-                
-                // Wait for all caption generation to complete
-                try {
-                  updatedImages = await Promise.all(captionPromises);
-                } catch (error) {
-                  console.error("Error processing captions for session storage:", error);
-                }
-              }
-              
-              const combinedImages = [...existingImages, ...updatedImages];
+              const combinedImages = [...existingImages, ...data.images.map((img: UploadedMedia) => ({...img, caption: ""}))]; // Ensure caption is empty
               sessionStorage.setItem("uploadedImages", JSON.stringify(combinedImages));
             }
           } catch (error) {
@@ -466,50 +382,7 @@ export default function UploadImages() {
             }
             
             // Generate captions with AI if shared prompt is available before storing in session
-            let updatedImages = [...data.images];
-            
-            if (sharedPrompt && sharedPrompt.trim() !== "") {
-              // Process each image for caption generation
-              const captionPromises = data.images.map(async (image: UploadedMedia, index: number) => {
-                try {
-                  // Create a basic description from the filename to use in prompt
-                  const fileNameWithoutExt = image.fileName.split('.').slice(0, -1).join('.');
-                  const imageDescription = fileNameWithoutExt
-                    .replace(/[_-]/g, ' ')
-                    .replace(/([A-Z])/g, ' $1')
-                    .trim();
-                  
-                  // Use the collaborative prompt to generate a caption
-                  const generatedCaption = await generateCaptionWithCollaborativePrompt(
-                    imageDescription,
-                    sharedPrompt,
-                    'Instagram',
-                    accountName,
-                    accountBio,
-                    businessName
-                  );
-                  
-                  // Return updated image with caption
-                  return {
-                    ...image,
-                    caption: generatedCaption || ""
-                  };
-                } catch (error) {
-                  console.error("Error generating caption with AI for session storage:", error);
-                  // If caption generation fails, just return the original image
-                  return image;
-                }
-              });
-              
-              // Wait for all caption generation to complete
-              try {
-                updatedImages = await Promise.all(captionPromises);
-              } catch (error) {
-                console.error("Error processing captions for session storage:", error);
-              }
-            }
-            
-            const combinedImages = [...existingImages, ...updatedImages];
+            const combinedImages = [...existingImages, ...data.images.map((img: UploadedMedia) => ({...img, caption: ""}))]; // Ensure caption is empty
             sessionStorage.setItem("uploadedImages", JSON.stringify(combinedImages));
           }
         } else {
@@ -525,50 +398,7 @@ export default function UploadImages() {
           }
           
           // Generate captions if shared prompt is available before storing in session
-          let updatedImages = [...data.images];
-          
-          if (sharedPrompt && sharedPrompt.trim() !== "") {
-            // Process each image for caption generation
-            const captionPromises = data.images.map(async (image: UploadedMedia, index: number) => {
-              try {
-                // Create a basic description from the filename to use in prompt
-                const fileNameWithoutExt = image.fileName.split('.').slice(0, -1).join('.');
-                const imageDescription = fileNameWithoutExt
-                  .replace(/[_-]/g, ' ')
-                  .replace(/([A-Z])/g, ' $1')
-                  .trim();
-                
-                // Use the collaborative prompt to generate a caption
-                const generatedCaption = await generateCaptionWithCollaborativePrompt(
-                  imageDescription,
-                  sharedPrompt,
-                  'Instagram',
-                  accountName,
-                  accountBio,
-                  businessName
-                );
-                
-                // Return updated image with caption
-                return {
-                  ...image,
-                  caption: generatedCaption || ""
-                };
-              } catch (error) {
-                console.error("Error generating caption with AI for session storage:", error);
-                // If caption generation fails, just return the original image
-                return image;
-              }
-            });
-            
-            // Wait for all caption generation to complete
-            try {
-              updatedImages = await Promise.all(captionPromises);
-            } catch (error) {
-              console.error("Error processing captions for session storage:", error);
-            }
-          }
-          
-          const combinedImages = [...existingImages, ...updatedImages];
+          const combinedImages = [...existingImages, ...data.images.map((img: UploadedMedia) => ({...img, caption: ""}))]; // Ensure caption is empty
           sessionStorage.setItem("uploadedImages", JSON.stringify(combinedImages));
         }
         
@@ -577,8 +407,10 @@ export default function UploadImages() {
           description: t('toast.uploadSuccess.description', { count: data.images.length }),
         });
         
-        // Redirect to post preview to see all images
-        setLocation("/post-preview");
+        // Redirect to post preview to see all images after a short delay
+        setTimeout(() => {
+          setLocation("/post-preview");
+        }, 2000); // 2-second delay
       } else {
         throw new Error(data.message || "Failed to upload images");
       }

@@ -219,7 +219,6 @@ export default function PostPreview() {
   const [sharedPrompt, setSharedPrompt] = useState<string>("");
   const [isEditingPrompt, setIsEditingPrompt] = useState(false);
   const [generatingCaptions, setGeneratingCaptions] = useState<{[key: number]: boolean}>({});
-  const captionsGeneratedRef = useRef(false);
 
   // Fetch trending keywords
   const { data: trendingData, isLoading: isLoadingTrends, error: trendsError } = useQuery<TrendingResponse>({
@@ -413,7 +412,6 @@ export default function PostPreview() {
             
             // Mark captions as already loaded if any exist to prevent regeneration
             if (Object.keys(captionsMap).length > 0) {
-              captionsGeneratedRef.current = true;
               console.log("Using existing captions from database - caption generation skipped");
             }
           } else {
@@ -538,9 +536,8 @@ export default function PostPreview() {
   // --- Caption Generation Effect ---
   useEffect(() => {
     const generateInitialCaptions = async () => {
-      if (images.length > 0 && userInfo && !captionsGeneratedRef.current) {
-        captionsGeneratedRef.current = true; // Mark as running
-        console.log("Starting initial caption generation...");
+      if (images.length > 0 && userInfo) {
+        console.log("Starting initial caption generation check...");
 
         // Create context from user/account info
         const context = `Business Name: ${userInfo?.businessName || 'N/A'}, Bio: ${userInfo?.bio || 'N/A'}`;
@@ -641,26 +638,31 @@ export default function PostPreview() {
         const results = await Promise.all(captionPromises);
         
         // Update captions state and turn off loading indicators
-        setEditedCaptions(prevCaptions => {
-          const newCaptions = { ...prevCaptions };
-          results.forEach(result => {
-            if (result) { // Ensure result is not undefined
-              newCaptions[result.index] = result.caption; // Update with generated or empty caption
-            }
-          });
-          return newCaptions;
+        const loadingUpdates: {[key: number]: boolean} = {}; // Store updates here
+        const newCaptionsData: {[key: number]: string} = {}; // Store new captions here
+        
+        results.forEach(result => {
+          if (result) { // Ensure result is not undefined
+            newCaptionsData[result.index] = result.caption; // Update with generated or empty caption
+            loadingUpdates[result.index] = false; // Mark this index as done loading
+          }
         });
+        
+        // Update captions state once with all results
+        setEditedCaptions(prevCaptions => ({ ...prevCaptions, ...newCaptionsData }));
 
         // Save generated captions to server
         for (const result of results) {
-          if (result && images[result.index]?.id) {
+          // Check if result is valid and has a post ID
+          if (result && images[result.index]?.id) { 
             try {
               const postId = images[result.index].id;
               console.log(`Saving generated caption for post ID ${postId}`);
-              await fetch(`/api/draft-posts/${postId}`, {
+              // Use the caption directly from the result for saving
+              await fetch(`/api/draft-posts/${postId}`, { 
                 method: "PUT",
                 headers: {"Content-Type": "application/json"},
-                body: JSON.stringify({ caption: result.caption })
+                body: JSON.stringify({ caption: result.caption }) 
               });
             } catch (error) {
               console.error(`Error saving caption to server for index ${result.index}:`, error);
@@ -668,21 +670,23 @@ export default function PostPreview() {
           }
         }
 
+        // Update loading state for all processed indices at once
         setGeneratingCaptions(prevLoading => {
-           const newLoading = {...prevLoading};
-           indicesToGenerate.forEach(idx => { newLoading[idx] = false; });
-           return newLoading;
+          // Create a new object combining previous state and updates
+          return {...prevLoading, ...loadingUpdates};
         });
-        console.log("Initial caption generation finished and saved to server.");
+        
+        console.log("Caption generation attempt finished.");
       }
     };
 
     // Check conditions before running
-    if (images.length > 0 && userInfo && !loading && !captionsGeneratedRef.current) {
-       generateInitialCaptions();
+    // Let it run whenever images/userInfo are ready
+    if (images.length > 0 && userInfo) {
+      generateInitialCaptions();
     }
-    // Dependencies: Run when images, userInfo, account info, or loading state changes
-  }, [images, userInfo, loading, t, toast, editedCaptions, businessName, accountName, accountBio]); // Added account variables
+    // Dependencies: Run when images, userInfo, account info change
+  }, [images, userInfo, t, toast, editedCaptions, businessName, accountName, accountBio]); 
 
   const formatCaption = (text: string, hashtags: string[], index: number) => {
     if (editingCaptionIndex === index) {
