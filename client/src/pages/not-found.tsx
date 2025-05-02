@@ -1,14 +1,14 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { AlertCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { FloatingButton } from "@/components/ui/FloatingButton";
+import { FloatingButton } from "@/components/ui/floating-button";
 import { Link } from "wouter";
 import { useEffect, useState } from "react";
 
 export default function NotFound() {
-  const { t } = useTranslation('notFound');
+  const { t } = useTranslation("notFound");
   const [userInfo, setUserInfo] = useState<any>(null);
-  
+
   // Effect to get user info from session storage
   useEffect(() => {
     const storedUserInfo = sessionStorage.getItem("userInfo");
@@ -32,17 +32,15 @@ export default function NotFound() {
           </div>
         </div>
       </Link>
-      
+
       <Card className="w-full max-w-md mx-4">
         <CardContent className="pt-6">
           <div className="flex mb-4 gap-2">
             <AlertCircle className="h-8 w-8 text-red-500" />
-            <h1 className="text-2xl font-bold text-gray-900">{t('title')}</h1>
+            <h1 className="text-2xl font-bold text-gray-900">{t("title")}</h1>
           </div>
 
-          <p className="mt-4 text-sm text-gray-600">
-            {t('message')}
-          </p>
+          <p className="mt-4 text-sm text-gray-600">{t("message")}</p>
         </CardContent>
       </Card>
       <FloatingButton />

@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
 import { useTranslation } from "react-i18next";
-import { FloatingButton } from "@/components/ui/FloatingButton";
+import { FloatingButton } from "@/components/ui/floating-button";
 
 /**
  * ConnectMetaPage component

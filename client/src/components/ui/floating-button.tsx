@@ -12,11 +12,8 @@ export function FloatingButton() {
 
   return (
     <Button
-      className="fixed bottom-6 right-6 w-[70px] h-[70px] rounded-full p-0 overflow-hidden z-50"
+      className="fixed bottom-6 right-6 w-[70px] h-[70px] rounded-full p-0 overflow-hidden z-50 border-none"
       onClick={handleClick}
-      style={{
-        border: "none",
-      }}
     >
       <div className="w-full h-full flex items-center justify-center">
         <img

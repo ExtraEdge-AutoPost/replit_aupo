@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import AiContentGenerator from '@/components/AiContentGenerator';
-import { FloatingButton } from "@/components/ui/FloatingButton";
+import { FloatingButton } from "@/components/ui/floating-button";
 
 export default function AIAssistant() {
   // Set document title
