@@ -26,7 +26,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import { auth, provider, getGoogleProvider } from "./Firebase";
-import { FloatingButton } from "@/components/ui/FloatingButton";
+import { FloatingButton } from "@/components/ui/floating-button";
 
 // Define schemas for form validation
 const loginSchema = z.object({
