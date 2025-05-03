@@ -1985,7 +1985,7 @@ export default function PostPreview() {
                       </button>
                     </DialogTrigger>
 
-                    <DialogContent className="max-w-md w-full overflow-x-auto overflow-y-auto p-6">
+                    <DialogContent className="w-full overflow-x-auto overflow-y-auto p-6">
                       <DialogHeader>
                         <DialogTitle>{t("keywordsDialog.title")}</DialogTitle>
                         <DialogDescription>
