@@ -64,7 +64,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     { path: '', router: postsRouter },              // Handles /api/posts/*, /api/draft-posts/* etc.
     { path: '', router: usersRouter },              // Handles /api/user/*, /api/users/*
     { path: '', router: authRouter },               // Handles /api/login, /api/signup
-    { path: '', router: instagramAccountsRouter },  // Handles /api/instagram-accounts/*
+    { path: '', router: instagramAccountsRouter },  // Handles /api/instagram-accounts/*, /api/instagram-token/
     { path: '', router: sharedPromptsRouter },      // Handles /api/shared-prompt
     { path: '', router: accountPromptsRouter },     // Handles /api/account-prompt/*
     { path: '', router: trendsRouter },             // Handles /api/trending-keywords
