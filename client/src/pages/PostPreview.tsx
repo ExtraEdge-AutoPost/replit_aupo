@@ -1998,7 +1998,9 @@ export default function PostPreview() {
                         {["trending", "related"].map((tab) => (
                           <button
                             key={tab}
-                            onClick={() => setActiveTab(tab)}
+                            onClick={() =>
+                              setActiveTab(tab as "trending" | "related")
+                            }
                             className={`px-4 py-2 text-sm font-medium transition-colors relative ${
                               activeTab === tab
                                 ? "text-gray-900"
