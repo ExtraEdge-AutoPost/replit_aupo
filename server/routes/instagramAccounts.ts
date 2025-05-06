@@ -9,10 +9,10 @@ const router = Router();
 router.post("/instagram-token", async (req: Request, res: Response) => {
   const { code } = req.body;
   const params = new URLSearchParams();
-  params.append("client_id", process.env.INSTAGRAM_CLIENT_ID!);
-  params.append("client_secret", process.env.INSTAGRAM_CLIENT_SECRET!);
+  params.append("client_id", process.env.VITE_INSTAGRAM_CLIENT_ID!);
+  params.append("client_secret", process.env.VITE_INSTAGRAM_CLIENT_SECRET!);
   params.append("grant_type", "authorization_code");
-  params.append("redirect_uri", process.env.INSTAGRAM_REDIRECT_URI!);
+  params.append("redirect_uri", process.env.VITE_INSTAGRAM_REDIRECT_URI!);
   params.append("code", code);
   try {
     const response = await fetch(

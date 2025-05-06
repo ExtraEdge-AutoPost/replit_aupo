@@ -1,146 +1,209 @@
 import React, { useEffect, useState } from "react";
-import dotenv from "dotenv";
 import "@/index.css";
 
-dotenv.config();
 
 export default function AdminLogin() {
+  type InstagramProfile = {
+    id: string;
+    username: string;
+    name?: string; // name은 비공식 필드일 수 있어서 optional 처리
+    biography?: string;
+    profile_picture_url?: string;
+  };
+
+  type InstagramMediaItem = {
+    id: string;
+    caption?: string;
+    media_type: 'IMAGE' | 'VIDEO' | 'CAROUSEL_ALBUM';
+    media_url: string;
+    permalink: string;
+    thumbnail_url?: string; // 영상인 경우 제공됨
+    timestamp: string;
+    username: string;
+  };
+
+  type InstagramMediaResponse = {
+    data: InstagramMediaItem[];
+  };
   
-  /* 페이스북 로그인 api 관련 사항 (차후 사용할지 모르니 일단 구성해둠)
-  const facebook_login_api_app_id = "1861644621329352";
-  const facebook_login_api_app_secret = "35a7667b19849344155efb3ed43ecdcb";
-  const facebook_request_scope = "public_profile,email,ads_management,instagram_basic,instagram_content_publish,pages_read_engagement";
-  const facebook_auth_url = `
-  https://www.facebook.com/v22.0/dialog/oauth?
-  client_id=${facebook_login_api_app_id}
-  &redirect_uri=${redirect_uri}
-  &state=${Math.random().toString(36).substring(3, 14)}
-  &scope=${facebook_request_scope}
-  `;
-  const facebook_token_url =
-    "https://graph.facebook.com/v22.0/oauth/access_token";
-  */
+  const [code, setCode] = useState('');
+  const [token, setToken] = useState('');
+  const [userId, setUserId] = useState('');
+  const [profile, setProfile] = useState<InstagramProfile | null>(null);
+  const [media, setMedia] = useState<InstagramMediaItem[] | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  // 인스타그램 로그인 api 관련 사항 관련 상수는 PROCESS.ENV 에서 가져옴
-  const instagram_auth_url = `
-  https://www.instagram.com/oauth/authorize
-  ?enable_fb_login=0
-  &force_authentication=1
-  &client_id=${process.env.INSTAGRAM_CLIENT_ID}
-  &redirect_uri=${process.env.INSTAGRAM_REDIRECT_URI}
-  &response_type=code
-  &scope=${process.env.INSTAGRAM_SCOPE}
-  `;
-
-  const get_token = async (code: String) => {
-    try {
-      const response = await fetch(
-        `https://api.instagram.com/oauth/access_token`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({code}),
-        },
-      );
-      if (!response.ok) {
-        throw new Error(`response not ok : ${response.status}`);
-      }
-      const data = await response.json();
-      console.log("data : " + JSON.stringify(data));
-    } catch (error) {
-      console.log("get token err : " + error);
-    }
-  };
-
-  const get_long_live_token = async (token: String) => {
-    const reqUri = `
-    https://graph.instagram.com/access_token
-    ?grant_type=ig_exchange_token
-    &client_secret=${process.env.INSTAGRAM_CLIENT_SECRET}
-    &access_token=${token}
-    `;
-    const response = await fetch(reqUri.replaceAll(" ", ""), {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
-    });
-  };
-
-  const get_long_live_refresh_token = async (token: String) => {
-    const reqUri = `
-    https://graph.instagram.com/refresh_access_token
-    ?grant_type=ig_refresh_token
-    &access_token=${token}
-    `;
-    const response = await fetch(reqUri.replaceAll(" ", ""), {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
-    });
-  };
-
-  const get_instagram_profile = async (
-    user_instagram_id: String,
-    token: String,
-  ) => {
-    const reqUri = `
-    https://graph.instagram.com/v22.0/${user_instagram_id}
-    ?fields=user_id,username,name,biography,has_profile_pic,profile_picture_url
-    &access_token=${token}
-    `;
-    const response = await fetch(reqUri.replaceAll(" ", ""), {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
-    });
-  };
-
-  const get_instagram_media = async (
-    user_instagram_id: String,
-    token: String,
-  ) => {
-    const reqUri = `
-      https://graph.instagram.com/v22.0/${user_instagram_id}/media
-      ?fields=id,caption,media_type,media_url,permalink,thumbnail_url,timestamp,username
-      &access_token=${token}
-    `;
-    const response = await fetch(reqUri.replaceAll(" ", ""), {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
-    });
-  };
-
-  const handleAPILogin = () => {
-    location.href = instagram_auth_url.replaceAll(" ", "");
-  };
-
-  const [myCode, setMyCode] = useState("");
+  const instagramAuthUrl = `https://www.instagram.com/oauth/authorize?enable_fb_login=0&force_authentication=1&client_id=${import.meta.env.VITE_INSTAGRAM_CLIENT_ID}&redirect_uri=${import.meta.env.VITE_INSTAGRAM_REDIRECT_URI}&response_type=code&scope=${import.meta.env.VITE_INSTAGRAM_SCOPE}`;
 
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
-    const code = urlParams.get("code");
-    if (code) {
-      setMyCode(code);
-      // get_token(code);
+    const codeParam = urlParams.get('code');
+    if (codeParam) {
+      setCode(codeParam);
     }
   }, []);
 
+  useEffect(() => {
+    if (code) {
+      fetchToken(code);
+      console.log('code:' + code);
+    }
+  }, [code]);
+
+
+  const fetchToken = async (authCode: string) => {
+    try {
+      setLoading(true);
+      const res = await fetch('/api/instagram-token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: authCode }),
+      });
+
+      if (!res.ok) throw new Error(`res.status error: ${res.status}`);
+      const data = await res.json();
+      console.log('token data:' + data);
+
+      setToken(data.access_token);
+      setUserId(data.user_id);
+    } catch (err) {
+      setError(`토큰 요청 실패 : ${err}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // const get_long_live_token = async (token: String) => {
+  //   const reqUri = `
+  //   https://graph.instagram.com/access_token
+  //   ?grant_type=ig_exchange_token
+  //   &client_secret=${import.meta.env.VITE_INSTAGRAM_CLIENT_SECRET}
+  //   &access_token=${token}
+  //   `;
+  //   const response = await fetch(reqUri.replaceAll(" ", ""), {
+  //     method: "GET",
+  //     headers: { "Content-Type": "application/json" },
+  //   });
+  // };
+
+  // const get_long_live_refresh_token = async (token: String) => {
+  //   const reqUri = `
+  //   https://graph.instagram.com/refresh_access_token
+  //   ?grant_type=ig_refresh_token
+  //   &access_token=${token}
+  //   `;
+  //   const response = await fetch(reqUri.replaceAll(" ", ""), {
+  //     method: "GET",
+  //     headers: { "Content-Type": "application/json" },
+  //   });
+  // };
+
+  const fetchProfile = async () => {
+    if (!token || !userId) return;
+    try {
+      setLoading(true);
+      const res = await fetch(
+        `https://graph.instagram.com/v22.0/${userId}?fields=user_id,username,name,biography,profile_picture_url&access_token=${token}`
+      );
+      const data = await res.json();
+      setProfile(data);
+    } catch (err) {
+      setError('프로필 요청 실패');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchMedia = async () => {
+    if (!token || !userId) return;
+    try {
+      setLoading(true);
+      const res = await fetch(
+        `https://graph.instagram.com/v22.0/${userId}/media?fields=id,caption,media_type,media_url,permalink,timestamp,username&access_token=${token}`
+      );
+      const data = await res.json();
+      setMedia(data.data);
+    } catch (err) {
+      setError('미디어 요청 실패');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleLogin = () => {
+    window.location.href = instagramAuthUrl;
+  };
+
   return (
     <div className="flex flex-col gap-[30px] justify-center items-center w-full min-h-[300px]">
-      <button
-        className="w-[80px] h-[25px] border border-black"
-        onClick={handleAPILogin}
-      >
-        Link
-      </button>
-      <input
-        className="w-[600px] miin-h-[28px] border border-gray"
-        value={myCode}
-        onChange={(e) => setMyCode(e.target.value)}
-      />
-      <button
-        className="w-[80px] h-[25px] border border-black"
-        onClick={()=>{get_token(myCode);}}
-      >
-        get token
-      </button>
+      {error && <div className="text-red-500">오류: {error}</div>}
+      {loading && <div className="text-blue-500">로딩 중...</div>}
+      
+      {!code && (
+        <button
+          onClick={handleLogin}
+          className="px-4 py-2 border border-black rounded"
+        >
+          Instagram 로그인
+        </button>
+      )}
+      
+      <hr />
+      
+      {token && userId && (
+        <>
+          <button
+            onClick={fetchProfile}
+            className="px-4 py-2 border border-green-600"
+          >
+            프로필 가져오기
+          </button>
+          <button
+            onClick={fetchMedia}
+            className="px-4 py-2 border border-purple-600"
+          >
+            미디어 가져오기
+          </button>
+        </>
+      )}
+
+      <hr />
+      
+      {profile && (
+        <div className="mt-4 border p-4 w-[400px]">
+          <h3 className="font-semibold">📄 프로필 정보</h3>
+          {profile.profile_picture_url && (
+            <img
+              src={profile.profile_picture_url}
+              alt="profile"
+              className="w-20 h-20 rounded-full mt-2"
+            />
+          )}
+          <p>이름: {profile.name}</p>
+          <p>아이디: {profile.username}</p>
+          <p>소개: {profile.biography}</p>
+        </div>
+      )}
+
+      {media && (
+        <div className="mt-4 w-full max-w-[600px]">
+          <h3 className="font-semibold mb-2">🖼 미디어 목록</h3>
+          <ul className="grid grid-cols-3 gap-4">
+            {media.map((item) => (
+              <li key={item.id} className="border p-2">
+                <img
+                  src={item.media_url}
+                  alt={item.caption}
+                  className="w-full h-[300px] object-cover"
+                />
+                <p className="text-sm mt-1">{item.caption}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      
     </div>
   );
 }
