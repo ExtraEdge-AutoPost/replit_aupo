@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { FiMail, FiLogOut, FiX, FiInstagram, FiTrash2, FiEdit, FiCheck, FiLink } from "react-icons/fi";
+import { FiUser,FiMail, FiLogOut, FiX, FiInstagram, FiTrash2, FiEdit, FiCheck, FiLink } from "react-icons/fi";
 import { auth } from "../pages/Firebase";
 import { signOut } from "firebase/auth";
 import { useTranslation } from "react-i18next";
@@ -24,67 +24,31 @@ export default function Profile() {
     const fetchUserData = async () => {
       // Get user data from session storage
       const userInfo = sessionStorage.getItem("userInfo");
-      if (userInfo) {
-        try {
-          const parsedUserInfo = JSON.parse(userInfo);
-          
-          // Check if the user has an Instagram account
-          if (parsedUserInfo.id) {
-            try {
-              // Fetch the user's Instagram accounts
-              const response = await fetch(`/api/user/${parsedUserInfo.id}`);
-              if (response.ok) {
-                const userData = await response.json();
-                
-                if (userData.success && userData.user) {
-                  setUserData({
-                    ...parsedUserInfo,
-                    ...userData.user
-                  });
-                  
-                  // Also check for Instagram accounts
-                  const accountsResponse = await fetch(`/api/instagram-accounts/${parsedUserInfo.id}`);
-                  if (accountsResponse.ok) {
-                    const accountsData = await accountsResponse.json();
-                    
-                    if (accountsData.success && accountsData.accounts && accountsData.accounts.length > 0) {
-                      // Set Instagram account data in user data
-                      setUserData((prevState: any) => ({
-                        ...prevState,
-                        instagramAccountId: accountsData.accounts[0].id,
-                        instagramAccount: accountsData.accounts[0]
-                      }));
-                    } else {
-                      // No Instagram account found, create one automatically
-                      await createInstagramAccount(parsedUserInfo.id, parsedUserInfo.username);
-                    }
-                  }
-                } else {
-                  setUserData(parsedUserInfo);
-                }
-              } else {
-                setUserData(parsedUserInfo);
-              }
-            } catch (error) {
-              console.error("Error fetching user data:", error);
-              setUserData(parsedUserInfo);
-            }
-          } else {
-            setUserData(parsedUserInfo);
-          }
-        } catch (error) {
-          console.error("Error parsing user info:", error);
-        }
-      } else {
-        // Redirect to login if not logged in
+      if(!userInfo) {
+        console.log("Error - Not logged in, redirecting to login");
         setLocation("/auth?returnUrl=/profile");
+      } else {
+        const parsedUserInfo = JSON.parse(userInfo);
+        try {
+          const response = await fetch(`/api/instagram-accounts/${parsedUserInfo.id}`);
+          if(!response.ok) throw new Error("Failed to fetch instagram account");
+          const instagramAccountData = await response.json();
+          console.log(`instagramAccountData: ${JSON.stringify(instagramAccountData)}`);
+          if(instagramAccountData.success) {
+            setUserData({...parsedUserInfo, ...instagramAccountData.accounts[0]});
+          }
+          else {
+            throw new Error(instagramAccountData.error);
+          }
+        } catch(err) {
+          console.error("Error - fetchUserData:", err);
+        }
       }
       setLoading(false);
     };
-    
     fetchUserData();
-  }, [setLocation]);
-
+  }, []);
+  
   const handleLogout = () => {
     if (auth) {
       signOut(auth)
@@ -380,14 +344,16 @@ export default function Profile() {
                   className="w-18 h-18 rounded-full object-cover"
                 />
               ) : (
-                <span className="text-3xl font-bold text-white">
-                  {userData.username ? userData.username.charAt(0).toUpperCase() : "U"}
-                </span>
+                <FiUser className="h-12 w-12 text-white" />
+                // <span className="text-3xl font-bold text-white">
+                //   {userData.username ? userData.username.charAt(0).toUpperCase() : "U"}
+                // </span>
               )}
             </div>
           </div>
           <CardTitle className="text-2xl font-bold mb-2">
-            {userData.username || t('defaultUsername')}
+            {userData.username || userData.email}
+            {/* {userData.username || t('defaultUsername')} */}
           </CardTitle>
         </CardHeader>
         
@@ -418,12 +384,13 @@ export default function Profile() {
                   <div className="ml-3">
                     <p className="text-sm font-medium text-gray-700">{t('accountInfo.instagram')}</p>
                     <p className="text-sm text-gray-500">
-                      {userData.instagramAccountId ? t('accountInfo.connected') : t('accountInfo.notConnected')}
+                      {userData.instagram_connected_at ? t('accountInfo.connected') : t('accountInfo.notConnected')}
                     </p>
                   </div>
                 </div>
                 
                 {/* Connect to Instagram button */}
+                {!userData.instagram_connected_at &&
                 <Button 
                   variant="outline"
                   size="sm"
@@ -433,6 +400,7 @@ export default function Profile() {
                   <FiLink className="h-3 w-3 mr-1" />
                   {t('buttons.connect')}
                 </Button>
+                }
               </div>
               
               {/* Account Info Section (combines both additional info and Instagram details) */}
@@ -442,18 +410,18 @@ export default function Profile() {
                   {/* Dynamically created account fields */}
                   
                   {/* Instagram Account Details */}
-                  {userData.instagramAccount && (
+                  {userData.instagram_connected_at && (
                     <div className="mb-4 p-2 bg-white rounded-md border border-gray-200">
                       <h4 className="text-xs font-medium text-gray-700 mb-2">Instagram Account Details</h4>
                       
                       <div className="mb-1">
-                        <span className="font-medium">Account Name: </span>
-                        <span>{userData.instagramAccount.accountName}</span>
+                        <span className="font-medium">User Name: </span>
+                        <span>{userData.instagram_name}</span>
                       </div>
                       
                       <div className="mb-1 flex justify-between items-center">
                         <div>
-                          <span className="font-medium">Business Name: </span>
+                          <span className="font-medium">Instagram ID: </span>
                           {editingField === "businessName" ? (
                             <Input
                               value={editValue}
@@ -462,7 +430,7 @@ export default function Profile() {
                               autoFocus
                             />
                           ) : (
-                            <span>{userData.instagramAccount.businessName || "Business name"}</span>
+                            <span>{userData.instagram_id_name || "Business name"}</span>
                           )}
                         </div>
                         {editingField === "businessName" ? (
@@ -542,62 +510,6 @@ export default function Profile() {
                       </div>
                     </div>
                   )}
-                  
-                  {/* Additional fields from sessionStorage */}
-                  {sessionStorage.getItem("accountInfo") && 
-                    Object.entries(JSON.parse(sessionStorage.getItem("accountInfo") || "{}")).map(([key, value]) => (
-                      <div key={key} className="mb-1 flex justify-between items-center">
-                        {editingField === key ? (
-                          <div className="flex-1 pr-2">
-                            <div className="flex items-center gap-1 mb-1">
-                              <span className="font-medium">{t(`fields.${key}`)}: </span>
-                              <Input
-                                value={editValue}
-                                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditValue(e.target.value)}
-                                className="text-xs h-6 py-0 ml-1 flex-1"
-                                autoFocus
-                              />
-                            </div>
-                            <div className="flex justify-end gap-1">
-                              <Button 
-                                variant="ghost" 
-                                size="sm" 
-                                className="h-5 w-5 p-0"
-                                onClick={cancelEditing}
-                              >
-                                <FiX className="h-3 w-3" />
-                              </Button>
-                              <Button 
-                                variant="ghost" 
-                                size="sm" 
-                                className="h-5 w-5 p-0 text-green-500"
-                                onClick={saveField}
-                              >
-                                <FiCheck className="h-3 w-3" />
-                              </Button>
-                            </div>
-                          </div>
-                        ) : (
-                          <>
-                            <div>
-                              <span className="font-medium">{t(`fields.${key}`)}: </span>
-                              <span>{String(value)}</span>
-                            </div>
-                            {(key === "username" || key === "bio") && (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                className="h-5 w-5 p-0 ml-1 text-gray-400 hover:text-gray-600"
-                                onClick={() => startEditing(key, String(value))}
-                              >
-                                <FiEdit className="h-3 w-3" />
-                              </Button>
-                            )}
-                          </>
-                        )}
-                      </div>
-                    ))
-                  }
                 </div>
               </div>
             </div>
