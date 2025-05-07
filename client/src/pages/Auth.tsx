@@ -176,7 +176,7 @@ export default function Auth() {
       if (response.ok) {
         const data = await response.json();
         sessionStorage.setItem("userInfo", JSON.stringify(data.user));
-        await transferUnsavedPosts(data.user.id);
+        // await transferUnsavedPosts(data.user.id);
 
         toast({
           title: t('toast.signupSuccess.title'),
