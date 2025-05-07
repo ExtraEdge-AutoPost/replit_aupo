@@ -18,12 +18,13 @@ export const users = pgTable("users", {
 export const instagramAccounts = pgTable("instagram_accounts", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
-  accountName: varchar("account_name", { length: 255 }).notNull(),
-  bio: text("bio").default("Business information"),
-  businessName: varchar("business_name", { length: 255 }).default("Business name"),
-  promptText: text("prompt_text"),  // Account-specific prompt
+  instagram_id_name: varchar("instagram_id_name", { length: 255 }).notNull(),
+  bio: text("bio"),
+  instagram_name: varchar("instagram_name", { length: 255 }),
+  promptText: text("prompt_text"),
   accessToken: varchar("access_token", { length: 1024 }),
-  accountType: varchar("account_type", { length: 100 }).default("business").notNull(),
+  instagram_id_code: varchar("instagram_id_code", { length: 100 }).notNull(),
+  token_refresh: timestamp("token_refresh"),
   connectedAt: timestamp("connected_at").defaultNow().notNull(),
 });
 
