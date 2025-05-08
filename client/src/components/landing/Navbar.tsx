@@ -3,11 +3,12 @@ import { motion } from "framer-motion";
 import { Link, useLocation } from "wouter";
 import { Menu, X, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "react-i18next";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [, setLocation] = useLocation();
+  const [setLocation] = useLocation();
   const [userInfo, setUserInfo] = useState<any>(null);
 
   useEffect(() => {
@@ -20,7 +21,7 @@ const Navbar = () => {
       window.removeEventListener("scroll", handleScroll);
     };
   }, []);
-  
+
   // Effect to get user info from session storage
   useEffect(() => {
     const storedUserInfo = sessionStorage.getItem("userInfo");
@@ -42,19 +43,18 @@ const Navbar = () => {
     setIsOpen(false);
   };
 
+  const { t } = useTranslation();
   const navLinks = [
-    { href: "#features", label: "Features" },
-    { href: "#how", label: "How It Works" },
-    { href: "#examples", label: "Examples" },
-    { href: "#contact", label: "Contact" },
+    { href: "#features", label: t("navbar.features") },
+    { href: "#how", label: t("navbar.howItWorks") },
+    { href: "#examples", label: t("navbar.examples") },
+    { href: "#contact", label: t("navbar.contact") },
   ];
 
   return (
     <header
       className={`fixed w-full z-50 transition-all duration-300 ease-in-out ${
-        scrolled
-          ? "bg-white/80 backdrop-blur-xl shadow-sm"
-          : "bg-transparent"
+        scrolled ? "bg-white/80 backdrop-blur-xl shadow-sm" : "bg-transparent"
       }`}
     >
       <nav className="px-6 md:px-12 py-6 flex justify-between items-center max-w-7xl mx-auto">
@@ -96,14 +96,16 @@ const Navbar = () => {
               <div className="flex items-center space-x-2 group cursor-pointer">
                 <div className="w-8 h-8 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full flex items-center justify-center transition-transform group-hover:scale-110">
                   {userInfo.profilePicture ? (
-                    <img 
-                      src={userInfo.profilePicture} 
+                    <img
+                      src={userInfo.profilePicture}
                       alt={userInfo.username || "User"}
-                      className="w-full h-full rounded-full object-cover" 
+                      className="w-full h-full rounded-full object-cover"
                     />
                   ) : (
                     <div className="text-white font-semibold text-sm">
-                      {userInfo.username ? userInfo.username.charAt(0).toUpperCase() : "U"}
+                      {userInfo.username
+                        ? userInfo.username.charAt(0).toUpperCase()
+                        : "U"}
                     </div>
                   )}
                 </div>
@@ -158,20 +160,25 @@ const Navbar = () => {
                 {link.label}
               </a>
             ))}
-            
+
             {userInfo ? (
               <Link href="/post-preview">
-                <div className="py-2 flex items-center space-x-2 hover:text-primary transition-colors duration-200" onClick={closeMenu}>
+                <div
+                  className="py-2 flex items-center space-x-2 hover:text-primary transition-colors duration-200"
+                  onClick={closeMenu}
+                >
                   <div className="w-6 h-6 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full flex items-center justify-center">
                     {userInfo.profilePicture ? (
-                      <img 
-                        src={userInfo.profilePicture} 
+                      <img
+                        src={userInfo.profilePicture}
                         alt={userInfo.username || "User"}
-                        className="w-full h-full rounded-full object-cover" 
+                        className="w-full h-full rounded-full object-cover"
                       />
                     ) : (
                       <div className="text-white font-semibold text-xs">
-                        {userInfo.username ? userInfo.username.charAt(0).toUpperCase() : "U"}
+                        {userInfo.username
+                          ? userInfo.username.charAt(0).toUpperCase()
+                          : "U"}
                       </div>
                     )}
                   </div>
@@ -184,7 +191,7 @@ const Navbar = () => {
                 className="w-full rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:opacity-90"
               >
                 <Link href="/auth" onClick={closeMenu}>
-                  Login / Sign Up
+                  {t("navbar.loginSignUp")}
                 </Link>
               </Button>
             )}
