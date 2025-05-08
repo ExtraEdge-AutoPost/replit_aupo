@@ -330,12 +330,57 @@ export default function UploadImages() {
         // If we have a userId, save these images as draft posts
         if (userId) {
           try {
-            // If no shared prompt, use empty captions
-            let posts = data.images.map((image: UploadedMedia) => ({
-              imageUrl: image.url,
-              caption: "",
-              hashtags: ""
-            }));
+            // Always attempt to generate captions with AI if we have a prompt
+            let posts = [];
+            
+            if (sharedPrompt && businessName && accountName) {
+              console.log("Generating captions for uploaded images using AI...");
+              
+              // Generate captions for each image sequentially
+              for (const image of data.images) {
+                try {
+                  // Extract a description from filename as a fallback
+                  const imageDescription = image.originalName.split('.')[0].replace(/[_-]/g, ' ');
+                  
+                  console.log(`Generating caption for image: ${image.originalName}`);
+                  console.log(`Using account info - Business: ${businessName}, Account: ${accountName}`);
+                  
+                  // Call AI service to generate a caption
+                  const caption = await generateCaptionWithCollaborativePrompt(
+                    imageDescription,
+                    sharedPrompt,
+                    'Instagram',
+                    accountName,
+                    accountBio,
+                    businessName
+                  );
+                  
+                  console.log(`Caption generated successfully: ${caption.substring(0, 50)}...`);
+                  
+                  posts.push({
+                    imageUrl: image.url,
+                    caption: caption,
+                    hashtags: ""
+                  });
+                } catch (error) {
+                  console.error(`Error generating caption for ${image.originalName}:`, error);
+                  // If caption generation fails, add empty caption
+                  posts.push({
+                    imageUrl: image.url,
+                    caption: "",
+                    hashtags: ""
+                  });
+                }
+              }
+            } else {
+              console.log("No shared prompt or account info available, using empty captions");
+              // If no prompt or account info, use empty captions
+              posts = data.images.map((image: UploadedMedia) => ({
+                imageUrl: image.url,
+                caption: "",
+                hashtags: ""
+              }));
+            }
             
             // Create draft posts on the server
             const draftResponse = await fetch("/api/draft-posts/batch", {
@@ -364,8 +409,34 @@ export default function UploadImages() {
                 }
               }
               
-              // Generate captions with AI if shared prompt is available before storing in session
-              const combinedImages = [...existingImages, ...data.images.map((img: UploadedMedia) => ({...img, caption: ""}))]; // Ensure caption is empty
+              // Try to generate captions even for sessionStorage fallback
+              let combinedImages = [...existingImages];
+              
+              if (sharedPrompt && businessName && accountName) {
+                // Try to generate captions for images before storing in session
+                for (const image of data.images) {
+                  let caption = "";
+                  try {
+                    // Extract a description from filename
+                    const imageDescription = image.originalName.split('.')[0].replace(/[_-]/g, ' ');
+                    caption = await generateCaptionWithCollaborativePrompt(
+                      imageDescription,
+                      sharedPrompt,
+                      'Instagram',
+                      accountName,
+                      accountBio,
+                      businessName
+                    );
+                  } catch (e) {
+                    console.error("Error generating caption for session storage fallback:", e);
+                  }
+                  combinedImages.push({...image, caption: caption || ""});
+                }
+              } else {
+                // No prompt data, store with empty captions
+                combinedImages = [...combinedImages, ...data.images.map((img: UploadedMedia) => ({...img, caption: ""}))];
+              }
+              
               sessionStorage.setItem("uploadedImages", JSON.stringify(combinedImages));
             }
           } catch (error) {
@@ -381,8 +452,34 @@ export default function UploadImages() {
               }
             }
             
-            // Generate captions with AI if shared prompt is available before storing in session
-            const combinedImages = [...existingImages, ...data.images.map((img: UploadedMedia) => ({...img, caption: ""}))]; // Ensure caption is empty
+            // Try to generate captions even for sessionStorage fallback
+            let combinedImages = [...existingImages];
+            
+            if (sharedPrompt && businessName && accountName) {
+              // Try to generate captions for images before storing in session
+              for (const image of data.images) {
+                let caption = "";
+                try {
+                  // Extract a description from filename
+                  const imageDescription = image.originalName.split('.')[0].replace(/[_-]/g, ' ');
+                  caption = await generateCaptionWithCollaborativePrompt(
+                    imageDescription,
+                    sharedPrompt,
+                    'Instagram',
+                    accountName,
+                    accountBio,
+                    businessName
+                  );
+                } catch (e) {
+                  console.error("Error generating caption for session storage fallback:", e);
+                }
+                combinedImages.push({...image, caption: caption || ""});
+              }
+            } else {
+              // No prompt data, store with empty captions
+              combinedImages = [...combinedImages, ...data.images.map((img: UploadedMedia) => ({...img, caption: ""}))];
+            }
+            
             sessionStorage.setItem("uploadedImages", JSON.stringify(combinedImages));
           }
         } else {
@@ -397,8 +494,34 @@ export default function UploadImages() {
             }
           }
           
-          // Generate captions if shared prompt is available before storing in session
-          const combinedImages = [...existingImages, ...data.images.map((img: UploadedMedia) => ({...img, caption: ""}))]; // Ensure caption is empty
+          // Try to generate captions even for sessionStorage fallback
+          let combinedImages = [...existingImages];
+          
+          if (sharedPrompt && businessName && accountName) {
+            // Try to generate captions for images before storing in session
+            for (const image of data.images) {
+              let caption = "";
+              try {
+                // Extract a description from filename
+                const imageDescription = image.originalName.split('.')[0].replace(/[_-]/g, ' ');
+                caption = await generateCaptionWithCollaborativePrompt(
+                  imageDescription,
+                  sharedPrompt,
+                  'Instagram',
+                  accountName,
+                  accountBio,
+                  businessName
+                );
+              } catch (e) {
+                console.error("Error generating caption for session storage fallback:", e);
+              }
+              combinedImages.push({...image, caption: caption || ""});
+            }
+          } else {
+            // No prompt data, store with empty captions
+            combinedImages = [...combinedImages, ...data.images.map((img: UploadedMedia) => ({...img, caption: ""}))];
+          }
+          
           sessionStorage.setItem("uploadedImages", JSON.stringify(combinedImages));
         }
         
