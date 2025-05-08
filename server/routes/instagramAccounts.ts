@@ -5,18 +5,19 @@ import { ZodError } from "zod";
 
 const router = Router();
 
-// POST request a Instagram token using code
-router.post("/instagram-token", async (req: Request, res: Response) => {
-  const { code } = req.body;
+
+// GET request a Instagram token using code
+router.get("/instagram-token", async (req: Request, res: Response) => {
+  const { code } = req.query;
   const params = new URLSearchParams();
   params.append("client_id", process.env.VITE_INSTAGRAM_CLIENT_ID!);
   params.append("client_secret", process.env.VITE_INSTAGRAM_CLIENT_SECRET!);
   params.append("grant_type", "authorization_code");
   params.append("redirect_uri", process.env.VITE_INSTAGRAM_REDIRECT_URI!);
-  params.append("code", code);
+  params.append("code", code!.toString());
   try {
     const response = await fetch(
-      "https://api.instagram.com/oauth/access_token",
+      process.env.VITE_INSTAGRAM_TOKEN_URL!,
       {
         method: "POST",
         headers: {
@@ -25,12 +26,50 @@ router.post("/instagram-token", async (req: Request, res: Response) => {
         body: params,
       },
     );
-    const data = await response.json();
-    res.json(data);
+    if(!response.ok) throw new Error(`res.status error: ${response.status}`);
+    const result = await response.json();
+    res.json({success: true, data: result});  
   } catch(error) {
-    res.status(500).json({ error: `Failed to fetch Instagram token : ${error}` });
+    res.json({ success: false, error: `[Err instagram-token] ${error}` });
   }
 });
+
+// GET request a Instagram long live token using token
+router.get("/instagram-long-token", async (req: Request, res: Response) => {
+  const { access_token } = req.query;
+  const reqUri = `${process.env.VITE_INSTAGRAM_LONG_TOKEN_URL}
+  ?grant_type=ig_exchange_token
+  &client_secret=${process.env.VITE_INSTAGRAM_CLIENT_SECRET}
+  &access_token=${access_token}
+  `;
+  try {
+    const response = await fetch(reqUri.replaceAll(" ", ""));
+    if(!response.ok) throw new Error(`res.status error: ${response.status}`);
+    const result = await response.json();
+    res.json({success: true, data: result});
+  } catch(error) {
+    res.json({ success: false, error: `[Err instagram-long-token] ${error}` });
+  }
+});
+
+// GET request a Instagram token refresh using long lived token
+router.get("/instagram-refresh-token", async (req: Request, res: Response) => {
+  const { access_token } = req.query;
+  const reqUri = `${process.env.VITE_INSTAGRAM_REFRESH_TOKEN_URL}
+  ?grant_type=ig_refresh_token
+  &access_token=${access_token}
+  `;
+  try {
+    const response = await fetch(reqUri.replaceAll(" ", ""));
+    if(!response.ok) throw new Error(`res.status error: ${response.status}`);
+    const result = await response.json();
+    res.json({success: true, data: result});
+  } catch(error) {
+    res.json({ success: false, error: `[Err instagram-refresh-token] ${error}` });
+  }
+});
+
+
 
 // Helper function to parse ID from request params
 const parseIdParam = (param: string): number => {

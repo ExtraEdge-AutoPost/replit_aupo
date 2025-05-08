@@ -17,7 +17,7 @@ const I18N_CONFIG = {
   LOAD_PATH: '/locales/{{lng}}/{{ns}}.json',
   
   // Namespaces
-  NAMESPACES: ['common', 'landing', 'auth', 'app'],
+  NAMESPACES: ['common', 'landing', 'auth', 'app', 'profile', 'postPreview'],
   DEFAULT_NAMESPACE: 'common',
   
   // Cache configuration
