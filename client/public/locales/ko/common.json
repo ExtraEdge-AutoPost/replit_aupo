@@ -1,6 +1,11 @@
 {
   "navbar": {
     "home": "홈",
+    "designShowcase": {
+      "feature1": "직관적인 인터페이스",
+      "feature2": "맞춤형 디자인",
+      "feature3": "간편한 사용성"
+    },
     "features": "기능",
     "howItWorks": "이용 방법",
     "examples": "예시",
