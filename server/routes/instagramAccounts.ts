@@ -5,7 +5,6 @@ import { ZodError } from "zod";
 
 const router = Router();
 
-
 // GET request a Instagram token using code
 router.get("/instagram-token", async (req: Request, res: Response) => {
   const { code } = req.query;
@@ -16,26 +15,33 @@ router.get("/instagram-token", async (req: Request, res: Response) => {
   params.append("redirect_uri", process.env.VITE_INSTAGRAM_REDIRECT_URI!);
   params.append("code", code!.toString());
   try {
-    const response = await fetch(
-      process.env.VITE_INSTAGRAM_TOKEN_URL!,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body: params,
+    const response = await fetch(process.env.VITE_INSTAGRAM_TOKEN_URL!, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
       },
-    );
-    if(!response.ok) throw new Error(`res.status error: ${response.status}`);
+      body: params,
+    });
+    if (!response.ok) throw new Error(`res.status error: ${response.status}`);
     const result = await response.json();
     const { access_token, user_id } = result;
-    
-    const response2 = await fetch(`/api/instagram-long-token?access_token=${access_token}`);
-    if(!response2.ok) throw new Error(`res2.status error: ${response2.status}`);
+
+    const uri = `/api/instagram-long-token?access_token=${access_token}`;
+    console.log("\n\nPOINT AREA");
+    console.log(`uri: ${uri}`);
+    console.log("POINT AREA\n\n");
+    const response2 = await fetch(uri);
+    if (!response2.ok)
+      throw new Error(`res2.status error: ${response2.status}`);
     const result2 = await response2.json();
     const longToken = result2.data.access_token;
-    res.json({success: true, userId: user_id, shortToken: access_token, longToken: longToken});  
-  } catch(error) {
+    res.json({
+      success: true,
+      userId: user_id,
+      shortToken: access_token,
+      longToken: longToken,
+    });
+  } catch (error) {
     res.json({ success: false, error: `[Err instagram-token] ${error}` });
   }
 });
@@ -50,10 +56,10 @@ router.get("/instagram-long-token", async (req: Request, res: Response) => {
   `;
   try {
     const response = await fetch(reqUri.replaceAll(" ", ""));
-    if(!response.ok) throw new Error(`res.status error: ${response.status}`);
+    if (!response.ok) throw new Error(`res.status error: ${response.status}`);
     const result = await response.json();
-    res.json({success: true, data: result});
-  } catch(error) {
+    res.json({ success: true, data: result });
+  } catch (error) {
     res.json({ success: false, error: `[Err instagram-long-token] ${error}` });
   }
 });
@@ -67,33 +73,36 @@ router.get("/instagram-refresh-token", async (req: Request, res: Response) => {
   `;
   try {
     const response = await fetch(reqUri.replaceAll(" ", ""));
-    if(!response.ok) throw new Error(`res.status error: ${response.status}`);
+    if (!response.ok) throw new Error(`res.status error: ${response.status}`);
     const result = await response.json();
-    res.json({success: true, data: result});
-  } catch(error) {
-    res.json({ success: false, error: `[Err instagram-refresh-token] ${error}` });
+    res.json({ success: true, data: result });
+  } catch (error) {
+    res.json({
+      success: false,
+      error: `[Err instagram-refresh-token] ${error}`,
+    });
   }
 });
 
 // GET request a Instagram user profile
-router.get("/instagram-profile", async (req: Request, res: Response) =>{
+router.get("/instagram-profile", async (req: Request, res: Response) => {
   const { access_token, user_id } = req.query;
   const reqUri = `https://graph.instagram.com/v22.0/${user_id}
-  ?fields=user_id,username,name,biography,profile_picture_url
+  ?fields=username,name,biography,profile_picture_url
   &access_token=${access_token}
   `;
   try {
     const response = await fetch(reqUri.replaceAll(" ", ""));
-    if(!response.ok) throw new Error(`res.status error: ${response.status}`);
+    if (!response.ok) throw new Error(`res.status error: ${response.status}`);
     const result = await response.json();
-    res.json({success: true, data: result});
-  } catch(error) {
+    res.json({ success: true, data: result });
+  } catch (error) {
     res.json({ success: false, error: `[Err instagram-profile] ${error}` });
   }
 });
 
 // GET request a Instagram user media
-router.get("/instagram-media", async (req: Request, res: Response) =>{
+router.get("/instagram-media", async (req: Request, res: Response) => {
   const { access_token, user_id } = req.query;
   const reqUri = `https://graph.instagram.com/v22.0/${user_id}/media
   ?fields=id,caption,media_type,media_url,permalink,timestamp,username
@@ -101,10 +110,10 @@ router.get("/instagram-media", async (req: Request, res: Response) =>{
   `;
   try {
     const response = await fetch(reqUri.replaceAll(" ", ""));
-    if(!response.ok) throw new Error(`res.status error: ${response.status}`);
+    if (!response.ok) throw new Error(`res.status error: ${response.status}`);
     const result = await response.json();
-    res.json({success: true, data: result});
-  } catch(error) {
+    res.json({ success: true, data: result });
+  } catch (error) {
     res.json({ success: false, error: `[Err instagram-media] ${error}` });
   }
 });
@@ -142,26 +151,22 @@ router.get(
       console.log(
         `Found ${accounts.length} Instagram accounts for user ID: ${userId}`,
       ); // Info log
-
       res.status(200).json({ success: true, accounts });
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown error";
       console.error(
-        `Error getting Instagram accounts for param "${userIdParam}":`,
-        error,
+        `Error getting Instagram accounts for param "${userIdParam}": ${error}`,
       ); // Error log
       if (message === "Invalid ID parameter") {
         res
           .status(400)
           .json({ success: false, error: "Invalid user ID format." });
       } else {
-        res
-          .status(500)
-          .json({
-            success: false,
-            error: "Failed to get Instagram accounts",
-            details: message,
-          });
+        res.status(500).json({
+          success: false,
+          error: "Failed to get Instagram accounts",
+          details: message,
+        });
       }
     }
   },
@@ -170,21 +175,38 @@ router.get(
 // POST create a new Instagram account
 router.post("/instagram-accounts", async (req: Request, res: Response) => {
   try {
-    const { userId, instagramName, instagramIdName, instagramIdCode, bio, profilePicture, accessToken } = req.body;
+    const {
+      userId,
+      instagramName,
+      instagramIdName,
+      instagramIdCode,
+      bio,
+      profilePicture,
+      accessToken,
+    } = req.body;
 
     // Validate required fields
     if (!userId) {
       console.error("Create IG account error: Missing userId or accountName."); // Error log
-      return res.status(400).json({success: false, error: "User ID and account name are required"});
+      return res
+        .status(400)
+        .json({
+          success: false,
+          error: "User ID and account name are required",
+        });
     }
 
     const parsedUserId = parseIdParam(String(userId)); // Validate user ID early
-    console.log(`Attempting to create Instagram account for user ID: ${parsedUserId}`); // Info log
+    console.log(
+      `Attempting to create Instagram account for user ID: ${parsedUserId}`,
+    ); // Info log
 
     // Check if the user exists
     const user = await storage.getUser(parsedUserId);
     if (!user) {
-      console.error(`Create IG account error: User not found for ID: ${parsedUserId}`); // Error log
+      console.error(
+        `Create IG account error: User not found for ID: ${parsedUserId}`,
+      ); // Error log
       return res.status(404).json({ success: false, error: "User not found" });
     }
 
@@ -200,7 +222,9 @@ router.post("/instagram-accounts", async (req: Request, res: Response) => {
     });
 
     const account = await storage.createInstagramAccount(accountData);
-    console.log(`Successfully created Instagram account ID: ${account.id} for user ID: ${parsedUserId}`); // Info log
+    console.log(
+      `Successfully created Instagram account ID: ${account.id} for user ID: ${parsedUserId}`,
+    ); // Info log
     res.status(201).json({ success: true, account });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
@@ -210,21 +234,17 @@ router.post("/instagram-accounts", async (req: Request, res: Response) => {
         .status(400)
         .json({ success: false, error: "Invalid user ID format." });
     } else if (error instanceof ZodError) {
-      res
-        .status(400)
-        .json({
-          success: false,
-          error: "Invalid account data provided.",
-          details: error.errors,
-        });
+      res.status(400).json({
+        success: false,
+        error: "Invalid account data provided.",
+        details: error.errors,
+      });
     } else {
-      res
-        .status(500)
-        .json({
-          success: false,
-          error: "Failed to create Instagram account",
-          details: message,
-        });
+      res.status(500).json({
+        success: false,
+        error: "Failed to create Instagram account",
+        details: message,
+      });
     }
   }
 });
@@ -252,12 +272,10 @@ router.put(
         console.warn(
           `Update IG account info: No fields provided for update for ID: ${accountId}`,
         ); // Warn log
-        return res
-          .status(400)
-          .json({
-            success: false,
-            error: "No valid fields provided to update",
-          });
+        return res.status(400).json({
+          success: false,
+          error: "No valid fields provided to update",
+        });
       }
 
       // Check if the account exists
@@ -285,13 +303,11 @@ router.put(
         console.log(
           `Update IG account info: No schema fields to update for ID: ${accountId}`,
         ); // Info log
-        return res
-          .status(200)
-          .json({
-            success: true,
-            account: account,
-            message: "No updatable fields provided",
-          });
+        return res.status(200).json({
+          success: true,
+          account: account,
+          message: "No updatable fields provided",
+        });
       }
 
       console.log(
@@ -316,13 +332,11 @@ router.put(
           .status(400)
           .json({ success: false, error: "Invalid account ID format." });
       } else {
-        res
-          .status(500)
-          .json({
-            success: false,
-            error: "Failed to update Instagram account",
-            details: message,
-          });
+        res.status(500).json({
+          success: false,
+          error: "Failed to update Instagram account",
+          details: message,
+        });
       }
     }
   },

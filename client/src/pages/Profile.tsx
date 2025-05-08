@@ -67,6 +67,22 @@ export default function Profile() {
         console.log(`Error - getUserProfile: ${err}`);
       }
     }
+
+    const insertAccount = async (accountData:string) => {
+      try {
+        const response = await fetch("/api/instagram-accounts",{
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: accountData,
+        });
+        if(!response.ok) throw new Error(`Failed insertAccount: ${response.status}`);
+        const result = await response.json();
+        if(!result.success) throw new Error(`Failed insertAccount: ${result.error}`);
+        return result.account[0];
+      } catch(err) {
+        console.log(`Error - insertAccount: ${err}`);
+      }
+    }
     
     const decideCondition = async () => {
       const codeParam = new URLSearchParams(window.location.search).get('code');
@@ -75,21 +91,20 @@ export default function Profile() {
         sessionStorage.setItem("userInfo", localStorage.getItem("userInfo")!);
         localStorage.removeItem("userInfo");
         userInfo = sessionStorage.getItem("userInfo");
-        const {userId, shortToken, longToken} = await getIdToken(codeParam);
-        const {user_id,username,name,biography,profile_picture_url} = await getUserProfile(longToken, userId);
-        const response = await fetch("/api/instagram-accounts",{
-          method: "POST",
-          headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({
+        const {userId, longToken} = await getIdToken(codeParam);
+        const {username,name,biography,profile_picture_url} = await getUserProfile(longToken, userId);
+        const accountData = JSON.stringify({
             userId: JSON.parse(userInfo!).id,
             instagramName: name,
             instagramIdName: username,
-            instagramIdCode: user_id,
+            instagramIdCode: userId,
             bio: biography,
             profilePicture: profile_picture_url,
             accessToken: longToken,
-          }),
-        });
+          });
+        const result = await insertAccount(accountData);
+        console.log(`Success - insertAccount: ${JSON.stringify(result)}`);
+        setUserData({...JSON.parse(userInfo!), ...result});
       } else {
         userInfo = sessionStorage.getItem("userInfo");
         if (!userInfo) {
@@ -255,7 +270,7 @@ export default function Profile() {
     const oauthUrl =`${import.meta.env.VITE_INSTAGRAM_AUTH_URL}
     ?enable_fb_login=0
     &force_authentication=1
-    &client_id=${import.meta.env.VITE_INSTAGRAM_CLIENT}
+    &client_id=${import.meta.env.VITE_INSTAGRAM_CLIENT_ID}
     &redirect_uri=${import.meta.env.VITE_INSTAGRAM_REDIRECT_URI}
     &response_type=code
     &scope=${import.meta.env.VITE_INSTAGRAM_SCOPE}`;

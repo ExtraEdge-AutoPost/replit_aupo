@@ -1,16 +1,19 @@
 {
   "navbar": {
     "home": "홈",
-    "designShowcase": {
-      "feature1": "직관적인 인터페이스",
-      "feature2": "맞춤형 디자인",
-      "feature3": "간편한 사용성"
-    },
     "features": "기능",
     "howItWorks": "이용 방법",
     "examples": "예시",
     "contact": "문의하기",
     "loginSignUp": "로그인 / 회원가입"
+  },
+  "designShowcase": {
+    "feature1": "직관적인 인터페이스",
+    "feature2": "맞춤형 디자인",
+    "feature3": "간편한 사용성",
+    "mockup": {
+      "title": "창의적 비전을 표현하세요"
+    },
   },
   "footer": {
     "solutions": "솔루션",

@@ -7,16 +7,19 @@ interface DesignShowcaseProps {
   subtitle: string;
 }
 
-const DesignShowcase = ({ title: propTitle, subtitle: propSubtitle }: DesignShowcaseProps) => {
-  const { t } = useTranslation('landing');
+const DesignShowcase = ({
+  title: propTitle,
+  subtitle: propSubtitle,
+}: DesignShowcaseProps) => {
+  const { t } = useTranslation("");
 
   const title = t(propTitle, { defaultValue: propTitle });
   const subtitle = t(propSubtitle, { defaultValue: propSubtitle });
 
   const features = [
-    t('designShowcase.feature1'),
-    t('designShowcase.feature2'),
-    t('designShowcase.feature3')
+    t("designShowcase.feature1"),
+    t("designShowcase.feature2"),
+    t("designShowcase.feature3"),
   ];
 
   return (
@@ -30,12 +33,8 @@ const DesignShowcase = ({ title: propTitle, subtitle: propSubtitle }: DesignShow
             transition={{ duration: 0.6 }}
             className="md:w-1/2 md:pr-12 mb-12 md:mb-0"
           >
-            <h2 className="text-3xl md:text-5xl font-light mb-6">
-              {title}
-            </h2>
-            <p className="text-gray-500 text-lg mb-8">
-              {subtitle}
-            </p>
+            <h2 className="text-3xl md:text-5xl font-light mb-6">{title}</h2>
+            <p className="text-gray-500 text-lg mb-8">{subtitle}</p>
             <ul className="space-y-4">
               {features.map((feature, index) => (
                 <motion.li
@@ -67,41 +66,64 @@ const DesignShowcase = ({ title: propTitle, subtitle: propSubtitle }: DesignShow
                   <div className="h-3 w-3 rounded-full bg-red-500"></div>
                   <div className="h-3 w-3 rounded-full bg-yellow-500"></div>
                   <div className="h-3 w-3 rounded-full bg-green-500"></div>
-                  <div className="ml-2 text-sm text-gray-500">{t('designShowcase.mockup.title')}</div>
+                  <div className="ml-2 text-sm text-gray-500">
+                    {t("designShowcase.mockup.title")}
+                  </div>
                 </div>
-                
+
                 <div className="grid grid-cols-2 gap-4">
                   <div className="bg-gray-50 p-4 rounded-lg">
-                    <div className="text-sm font-medium mb-2">{t('designShowcase.mockup.contentQueue.title')}</div>
+                    <div className="text-sm font-medium mb-2">
+                      {t("designShowcase.mockup.contentQueue.title")}
+                    </div>
                     <div className="flex items-center text-sm text-gray-500 mb-1">
                       <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
-                      <div>{t('designShowcase.mockup.contentQueue.scheduled')}</div>
+                      <div>
+                        {t("designShowcase.mockup.contentQueue.scheduled")}
+                      </div>
                     </div>
                     <div className="flex items-center text-sm text-gray-500">
                       <div className="w-2 h-2 bg-blue-500 rounded-full mr-2"></div>
-                      <div>{t('designShowcase.mockup.contentQueue.drafts')}</div>
+                      <div>
+                        {t("designShowcase.mockup.contentQueue.drafts")}
+                      </div>
                     </div>
                   </div>
-                  
+
                   <div className="bg-gray-50 p-4 rounded-lg">
-                    <div className="text-sm font-medium mb-2">{t('designShowcase.mockup.analytics.title')}</div>
+                    <div className="text-sm font-medium mb-2">
+                      {t("designShowcase.mockup.analytics.title")}
+                    </div>
                     <div className="flex items-center text-sm text-gray-500 mb-1">
                       <div className="w-2 h-2 bg-purple-500 rounded-full mr-2"></div>
-                      <div>{t('designShowcase.mockup.analytics.engagement')}</div>
+                      <div>
+                        {t("designShowcase.mockup.analytics.engagement")}
+                      </div>
                     </div>
                     <div className="flex items-center text-sm text-gray-500">
                       <div className="w-2 h-2 bg-pink-500 rounded-full mr-2"></div>
-                      <div>{t('designShowcase.mockup.analytics.followers')}</div>
+                      <div>
+                        {t("designShowcase.mockup.analytics.followers")}
+                      </div>
                     </div>
                   </div>
                 </div>
-                
+
                 <div className="mt-4 bg-gray-50 p-4 rounded-lg">
-                  <div className="text-sm font-medium mb-2">{t('designShowcase.mockup.recentPosts.title')}</div>
+                  <div className="text-sm font-medium mb-2">
+                    {t("designShowcase.mockup.recentPosts.title")}
+                  </div>
                   <div className="grid grid-cols-3 gap-2">
                     {[1, 2, 3].map((item) => (
-                      <div key={item} className="aspect-square bg-gray-200 rounded-md flex items-center justify-center">
-                        <div className="text-xs text-gray-400">{t('designShowcase.mockup.recentPosts.post', { number: item })}</div>
+                      <div
+                        key={item}
+                        className="aspect-square bg-gray-200 rounded-md flex items-center justify-center"
+                      >
+                        <div className="text-xs text-gray-400">
+                          {t("designShowcase.mockup.recentPosts.post", {
+                            number: item,
+                          })}
+                        </div>
                       </div>
                     ))}
                   </div>

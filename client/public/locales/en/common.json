@@ -7,6 +7,14 @@
     "contact": "Contact",
     "loginSignUp": "Login / Sign Up"
   },
+  "designShowcase": {
+    "feature1": "Intuitive Interface",
+    "feature2": "Tailored Design",
+    "feature3": "Easy Usability",
+    "mockup": {
+      "title": "Create Content That Matters"
+    }
+  },
   "footer": {
     "solutions": "Our Solutions",
     "benefits": "Creative Benefits",
