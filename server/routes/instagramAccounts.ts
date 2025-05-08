@@ -28,7 +28,13 @@ router.get("/instagram-token", async (req: Request, res: Response) => {
     );
     if(!response.ok) throw new Error(`res.status error: ${response.status}`);
     const result = await response.json();
-    res.json({success: true, data: result});  
+    const { access_token, user_id } = result;
+    
+    const response2 = await fetch(`/api/instagram-long-token?access_token=${access_token}`);
+    if(!response2.ok) throw new Error(`res2.status error: ${response2.status}`);
+    const result2 = await response2.json();
+    const longToken = result2.data.access_token;
+    res.json({success: true, userId: user_id, shortToken: access_token, longToken: longToken});  
   } catch(error) {
     res.json({ success: false, error: `[Err instagram-token] ${error}` });
   }
@@ -69,7 +75,39 @@ router.get("/instagram-refresh-token", async (req: Request, res: Response) => {
   }
 });
 
+// GET request a Instagram user profile
+router.get("/instagram-profile", async (req: Request, res: Response) =>{
+  const { access_token, user_id } = req.query;
+  const reqUri = `https://graph.instagram.com/v22.0/${user_id}
+  ?fields=user_id,username,name,biography,profile_picture_url
+  &access_token=${access_token}
+  `;
+  try {
+    const response = await fetch(reqUri.replaceAll(" ", ""));
+    if(!response.ok) throw new Error(`res.status error: ${response.status}`);
+    const result = await response.json();
+    res.json({success: true, data: result});
+  } catch(error) {
+    res.json({ success: false, error: `[Err instagram-profile] ${error}` });
+  }
+});
 
+// GET request a Instagram user media
+router.get("/instagram-media", async (req: Request, res: Response) =>{
+  const { access_token, user_id } = req.query;
+  const reqUri = `https://graph.instagram.com/v22.0/${user_id}/media
+  ?fields=id,caption,media_type,media_url,permalink,timestamp,username
+  &access_token=${access_token}
+  `;
+  try {
+    const response = await fetch(reqUri.replaceAll(" ", ""));
+    if(!response.ok) throw new Error(`res.status error: ${response.status}`);
+    const result = await response.json();
+    res.json({success: true, data: result});
+  } catch(error) {
+    res.json({ success: false, error: `[Err instagram-media] ${error}` });
+  }
+});
 
 // Helper function to parse ID from request params
 const parseIdParam = (param: string): number => {
@@ -132,49 +170,37 @@ router.get(
 // POST create a new Instagram account
 router.post("/instagram-accounts", async (req: Request, res: Response) => {
   try {
-    const { userId, accountName, accountType, accessToken, bio, businessName } =
-      req.body;
+    const { userId, instagramName, instagramIdName, instagramIdCode, bio, profilePicture, accessToken } = req.body;
 
     // Validate required fields
-    if (!userId || !accountName) {
+    if (!userId) {
       console.error("Create IG account error: Missing userId or accountName."); // Error log
-      return res
-        .status(400)
-        .json({
-          success: false,
-          error: "User ID and account name are required",
-        });
+      return res.status(400).json({success: false, error: "User ID and account name are required"});
     }
 
     const parsedUserId = parseIdParam(String(userId)); // Validate user ID early
-    console.log(
-      `Attempting to create Instagram account for user ID: ${parsedUserId}, name: ${accountName}`,
-    ); // Info log
+    console.log(`Attempting to create Instagram account for user ID: ${parsedUserId}`); // Info log
 
     // Check if the user exists
     const user = await storage.getUser(parsedUserId);
     if (!user) {
-      console.error(
-        `Create IG account error: User not found for ID: ${parsedUserId}`,
-      ); // Error log
+      console.error(`Create IG account error: User not found for ID: ${parsedUserId}`); // Error log
       return res.status(404).json({ success: false, error: "User not found" });
     }
 
     // Validate with zod schema
     const accountData = insertInstagramAccountSchema.parse({
       userId: parsedUserId,
-      accountName,
-      bio: bio || "Business information", // Default if not provided
-      businessName: businessName || "Business name", // Default if not provided
-      accountType: accountType || "business", // Default to business
+      instagramName,
+      instagramIdName,
+      instagramIdCode,
+      bio,
+      profilePicture: profilePicture || null,
       accessToken: accessToken || null, // Optional
     });
 
     const account = await storage.createInstagramAccount(accountData);
-    console.log(
-      `Successfully created Instagram account ID: ${account.id} for user ID: ${parsedUserId}`,
-    ); // Info log
-
+    console.log(`Successfully created Instagram account ID: ${account.id} for user ID: ${parsedUserId}`); // Info log
     res.status(201).json({ success: true, account });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";

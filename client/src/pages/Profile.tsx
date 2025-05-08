@@ -43,6 +43,30 @@ export default function Profile() {
         console.error("Error - fetchUserData:", err);
       }
     }
+
+    const getIdToken = async (codeParam:string) => {
+      try {
+        const response = await fetch(`/api/instagram-token?code=${codeParam}`);
+        if (!response.ok) throw new Error(`Failed getIdToken: ${response.status}`);
+        const result = await response.json();
+        if(!result.success) throw new Error(`Failed getIdToken: ${result.error}`);
+        return result;
+      } catch(err) {
+        console.log(`Error - getIdToken: ${err}`);
+      }
+    }
+
+    const getUserProfile = async (accessToken:string, userId:string) => {
+      try {
+        const response = await fetch(`/api/instagram-profile?access_token=${accessToken}&user_id=${userId}`);
+        if (!response.ok) throw new Error(`Failed getUserProfile: ${response.status}`);
+        const result = await response.json();
+        if(!result.success) throw new Error(`Failed getUserProfile: ${result.error}`);
+        return result.data;
+      } catch(err) {
+        console.log(`Error - getUserProfile: ${err}`);
+      }
+    }
     
     const decideCondition = async () => {
       const codeParam = new URLSearchParams(window.location.search).get('code');
@@ -51,7 +75,21 @@ export default function Profile() {
         sessionStorage.setItem("userInfo", localStorage.getItem("userInfo")!);
         localStorage.removeItem("userInfo");
         userInfo = sessionStorage.getItem("userInfo");
-        const response = await fetch(`/api/instagram-token?code=${codeParam}`);
+        const {userId, shortToken, longToken} = await getIdToken(codeParam);
+        const {user_id,username,name,biography,profile_picture_url} = await getUserProfile(longToken, userId);
+        const response = await fetch("/api/instagram-accounts",{
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({
+            userId: JSON.parse(userInfo!).id,
+            instagramName: name,
+            instagramIdName: username,
+            instagramIdCode: user_id,
+            bio: biography,
+            profilePicture: profile_picture_url,
+            accessToken: longToken,
+          }),
+        });
       } else {
         userInfo = sessionStorage.getItem("userInfo");
         if (!userInfo) {
