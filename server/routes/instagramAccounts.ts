@@ -26,8 +26,6 @@ router.get("/instagram-token", async (req: Request, res: Response) => {
     const result = await response.json();
     const { access_token, user_id } = result;
     
-    console.log(`\n\ncode: ${code} access_token: ${access_token} user_id:${user_id}\n\n`);
-    
     const reqUri = `${process.env.VITE_INSTAGRAM_LONG_TOKEN_URL}
     ?grant_type=ig_exchange_token
     &client_secret=${process.env.VITE_INSTAGRAM_CLIENT_SECRET}
@@ -36,8 +34,9 @@ router.get("/instagram-token", async (req: Request, res: Response) => {
     const response2 = await fetch(reqUri.replaceAll(" ", ""));
     if (!response2.ok) throw new Error(`res2.status error: ${response2.status}`);
     const result2 = await response2.json();
-    const longToken = result2.data.access_token;
-    res.json({success: true, userId: user_id, token: longToken});
+    const longToken = result2.access_token;
+    
+    res.json({success: true, instagramIdCode: user_id, token: longToken});
   } catch (error) {
     res.json({ success: false, error: `[Err instagram-token] ${error}` });
   }
@@ -183,9 +182,7 @@ router.post("/instagram-accounts", async (req: Request, res: Response) => {
     }
 
     const parsedUserId = parseIdParam(String(userId)); // Validate user ID early
-    console.log(
-      `Attempting to create Instagram account for user ID: ${parsedUserId}`,
-    ); // Info log
+    console.log(`Attempting to create Instagram account for user ID: ${parsedUserId}`); // Info log
 
     // Check if the user exists
     const user = await storage.getUser(parsedUserId);
@@ -208,9 +205,7 @@ router.post("/instagram-accounts", async (req: Request, res: Response) => {
     });
 
     const account = await storage.createInstagramAccount(accountData);
-    console.log(
-      `Successfully created Instagram account ID: ${account.id} for user ID: ${parsedUserId}`,
-    ); // Info log
+    console.log(`Successfully created Instagram account ID: ${account.id} for user ID: ${parsedUserId}`); // Info log
     
     // Add businessName field to account data for client compatibility
     const enhancedAccount = {

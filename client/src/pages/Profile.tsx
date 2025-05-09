@@ -93,9 +93,9 @@ export default function Profile() {
     const getUserProfile = async (accessToken:string, userId:string) => {
       try {
         const response = await fetch(`/api/instagram-profile?access_token=${accessToken}&user_id=${userId}`);
-        if (!response.ok) throw new Error(`Failed getUserProfile: ${response.status}`);
+        if (!response.ok) throw new Error(`Failed getUserProfile response: ${response.status}`);
         const result = await response.json();
-        if(!result.success) throw new Error(`Failed getUserProfile: ${result.error}`);
+        if(!result.success) throw new Error(`Failed getUserProfilen result: ${result.error}`);
         return result.data;
       } catch(err) {
         console.log(`Error - getUserProfile: ${err}`);
@@ -137,17 +137,16 @@ export default function Profile() {
         const parsedUserInfo = JSON.parse(userInfoString);
 
         try {
-          const {userId: instagramUserId, longToken} = await getIdToken(codeParam);
-          const {username: igUsername, name: igName, biography: igBio, profile_picture_url: igProfilePic} = await getUserProfile(longToken, instagramUserId);
-          
+          const {instagramIdCode, token} = await getIdToken(codeParam);
+          const {username: igUsername, name: igName, biography: igBio, profile_picture_url: igProfilePic} = await getUserProfile(token, instagramIdCode);
           const accountDataToInsert = JSON.stringify({
               userId: parsedUserInfo.id, // This is the app's internal user ID
               instagramName: igName,
               instagramIdName: igUsername,
-              instagramIdCode: instagramUserId, // This is the Instagram platform user ID
+              instagramIdCode: instagramIdCode, // This is the Instagram platform user ID
               bio: igBio,
               profilePicture: igProfilePic,
-              accessToken: longToken,
+              accessToken: token,
             });
 
           const insertedAccountDetails = await insertAccount(accountDataToInsert);

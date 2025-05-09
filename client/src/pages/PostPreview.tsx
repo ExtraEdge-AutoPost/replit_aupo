@@ -2129,7 +2129,7 @@ export default function PostPreview() {
                     </div>
                   ) : (
                     <Textarea
-                      value={editedCaptions[index] ?? image.caption ?? ""}
+                      value={editedCaptions[index] ?? image.main_content ?? image.caption ?? ""}
                       onChange={(e) =>
                         handleCaptionChange(index, e.target.value)
                       }
