@@ -12,7 +12,10 @@
     "feature2": "Tailored Design",
     "feature3": "Easy Usability",
     "mockup": {
-      "title": "Create Content That Matters"
+      "title": "Create Content That Matters",
+      "contentQueue": {
+        "title": "Content Queue"
+      }
     }
   },
   "footer": {
