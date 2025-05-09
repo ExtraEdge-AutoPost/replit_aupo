@@ -37,10 +37,44 @@ export default function Profile() {
         const response = await fetch(`/api/instagram-accounts/${parsedUserInfo.id}`);
         if (!response.ok) throw new Error("Failed to fetch instagram account");
         const instagramAccountData = await response.json();
-        if (instagramAccountData.success) setUserData({...parsedUserInfo, ...instagramAccountData.accounts[0]});
-        else throw new Error(instagramAccountData.error);
+        if (instagramAccountData.success && instagramAccountData.accounts[0]) {
+          const accountDetails = instagramAccountData.accounts[0];
+          setUserData({
+            ...parsedUserInfo,
+            // Keep top-level fields that are general user info or directly from parsedUserInfo
+            email: parsedUserInfo.email, 
+            username: parsedUserInfo.username, // Assuming username comes from original userInfo
+            // Add top-level Instagram connection status if used by other parts of UI
+            instagram_connected_at: accountDetails.connected_at || accountDetails.created_at, // Or a more specific field
+            // Nest Instagram specific details under instagramAccount
+            instagramAccount: {
+              id: accountDetails.id, // Assuming 'id' is the Instagram account record ID
+              instagramName: accountDetails.instagram_name,
+              instagramIdName: accountDetails.instagram_id_name,
+              bio: accountDetails.bio,
+              profilePicture: accountDetails.profile_picture_url,
+              accessToken: accountDetails.access_token, // If needed in state
+              connected_at: accountDetails.connected_at || accountDetails.created_at, // Specific to the account itself
+            },
+            // Maintain other direct properties from accountDetails if necessary at top level
+            // For example, if profilePicture is used directly from userData.profilePicture elsewhere
+            profilePicture: accountDetails.profile_picture_url,
+            instagram_name: accountDetails.instagram_name, // if used directly
+          });
+        } else if (instagramAccountData.success && instagramAccountData.accounts.length === 0) {
+          // Handle case where user exists but no Instagram account linked yet
+          setUserData({
+            ...parsedUserInfo,
+            instagram_connected_at: null,
+            instagramAccount: null, // Explicitly set to null
+          });
+        } else {
+          throw new Error(instagramAccountData.error || "Failed to parse Instagram account data");
+        }
       } catch (err) {
         console.error("Error - fetchUserData:", err);
+        // Potentially set userData to parsedUserInfo only, without Instagram details
+        setUserData(parsedUserInfo); 
       }
     }
 
@@ -77,41 +111,80 @@ export default function Profile() {
         });
         if(!response.ok) throw new Error(`Failed insertAccount: ${response.status}`);
         const result = await response.json();
-        if(!result.success) throw new Error(`Failed insertAccount: ${result.error}`);
+        if(!result.success || !result.account || result.account.length === 0) {
+          throw new Error(`Failed insertAccount: ${result.error || 'No account data returned'}`);
+        }
         return result.account[0];
       } catch(err) {
         console.log(`Error - insertAccount: ${err}`);
+        throw err; // Re-throw to be caught by decideCondition
       }
     }
     
     const decideCondition = async () => {
       const codeParam = new URLSearchParams(window.location.search).get('code');
-      let userInfo: string | null;
+      let userInfoString: string | null;
       if(codeParam) {
         sessionStorage.setItem("userInfo", localStorage.getItem("userInfo")!);
         localStorage.removeItem("userInfo");
-        userInfo = sessionStorage.getItem("userInfo");
-        const {userId, longToken} = await getIdToken(codeParam);
-        const {username,name,biography,profile_picture_url} = await getUserProfile(longToken, userId);
-        const accountData = JSON.stringify({
-            userId: JSON.parse(userInfo!).id,
-            instagramName: name,
-            instagramIdName: username,
-            instagramIdCode: userId,
-            bio: biography,
-            profilePicture: profile_picture_url,
-            accessToken: longToken,
+        userInfoString = sessionStorage.getItem("userInfo");
+        if (!userInfoString) {
+          console.log("Error - User info not found in session for new Instagram connection");
+          setLocation("/auth?returnUrl=/profile");
+          setLoading(false);
+          return;
+        }
+        const parsedUserInfo = JSON.parse(userInfoString);
+
+        try {
+          const {userId: instagramUserId, longToken} = await getIdToken(codeParam);
+          const {username: igUsername, name: igName, biography: igBio, profile_picture_url: igProfilePic} = await getUserProfile(longToken, instagramUserId);
+          
+          const accountDataToInsert = JSON.stringify({
+              userId: parsedUserInfo.id, // This is the app's internal user ID
+              instagramName: igName,
+              instagramIdName: igUsername,
+              instagramIdCode: instagramUserId, // This is the Instagram platform user ID
+              bio: igBio,
+              profilePicture: igProfilePic,
+              accessToken: longToken,
+            });
+
+          const insertedAccountDetails = await insertAccount(accountDataToInsert);
+          console.log(`Success - insertAccount: ${JSON.stringify(insertedAccountDetails)}`);
+          
+          setUserData({
+            ...parsedUserInfo,
+            instagram_connected_at: insertedAccountDetails.connected_at || insertedAccountDetails.created_at,
+            profilePicture: insertedAccountDetails.profilePicture || igProfilePic, // Prefer fresh profile pic
+            instagram_name: insertedAccountDetails.instagramName || igName,
+            instagramAccount: {
+              id: insertedAccountDetails.id,
+              instagramName: insertedAccountDetails.instagramName || igName,
+              instagramIdName: insertedAccountDetails.instagramIdName || igUsername,
+              bio: insertedAccountDetails.bio || igBio,
+              profilePicture: insertedAccountDetails.profilePicture || igProfilePic,
+              accessToken: insertedAccountDetails.accessToken || longToken,
+              connected_at: insertedAccountDetails.connected_at || insertedAccountDetails.created_at,
+            }
           });
-        const result = await insertAccount(accountData);
-        console.log(`Success - insertAccount: ${JSON.stringify(result)}`);
-        setUserData({...JSON.parse(userInfo!), ...result});
+          // Clean up the URL by removing the code parameter
+          window.history.replaceState({}, document.title, window.location.pathname);
+
+        } catch (error) {
+          console.error("Error during new Instagram connection flow:", error);
+          toast({ title: "Connection Error", description: "Failed to connect Instagram account. Please try again.", variant: "destructive" });
+          // Fallback to user info without Instagram if connection failed
+          setUserData(parsedUserInfo);
+        }
+
       } else {
-        userInfo = sessionStorage.getItem("userInfo");
-        if (!userInfo) {
+        userInfoString = sessionStorage.getItem("userInfo");
+        if (!userInfoString) {
           console.log("Error - Not logged in, redirecting to login");
           setLocation("/auth?returnUrl=/profile");
         } else {
-          fetchUserData(userInfo);
+          await fetchUserData(userInfoString); // Ensure await if fetchUserData is async and might have side effects relied upon before setLoading(false)
         }
       }
       setLoading(false);
@@ -167,24 +240,19 @@ export default function Profile() {
   // Function to save an edited field
   const saveField = async () => {
     if (editingField && editValue.trim()) {
-      // Handle regular account fields
-      // Get current account info
-      const accountInfo = JSON.parse(
-        sessionStorage.getItem("accountInfo") || "{}",
-      );
+      // This function seems to be for non-Instagram fields, like the app's own username
+      // It should not interact with instagramAccount
+      const currentUserInfo = JSON.parse(sessionStorage.getItem("userInfo") || "{}");
 
-      // Update the field
-      accountInfo[editingField] = editValue;
+      // Update the field in the current user info
+      const updatedUserInfo = { ...currentUserInfo, [editingField]: editValue };
+      
+      setUserData((prevUserData: any) => ({
+        ...prevUserData,
+        [editingField]: editValue, // Update top-level field in userData state
+      }));
+      sessionStorage.setItem("userInfo", JSON.stringify(updatedUserInfo));
 
-      // Save back to session storage
-      sessionStorage.setItem("accountInfo", JSON.stringify(accountInfo));
-
-      // If username was updated, also update in user data
-      if (editingField === "username") {
-        const updatedUserData = { ...userData, username: editValue };
-        setUserData(updatedUserData);
-        sessionStorage.setItem("userInfo", JSON.stringify(updatedUserData));
-      }
 
       toast({
         title: "Profile Enhanced",
@@ -201,7 +269,7 @@ export default function Profile() {
 
   // Function to save Instagram account fields
   const saveInstagramField = async (field: string) => {
-    if (editValue.trim() && userData.instagramAccount) {
+    if (editValue.trim() && userData && userData.instagramAccount && userData.instagramAccount.id) {
       try {
         // Prepare update data
         const updateData: any = {};
@@ -209,7 +277,7 @@ export default function Profile() {
 
         // Make API call to update the Instagram account
         const response = await fetch(
-          `/api/instagram-accounts/${userData.instagramAccount.id}`,
+          `/api/instagram-accounts/${userData.instagramAccount.id}`, // Use the ID of the Instagram account record
           {
             method: "PUT",
             headers: {
@@ -220,7 +288,9 @@ export default function Profile() {
         );
 
         if (!response.ok) {
-          throw new Error("Failed to update Instagram account");
+          const errorData = await response.json();
+          console.error("Error - saveInstagramField - API error:", errorData);
+          throw new Error(errorData.error || "Failed to update Instagram account");
         }
 
         const data = await response.json();
@@ -231,21 +301,27 @@ export default function Profile() {
             ...prevState,
             instagramAccount: {
               ...prevState.instagramAccount,
-              [field]: editValue,
+              [field]: editValue, // Update the specific field in the nested object
             },
+            // If the updated field also has a top-level equivalent that needs sync, update it too.
+            // e.g. if 'instagramName' is updated, and we also have userData.instagram_name
+            ...(field === 'instagramName' && { instagram_name: editValue }),
+            ...(field === 'profilePicture' && { profilePicture: editValue }),
           }));
 
           toast({
             title: "Account Updated",
             description: `Your Instagram account ${field} has been updated successfully.`,
           });
+        } else {
+          console.error("Error - saveInstagramField - API success false or no account:", data);
+          throw new Error(data.error || "API indicated success but returned no account data.");
         }
       } catch (error) {
         console.error("Error updating Instagram account:", error);
         toast({
           title: "Error",
-          description:
-            "Failed to update Instagram account. Please try again later.",
+          description: (error instanceof Error && error.message) ? error.message : "Failed to update Instagram account. Please try again later.",
           variant: "destructive",
         });
       }
@@ -421,7 +497,7 @@ export default function Profile() {
                       {t("accountInfo.instagram")}
                     </p>
                     <p className="text-sm text-gray-500">
-                      {userData.instagram_connected_at
+                      {userData.instagramAccount && userData.instagramAccount.connected_at
                         ? t("accountInfo.connected")
                         : t("accountInfo.notConnected")}
                     </p>
@@ -429,7 +505,7 @@ export default function Profile() {
                 </div>
 
                 {/* Connect to Instagram button */}
-                {!userData.instagram_connected_at && (
+                {(!userData.instagramAccount || !userData.instagramAccount.connected_at) && (
                   <Button
                     variant="outline"
                     size="sm"
@@ -451,21 +527,25 @@ export default function Profile() {
                   {/* Dynamically created account fields */}
 
                   {/* Instagram Account Details */}
-                  {userData.connected_at && (
+                  {userData.instagramAccount && (
                     <div className="mb-4 p-2 bg-white rounded-md border border-gray-200">
                       <h4 className="text-xs font-medium text-gray-700 mb-2">
-                        Instagram Account Details
+                        Instagram Account Settings
                       </h4>
 
-                      <div className="mb-1">
-                        <span className="font-medium">User Name: </span>
-                        <span>{userData.instagram_name}</span>
-                      </div>
+                      {/* Instagram User Name - Only show if connected and available */}
+                      {userData.instagramAccount.connected_at && userData.instagramAccount.instagramName && (
+                        <div className="mb-1">
+                          <span className="font-medium">Instagram User Name (from IG): </span>
+                          <span>{userData.instagramAccount.instagramName}</span>
+                        </div>
+                      )}
 
+                      {/* Instagram ID / Business Name from Setup */}
                       <div className="mb-1 flex justify-between items-center">
                         <div>
-                          <span className="font-medium">Instagram ID: </span>
-                          {editingField === "businessName" ? (
+                          <span className="font-medium">Display Name/ID (Your Business Name): </span>
+                          {editingField === "instagramIdName" ? (
                             <Input
                               value={editValue}
                               onChange={(
@@ -476,11 +556,14 @@ export default function Profile() {
                             />
                           ) : (
                             <span>
-                              {userData.instagram_id_name || "Business name"}
+                              {userData.instagramAccount.instagramIdName || 
+                                (userData.instagramAccount.connected_at 
+                                  ? t("accountInfo.instagramIdName.notSetByInstagram", "Not set by Instagram") 
+                                  : t("accountInfo.instagramIdName.setYours", "Set your business name"))}
                             </span>
                           )}
                         </div>
-                        {editingField === "businessName" ? (
+                        {editingField === "instagramIdName" ? (
                           <div className="flex gap-1">
                             <Button
                               variant="ghost"
@@ -494,7 +577,7 @@ export default function Profile() {
                               variant="ghost"
                               size="sm"
                               className="h-5 w-5 p-0 text-green-500"
-                              onClick={() => saveInstagramField("businessName")}
+                              onClick={() => saveInstagramField("instagramIdName")}
                             >
                               <FiCheck className="h-3 w-3" />
                             </Button>
@@ -506,9 +589,8 @@ export default function Profile() {
                             className="h-5 w-5 p-0 ml-1 text-gray-400 hover:text-gray-600"
                             onClick={() =>
                               startEditing(
-                                "businessName",
-                                userData.instagramAccount.businessName ||
-                                  "Business name",
+                                "instagramIdName",
+                                userData.instagramAccount.instagramIdName || "",
                               )
                             }
                           >
@@ -517,9 +599,10 @@ export default function Profile() {
                         )}
                       </div>
 
+                      {/* Bio/Information from Setup */}
                       <div className="mb-1 flex justify-between items-center">
                         <div>
-                          <span className="font-medium">Bio/Information: </span>
+                          <span className="font-medium">Bio/Summary (For your posts): </span>
                           {editingField === "bio" ? (
                             <Textarea
                               value={editValue}
@@ -530,9 +613,11 @@ export default function Profile() {
                               autoFocus
                             />
                           ) : (
-                            <span>
-                              {userData.instagramAccount.bio ||
-                                "Business information"}
+                            <span style={{ whiteSpace: "pre-wrap" }}>
+                              {userData.instagramAccount.bio || 
+                                (userData.instagramAccount.connected_at 
+                                  ? t("accountInfo.bio.notSetByInstagram", "Not set by Instagram") 
+                                  : t("accountInfo.bio.setYours", "Set your bio"))}
                             </span>
                           )}
                         </div>
@@ -563,8 +648,7 @@ export default function Profile() {
                             onClick={() =>
                               startEditing(
                                 "bio",
-                                userData.instagramAccount.bio ||
-                                  "Business information",
+                                userData.instagramAccount.bio || "",
                               )
                             }
                           >
