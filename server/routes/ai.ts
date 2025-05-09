@@ -261,7 +261,7 @@ router.post('/generate-preview-caption', async (req: Request, res: Response) => 
     
     try {
       // First attempt with the default model
-      log(`[/api/ai/generate-preview-caption] Generating caption with DEFAULT_MODEL`);
+      log(`[/api/ai/generate-preview-caption] Generating caption with model: ${DEFAULT_MODEL}`);
       
       try {
         // Use the finalPrompt with replaced variables
@@ -272,12 +272,12 @@ router.post('/generate-preview-caption', async (req: Request, res: Response) => 
         return res.json({ 
           success: true, 
           caption: generatedCaption.trim(),
-          model: 'DEFAULT_MODEL'
+          model: DEFAULT_MODEL
         });
       } catch (aiError) {
         // Check for rate limit errors specifically
         if (aiError instanceof Error && (aiError.message.includes('429') || aiError.message.includes('rate limit'))) {
-          log(`[/api/ai/generate-preview-caption] Rate limit exceeded, trying fallback model 'FALLBACK_MODEL'`);
+          log(`[/api/ai/generate-preview-caption] Rate limit exceeded, trying fallback model ${FALLBACK_MODEL}`);
           
           try {
             // Add a short delay before retrying
@@ -290,7 +290,7 @@ router.post('/generate-preview-caption', async (req: Request, res: Response) => 
             return res.json({ 
               success: true, 
               caption: fallbackCaption.trim(),
-              model: 'FALLBACK_MODEL',
+              model: FALLBACK_MODEL,
               note: 'Generated using fallback model due to rate limits'
             });
           } catch (fallbackError) {

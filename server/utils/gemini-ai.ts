@@ -39,12 +39,12 @@ const defaultGenerationConfig = {
 };
 
 // Gemini model options
-export const DEFAULT_MODEL = 'models/gemini-2.5-flash-preview';
+export const DEFAULT_MODEL = 'gemini-1.5-flash';
 export const FALLBACK_MODEL = 'gemini-1.5-pro'; // Fallback model for rate limit issues
 
 /**
  * Get a configured Gemini model instance
- * @param modelName The name of the model to use (defaults to 'models/gemini-2.5-flash-preview')
+ * @param modelName The name of the model to use (defaults to 'gemini-1.5-flash')
  * @returns A configured GenerativeModel instance
  */
 export function getGeminiModel(modelName = DEFAULT_MODEL): GenerativeModel {
