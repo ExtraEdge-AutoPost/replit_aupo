@@ -468,6 +468,7 @@ export default function PostPreview() {
                 height: 500, // Placeholder, ideally backend provides this
                 id: post.id,
                 caption: post.caption,
+                headline: post.headline,
                 hashtags: post.hashtags,
                 scheduledFor: post.scheduledFor
                   ? new Date(post.scheduledFor)
