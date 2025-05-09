@@ -2,6 +2,7 @@ import { Router, Request, Response } from "express";
 import { storage } from "../storage";
 import { insertPostSchema, insertInstagramAccountSchema, type InsertPost } from "../../shared/schema";
 import { ZodError } from "zod";
+import { parseTaggedContent } from "../utils/contentParser";
 
 const router = Router();
 
@@ -49,13 +50,19 @@ router.post('/draft-posts', async (req: Request, res: Response) => {
       return res.status(400).json({ success: false, error: 'User ID and Instagram account ID are required.' });
     }
 
+    // Parse the caption to extract tagged content if available
+    const captionText = caption || "";
+    const parsedContent = parseTaggedContent(captionText);
+    
     // Validate with zod schema
     const postData = insertPostSchema.parse({
       userId,
       instagramAccountId,
       imageUrl,
-      caption: caption || "",
-      hashtags: hashtags || "",
+      caption: captionText,
+      headline: parsedContent.headline,
+      main_content: parsedContent.main_content,
+      hashtags: parsedContent.hashtags || hashtags || "",
       scheduledFor: scheduledFor ? new Date(scheduledFor) : undefined,
       status: "draft" // Explicitly set status
     });
@@ -124,13 +131,19 @@ router.post('/draft-posts/batch', async (req: Request, res: Response) => {
     // Create each draft post
     const creationPromises = postsData.map(async (postData: any, index: number) => {
       try {
+        // Parse the caption to extract tagged content if available
+        const captionText = postData.caption || "";
+        const parsedContent = parseTaggedContent(captionText);
+        
         // Validate individual post data
         const validPostData = insertPostSchema.parse({
           userId: parsedUserId,
           instagramAccountId: accountId, // Use the determined account ID
           imageUrl: postData.imageUrl,
-          caption: postData.caption || "",
-          hashtags: postData.hashtags || "",
+          caption: captionText,
+          headline: parsedContent.headline,
+          main_content: parsedContent.main_content,
+          hashtags: parsedContent.hashtags || postData.hashtags || "",
           scheduledFor: postData.scheduledFor ? new Date(postData.scheduledFor) : undefined,
           status: "draft"
         });
@@ -195,8 +208,25 @@ router.put('/draft-posts/:postId', async (req: Request, res: Response) => {
     
     // Prepare update data - only include fields that are actually provided
     const updateData: Partial<InsertPost> = {};
-    if (caption !== undefined) updateData.caption = caption;
+    
+    // Parse caption to extract tags if caption is being updated
+    if (caption !== undefined) {
+      updateData.caption = caption;
+      
+      // Extract tagged content from the new caption
+      const parsedContent = parseTaggedContent(caption);
+      updateData.headline = parsedContent.headline;
+      updateData.main_content = parsedContent.main_content;
+      
+      // Only update hashtags from parsed content if no explicit hashtags provided
+      if (hashtags === undefined && parsedContent.hashtags) {
+        updateData.hashtags = parsedContent.hashtags;
+      }
+    }
+    
+    // Explicit hashtags override parsed ones
     if (hashtags !== undefined) updateData.hashtags = hashtags;
+    
     // Allow clearing scheduled time by passing null or undefined
     if (scheduledFor !== undefined) updateData.scheduledFor = scheduledFor ? new Date(scheduledFor) : null;
     
