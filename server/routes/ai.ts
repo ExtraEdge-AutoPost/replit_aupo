@@ -4,7 +4,9 @@ import {
   generateTrendingHashtags, 
   generateContentIdeas,
   analyzeImageContent,
-  generateTextContent
+  generateTextContent,
+  DEFAULT_MODEL,
+  FALLBACK_MODEL
 } from '../utils/gemini-ai';
 import { storage } from "../storage";
 import { log } from "../vite";
@@ -258,12 +260,61 @@ router.post('/generate-preview-caption', async (req: Request, res: Response) => 
     log('[/api/ai/generate-preview-caption] Calling Gemini API with final prompt...');
     
     try {
-      // Use the finalPrompt with replaced variables
-      const generatedCaption = await generateTextContent(finalPrompt); 
-      log(`[/api/ai/generate-preview-caption] Caption generated successfully (${generatedCaption.length} chars).`);
-
-      log('[/api/ai/generate-preview-caption] Sending success JSON response...');
-      return res.json({ success: true, caption: generatedCaption.trim() });
+      // First attempt with the default model
+      log(`[/api/ai/generate-preview-caption] Generating caption with DEFAULT_MODEL`);
+      
+      try {
+        // Use the finalPrompt with replaced variables
+        const generatedCaption = await generateTextContent(finalPrompt); 
+        log(`[/api/ai/generate-preview-caption] Caption generated successfully (${generatedCaption.length} chars).`);
+  
+        log('[/api/ai/generate-preview-caption] Sending success JSON response...');
+        return res.json({ 
+          success: true, 
+          caption: generatedCaption.trim(),
+          model: 'DEFAULT_MODEL'
+        });
+      } catch (aiError) {
+        // Check for rate limit errors specifically
+        if (aiError instanceof Error && (aiError.message.includes('429') || aiError.message.includes('rate limit'))) {
+          log(`[/api/ai/generate-preview-caption] Rate limit exceeded, trying fallback model 'FALLBACK_MODEL'`);
+          
+          try {
+            // Add a short delay before retrying
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            // Try the fallback model
+            const fallbackCaption = await generateTextContent(finalPrompt, FALLBACK_MODEL, false);
+            log(`[/api/ai/generate-preview-caption] Fallback caption generated successfully (${fallbackCaption.length} chars).`);
+            
+            return res.json({ 
+              success: true, 
+              caption: fallbackCaption.trim(),
+              model: 'FALLBACK_MODEL',
+              note: 'Generated using fallback model due to rate limits'
+            });
+          } catch (fallbackError) {
+            // If both models fail, create a simple caption from the variables
+            log(`[/api/ai/generate-preview-caption] Fallback model also failed, using basic caption template`);
+            
+            // Generate a basic caption from the variables
+            const businessName = variables.businessName || "Our business";
+            const imageDesc = variables.imageDescription || "this content";
+            
+            const simpleCaption = `${businessName} presents: ${imageDesc}\n\nCheck out our latest update! #content #socialmedia`;
+            
+            return res.json({
+              success: true,
+              caption: simpleCaption,
+              model: "basic-fallback",
+              note: "AI generation failed, using basic template"
+            });
+          }
+        } else {
+          // Not a rate limit error
+          throw aiError;
+        }
+      }
     } catch (aiError) {
       // Handle specific AI-related errors separately for better error messages
       log(`[/api/ai/generate-preview-caption] AI generation error: ${aiError}`, 'error');

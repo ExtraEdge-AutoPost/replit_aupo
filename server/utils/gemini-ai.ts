@@ -38,12 +38,13 @@ const defaultGenerationConfig = {
   maxOutputTokens: 1024,
 };
 
-// Default Gemini model to use
-const DEFAULT_MODEL = 'gemini-1.5-pro';
+// Gemini model options
+export const DEFAULT_MODEL = 'models/gemini-2.5-flash-preview';
+export const FALLBACK_MODEL = 'gemini-1.5-pro'; // Fallback model for rate limit issues
 
 /**
  * Get a configured Gemini model instance
- * @param modelName The name of the model to use (defaults to 'gemini-1.5-pro')
+ * @param modelName The name of the model to use (defaults to 'models/gemini-2.5-flash-preview')
  * @returns A configured GenerativeModel instance
  */
 export function getGeminiModel(modelName = DEFAULT_MODEL): GenerativeModel {
@@ -55,19 +56,25 @@ export function getGeminiModel(modelName = DEFAULT_MODEL): GenerativeModel {
 }
 
 /**
- * Generate text content using Gemini AI
+ * Generate text content using Gemini AI with fallback
  * @param prompt The text prompt to send to Gemini
  * @param modelName Optional model name override
+ * @param useRetry Whether to use retry/fallback strategy (default true)
  * @returns Generated text response
  */
-export async function generateTextContent(prompt: string, modelName?: string): Promise<string> {
+export async function generateTextContent(prompt: string, modelName?: string, useRetry: boolean = true): Promise<string> {
   if (!apiKey) {
     console.error('Missing Google Gemini API key. Set GOOGLE_GEMINI_API_KEY in your environment.');
     throw new Error('Missing Gemini API key');
   }
 
+  // If no model specified, start with DEFAULT_MODEL
+  const initialModel = modelName || DEFAULT_MODEL;
+  
   try {
-    const model = getGeminiModel(modelName);
+    // First attempt with the specified model
+    console.log(`Attempting to generate content with model: ${initialModel}`);
+    const model = getGeminiModel(initialModel);
     
     // Add extra logging for debugging
     console.log(`Sending prompt to Gemini API (length: ${prompt.length} chars)`);
@@ -87,7 +94,27 @@ export async function generateTextContent(prompt: string, modelName?: string): P
     // Detailed error logging
     console.error('Error generating content with Gemini:', error);
     
-    // More specific error handling
+    // Check for rate limit error and try fallback model
+    if (useRetry && 
+        (initialModel !== FALLBACK_MODEL) && 
+        (error instanceof Error) && 
+        (error.message.includes('429') || error.message.includes('rate limit'))) {
+      
+      console.log(`Hitting rate limit with ${initialModel}, trying fallback model ${FALLBACK_MODEL}...`);
+      
+      try {
+        // Add a short delay before retrying
+        await new Promise(resolve => setTimeout(resolve, 500));
+        
+        // Try with fallback model
+        return await generateTextContent(prompt, FALLBACK_MODEL, false); // Prevent infinite recursion
+      } catch (fallbackError) {
+        console.error('Error with fallback model:', fallbackError);
+        throw new Error('All AI models are rate limited. Please try again later.');
+      }
+    }
+    
+    // If not a rate limit error or fallback failed, handle other error types
     if (error instanceof Error) {
       if (error.message.includes('429') || error.message.includes('rate limit')) {
         throw new Error('Gemini API rate limit exceeded. Please try again later.');

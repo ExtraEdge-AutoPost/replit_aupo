@@ -336,41 +336,89 @@ export default function UploadImages() {
             if (sharedPrompt && businessName && accountName) {
               console.log("Generating captions for uploaded images using AI...");
               
-              // Generate captions for each image sequentially
-              for (const image of data.images) {
-                try {
-                  // Extract a description from filename as a fallback
-                  const imageDescription = image.originalName.split('.')[0].replace(/[_-]/g, ' ');
-                  
-                  console.log(`Generating caption for image: ${image.originalName}`);
-                  console.log(`Using account info - Business: ${businessName}, Account: ${accountName}`);
-                  
-                  // Call AI service to generate a caption
-                  const caption = await generateCaptionWithCollaborativePrompt(
-                    imageDescription,
-                    sharedPrompt,
-                    'Instagram',
-                    accountName,
-                    accountBio,
-                    businessName
-                  );
-                  
-                  console.log(`Caption generated successfully: ${caption.substring(0, 50)}...`);
-                  
-                  posts.push({
-                    imageUrl: image.url,
-                    caption: caption,
-                    hashtags: ""
-                  });
-                } catch (error) {
-                  console.error(`Error generating caption for ${image.originalName}:`, error);
-                  // If caption generation fails, add empty caption
-                  posts.push({
-                    imageUrl: image.url,
-                    caption: "",
-                    hashtags: ""
-                  });
-                }
+              // Generate captions for each image sequentially with rate limiting
+              // Generate basic captions to use as fallbacks
+              const fallbackCaptions = {
+                food: "Savoring delicious food moments. Good food, good mood! #foodie #instafood",
+                travel: "Exploring beautiful places and creating unforgettable memories. #travel #wanderlust",
+                nature: "Connecting with the beauty of nature. Finding peace in natural surroundings. #nature #outdoors",
+                fashion: "Expressing style and personality through fashion. #fashion #style #ootd",
+                portrait: "Capturing personality and emotion in every portrait. #portrait #photography",
+                art: "Expressing creativity through artistic expression. #art #creative",
+                business: "Building success through innovation and hard work. #business #entrepreneurship",
+                fitness: "Staying active and healthy. Dedicated to fitness and wellbeing. #fitness #workout"
+              };
+              
+              // Process images in batches to avoid rate limits
+              const BATCH_SIZE = 2; // Process at most 2 images per batch
+              
+              for (let i = 0; i < data.images.length; i += BATCH_SIZE) {
+                const batch = data.images.slice(i, i + BATCH_SIZE);
+                const batchPromises = batch.map(async (image) => {
+                  try {
+                    // Extract a description from filename as a fallback
+                    const imageDescription = image.originalName.split('.')[0].replace(/[_-]/g, ' ');
+                    
+                    // Determine a category based on the filename for fallback
+                    let category = 'business'; // Default
+                    for (const cat of Object.keys(fallbackCaptions)) {
+                      if (imageDescription.toLowerCase().includes(cat)) {
+                        category = cat;
+                        break;
+                      }
+                    }
+                    
+                    console.log(`Generating caption for image: ${image.originalName}`);
+                    console.log(`Using account info - Business: ${businessName}, Account: ${accountName}`);
+                    
+                    // Add a small delay to avoid hitting rate limits
+                    if (i > 0) {
+                      await new Promise(resolve => setTimeout(resolve, 1000));
+                    }
+                    
+                    try {
+                      // Call AI service to generate a caption
+                      const caption = await generateCaptionWithCollaborativePrompt(
+                        imageDescription,
+                        sharedPrompt,
+                        'Instagram',
+                        accountName,
+                        accountBio,
+                        businessName
+                      );
+                      
+                      console.log(`Caption generated successfully: ${caption.substring(0, 50)}...`);
+                      
+                      return {
+                        imageUrl: image.url,
+                        caption: caption,
+                        hashtags: ""
+                      };
+                    } catch (aiError) {
+                      console.error(`AI error generating caption for ${image.originalName}:`, aiError);
+                      console.log(`Using fallback caption for category: ${category}`);
+                      
+                      // Use a fallback caption based on the image category
+                      return {
+                        imageUrl: image.url,
+                        caption: `${businessName || 'Business'} presents: ${imageDescription}\n\n${fallbackCaptions[category as keyof typeof fallbackCaptions]}`,
+                        hashtags: ""
+                      };
+                    }
+                  } catch (error) {
+                    console.error(`Error processing ${image.originalName}:`, error);
+                    // If everything fails, add empty caption
+                    return {
+                      imageUrl: image.url,
+                      caption: "",
+                      hashtags: ""
+                    };
+                  }
+                });
+                
+                // Wait for the batch to complete before starting the next batch
+                const batchResults = await Promise.all(batchPromises);
+                posts.push(...batchResults);
               }
             } else {
               console.log("No shared prompt or account info available, using empty captions");
