@@ -479,8 +479,8 @@ export default function PostPreview() {
             });
             setImages(draftImages);
             setImageTitles(
-              draftImages.map((_: any, index: number) =>
-                t("imageTitleDefault", { index: index + 1 }),
+              draftImages.map((post: any, index: number) =>
+                post.headline || t("imageTitleDefault", { index: index + 1 }),
               ),
             );
             const initialDates = draftImages.map((post: any, index: number) => {
@@ -536,8 +536,8 @@ export default function PostPreview() {
           const parsedImages = JSON.parse(savedImages);
           setImages(parsedImages);
           setImageTitles(
-            parsedImages.map((_: any, index: number) =>
-              t("imageTitleDefault", { index: index + 1 }),
+            parsedImages.map((image: any, index: number) =>
+              image.headline || t("imageTitleDefault", { index: index + 1 }),
             ),
           );
           const initialDates = parsedImages.map((_: any, index: number) => {
