@@ -469,6 +469,7 @@ export default function PostPreview() {
                 id: post.id,
                 caption: post.caption,
                 headline: post.headline,
+                main_content: post.main_content,
                 hashtags: post.hashtags,
                 scheduledFor: post.scheduledFor
                   ? new Date(post.scheduledFor)
