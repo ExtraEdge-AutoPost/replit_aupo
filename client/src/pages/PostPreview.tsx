@@ -908,12 +908,21 @@ export default function PostPreview() {
       return;
     }
     const postId = image.id;
-    const caption = editedCaptions[index] || "";
+    
+    // Get the raw caption text that the user entered
+    const rawCaptionText = editedCaptions[index] || "";
+    
+    // Format the caption with the proper tags for parsing on the server
+    // Put the entire content in <main_content> tags
+    const formattedCaption = `<main_content>${rawCaptionText}</main_content>`;
+    
+    console.log(`Saving formatted caption for post ID ${postId}:`, formattedCaption);
+    
     try {
       const response = await fetch(`/api/draft-posts/${postId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ caption }),
+        body: JSON.stringify({ caption: formattedCaption }),
       });
       
       if (!response.ok) {
@@ -935,10 +944,22 @@ export default function PostPreview() {
           
           // Log the updates
           console.log(`Updated post at index ${index} with main_content: "${data.post.main_content?.substring(0, 30)}..."`);
+          
+          // Toast to confirm the change was saved
+          toast({
+            title: "Caption Updated",
+            description: "Your caption has been saved.",
+            duration: 2000,
+          });
         }
       }
     } catch (error) {
       console.error(t("error.updateCaptionServerError"), error);
+      toast({
+        title: "Error",
+        description: "Failed to save caption. Please try again.",
+        variant: "destructive",
+      });
     }
   };
 
