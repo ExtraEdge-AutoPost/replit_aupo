@@ -130,7 +130,14 @@ router.get(
       console.log(
         `Found ${accounts.length} Instagram accounts for user ID: ${userId}`,
       ); // Info log
-      res.status(200).json({ success: true, accounts });
+      
+      // Add businessName field to account data for client compatibility
+      const enhancedAccounts = accounts.map(account => ({
+        ...account,
+        businessName: account.instagramIdName // map instagramIdName to businessName for front-end
+      }));
+      
+      res.status(200).json({ success: true, accounts: enhancedAccounts });
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown error";
       console.error(
@@ -204,7 +211,14 @@ router.post("/instagram-accounts", async (req: Request, res: Response) => {
     console.log(
       `Successfully created Instagram account ID: ${account.id} for user ID: ${parsedUserId}`,
     ); // Info log
-    res.status(201).json({ success: true, account });
+    
+    // Add businessName field to account data for client compatibility
+    const enhancedAccount = {
+      ...account,
+      businessName: account.instagramIdName // map instagramIdName to businessName for front-end
+    };
+    
+    res.status(201).json({ success: true, account: enhancedAccount });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
     console.error("Error creating Instagram account:", error); // Error log
@@ -332,7 +346,13 @@ router.put(
       );
       console.log(`Successfully updated IG account ID: ${accountId}`); // Info log
 
-      res.status(200).json({ success: true, account: updatedAccount });
+      // Add businessName field to updated account for client compatibility
+      const enhancedAccount = {
+        ...updatedAccount,
+        businessName: updatedAccount.instagramIdName // map instagramIdName to businessName for front-end
+      };
+
+      res.status(200).json({ success: true, account: enhancedAccount });
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown error";
       console.error(
