@@ -25,42 +25,21 @@ router.get("/instagram-token", async (req: Request, res: Response) => {
     if (!response.ok) throw new Error(`res.status error: ${response.status}`);
     const result = await response.json();
     const { access_token, user_id } = result;
-
-    const uri = `/api/instagram-long-token?access_token=${access_token}`;
-    console.log("\n\nPOINT AREA");
-    console.log(`uri: ${uri}`);
-    console.log("POINT AREA\n\n");
-    const response2 = await fetch(uri);
-    if (!response2.ok)
-      throw new Error(`res2.status error: ${response2.status}`);
+    
+    console.log(`\n\ncode: ${code} access_token: ${access_token} user_id:${user_id}\n\n`);
+    
+    const reqUri = `${process.env.VITE_INSTAGRAM_LONG_TOKEN_URL}
+    ?grant_type=ig_exchange_token
+    &client_secret=${process.env.VITE_INSTAGRAM_CLIENT_SECRET}
+    &access_token=${access_token}
+    `;
+    const response2 = await fetch(reqUri.replaceAll(" ", ""));
+    if (!response2.ok) throw new Error(`res2.status error: ${response2.status}`);
     const result2 = await response2.json();
     const longToken = result2.data.access_token;
-    res.json({
-      success: true,
-      userId: user_id,
-      shortToken: access_token,
-      longToken: longToken,
-    });
+    res.json({success: true, userId: user_id, token: longToken});
   } catch (error) {
     res.json({ success: false, error: `[Err instagram-token] ${error}` });
-  }
-});
-
-// GET request a Instagram long live token using token
-router.get("/instagram-long-token", async (req: Request, res: Response) => {
-  const { access_token } = req.query;
-  const reqUri = `${process.env.VITE_INSTAGRAM_LONG_TOKEN_URL}
-  ?grant_type=ig_exchange_token
-  &client_secret=${process.env.VITE_INSTAGRAM_CLIENT_SECRET}
-  &access_token=${access_token}
-  `;
-  try {
-    const response = await fetch(reqUri.replaceAll(" ", ""));
-    if (!response.ok) throw new Error(`res.status error: ${response.status}`);
-    const result = await response.json();
-    res.json({ success: true, data: result });
-  } catch (error) {
-    res.json({ success: false, error: `[Err instagram-long-token] ${error}` });
   }
 });
 
