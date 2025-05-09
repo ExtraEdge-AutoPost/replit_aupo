@@ -915,7 +915,28 @@ export default function PostPreview() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ caption }),
       });
-      if (!response.ok) console.error(t("error.updateCaptionServer"));
+      
+      if (!response.ok) {
+        console.error(t("error.updateCaptionServer"));
+      } else {
+        // Update our local image state with the returned post data
+        const data = await response.json();
+        if (data.success && data.post) {
+          // Create a new images array with the updated post data
+          const updatedImages = [...images];
+          updatedImages[index] = {
+            ...images[index],
+            caption: data.post.caption,
+            headline: data.post.headline,
+            main_content: data.post.main_content,
+            hashtags: data.post.hashtags
+          };
+          setImages(updatedImages);
+          
+          // Log the updates
+          console.log(`Updated post at index ${index} with main_content: "${data.post.main_content?.substring(0, 30)}..."`);
+        }
+      }
     } catch (error) {
       console.error(t("error.updateCaptionServerError"), error);
     }
