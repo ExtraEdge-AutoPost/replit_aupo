@@ -235,18 +235,33 @@ router.put(
     const { accountId: accountIdParam } = req.params;
     try {
       const accountId = parseIdParam(accountIdParam);
-      const { accountName, accessToken, accountType, bio, businessName } =
-        req.body;
+      const { 
+        accountName, 
+        accessToken, 
+        accountType, 
+        bio, 
+        businessName,
+        // Add additional fields that might be in the request
+        instagramName,
+        instagramIdName,
+        instagramIdCode,
+        profilePicture
+      } = req.body;
 
-      console.log(`Attempting to update Instagram account ID: ${accountId}`); // Info log
+      console.log(`Attempting to update Instagram account ID: ${accountId}`, req.body); // Info log with request body
 
-      // Check if any updateable fields were provided
+      // Check if any updateable fields were provided - also check for client-side field names
       if (
         accountName === undefined &&
         accessToken === undefined &&
         accountType === undefined &&
         bio === undefined &&
-        businessName === undefined
+        businessName === undefined &&
+        // Also check client-side field names
+        instagramName === undefined &&
+        instagramIdName === undefined &&
+        instagramIdCode === undefined &&
+        profilePicture === undefined
       ) {
         console.warn(
           `Update IG account info: No fields provided for update for ID: ${accountId}`,
@@ -269,16 +284,34 @@ router.put(
       }
 
       // Prepare update data - only include fields explicitly passed
-      // Use Partial<InsertInstagramAccount> for better type safety
-      const updateData: Partial<typeof account> = {};
-      if (accountName !== undefined) updateData.accountName = accountName;
-      if (accessToken !== undefined) updateData.accessToken = accessToken;
-      if (accountType !== undefined) updateData.accountType = accountType;
+      // Use a generic object for the update data to avoid TypeScript errors
+      const updateData: Record<string, any> = {};
+      
+      // Handle server-side field names
+      if (accountName !== undefined) updateData.instagram_name = accountName;
+      if (accessToken !== undefined) updateData.access_token = accessToken;
       if (bio !== undefined) updateData.bio = bio;
-      if (businessName !== undefined) updateData.businessName = businessName;
+      if (businessName !== undefined) updateData.instagram_id_name = businessName;
+      
+      // Handle client-side field names - map them to their corresponding database field names
+      if (instagramName !== undefined) updateData.instagram_name = instagramName;
+      if (instagramIdName !== undefined) updateData.instagram_id_name = instagramIdName;
+      if (instagramIdCode !== undefined) updateData.instagram_id_code = instagramIdCode;
+      if (profilePicture !== undefined) updateData.profile_picture = profilePicture;
+      
+      // Convert the generic update data to the proper format for the storage layer
+      // by mapping the snake_case database field names to the camelCase properties
+      const formattedUpdateData: Partial<typeof account> = {};
+      
+      if (updateData.instagram_name !== undefined) formattedUpdateData.instagramName = updateData.instagram_name;
+      if (updateData.instagram_id_name !== undefined) formattedUpdateData.instagramIdName = updateData.instagram_id_name;
+      if (updateData.instagram_id_code !== undefined) formattedUpdateData.instagramIdCode = updateData.instagram_id_code;
+      if (updateData.bio !== undefined) formattedUpdateData.bio = updateData.bio;
+      if (updateData.profile_picture !== undefined) formattedUpdateData.profilePicture = updateData.profile_picture;
+      if (updateData.access_token !== undefined) formattedUpdateData.accessToken = updateData.access_token;
 
       // Prevent sending empty update
-      if (Object.keys(updateData).length === 0) {
+      if (Object.keys(formattedUpdateData).length === 0) {
         console.log(
           `Update IG account info: No schema fields to update for ID: ${accountId}`,
         ); // Info log
@@ -291,11 +324,11 @@ router.put(
 
       console.log(
         `Updating IG account ID: ${accountId} with data:`,
-        updateData,
+        formattedUpdateData,
       ); // Info log
       const updatedAccount = await storage.updateInstagramAccount(
         accountId,
-        updateData,
+        formattedUpdateData,
       );
       console.log(`Successfully updated IG account ID: ${accountId}`); // Info log
 

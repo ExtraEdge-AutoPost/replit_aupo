@@ -273,7 +273,19 @@ export default function Profile() {
       try {
         // Prepare update data
         const updateData: any = {};
-        updateData[field] = editValue;
+        
+        // Map client-side field names to server-side field names
+        const fieldMapping: Record<string, string> = {
+          'instagramIdName': 'businessName',  // Map instagramIdName to businessName
+          'instagramName': 'accountName',     // Map instagramName to accountName
+          'bio': 'bio'                        // bio stays the same
+        };
+        
+        // Use the mapped field name or fallback to original field
+        const serverField = fieldMapping[field] || field;
+        updateData[serverField] = editValue;
+        
+        console.log(`Updating field ${field} as ${serverField} with value: ${editValue}`);
 
         // Make API call to update the Instagram account
         const response = await fetch(
