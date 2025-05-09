@@ -215,7 +215,15 @@
       "instagram": "인스타그램 계정",
       "connected": "연결됨",
       "notConnected": "연결되지 않음",
-      "details": "계정 상세"
+      "details": "계정 상세",
+      "bio": {
+        "notSetByInstagram": "인스타그램에서 설정되지 않음",
+        "setYours": "내 바이오 설정하기"
+      },
+      "instagramIdName": {
+        "notSetByInstagram": "인스타그램에서 설정되지 않음",
+        "setYours": "비즈니스 이름 설정하기"
+      }
     },
     "fields": {
       "username": "사용자 이름",
