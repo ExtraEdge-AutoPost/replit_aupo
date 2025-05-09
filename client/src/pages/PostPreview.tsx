@@ -66,6 +66,8 @@ interface ImageData {
   url: string;
   id?: number; // The post ID from the server for draft posts
   caption?: string; // Caption from server for draft posts
+  headline?: string; // Headline from server for draft posts
+  main_content?: string; // Main content from server for draft posts
   hashtags?: string; // Hashtags from server for draft posts
   scheduledFor?: Date | null; // Scheduled date from server
   isVideo?: boolean; // Whether the file is a video
@@ -500,8 +502,14 @@ export default function PostPreview() {
             // Create a caption map from database content and ensure non-empty values
             const captionsMap: { [key: number]: string } = {};
             draftImages.forEach((image: any, index: number) => {
-              // Only add captions that exist and aren't empty
-              if (image.caption && image.caption.trim() !== "") {
+              // Use main_content if available, otherwise use caption
+              // Only add content that exists and isn't empty
+              if (image.main_content && image.main_content.trim() !== "") {
+                captionsMap[index] = image.main_content;
+                console.log(
+                  `Loaded existing main_content from database for image ${index}: "${image.main_content.substring(0, 30)}..."`,
+                );
+              } else if (image.caption && image.caption.trim() !== "") {
                 captionsMap[index] = image.caption;
                 console.log(
                   `Loaded existing caption from database for image ${index}: "${image.caption.substring(0, 30)}..."`,
@@ -650,25 +658,28 @@ export default function PostPreview() {
 
         // Prepare indices that need caption generation
         const indicesToGenerate = images.reduce((acc, img, index) => {
-          // Check if the image already has a caption from the database
-          const hasExistingCaption = img.caption && img.caption.trim() !== "";
+          // Check if the image already has a main_content or caption from the database
+          const hasExistingContent = 
+            (img.main_content && img.main_content.trim() !== "") || 
+            (img.caption && img.caption.trim() !== "");
 
-          // Only generate captions for images without captions from database and not already generating
+          // Only generate captions for images without content from database and not already generating
           if (
-            !hasExistingCaption &&
+            !hasExistingContent &&
             (editedCaptions[index] === undefined ||
               editedCaptions[index] === "") &&
             !generatingCaptions[index]
           ) {
             acc.push(index);
           } else if (
-            hasExistingCaption &&
+            hasExistingContent &&
             (editedCaptions[index] === undefined ||
               editedCaptions[index] === "")
           ) {
-            // If image has caption from database but not in state, update state without generating
+            // If image has content from database but not in state, update state without generating
             const updatedCaptions = { ...editedCaptions };
-            updatedCaptions[index] = img.caption || ""; // Add fallback empty string to satisfy TypeScript
+            // Prefer main_content if available, otherwise use caption
+            updatedCaptions[index] = img.main_content || img.caption || ""; // Add fallback empty string to satisfy TypeScript
             setEditedCaptions(updatedCaptions);
           }
           return acc;
@@ -2263,7 +2274,7 @@ export default function PostPreview() {
                       imageTitles[index] ||
                       t("imageTitleDefault", { index: index + 1 })
                     }
-                    caption={editedCaptions[index] || image.caption || ""}
+                    caption={editedCaptions[index] || image.main_content || image.caption || ""}
                     className="w-full text-xs md:text-sm h-8 md:h-9 bg-white text-pink-600 hover:bg-gray-50"
                   />
                 </div>
