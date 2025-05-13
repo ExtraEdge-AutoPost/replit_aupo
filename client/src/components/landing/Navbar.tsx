@@ -43,12 +43,12 @@ const Navbar = () => {
     setIsOpen(false);
   };
 
-  const { t } = useTranslation();
+  const { t } = useTranslation("navbar");
   const navLinks = [
-    { href: "#features", label: t("navbar.features") },
-    { href: "#how", label: t("navbar.howItWorks") },
-    { href: "#examples", label: t("navbar.examples") },
-    { href: "#contact", label: t("navbar.contact") },
+    { href: "#features", label: t("features") },
+    { href: "#how", label: t("howItWorks") },
+    { href: "#examples", label: t("examples") },
+    { href: "#contact", label: t("contact") },
   ];
 
   return (
@@ -191,7 +191,7 @@ const Navbar = () => {
                 className="w-full rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:opacity-90"
               >
                 <Link href="/auth" onClick={closeMenu}>
-                  {t("navbar.loginSignUp")}
+                  {t("loginSignUp")}
                 </Link>
               </Button>
             )}

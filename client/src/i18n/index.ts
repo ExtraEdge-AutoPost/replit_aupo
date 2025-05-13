@@ -5,10 +5,18 @@ import Backend from "i18next-http-backend";
 
 // i18n 설정 상수
 const I18N_CONFIG = {
-  FALLBACK_LANGUAGE: "ko",
+  FALLBACK_LANGUAGE: "ko", // 기본 언어
   DEBUG: import.meta.env.DEV,
   LOAD_PATH: "/locales/{{lng}}/{{ns}}.json",
-  NAMESPACES: ["common", "landing", "auth", "app", "profile", "postPreview"],
+  NAMESPACES: [
+    "common",
+    "landing",
+    "auth",
+    "app",
+    "profile",
+    "navbar",
+    "postPreview",
+  ],
   DEFAULT_NAMESPACE: "common",
   CACHE_ENABLED: true,
   CACHE_EXPIRATION: 7 * 24 * 60 * 60 * 1000, // 7일
@@ -21,7 +29,7 @@ i18n
   .use(initReactI18next) // React에 연결
   .init({
     fallbackLng: I18N_CONFIG.FALLBACK_LANGUAGE,
-    supportedLngs: ["en", "ko"],
+    supportedLngs: ["ko", "en"],
     debug: I18N_CONFIG.DEBUG,
     load: "currentOnly", // 현재 언어만 로딩
     interpolation: {
