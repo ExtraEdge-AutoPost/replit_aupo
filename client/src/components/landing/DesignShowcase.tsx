@@ -11,7 +11,7 @@ const DesignShowcase = ({
   title: propTitle,
   subtitle: propSubtitle,
 }: DesignShowcaseProps) => {
-  const { t } = useTranslation("");
+  const { t } = useTranslation();
 
   const title = t(propTitle, { defaultValue: propTitle });
   const subtitle = t(propSubtitle, { defaultValue: propSubtitle });

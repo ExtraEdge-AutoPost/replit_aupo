@@ -1,4 +1,5 @@
 {
+
   "hero": {
     "title": "Create Content That Matters",
     "subtitle": "Stop stressing about what to post next. Auto Post helps you create authentic, engaging content that resonates with your audience while giving you back hours of your life every week.",
@@ -6,6 +7,8 @@
     "uploadSubtitle": "Drop your photos and videos here. We'll turn them into engaging content that feels authentic to your voice.",
     "btnForHowItWorks": "How It Works"
   },
+
+  
   "features": {
     "title": "Create with Purpose",
     "subtitle": "Content creation shouldn't consume your life. We put the joy back into sharing while helping you build deeper connections with your audience.",
@@ -23,9 +26,11 @@
     }
   },
   "designShowcase": {
-    "feature1": "Intuitive Interface",
-    "feature2": "Tailored Design",
-    "feature3": "Easy Usability",
+    "title": "Rediscover your creative joy",
+    "subtitle": "Remember when sharing your passion was fun? We help you reclaim that feeling by removing the stress of content creation while preserving your unique voice."
+    "feature1": "Feel confident sharing your authentic voice with your audience",
+    "feature2": "Build meaningful connections instead of chasing metrics",
+    "feature3": "Enjoy the creative process again without the pressure",
     "mockup": {
       "title": "Create Content That Matters",
       "contentQueue": {
@@ -109,10 +114,6 @@
     }
   },
   "landing": {
-    "designShowcase": {
-      "title": "Beautiful by Design",
-      "subtitle": "Our interface is crafted to inspire creativity while maintaining simplicity"
-    },
     "instagramInterface": {
       "title": "Seamless Instagram Integration",
       "subtitle": "Connect your Instagram account and manage your content effortlessly"
