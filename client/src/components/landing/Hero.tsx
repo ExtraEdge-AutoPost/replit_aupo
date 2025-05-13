@@ -7,15 +7,17 @@ import { useTranslation } from "react-i18next";
 
 const Hero = () => {
   const [selectedImages, setSelectedImages] = useState<File[]>([]);
-  const [processedImages, setProcessedImages] = useState<Array<{
-    originalName: string;
-    fileName: string;
-    width: number;
-    height: number;
-    url: string;
-  }>>([]);
+  const [processedImages, setProcessedImages] = useState<
+    Array<{
+      originalName: string;
+      fileName: string;
+      width: number;
+      height: number;
+      url: string;
+    }>
+  >([]);
   const { toast } = useToast();
-  const { t } = useTranslation('common');
+  const { t } = useTranslation();
 
   const handleImagesChange = (images: File[]) => {
     setSelectedImages(images);
@@ -24,13 +26,13 @@ const Hero = () => {
   return (
     <section className="pt-20 sm:pt-24 md:pt-32 lg:pt-40 pb-16 sm:pb-20 md:pb-24 px-4 sm:px-6 md:px-8 lg:px-12 max-w-7xl mx-auto">
       <div className="max-w-5xl mx-auto text-center">
-        <motion.h1 
+        <motion.h1
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 1 }}
           className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-light tracking-tight mb-4 sm:mb-6 md:mb-8"
         >
-          <span className="block sm:inline">{t('hero.title')}</span>
+          <span className="block sm:inline">{t("hero.title")}</span>
         </motion.h1>
 
         <motion.p
@@ -39,7 +41,7 @@ const Hero = () => {
           transition={{ duration: 0.8 }}
           className="text-gray-500 text-base sm:text-lg md:text-xl max-w-xs sm:max-w-lg md:max-w-2xl mx-auto mb-4 sm:mb-6"
         >
-          {t('hero.subtitle')}
+          {t("hero.subtitle")}
         </motion.p>
 
         {/* Drop Image Area */}
@@ -52,10 +54,10 @@ const Hero = () => {
         >
           <div className="mb-3 sm:mb-4 md:mb-6 text-left">
             <h2 className="text-lg sm:text-xl font-medium mb-1 sm:mb-2">
-              {t('hero.uploadTitle')}
+              {t("hero.uploadTitle")}
             </h2>
             <p className="text-gray-500 text-sm sm:text-base">
-              {t('hero.uploadSubtitle')}
+              {t("hero.uploadSubtitle")}
             </p>
           </div>
           <ImageCropper onImagesChange={handleImagesChange} maxFiles={10} />
@@ -74,14 +76,17 @@ const Hero = () => {
               hover:border-black hover:scale-105 transition-all duration-200 
               w-full sm:w-auto text-sm sm:text-base"
           >
-            <a href="#features" onClick={(e) => {
-              e.preventDefault();
-              const element = document.querySelector("#features");
-              if (element) {
-                element.scrollIntoView({ behavior: "smooth" });
-              }
-            }}>
-              How It Works
+            <a
+              href="#features"
+              onClick={(e) => {
+                e.preventDefault();
+                const element = document.querySelector("#features");
+                if (element) {
+                  element.scrollIntoView({ behavior: "smooth" });
+                }
+              }}
+            >
+              {t("hero.btnForHowItWorks")}
             </a>
           </Button>
         </motion.div>
