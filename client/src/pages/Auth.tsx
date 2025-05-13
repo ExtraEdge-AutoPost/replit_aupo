@@ -29,14 +29,7 @@ import { auth, provider, getGoogleProvider } from "./Firebase";
 import { FloatingButton } from "@/components/ui/floating-button";
 
 // Define schemas for form validation
-const loginSchema = z.object({
-  email: z.string().email({ message: "Please enter a valid email address" }),
-  password: z
-    .string()
-    .min(6, { message: "Password must be at least 6 characters" }),
-});
-
-const signupSchema = z.object({
+const formSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address" }),
   password: z
     .string()
@@ -51,19 +44,19 @@ export default function Auth() {
 
   // Get the return URL from query parameters
   const searchParams = new URLSearchParams(window.location.search);
-  const returnUrl = searchParams.get("returnUrl") || "/";
+  const returnUrl: string | null = searchParams.get("returnUrl");
 
   // Initialize forms
-  const loginForm = useForm<z.infer<typeof loginSchema>>({
-    resolver: zodResolver(loginSchema),
+  const loginForm = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
     defaultValues: {
       email: "",
       password: "",
     },
   });
 
-  const signupForm = useForm<z.infer<typeof signupSchema>>({
-    resolver: zodResolver(signupSchema),
+  const signupForm = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
     defaultValues: {
       email: "",
       password: "",
@@ -123,7 +116,7 @@ export default function Auth() {
   };
 
   // Handle login submission
-  const onLoginSubmit = async (values: z.infer<typeof loginSchema>) => {
+  const onLoginSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsLoading(true);
     try {
       const response = await fetch("/api/login", {
@@ -137,14 +130,14 @@ export default function Auth() {
       if (response.ok) {
         const data = await response.json();
         sessionStorage.setItem("userInfo", JSON.stringify(data.user));
-        await transferUnsavedPosts(data.user.id);
+        // await transferUnsavedPosts(data.user.id);
 
         toast({
           title: t("toast.loginSuccess.title"),
           description: t("toast.loginSuccess.description"),
         });
 
-        setLocation("/post-preview");
+        returnUrl ? setLocation(returnUrl) : setLocation("/post-preview");
       } else {
         const errorData = await response.json();
         throw new Error(errorData.error || "Login failed");
@@ -165,7 +158,7 @@ export default function Auth() {
   };
 
   // Handle signup submission
-  const onSignupSubmit = async (values: z.infer<typeof signupSchema>) => {
+  const onSignupSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsLoading(true);
     try {
       const response = await fetch("/api/signup", {
@@ -206,6 +199,7 @@ export default function Auth() {
     }
   };
 
+  // google login handler
   const handleLogin = async () => {
     if (!auth) {
       console.error("Firebase authentication is not initialized");

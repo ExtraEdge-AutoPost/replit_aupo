@@ -103,28 +103,18 @@ export default function UploadImages() {
               console.log('Instagram account data loaded:', instagramAccount);
               
               // Set Instagram account information using property names from API response
-              setAccountName(instagramAccount.accountName || "");
+              setAccountName(instagramAccount.instagramName || "");
               setBusinessName(instagramAccount.businessName || "");
               setAccountBio(instagramAccount.bio || "");
               
               console.log('Instagram account info set for caption generation:');
-              console.log('- Account name:', instagramAccount.accountName || "(empty)");
+              console.log('- Account name:', instagramAccount.instagramName || "(empty)");
               console.log('- Business name:', instagramAccount.businessName || "(empty)");
               console.log('- Account bio:', instagramAccount.bio || "(empty)");
               
               return; // Exit since we successfully loaded account info
             }
           }
-        }
-        
-        // Fallback to sessionStorage if API fetch fails
-        const accountInfoJson = sessionStorage.getItem("accountInfo");
-        if (accountInfoJson) {
-          const accountInfo = JSON.parse(accountInfoJson);
-          setAccountName(accountInfo.username || accountInfo.accountName || "");
-          setAccountBio(accountInfo.bio || "");
-          setBusinessName(accountInfo.businessName || "");
-          console.log('Using account info from sessionStorage as fallback');
         }
       } catch (e) {
         console.error("Error loading Instagram account info:", e);
@@ -397,7 +387,6 @@ export default function UploadImages() {
                     } catch (aiError) {
                       console.error(`AI error generating caption for ${image.originalName}:`, aiError);
                       console.log(`Using fallback caption for category: ${category}`);
-                      
                       // Use a fallback caption based on the image category
                       return {
                         imageUrl: image.url,

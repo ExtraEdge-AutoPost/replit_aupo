@@ -190,7 +190,7 @@ const generatePostDate = (index: number): string => {
 export default function PostPreview() {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
-  const { t } = useTranslation("common");
+  const { t } = useTranslation();
   const [images, setImages] = useState<ImageData[]>([]);
   const [accountName, setAccountName] = useState<string>("");
   const [accountBio, setAccountBio] = useState<string>("");
@@ -483,8 +483,9 @@ export default function PostPreview() {
             });
             setImages(draftImages);
             setImageTitles(
-              draftImages.map((post: any, index: number) =>
-                post.headline || t("imageTitleDefault", { index: index + 1 }),
+              draftImages.map(
+                (post: any, index: number) =>
+                  post.headline || t("imageTitleDefault", { index: index + 1 }),
               ),
             );
             const initialDates = draftImages.map((post: any, index: number) => {
@@ -546,8 +547,9 @@ export default function PostPreview() {
           const parsedImages = JSON.parse(savedImages);
           setImages(parsedImages);
           setImageTitles(
-            parsedImages.map((image: any, index: number) =>
-              image.headline || t("imageTitleDefault", { index: index + 1 }),
+            parsedImages.map(
+              (image: any, index: number) =>
+                image.headline || t("imageTitleDefault", { index: index + 1 }),
             ),
           );
           const initialDates = parsedImages.map((_: any, index: number) => {
@@ -659,8 +661,8 @@ export default function PostPreview() {
         // Prepare indices that need caption generation
         const indicesToGenerate = images.reduce((acc, img, index) => {
           // Check if the image already has a main_content or caption from the database
-          const hasExistingContent = 
-            (img.main_content && img.main_content.trim() !== "") || 
+          const hasExistingContent =
+            (img.main_content && img.main_content.trim() !== "") ||
             (img.caption && img.caption.trim() !== "");
 
           // Only generate captions for images without content from database and not already generating
@@ -844,7 +846,43 @@ export default function PostPreview() {
     accountName,
     accountBio,
   ]);
+  
+  // Effect to load account prompt data when available
+  useEffect(() => {
+    if (currentInstagramAccountId) {
+      // Fetch account prompt data from server
+      fetch(`/api/account-prompt/${currentInstagramAccountId}`)
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error("Failed to fetch account prompt");
+          }
+          return response.json();
+        })
+        .then((data) => {
+          if (data.success && data.prompt) {
+            // Set both customPrompt and accountPrompt to the same value
+            setCustomPrompt(data.prompt);
 
+            console.log("Loaded account-specific prompt:", data.prompt);
+          }
+        })
+        .catch((error) => {
+          console.error("Error fetching account prompt:", error);
+        });
+    }
+  }, [currentInstagramAccountId]);
+
+  // Effect to update caption text when keywords change
+  useEffect(() => {
+    if (textGenerateIndex !== null) {
+      const keywords = selectedKeywords[textGenerateIndex] || [];
+      const keywordText = keywords.map((k) => `#${k}`).join(" ");
+      setCaptionText(keywordText);
+    } else {
+      setCaptionText("");
+    }
+  }, [selectedKeywords, textGenerateIndex]);
+  
   const formatCaption = (text: string, hashtags: string[], index: number) => {
     if (editingCaptionIndex === index) {
       const currentCaption =
@@ -908,23 +946,26 @@ export default function PostPreview() {
       return;
     }
     const postId = image.id;
-    
+
     // Get the raw caption text that the user entered
     const rawCaptionText = editedCaptions[index] || "";
-    
+
     // Format the caption with the proper tags for parsing on the server
     // Put the entire content in <main_content> tags
     const formattedCaption = `<main_content>${rawCaptionText}</main_content>`;
-    
-    console.log(`Saving formatted caption for post ID ${postId}:`, formattedCaption);
-    
+
+    console.log(
+      `Saving formatted caption for post ID ${postId}:`,
+      formattedCaption,
+    );
+
     try {
       const response = await fetch(`/api/draft-posts/${postId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ caption: formattedCaption }),
       });
-      
+
       if (!response.ok) {
         console.error(t("error.updateCaptionServer"));
       } else {
@@ -938,13 +979,15 @@ export default function PostPreview() {
             caption: data.post.caption,
             headline: data.post.headline,
             main_content: data.post.main_content,
-            hashtags: data.post.hashtags
+            hashtags: data.post.hashtags,
           };
           setImages(updatedImages);
-          
+
           // Log the updates
-          console.log(`Updated post at index ${index} with main_content: "${data.post.main_content?.substring(0, 30)}..."`);
-          
+          console.log(
+            `Updated post at index ${index} with main_content: "${data.post.main_content?.substring(0, 30)}..."`,
+          );
+
           // Toast to confirm the change was saved
           toast({
             title: "Caption Updated",
@@ -962,17 +1005,6 @@ export default function PostPreview() {
       });
     }
   };
-
-  // Effect to update caption text when keywords change
-  useEffect(() => {
-    if (textGenerateIndex !== null) {
-      const keywords = selectedKeywords[textGenerateIndex] || [];
-      const keywordText = keywords.map((k) => `#${k}`).join(" ");
-      setCaptionText(keywordText);
-    } else {
-      setCaptionText("");
-    }
-  }, [selectedKeywords, textGenerateIndex]);
 
   // Function to handle keyword selection
   const handleKeywordSelect = (index: number, keyword: string) => {
@@ -1208,31 +1240,6 @@ export default function PostPreview() {
     setCustomPrompt(e.target.value);
   };
 
-  // Effect to load account prompt data when available
-  useEffect(() => {
-    if (currentInstagramAccountId) {
-      // Fetch account prompt data from server
-      fetch(`/api/account-prompt/${currentInstagramAccountId}`)
-        .then((response) => {
-          if (!response.ok) {
-            throw new Error("Failed to fetch account prompt");
-          }
-          return response.json();
-        })
-        .then((data) => {
-          if (data.success && data.prompt) {
-            // Set both customPrompt and accountPrompt to the same value
-            setCustomPrompt(data.prompt);
-
-            console.log("Loaded account-specific prompt:", data.prompt);
-          }
-        })
-        .catch((error) => {
-          console.error("Error fetching account prompt:", error);
-        });
-    }
-  }, [currentInstagramAccountId]);
-
   // Helper function to render prompt text with variable highlighting
   const renderPromptWithVariables = (text: string) => {
     const parts = text.split(/(\%subject\%|\%summary\%|\%business\%)/g);
@@ -1391,32 +1398,34 @@ export default function PostPreview() {
       setLocation(`/auth?returnUrl=${encodeURIComponent("/post-preview")}`);
       return;
     }
-
     // Redirect to Connect Meta account page instead of publishing
-    setLocation("/connect-meta");
-    return;
-
-    // The code below is now unreachable, kept for reference
-    setPublishingIndices((prev) => [...prev, index]);
+    //setLocation("/connect-meta");
+    
+    const { id: postId } = images[index];
+    // fetch publish-post
     try {
-      // const response = await fetch(`/api/publish-post/${index}`, { method: "POST", headers: {"Content-Type": "application/json"} }); // Assuming endpoint exists
-      // Mock success for now
-      await new Promise((resolve) => setTimeout(resolve, 1000)); // Simulate network delay
-      // if (response.ok) { const data = await response.json();
-      toast({
-        title: t("toast.publishSingleSuccess.title"),
-        description: t("toast.publishSingleSuccess.description"),
-      });
-      // } else { throw new Error("Failed to publish post"); }
+      const response = await fetch(`/api/publish-post/${postId}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      }); 
+      if (!response.ok) { throw new Error("Failed to publish post response");}
+      const result = await response.json();
+      if (result.success) { 
+        setPublishingIndices((prev) => [...prev, index]);
+        toast({
+          title: t("toast.publishSingleSuccess.title"),
+          description: t("toast.publishSingleSuccess.description"),
+        });
+        console.log(`publishSinglePost success : ${JSON.stringify(result)}`);
+      }
+      else throw new Error(`Failed to publish post : ${result.error}`); 
     } catch (error) {
-      console.error(t("error.publishSingleError"), error);
+      console.error(`[publishSinglePost Err] - ${error}`);
       toast({
         title: t("toast.publishError.title"),
         description: t("toast.publishError.description"),
         variant: "destructive",
       });
-    } finally {
-      setPublishingIndices((prev) => prev.filter((i) => i !== index));
     }
   };
 
@@ -1498,7 +1507,7 @@ export default function PostPreview() {
             </div>
           </div>
           <h1 className="text-2xl md:text-3xl font-bold mb-4 bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">
-            {t("emptyState.title")}
+            {t("postPreview.emptyState.title")}
           </h1>
           <p className="text-gray-600 max-w-md mx-auto mb-8">
             {t("emptyState.description")}
@@ -1922,6 +1931,7 @@ export default function PostPreview() {
               key={index}
               className="overflow-hidden h-full flex flex-col relative"
             >
+              {/* card-header */}
               <div className="p-2 md:p-3 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="w-7 h-7 md:w-8 md:h-8 bg-gradient-to-r from-pink-500 to-orange-500 rounded-full flex items-center justify-center">
@@ -1967,6 +1977,8 @@ export default function PostPreview() {
                   )}
                 </div>
               </div>
+
+              {/* image-area */}
               <div
                 className="flex-shrink-0 relative flex justify-center bg-gray-100"
                 style={{ minHeight: "200px", maxHeight: "450px" }}
@@ -2018,6 +2030,8 @@ export default function PostPreview() {
                   </div>
                 </div>
               </div>
+
+              {/* iconbtn & caption-area */}
               <div className="p-2 md:p-3 flex-grow">
                 <div className="flex justify-between mb-2">
                   <div className="flex gap-3 md:gap-4">
@@ -2053,7 +2067,9 @@ export default function PostPreview() {
                         {["trending", "related"].map((tab) => (
                           <button
                             key={tab}
-                            onClick={() => setActiveTab(tab as "trending" | "related")}
+                            onClick={() =>
+                              setActiveTab(tab as "trending" | "related")
+                            }
                             className={`px-4 py-2 text-sm font-medium transition-colors relative ${
                               activeTab === tab
                                 ? "text-gray-900"
@@ -2150,7 +2166,12 @@ export default function PostPreview() {
                     </div>
                   ) : (
                     <Textarea
-                      value={editedCaptions[index] ?? image.main_content ?? image.caption ?? ""}
+                      value={
+                        editedCaptions[index] ??
+                        image.main_content ??
+                        image.caption ??
+                        ""
+                      }
                       onChange={(e) =>
                         handleCaptionChange(index, e.target.value)
                       }
@@ -2307,6 +2328,8 @@ export default function PostPreview() {
                   </div>
                 )}
               </div>
+
+              {/* Download Image with Text */}
               <div className="px-2 md:px-3 pb-2 md:pb-3 mt-auto flex flex-col gap-2">
                 <div className="bg-gradient-to-r from-pink-500 to-purple-500 rounded-md p-0.5">
                   <DownloadButton
@@ -2316,7 +2339,12 @@ export default function PostPreview() {
                       imageTitles[index] ||
                       t("imageTitleDefault", { index: index + 1 })
                     }
-                    caption={editedCaptions[index] || image.main_content || image.caption || ""}
+                    caption={
+                      editedCaptions[index] ||
+                      image.main_content ||
+                      image.caption ||
+                      ""
+                    }
                     className="w-full text-xs md:text-sm h-8 md:h-9 bg-white text-pink-600 hover:bg-gray-50"
                   />
                 </div>
@@ -2337,6 +2365,7 @@ export default function PostPreview() {
                   )}
                 </Button>
               </div>
+
               {editingImageIndex === index && (
                 <div className="absolute inset-0 bg-black/70 flex items-center justify-center z-10">
                   <div className="bg-white rounded-md p-3 w-[90%] max-w-xs">
@@ -2367,6 +2396,7 @@ export default function PostPreview() {
                   </div>
                 </div>
               )}
+
               {deleteConfirmIndex === index && (
                 <div className="absolute inset-0 bg-black/70 flex items-center justify-center z-10">
                   <div className="bg-white rounded-md p-3 w-[90%] max-w-xs">
@@ -2409,7 +2439,6 @@ export default function PostPreview() {
           );
         })}
       </div>
-      <div className="h-10 md:h-12"></div>
       <FloatingButton />
     </div>
   );

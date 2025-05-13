@@ -284,6 +284,11 @@
     }
   },
   "postPreview": {
+    "emptyState": {
+      "title": "Ready to Share Your Vision?",
+      "description": "Upload your photos or videos, and we'll help you craft engaging posts with captions and hashtags.",
+      "button": "Upload Your First Moment"
+    },
     "pageTitle": "Enhance Your Creative Moments",
     "pageSubtitle": "Add captions, hashtags, and schedule {count} posts.",
     "captionEditHint": "Click on captions or hashtags to edit them.",
@@ -362,11 +367,6 @@
           "description": "Could not publish all posts. Please check individual posts and try again."
         }
       }
-    },
-    "emptyState": {
-      "title": "Ready to Share Your Vision?",
-      "description": "Upload your photos or videos, and we'll help you craft engaging posts with captions and hashtags.",
-      "button": "Upload Your First Moment"
     },
     "delete": {
       "toast": {

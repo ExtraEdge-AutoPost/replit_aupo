@@ -10,13 +10,6 @@ router.post('/login', async (req: Request, res: Response) => {
   try {
     const { email, password } = req.body;
     
-    if (!email || !password) {
-      console.error("Login error: Email or password missing."); // Error log
-      return res.status(400).json({ success: false, error: 'Email and password are required' });
-    }
-    
-    console.log(`Attempting login for email: ${email}`); // Info log
-
     // Find user by email (case-insensitive search might be better in production)
     const users = await storage.getAllUsers(); // Inefficient for many users, better to query by email directly
     const user = users.find(u => u.email?.toLowerCase() === email.toLowerCase());
@@ -56,15 +49,7 @@ router.post('/login', async (req: Request, res: Response) => {
 // POST /api/signup
 router.post('/signup', async (req: Request, res: Response) => {
   try {
-    const { email, password, username, fullName, profilePicture } = req.body;
-    
-    // Basic validation
-    if (!email || !password) {
-      console.error("Signup error: Email or password missing."); // Error log
-      return res.status(400).json({ success: false, error: 'Email and password are required' });
-    }
-    
-    console.log(`Attempting signup for email: ${email}`); // Info log
+    const { email, password } = req.body;
 
     // Check if user already exists (case-insensitive)
     // TODO: This is inefficient. Add a dedicated storage method like `getUserByEmail`.
@@ -84,11 +69,9 @@ router.post('/signup', async (req: Request, res: Response) => {
 
     // Prepare user data using Zod schema for validation
     const userData = insertUserSchema.parse({
-      username: username || email.split('@')[0], // Use provided username or generate from email
+      username: email.split('@')[0], // Use provided username or generate from email
       email,
-      password: hashedPassword, // Store the (hashed) password
-      fullName: fullName || null, // Optional fields
-      profilePicture: profilePicture || null, // Optional fields
+      password: hashedPassword,
     });
 
     console.log(`Creating new user with username: ${userData.username}`); // Info log

@@ -25,18 +25,19 @@ router.get("/instagram-token", async (req: Request, res: Response) => {
     if (!response.ok) throw new Error(`res.status error: ${response.status}`);
     const result = await response.json();
     const { access_token, user_id } = result;
-    
+
     const reqUri = `${process.env.VITE_INSTAGRAM_LONG_TOKEN_URL}
     ?grant_type=ig_exchange_token
     &client_secret=${process.env.VITE_INSTAGRAM_CLIENT_SECRET}
     &access_token=${access_token}
     `;
     const response2 = await fetch(reqUri.replaceAll(" ", ""));
-    if (!response2.ok) throw new Error(`res2.status error: ${response2.status}`);
+    if (!response2.ok)
+      throw new Error(`res2.status error: ${response2.status}`);
     const result2 = await response2.json();
     const longToken = result2.access_token;
-    
-    res.json({success: true, instagramIdCode: user_id, token: longToken});
+
+    res.json({ success: true, instagramIdCode: user_id, token: longToken });
   } catch (error) {
     res.json({ success: false, error: `[Err instagram-token] ${error}` });
   }
@@ -129,14 +130,15 @@ router.get(
       console.log(
         `Found ${accounts.length} Instagram accounts for user ID: ${userId}`,
       ); // Info log
-      
+
       // Add businessName field to account data for client compatibility
-      const enhancedAccounts = accounts.map(account => ({
+      const accountsWithBusinessName = accounts.map((account) => ({
         ...account,
-        businessName: account.instagramIdName // map instagramIdName to businessName for front-end
+        businessName: account.instagramIdName, // map instagramIdName to businessName for front-end
       }));
-      
-      res.status(200).json({ success: true, accounts: enhancedAccounts });
+      const [{ instagramIdCode, accessToken, ...enhancedAccounts }] =
+        accountsWithBusinessName;
+      res.status(200).json({ success: true, accounts: [enhancedAccounts] });
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown error";
       console.error(
@@ -173,16 +175,16 @@ router.post("/instagram-accounts", async (req: Request, res: Response) => {
     // Validate required fields
     if (!userId) {
       console.error("Create IG account error: Missing userId or accountName."); // Error log
-      return res
-        .status(400)
-        .json({
-          success: false,
-          error: "User ID and account name are required",
-        });
+      return res.status(400).json({
+        success: false,
+        error: "User ID and account name are required",
+      });
     }
 
     const parsedUserId = parseIdParam(String(userId)); // Validate user ID early
-    console.log(`Attempting to create Instagram account for user ID: ${parsedUserId}`); // Info log
+    console.log(
+      `Attempting to create Instagram account for user ID: ${parsedUserId}`,
+    ); // Info log
 
     // Check if the user exists
     const user = await storage.getUser(parsedUserId);
@@ -205,15 +207,14 @@ router.post("/instagram-accounts", async (req: Request, res: Response) => {
     });
 
     const account = await storage.createInstagramAccount(accountData);
-    console.log(`Successfully created Instagram account ID: ${account.id} for user ID: ${parsedUserId}`); // Info log
-    
-    // Add businessName field to account data for client compatibility
-    const enhancedAccount = {
-      ...account,
-      businessName: account.instagramIdName // map instagramIdName to businessName for front-end
-    };
-    
-    res.status(201).json({ success: true, account: enhancedAccount });
+    console.log(
+      `Successfully created Instagram account ID: ${account.id} for user ID: ${parsedUserId}`,
+    ); // Info log
+
+   
+    const { instagramIdCode:igcode, accessToken:token, ...enhancedAccount } = account;
+
+    res.status(201).json({ success: true, account: [enhancedAccount] });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
     console.error("Error creating Instagram account:", error); // Error log
@@ -244,20 +245,23 @@ router.put(
     const { accountId: accountIdParam } = req.params;
     try {
       const accountId = parseIdParam(accountIdParam);
-      const { 
-        accountName, 
-        accessToken, 
-        accountType, 
-        bio, 
+      const {
+        accountName,
+        accessToken,
+        accountType,
+        bio,
         businessName,
         // Add additional fields that might be in the request
         instagramName,
         instagramIdName,
         instagramIdCode,
-        profilePicture
+        profilePicture,
       } = req.body;
 
-      console.log(`Attempting to update Instagram account ID: ${accountId}`, req.body); // Info log with request body
+      console.log(
+        `Attempting to update Instagram account ID: ${accountId}`,
+        req.body,
+      ); // Info log with request body
 
       // Check if any updateable fields were provided - also check for client-side field names
       if (
@@ -295,29 +299,40 @@ router.put(
       // Prepare update data - only include fields explicitly passed
       // Use a generic object for the update data to avoid TypeScript errors
       const updateData: Record<string, any> = {};
-      
+
       // Handle server-side field names
       if (accountName !== undefined) updateData.instagram_name = accountName;
       if (accessToken !== undefined) updateData.access_token = accessToken;
       if (bio !== undefined) updateData.bio = bio;
-      if (businessName !== undefined) updateData.instagram_id_name = businessName;
-      
+      if (businessName !== undefined)
+        updateData.instagram_id_name = businessName;
+
       // Handle client-side field names - map them to their corresponding database field names
-      if (instagramName !== undefined) updateData.instagram_name = instagramName;
-      if (instagramIdName !== undefined) updateData.instagram_id_name = instagramIdName;
-      if (instagramIdCode !== undefined) updateData.instagram_id_code = instagramIdCode;
-      if (profilePicture !== undefined) updateData.profile_picture = profilePicture;
-      
+      if (instagramName !== undefined)
+        updateData.instagram_name = instagramName;
+      if (instagramIdName !== undefined)
+        updateData.instagram_id_name = instagramIdName;
+      if (instagramIdCode !== undefined)
+        updateData.instagram_id_code = instagramIdCode;
+      if (profilePicture !== undefined)
+        updateData.profile_picture = profilePicture;
+
       // Convert the generic update data to the proper format for the storage layer
       // by mapping the snake_case database field names to the camelCase properties
       const formattedUpdateData: Partial<typeof account> = {};
-      
-      if (updateData.instagram_name !== undefined) formattedUpdateData.instagramName = updateData.instagram_name;
-      if (updateData.instagram_id_name !== undefined) formattedUpdateData.instagramIdName = updateData.instagram_id_name;
-      if (updateData.instagram_id_code !== undefined) formattedUpdateData.instagramIdCode = updateData.instagram_id_code;
-      if (updateData.bio !== undefined) formattedUpdateData.bio = updateData.bio;
-      if (updateData.profile_picture !== undefined) formattedUpdateData.profilePicture = updateData.profile_picture;
-      if (updateData.access_token !== undefined) formattedUpdateData.accessToken = updateData.access_token;
+
+      if (updateData.instagram_name !== undefined)
+        formattedUpdateData.instagramName = updateData.instagram_name;
+      if (updateData.instagram_id_name !== undefined)
+        formattedUpdateData.instagramIdName = updateData.instagram_id_name;
+      if (updateData.instagram_id_code !== undefined)
+        formattedUpdateData.instagramIdCode = updateData.instagram_id_code;
+      if (updateData.bio !== undefined)
+        formattedUpdateData.bio = updateData.bio;
+      if (updateData.profile_picture !== undefined)
+        formattedUpdateData.profilePicture = updateData.profile_picture;
+      if (updateData.access_token !== undefined)
+        formattedUpdateData.accessToken = updateData.access_token;
 
       // Prevent sending empty update
       if (Object.keys(formattedUpdateData).length === 0) {
@@ -344,7 +359,7 @@ router.put(
       // Add businessName field to updated account for client compatibility
       const enhancedAccount = {
         ...updatedAccount,
-        businessName: updatedAccount.instagramIdName // map instagramIdName to businessName for front-end
+        businessName: updatedAccount.instagramIdName, // map instagramIdName to businessName for front-end
       };
 
       res.status(200).json({ success: true, account: enhancedAccount });
