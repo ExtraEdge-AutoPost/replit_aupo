@@ -1382,15 +1382,6 @@ export default function PostPreview() {
       });
   };
 
-  // Handle publishing for individual post
-  const handlePublish = (index?: number) => {
-    if (index !== undefined) {
-      publishSinglePost(index);
-    } else {
-      publishAllPosts();
-    }
-  };
-
   // Function to publish a single post
   const publishSinglePost = async (index: number) => {
     const userInfo = sessionStorage.getItem("userInfo");
