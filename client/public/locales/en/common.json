@@ -25,19 +25,33 @@
       "description": "Reclaim your evenings and weekends. Schedule your entire content calendar and focus on living experiences worth sharing."
     }
   },
+
+  
   "designShowcase": {
     "title": "Rediscover your creative joy",
     "subtitle": "Remember when sharing your passion was fun? We help you reclaim that feeling by removing the stress of content creation while preserving your unique voice."
     "feature1": "Feel confident sharing your authentic voice with your audience",
     "feature2": "Build meaningful connections instead of chasing metrics",
     "feature3": "Enjoy the creative process again without the pressure",
-    "mockup": {
-      "title": "Create Content That Matters",
+  "mockup": {
+      "title": "Instagram Automation Dashboard",
       "contentQueue": {
-        "title": "Content Queue"
+        "title": "Content Queue",
+        "scheduled": "10 posts scheduled",
+        "drafts": "3 drafts in progress"
+      },
+      "analytics": {
+        "title": "Analytics",
+        "engagement": "+24% engagement",
+        "followers": "752 new followers"
+      },
+      "recentPosts": {
+        "title": "Recent Posts",
+        "post": "Post {{number}}"
       }
     }
   },
+
   "footer": {
     "solutions": "Our Solutions",
     "benefits": "Creative Benefits",

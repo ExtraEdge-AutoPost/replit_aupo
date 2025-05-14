@@ -24,10 +24,7 @@ export default function Home() {
       <Navbar />
       <Hero />
       <Features />
-      <DesignShowcase
-        title={t("landing.designShowcase.title")}
-        subtitle={t("landing.designShowcase.subtitle")}
-      />
+      <DesignShowcase />
       <InstagramInterface
         title={t("landing.instagramInterface.title")}
         subtitle={t("landing.instagramInterface.subtitle")}

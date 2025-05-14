@@ -31,7 +31,21 @@
     "feature2": "수치를 쫒기보다 의미 있는 연결을 만들어보세요",
     "feature3": "압박감 없이 다시 창작의 즐거움을 느껴보세요",
     "mockup": {
-      "title": "창의적 비전을 표현하세요"
+      "title": "인스타그램 자동화 대시보드",
+      "contentQueue": {
+        "title": "콘텐츠 큐",
+        "scheduled": "10개의 게시물 예약됨",
+        "drafts": "3개의 초안 진행 중"
+      },
+      "analytics": {
+        "title": "분석",
+        "engagement": "+24% 참여율",
+        "followers": "752명의 새로운 팔로워"
+      },
+      "recentPosts": {
+        "title": "최근 게시물",
+        "post": "게시물 {{number}}"
+      }
     }
   },
   "footer": {
