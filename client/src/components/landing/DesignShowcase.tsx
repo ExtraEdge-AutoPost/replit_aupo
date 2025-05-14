@@ -13,8 +13,8 @@ const DesignShowcase = ({
 }: DesignShowcaseProps) => {
   const { t } = useTranslation();
 
-  const title = t("designShowcase.title");
-  const subtitle = t("designShowcase.subtitle");
+  const title = propTitle || "designShowcase.title";
+  const subtitle = propSubtitle || t("designShowcase.subtitle");
 
   const features = [
     t("designShowcase.feature1"),
