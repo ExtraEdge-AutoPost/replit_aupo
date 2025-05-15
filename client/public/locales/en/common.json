@@ -1,39 +1,34 @@
 {
-
   "hero": {
-    "title": "Create Content That Matters",
-    "subtitle": "Stop stressing about what to post next. Auto Post helps you create authentic, engaging content that resonates with your audience while giving you back hours of your life every week.",
-    "uploadTitle": "Express Yourself Without Stress",
-    "uploadSubtitle": "Drop your photos and videos here. We'll turn them into engaging content that feels authentic to your voice.",
+    "title": "Create Meaningful Content",
+    "subtitle": "Stop worrying about the next post. Auto Post helps you create authentic content that resonates with your audience while saving your time.",
+    "uploadTitle": "Upload Your Photos",
+    "uploadSubtitle": "Upload your photos and videos here. We'll turn them into engaging content that reflects your voice.",
     "btnForHowItWorks": "How It Works"
   },
-
-  
   "features": {
-    "title": "Create with Purpose",
-    "subtitle": "Content creation shouldn't consume your life. We put the joy back into sharing while helping you build deeper connections with your audience.",
+    "title": "Purposeful Creation",
+    "subtitle": "Creating content shouldn't take over your life. Reconnect with your audience while rediscovering the joy of sharing.",
     "feature1": {
-      "title": "End Content Anxiety",
-      "description": "No more staring at a blank screen. Create weeks of engaging content in seconds and feel the relief instantly."
+      "title": "Relieve Content Anxiety",
+      "description": "No more staring at a blank screen. Create weeks of engaging content in seconds and feel the relief."
     },
     "feature2": {
       "title": "Authentic Expression",
-      "description": "Your voice, amplified. Our tools help you craft content that feels uniquely yours while saving hours of time."
+      "description": "Amplify your voice. Our tools help you create unique content while saving valuable time."
     },
     "feature3": {
-      "title": "Life Freedom",
-      "description": "Reclaim your evenings and weekends. Schedule your entire content calendar and focus on living experiences worth sharing."
+      "title": "Life on Your Terms",
+      "description": "Reclaim your evenings and weekends. Plan your content ahead and focus on meaningful experiences."
     }
   },
-
-  
   "designShowcase": {
-    "title": "Rediscover your creative joy",
-    "subtitle": "Remember when sharing your passion was fun? We help you reclaim that feeling by removing the stress of content creation while preserving your unique voice."
-    "feature1": "Feel confident sharing your authentic voice with your audience",
-    "feature2": "Build meaningful connections instead of chasing metrics",
-    "feature3": "Enjoy the creative process again without the pressure",
-  "mockup": {
+    "title": "Rediscover the Joy of Creating",
+    "subtitle": "Remember when sharing your passion was fun? We help you ease the stress of content creation and regain that spark while keeping your unique voice.",
+    "feature1": "Share your honest voice with confidence",
+    "feature2": "Focus on meaningful connections, not just metrics",
+    "feature3": "Create freely without pressure",
+    "mockup": {
       "title": "Instagram Automation Dashboard",
       "contentQueue": {
         "title": "Content Queue",
@@ -42,7 +37,7 @@
       },
       "analytics": {
         "title": "Analytics",
-        "engagement": "+24% engagement",
+        "engagement": "+24% engagement rate",
         "followers": "752 new followers"
       },
       "recentPosts": {
@@ -51,11 +46,30 @@
       }
     }
   },
-
+  "instagramInterface": {
+    "title": "Seamless Instagram Integration",
+    "subtitle": "Connect your Instagram account and manage your content effortlessly",
+    "point1": "Automated Posting",
+    "point2": "Analytics Reports",
+    "point3": "Efficient Content Calendar",
+    "yourPosts": "My Posts",
+    "newPostButton": "Create New Post",
+    "postPreview": "Preview Post {{number}}",
+    "postNumber": "Post {{number}}",
+    "scheduledStatus": "Scheduled",
+    "scheduledDate": "Scheduled for {{date}}",
+    "sidebar": {
+      "Dashboard": "Dashboard",
+      "ContentCalendar": "Content Calendar",
+      "PostTemplates": "Post Templates",
+      "Analytics": "Analytics",
+      "AccountSettings": "Account Settings"
+    }
+  },
   "footer": {
-    "solutions": "Our Solutions",
+    "solutions": "Solutions",
     "benefits": "Creative Benefits",
-    "plan": "Freedom Plan",
+    "plan": "Free Plan",
     "stories": "Success Stories",
     "community": "Community",
     "network": "Creator Network",
@@ -66,14 +80,13 @@
     "prevention": "Burnout Prevention",
     "growth": "Authentic Growth",
     "trust": "Trust",
-    "privacy": "Privacy Promise",
+    "privacy": "Privacy Policy",
     "terms": "Creator Terms",
-    "data": "Your Data",
-    "copyright": "Auto Post. Empowering authentic creators.",
+    "data": "My Data",
+    "copyright": "Auto Post. A service for authentic creators.",
     "switchToKorean": "한국어",
     "switchToEnglish": "English"
   },
-
   "common": {
     "appName": "Auto Post",
     "loading": "Loading...",
@@ -85,73 +98,69 @@
   },
   "upload": {
     "title": "Express Your Creative Vision",
-    "header": "Share Your Authentic Moments",
-    "description": "Choose up to {maxImages} images or videos that represent your creative voice. Each one will become a unique expression of your story.",
-    "videoLimit": "Videos under 3 minutes (approximately 180MB) capture the perfect moment without overwhelming.",
+    "header": "Share Authentic Moments",
+    "description": "Select up to {maxImages} images or videos that represent your creative voice. Each will be a unique expression of your story.",
+    "videoLimit": "Capture perfect moments with videos up to 3 minutes (approx. 180MB).",
     "dropzone": {
-      "default": "Share your story by dropping your images or videos here, or click to explore your memories",
-      "dragging": "Release to Capture Your Vision",
-      "button": "Unveil Your Creativity"
+      "default": "Drop images or videos here or click to browse your memories",
+      "dragging": "Drop to capture your vision",
+      "button": "Unleash your creativity"
     },
     "selectedMedia": {
       "title": "Selected Media ({count}/{max})"
     },
     "uploadButton": {
-      "default": "Begin Your Creative Journey",
-      "loading": "Bringing your vision to life..."
+      "default": "Start Your Creative Journey",
+      "loading": "Bringing Your Vision to Life..."
     },
     "toast": {
       "visualOnly": {
-        "title": "Looking for visual stories",
-        "description": "Your creative journey is visual - please share image or video files only."
+        "title": "Visual Stories Only",
+        "description": "Your journey is visual—please share only image or video files."
       },
       "videoLimit": {
-        "title": "Your story needs focus",
-        "description": "Brief moments create stronger impact. Please choose videos under 3 minutes (180MB) to maintain viewer engagement."
+        "title": "Focus Your Story",
+        "description": "Shorter moments leave a stronger impact. Please select videos under 3 minutes (180MB) to keep viewers engaged."
       },
       "maxImages": {
-        "title": "Your collection is growing",
-        "description": "We appreciate your creative energy! For the best experience, focus on up to {maxImages} of your favorite moments."
+        "title": "Your Collection is Growing",
+        "description": "Thank you for your creative energy! Please focus on up to {maxImages} favorites for the best experience."
       },
       "noImages": {
-        "title": "Ready to capture your story",
-        "description": "Select an image or video that represents a moment worth sharing with your audience."
+        "title": "Ready to Capture Your Story?",
+        "description": "Choose images or videos that showcase moments you'd like to share."
       },
       "uploadError": {
-        "title": "Your creative moment is paused",
-        "description": "We hit a small bump on the creative journey. Let's try again - your vision deserves to be shared."
+        "title": "Creative Moment Interrupted",
+        "description": "There was a hiccup in your journey. Please try again—your vision deserves to be shared."
       },
       "uploadSuccess": {
         "title": "Your Vision is Captured!",
-        "description": "{count} creative moments are ready for you to enhance with captions and inspire your audience."
+        "description": "{count} creative moments are now captioned and ready to inspire your audience."
       }
     }
   },
   "landing": {
-    "instagramInterface": {
-      "title": "Seamless Instagram Integration",
-      "subtitle": "Connect your Instagram account and manage your content effortlessly"
-    },
     "techSpecs": {
-      "title": "Powered by Innovation",
-      "subtitle": "Advanced AI technology working behind the scenes to enhance your creative process"
+      "title": "Cutting-Edge Technology",
+      "subtitle": "Advanced AI that enhances your creative process"
     },
     "testimonials": {
       "title": "Creator Stories",
-      "subtitle": "Hear from creators who have transformed their content creation process"
+      "subtitle": "Hear how creators transformed their content workflows"
     },
     "cta": {
-      "title": "Start Your Creative Journey",
-      "subtitle": "Join thousands of creators who have reclaimed their time and authenticity",
-      "button": "Begin Creating"
+      "title": "Begin Your Creative Journey",
+      "subtitle": "Join thousands of creators who reclaimed their time and authenticity",
+      "button": "Get Started"
     },
     "contact": {
-      "title": "Let's Connect",
-      "subtitle": "Have questions? We're here to help you on your creative journey",
+      "title": "Connect",
+      "subtitle": "Have a question? We're here to support your creative journey",
       "form": {
-        "name": "Your Name",
-        "email": "Your Email",
-        "message": "Your Message",
+        "name": "Name",
+        "email": "Email",
+        "message": "Message",
         "send": "Send Message"
       }
     }
@@ -160,21 +169,29 @@
     "defaultUsername": "User",
     "toast": {
       "logout": {
-        "title": "See You Soon",
-        "description": "You've been logged out. We'll be here when you're ready to create again."
+        "title": "See You Again",
+        "description": "You’ve been logged out. We'll be here when you're ready to create again."
       },
       "logoutError": {
         "title": "Logout Error",
-        "description": "There was a problem logging out. Please try again."
+        "description": "Something went wrong during logout. Please try again."
       }
     },
     "accountInfo": {
-      "title": "Account Information",
+      "title": "Account Info",
       "email": "Email",
       "instagram": "Instagram Account",
       "connected": "Connected",
-      "notConnected": "Not connected",
-      "details": "Account Info"
+      "notConnected": "Not Connected",
+      "details": "Account Details",
+      "bio": {
+        "notSetByInstagram": "Not set on Instagram",
+        "setYours": "Set Your Bio"
+      },
+      "instagramIdName": {
+        "notSetByInstagram": "Not set on Instagram",
+        "setYours": "Set Business Name"
+      }
     },
     "fields": {
       "username": "Username",
@@ -182,72 +199,61 @@
     },
     "buttons": {
       "connect": "Connect",
-      "logout": "Log out",
-      "deleteAccount": "Delete account"
+      "logout": "Logout",
+      "deleteAccount": "Delete Account"
     }
   },
   "notFound": {
     "title": "404 Page Not Found",
-    "message": "Did you forget to add the page to the router?"
-  },
-  "connectMeta": {
-    "title": "To post on Instagram, please link your Meta account.",
-    "connectButton": "Connect Account",
-    "privacyNote": "We only request permissions needed to post content on your behalf.",
-    "connectingInfo": "In a real implementation, this would open the Meta/Instagram OAuth flow."
+    "message": "Did you forget to add this page to the router?"
   },
   "accountSetup": {
     "title": {
       "prefix": "Set Up Your",
       "highlight": "Instagram Account"
     },
-    "subtitle": "We'll use this information to schedule your posts.",
-    "uploadStatus": "{count} {count, plural, one {image} other {images}} uploaded successfully",
-    "noImages": "No images were uploaded.",
-    "backButton": "Go Back to Upload",
+    "subtitle": "This information will help schedule your posts.",
+    "uploadStatus": "{count} images successfully uploaded",
+    "noImages": "No uploaded images found.",
+    "backButton": "Back to Upload",
     "form": {
       "accountName": {
         "label": "Instagram Account Name",
-        "placeholder": "@youraccount"
+        "placeholder": "@yourhandle"
       },
       "bio": {
         "label": "Account Bio (Optional)",
-        "placeholder": "Tell us about your account or the style of content you want..."
+        "placeholder": "Tell us about your account or content style..."
       },
       "button": {
         "loading": "Setting Up Account...",
-        "default": "Let's Do Some Magic ✨"
+        "default": "Let’s Start the Magic ✨"
       }
     },
     "toast": {
       "nameRequired": {
-        "title": "Account name required",
-        "description": "Please enter your Instagram account name to continue."
+        "title": "Account Name Required",
+        "description": "Please enter your Instagram handle to continue."
       },
       "noImages": {
-        "title": "No images available",
-        "description": "Please go back and upload at least one image."
+        "title": "No Images Found",
+        "description": "Go back and upload at least one image."
       },
       "setupError": {
-        "defaultMessage": "Failed to set up account",
+        "defaultMessage": "Account Setup Failed",
         "title": "Error",
-        "description": "There was a problem setting up your account. Please try again."
+        "description": "There was an issue setting up your account. Please try again."
       },
       "success": {
         "title": "Success!",
-        "description": "Your account has been set up. Redirecting to post preview..."
+        "description": "Your account has been set. Redirecting to post preview..."
       }
     }
   },
   "postPreview": {
-    "emptyState": {
-      "title": "Ready to Share Your Vision?",
-      "description": "Upload your photos or videos, and we'll help you craft engaging posts with captions and hashtags.",
-      "button": "Upload Your First Moment"
-    },
     "pageTitle": "Enhance Your Creative Moments",
-    "pageSubtitle": "Add captions, hashtags, and schedule {count} posts.",
-    "captionEditHint": "Click on captions or hashtags to edit them.",
+    "pageSubtitle": "Add captions and hashtags to {count} posts and schedule them.",
+    "captionEditHint": "Click captions or hashtags to edit.",
     "captionEditHintEnter": "Press Enter to save changes.",
     "shareStoryButton": "Share More Stories",
     "profileLink": "Profile",
@@ -255,7 +261,7 @@
     "deletePostButton": "Delete Post",
     "confirmDelete": {
       "title": "Confirm Deletion",
-      "message": "Are you sure you want to delete this post draft? This action cannot be undone.",
+      "message": "Are you sure you want to delete this draft? This action cannot be undone.",
       "confirm": "Yes, Delete",
       "cancel": "Cancel"
     },
@@ -277,17 +283,17 @@
       "toast": {
         "applied": {
           "title": "Keywords Added",
-          "description": "Suggested keywords have been added to your caption. Feel free to refine it further!"
+          "description": "Suggested keywords added to your caption. Feel free to edit!"
         },
         "error": {
-          "title": "Could not fetch keywords",
-          "description": "There was an issue getting keyword suggestions. Please try again."
+          "title": "Unable to Fetch Keywords",
+          "description": "There was an issue fetching keyword suggestions. Please try again."
         }
       }
     },
     "schedule": {
       "title": "Schedule Post",
-      "unschedule": "Unschedule",
+      "unschedule": "Cancel Schedule",
       "save": "Save Schedule",
       "toast": {
         "saved": {
@@ -295,12 +301,12 @@
           "description": "Your post is scheduled for {dateTime}."
         },
         "unscheduled": {
-          "title": "Post Unscheduled",
-          "description": "Your post will be published immediately when you click 'Publish Now'."
+          "title": "Post Unschedule",
+          "description": "Click 'Publish Now' to publish immediately."
         },
         "error": {
-          "title": "Scheduling Failed",
-          "description": "Could not save the schedule. Please try again."
+          "title": "Schedule Failed",
+          "description": "Could not save schedule. Please try again."
         }
       }
     },
@@ -308,37 +314,42 @@
       "toast": {
         "success": {
           "title": "Post Published!",
-          "description": "Your creative moment is live!"
+          "description": "Your creative moment is now live!"
         },
         "successAll": {
           "title": "All Posts Published!",
-          "description": "All your moments are live!"
+          "description": "All your moments are now live!"
         },
         "error": {
-          "title": "Publishing Failed",
-          "description": "Could not publish the post. Please try again or check your connection."
+          "title": "Publish Failed",
+          "description": "Could not publish the post. Try again or check your connection."
         },
         "errorAll": {
           "title": "Some Posts Failed",
-          "description": "Could not publish all posts. Please check individual posts and try again."
+          "description": "Some posts couldn't be published. Check and retry."
         }
       }
+    },
+    "emptyState": {
+      "title": "Ready to Share Your Vision?",
+      "description": "Upload photos or videos and let us help with captions and hashtags.",
+      "button": "Upload First Moment"
     },
     "delete": {
       "toast": {
         "success": {
           "title": "Post Deleted",
-          "description": "The draft post has been successfully removed."
+          "description": "Draft post removed successfully."
         },
         "error": {
-          "title": "Deletion Failed",
+          "title": "Delete Failed",
           "description": "Could not delete the post. Please try again."
         }
       }
     },
     "aria": {
-      "moreOptions": "More options",
-      "changeImage": "Change image"
+      "moreOptions": "More Options",
+      "changeImage": "Change Image"
     }
   }
 }

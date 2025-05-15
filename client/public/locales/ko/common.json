@@ -48,6 +48,28 @@
       }
     }
   },
+
+  "instagramInterface": {
+    "title": "원활한 인스타그램 연동",
+    "subtitle": "인스타그램 계정을 연결하고 콘텐츠를 손쉽게 관리하세요",
+    "point1": "자동 포스팅 설정",
+    "point2": "분석 리포트 제공",
+    "point3": "효율적인 콘텐츠 캘린더",
+    "yourPosts": "내 게시물",
+    "newPostButton": "새 게시물 작성",
+    "postPreview": "{{number}}번 미리보기",
+    "postNumber": "{{number}}번 게시물",
+    "scheduledStatus": "예약됨",
+    "scheduledDate": "{{date}}일 예정",
+    "sidebar": {
+      "Dashboard": "대시보드",
+      "ContentCalendar": "콘텐츠 캘린더",
+      "PostTemplates": "게시물 템플릿",
+      "Analytics": "분석",
+      "AccountSettings": "계정 설정"
+    }
+  },
+
   "footer": {
     "solutions": "솔루션",
     "benefits": "크리에이티브 혜택",
@@ -124,10 +146,6 @@
     }
   },
   "landing": {
-    "instagramInterface": {
-      "title": "원활한 인스타그램 연동",
-      "subtitle": "인스타그램 계정을 연결하고 콘텐츠를 손쉽게 관리하세요"
-    },
     "techSpecs": {
       "title": "혁신적인 기술",
       "subtitle": "당신의 창작 과정을 향상시키는 첨단 AI 기술"
