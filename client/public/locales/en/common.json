@@ -66,6 +66,22 @@
       "AccountSettings": "Account Settings"
     }
   },
+
+  "techSpecs": {
+    "title": "Technology Features",
+    "subtitle": "Explore what makes our platform powerful and unique.",
+    "specs": {
+      "aiTitle": "AI-Generated Images",
+      "aiDescription": "Stunning visuals created specifically for your brand by our advanced AI system.",
+      "copyTitle": "Copywriting Engine",
+      "copyDescription": "Compelling captions and hashtags that engage your audience and boost reach.",
+      "analyticsTitle": "Analytics Integration",
+      "analyticsDescription": "See exactly how your content performs and gain insights for future posts.",
+      "scheduleTitle": "Smart Scheduling",
+      "scheduleDescription": "Posts at optimal times based on when your audience is most active."
+    }
+  },
+
   "footer": {
     "solutions": "Solutions",
     "benefits": "Creative Benefits",
@@ -141,10 +157,6 @@
     }
   },
   "landing": {
-    "techSpecs": {
-      "title": "Cutting-Edge Technology",
-      "subtitle": "Advanced AI that enhances your creative process"
-    },
     "testimonials": {
       "title": "Creator Stories",
       "subtitle": "Hear how creators transformed their content workflows"

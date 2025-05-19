@@ -1,31 +1,25 @@
 import { motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
 
-interface TechSpecsProps {
-  title: string;
-  subtitle: string;
-}
+const TechSpecs = ({ title, subtitle }) => {
+  const { t } = useTranslation();
 
-const TechSpecs = ({ title, subtitle }: TechSpecsProps) => {
   const specs = [
     {
-      title: "AI-Generated Images",
-      description:
-        "Stunning visuals created specifically for your brand by our advanced AI system.",
+      title: t("techSpecs.specs.aiTitle"),
+      description: t("techSpecs.specs.aiDescription"),
     },
     {
-      title: "Copywriting Engine",
-      description:
-        "Compelling captions and hashtags that engage your audience and boost reach.",
+      title: t("techSpecs.specs.copyTitle"),
+      description: t("techSpecs.specs.copyDescription"),
     },
     {
-      title: "Analytics Integration",
-      description:
-        "See exactly how your content performs and gain insights for future posts.",
+      title: t("techSpecs.specs.analyticsTitle"),
+      description: t("techSpecs.specs.analyticsDescription"),
     },
     {
-      title: "Smart Scheduling",
-      description:
-        "Posts at optimal times based on when your audience is most active.",
+      title: t("techSpecs.specs.scheduleTitle"),
+      description: t("techSpecs.specs.scheduleDescription"),
     },
   ];
 
@@ -40,7 +34,7 @@ const TechSpecs = ({ title, subtitle }: TechSpecsProps) => {
             transition={{ duration: 0.6 }}
             className="text-3xl md:text-5xl font-light mb-6"
           >
-            {title}
+            {t("techSpecs.title")}
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -49,7 +43,7 @@ const TechSpecs = ({ title, subtitle }: TechSpecsProps) => {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="text-gray-400 text-lg max-w-2xl mx-auto"
           >
-            {subtitle}
+            {t("techSpecs.subtitle")}
           </motion.p>
         </div>
 
