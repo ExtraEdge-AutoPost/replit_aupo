@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { z } from "zod";
@@ -29,19 +31,12 @@ import { auth, provider, getGoogleProvider } from "./Firebase";
 import { FloatingButton } from "@/components/ui/floating-button";
 import { useZustandStore } from "@/lib/zustandStore";
 
-// Define schemas for form validation
-const formSchema = z.object({
-  email: z.string().email({ message: "Please enter a valid email address" }),
-  password: z
-    .string()
-    .min(6, { message: "Password must be at least 6 characters" }),
-});
-
 export default function Auth() {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
-  const { t } = useTranslation("auth");
   const [isLoading, setIsLoading] = useState(false);
+  const { t } = useTranslation("auth");
+
   const {
     userImages,
     userAccountName,
@@ -51,33 +46,27 @@ export default function Auth() {
     zustandStoreClearAll,
   } = useZustandStore();
 
-  // Get the return URL from query parameters
+  const formSchema = z.object({
+    email: z.string().email({ message: t("validation.email") }),
+    password: z.string().min(6, { message: t("validation.password") }),
+  });
+
   const searchParams = new URLSearchParams(window.location.search);
   const returnUrl: string | null = searchParams.get("returnUrl");
 
-  // Initialize forms
   const loginForm = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      email: "",
-      password: "",
-    },
+    defaultValues: { email: "", password: "" },
   });
 
   const signupForm = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      email: "",
-      password: "",
-    },
+    defaultValues: { email: "", password: "" },
   });
 
-  // Function to transfer posts from sessionStorage to user's account
   const transferUnsavedPosts = async (userId: number) => {
-    // Check if there are uploaded images in zustandStore
     if (!userImages) return;
     try {
-      // upload images to server from zustandStore
       const formData = new FormData();
       userImages.forEach((file) => {
         formData.append("images", file);
@@ -90,15 +79,13 @@ export default function Auth() {
         throw new Error(
           `[Failed to upload images] - ${imgUploadResponse.statusText}`,
         );
+
       const imgData = await imgUploadResponse.json();
       const images = imgData.images;
 
-      // Create a request to save these as draft posts for the user
       const draftPostResponse = await fetch("/api/draft-posts/batch", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           userId,
           posts: images.map((image: any, idx: number) => ({
@@ -116,13 +103,14 @@ export default function Auth() {
         throw new Error(
           `[Failed to save draft posts] - ${draftPostResponse.statusText}`,
         );
+
       const data = await draftPostResponse.json();
       zustandStoreClearAll();
-      console.log(`Transferred ${data.posts.length} posts to user account`);
+
       if (data.posts.length > 0) {
         toast({
           title: "Your Creations Saved",
-          description: `We've safeguarded ${data.posts.length} of your creative works. Your inspiration is valuable to us!`,
+          description: `We've safeguarded ${data.posts.length} of your creative works.`,
         });
       }
     } catch (error) {
@@ -130,15 +118,12 @@ export default function Auth() {
     }
   };
 
-  // Handle login submission
   const onLoginSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsLoading(true);
     try {
       const response = await fetch("/api/login", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
       });
 
@@ -146,19 +131,16 @@ export default function Auth() {
         const data = await response.json();
         sessionStorage.setItem("userInfo", JSON.stringify(data.user));
         await transferUnsavedPosts(data.user.id);
-
         toast({
           title: t("toast.loginSuccess.title"),
           description: t("toast.loginSuccess.description"),
         });
-
         returnUrl ? setLocation(returnUrl) : setLocation("/post-preview");
       } else {
         const errorData = await response.json();
         throw new Error(errorData.error || "Login failed");
       }
     } catch (error) {
-      console.error("Login error:", error);
       toast({
         title: t("toast.loginError.title"),
         description:
@@ -172,15 +154,12 @@ export default function Auth() {
     }
   };
 
-  // Handle signup submission
   const onSignupSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsLoading(true);
     try {
       const response = await fetch("/api/signup", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
       });
 
@@ -188,19 +167,16 @@ export default function Auth() {
         const data = await response.json();
         sessionStorage.setItem("userInfo", JSON.stringify(data.user));
         await transferUnsavedPosts(data.user.id);
-
         toast({
           title: t("toast.signupSuccess.title"),
           description: t("toast.signupSuccess.description"),
         });
-
         setLocation("/post-preview");
       } else {
         const errorData = await response.json();
         throw new Error(errorData.error || "Signup failed");
       }
     } catch (error) {
-      console.error("Signup error:", error);
       toast({
         title: t("toast.signupError.title"),
         description:
@@ -214,10 +190,8 @@ export default function Auth() {
     }
   };
 
-  // google login handler
   const handleLogin = async () => {
     if (!auth) {
-      console.error("Firebase authentication is not initialized");
       toast({
         title: t("toast.googleError.title"),
         description: t("toast.googleError.description"),
@@ -234,10 +208,7 @@ export default function Auth() {
       sessionStorage.setItem("userInfo", JSON.stringify(user));
       setLocation("/post-preview");
     } catch (error: any) {
-      console.error("Google login failed:", error);
-
       let errorMessage = t("toast.googleError.description");
-
       if (error?.code === "auth/popup-closed-by-user") {
         errorMessage = t("toast.googleError.popupClosed");
       } else if (error?.code === "auth/popup-blocked") {
@@ -271,7 +242,7 @@ export default function Auth() {
             <TabsTrigger value="signup">{t("tabs.signup")}</TabsTrigger>
           </TabsList>
 
-          {/* Login Form */}
+          {/* Login */}
           <TabsContent value="login">
             <CardContent className="pt-6">
               <Form {...loginForm}>
@@ -322,7 +293,6 @@ export default function Auth() {
                       t("buttons.login")
                     )}
                   </Button>
-
                   <Button
                     type="button"
                     onClick={handleLogin}
@@ -342,7 +312,7 @@ export default function Auth() {
             </CardContent>
           </TabsContent>
 
-          {/* Signup Form */}
+          {/* Signup */}
           <TabsContent value="signup">
             <CardContent className="pt-6">
               <Form {...signupForm}>
@@ -383,7 +353,6 @@ export default function Auth() {
                       </FormItem>
                     )}
                   />
-
                   <Button type="submit" className="w-full" disabled={isLoading}>
                     {isLoading ? (
                       <span className="flex items-center justify-center">
@@ -403,7 +372,6 @@ export default function Auth() {
           <p>{t("terms")}</p>
         </CardFooter>
       </Card>
-
       <div className="flex justify-center mt-4">
         <Button
           variant="ghost"
