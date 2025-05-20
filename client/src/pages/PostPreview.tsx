@@ -57,6 +57,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FloatingButton } from "@/components/ui/floating-button";
+import { useZustandStore } from "@/lib/zustandStore";
 
 interface ImageData {
   originalName: string;
@@ -191,10 +192,18 @@ export default function PostPreview() {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
   const { t } = useTranslation();
+  const {
+    userImages,
+    userAccountName,
+    userBusinessName,
+    userBio,
+    userCaptions,
+  } = useZustandStore();
   const [images, setImages] = useState<ImageData[]>([]);
   const [accountName, setAccountName] = useState<string>("");
   const [accountBio, setAccountBio] = useState<string>("");
   const [businessName, setBusinessName] = useState<string>("");
+  const [linkedInstagram, setLinkedInstagram] = useState<boolean>(false);
   const [loading, setLoading] = useState(true);
   const [publishingAll, setPublishingAll] = useState(false);
   const [publishingIndices, setPublishingIndices] = useState<number[]>([]);
@@ -210,9 +219,6 @@ export default function PostPreview() {
     null,
   );
   const [menuOpenIndex, setMenuOpenIndex] = useState<number | null>(null);
-  const [editingCaptionIndex, setEditingCaptionIndex] = useState<number | null>(
-    null,
-  );
   const [editedCaptions, setEditedCaptions] = useState<{
     [key: number]: string;
   }>({});
@@ -239,7 +245,7 @@ export default function PostPreview() {
   >([]);
   const [isProcessingImage, setIsProcessingImage] = useState(false);
   const [sharedPrompt, setSharedPrompt] = useState<string>("");
-  const [isEditingPrompt, setIsEditingPrompt] = useState(false);
+  const [isEditingPrompt, setIsEditingPrompt] = useState(false); //공유프롬프트 편집 상태
   const [generatingCaptions, setGeneratingCaptions] = useState<{
     [key: number]: boolean;
   }>({});
@@ -343,247 +349,131 @@ export default function PostPreview() {
 
   // Fetch account data and draft posts from server
   useEffect(() => {
-    const fetchDraftPosts = async () => {
+    const fetchDraftPosts = async (userId: number) => {
       try {
-        const savedAccount = sessionStorage.getItem("accountInfo");
-        const userInfoJson = sessionStorage.getItem("userInfo");
-        let userId = null;
-
-        if (userInfoJson) {
-          try {
-            const userInfo = JSON.parse(userInfoJson);
-            userId = userInfo.id;
-            setAccountName(userInfo.username || "");
-          } catch (e) {
-            console.error(t("error.parsingUserInfo"), e);
-          }
+        const accountsResponse = await fetch(
+          `/api/instagram-accounts/${userId}`,
+        );
+        if (!accountsResponse.ok)
+          throw new Error(`accountResponse error - ${accountsResponse.status}`);
+        const accountsData = await accountsResponse.json();
+        if (accountsData.success && accountsData.accounts.length > 0) {
+          const instagramAccount = accountsData.accounts[0];
+          setAccountName(instagramAccount.accountName || "");
+          setBusinessName(instagramAccount.businessName || "");
+          setAccountBio(instagramAccount.bio || "");
+          instagramAccount.tokenRefresh
+            ? setLinkedInstagram(true)
+            : setLinkedInstagram(false);
         }
 
-        if (!userId && savedAccount) {
-          try {
-            const accountInfo = JSON.parse(savedAccount);
-            userId = accountInfo.userId;
-            setAccountName(
-              accountInfo.username || accountInfo.accountName || "",
+        const draftResponse = await fetch(`/api/draft-posts/${userId}`);
+        if (!draftResponse.ok)
+          throw new Error(`draftResponse error - ${draftResponse.status}`);
+        const data = await draftResponse.json();
+        if (
+          data.success &&
+          Array.isArray(data.posts) &&
+          data.posts.length > 0
+        ) {
+          const draftImages = data.posts.map((post: any) => {
+            const isVideo = /\.(mp4|mov|webm|avi|mkv)$/i.test(
+              post.imageUrl || "",
             );
-          } catch (e) {
-            console.error(t("error.parsingAccountInfo"), e);
-          }
-        }
-
-        if (userId) {
-          // First, fetch Instagram account information to get bio and business name
-          try {
-            console.log("Fetching Instagram account data for user ID:", userId);
-            const accountsResponse = await fetch(
-              `/api/instagram-accounts/${userId}`,
-            );
-            if (accountsResponse.ok) {
-              const accountsData = await accountsResponse.json();
-              console.log("Raw Instagram account data response:", accountsData);
-
-              if (
-                accountsData.success &&
-                accountsData.accounts &&
-                accountsData.accounts.length > 0
-              ) {
-                const instagramAccount = accountsData.accounts[0];
-                console.log(
-                  "Raw Instagram account object properties:",
-                  Object.keys(instagramAccount),
-                );
-
-                // Check all properties to see what we actually have in the account object
-                for (const key in instagramAccount) {
-                  console.log(
-                    `Instagram account property "${key}":`,
-                    instagramAccount[key],
-                  );
-                }
-
-                // Set Instagram account information using correct property names
-                // We need to be careful about the exact property names coming from the server
-                setAccountName(
-                  instagramAccount.username ||
-                    instagramAccount.accountName ||
-                    "",
-                );
-                setBusinessName(instagramAccount.businessName || "");
-                setAccountBio(instagramAccount.bio || "");
-                setCurrentInstagramAccountId(instagramAccount.id);
-
-                console.log("Instagram account info set to:");
-                console.log(
-                  "- Account ID:",
-                  instagramAccount.id || "(unknown)",
-                );
-                console.log(
-                  "- Account name:",
-                  instagramAccount.username ||
-                    instagramAccount.accountName ||
-                    "(empty)",
-                );
-                console.log(
-                  "- Business name:",
-                  instagramAccount.businessName || "(empty)",
-                );
-                console.log(
-                  "- Account bio:",
-                  instagramAccount.bio || "(empty)",
-                );
-              } else {
-                console.log(
-                  "No Instagram accounts found in response or empty accounts array",
-                );
-              }
-            } else {
-              console.error(
-                "Failed to fetch Instagram accounts, response status:",
-                accountsResponse.status,
-              );
-            }
-          } catch (error) {
-            console.error("Error fetching Instagram account data:", error);
-          }
-
-          // Then fetch the draft posts
-          const response = await fetch(`/api/draft-posts/${userId}`);
-          if (!response.ok) {
-            throw new Error(t("error.fetchDraftPosts"));
-          }
-          const data = await response.json();
-
-          if (
-            data.success &&
-            Array.isArray(data.posts) &&
-            data.posts.length > 0
-          ) {
-            const draftImages = data.posts.map((post: any) => {
-              const isVideo = /\.(mp4|mov|webm|avi|mkv)$/i.test(
-                post.imageUrl || "",
-              );
-              return {
-                url: post.imageUrl,
-                originalName: post.imageUrl.split("/").pop() || "media.unknown", // More generic default
-                fileName: post.imageUrl.split("/").pop() || "media.unknown", // More generic default
-                width: 500, // Placeholder, ideally backend provides this
-                height: 500, // Placeholder, ideally backend provides this
-                id: post.id,
-                caption: post.caption,
-                headline: post.headline,
-                main_content: post.main_content,
-                hashtags: post.hashtags,
-                scheduledFor: post.scheduledFor
-                  ? new Date(post.scheduledFor)
-                  : null,
-                isVideo: isVideo, // Set based on extension
-                type: isVideo ? "video" : ("image" as "video" | "image"), // Set type
-                // duration: null, // Ideally backend provides this for videos
-              };
-            });
-            setImages(draftImages);
-            setImageTitles(
-              draftImages.map(
-                (post: any, index: number) =>
-                  post.headline || t("imageTitleDefault", { index: index + 1 }),
-              ),
-            );
-            const initialDates = draftImages.map((post: any, index: number) => {
-              if (post.scheduledFor) return new Date(post.scheduledFor);
-              const date = new Date();
-              date.setDate(date.getDate() + index);
-              const kstOffset = 9 * 60;
-              const localOffset = date.getTimezoneOffset();
-              const totalOffsetMinutes = kstOffset + localOffset;
-              date.setHours(10, 0, 0, 0);
-              date.setMinutes(date.getMinutes() + totalOffsetMinutes);
-              return date;
-            });
-            setPostDates(initialDates);
-            // Create a caption map from database content and ensure non-empty values
-            const captionsMap: { [key: number]: string } = {};
-            draftImages.forEach((image: any, index: number) => {
-              // Use main_content if available, otherwise use caption
-              // Only add content that exists and isn't empty
-              if (image.main_content && image.main_content.trim() !== "") {
-                captionsMap[index] = image.main_content;
-                console.log(
-                  `Loaded existing main_content from database for image ${index}: "${image.main_content.substring(0, 30)}..."`,
-                );
-              } else if (image.caption && image.caption.trim() !== "") {
-                captionsMap[index] = image.caption;
-                console.log(
-                  `Loaded existing caption from database for image ${index}: "${image.caption.substring(0, 30)}..."`,
-                );
-              }
-            });
-            setEditedCaptions(captionsMap);
-
-            // Mark captions as already loaded if any exist to prevent regeneration
-            if (Object.keys(captionsMap).length > 0) {
-              console.log(
-                "Using existing captions from database - caption generation skipped",
-              );
-            }
-          } else {
-            fallbackToSessionStorage();
-          }
-        } else {
-          fallbackToSessionStorage();
+            return {
+              url: post.imageUrl,
+              originalName: post.imageUrl.split("/").pop() || "media.unknown", // More generic default
+              fileName: post.imageUrl.split("/").pop() || "media.unknown", // More generic default
+              width: 500, // Placeholder, ideally backend provides this
+              height: 500, // Placeholder, ideally backend provides this
+              id: post.id,
+              caption: post.caption,
+              headline: post.headline,
+              main_content: post.main_content,
+              hashtags: post.hashtags,
+              scheduledFor: post.scheduledFor
+                ? new Date(post.scheduledFor)
+                : null,
+              isVideo: isVideo, // Set based on extension
+              type: isVideo ? "video" : ("image" as "video" | "image"), // Set type
+              // duration: null, // Ideally backend provides this for videos
+            };
+          });
+          setImages(draftImages);
+          setImageTitles(
+            draftImages.map(
+              (post: any, index: number) =>
+                post.headline || t("imageTitleDefault", { index: index + 1 }),
+            ),
+          );
         }
       } catch (error) {
-        console.error(t("error.fetchDraftPostsGeneric"), error);
-        fallbackToSessionStorage();
+        console.error(`[fetchDraftPosts Err] - ${error}`);
       }
       setLoading(false);
     };
 
-    const fallbackToSessionStorage = () => {
-      console.log(t("log.fallbackToSessionStorage"));
-      const savedImages = sessionStorage.getItem("uploadedImages");
-      const savedAccount = sessionStorage.getItem("accountInfo");
+    const fallbackToZustandStore = () => {
+      console.log("fallbackToZustandStore");
+      const savedImages = userImages;
       if (savedImages) {
-        try {
-          const parsedImages = JSON.parse(savedImages);
-          setImages(parsedImages);
-          setImageTitles(
-            parsedImages.map(
-              (image: any, index: number) =>
-                image.headline || t("imageTitleDefault", { index: index + 1 }),
-            ),
-          );
-          const initialDates = parsedImages.map((_: any, index: number) => {
-            const date = new Date();
-            date.setDate(date.getDate() + index);
-            const kstOffset = 9 * 60;
-            const localOffset = date.getTimezoneOffset();
-            const totalOffsetMinutes = kstOffset + localOffset;
-            date.setHours(10, 0, 0, 0);
-            date.setMinutes(date.getMinutes() + totalOffsetMinutes);
-            return date;
-          });
-          setPostDates(initialDates);
-        } catch (e) {
-          console.error(t("error.parsingSavedImages"), e);
-        }
-      }
-      if (savedAccount) {
-        try {
-          const accountInfo = JSON.parse(savedAccount);
-          setAccountName(accountInfo.username || "");
-          if (accountInfo.bio) {
-            setAccountBio(accountInfo.bio);
-          }
-          if (accountInfo.businessName) {
-            setBusinessName(accountInfo.businessName);
-          }
-        } catch (e) {
-          console.error(t("error.parsingAccountInfo"), e);
-        }
+        const parsedImages = savedImages.map((image: any, idx: number) => {
+          const isVideo = /\.(mp4|mov|webm|avi|mkv)$/i.test(image.name || "");
+          return {
+            url: URL.createObjectURL(image),
+            originalName: image.name || "media.unknown", // More generic default
+            fileName: image.name || "media.unknown", // More generic default
+            width: 500, // Placeholder, ideally backend provides this
+            height: 500, // Placeholder, ideally backend provides this
+            id: idx,
+            caption: userCaptions[idx].mainContent,
+            headline: userCaptions[idx].headLine,
+            main_content: userCaptions[idx].mainContent,
+            hashtags: userCaptions[idx].hashTags,
+            scheduledFor: null,
+            isVideo: isVideo, // Set based on extension
+            type: isVideo ? "video" : ("image" as "video" | "image"), // Set type
+            // duration: null, // Ideally backend provides this for videos
+          };
+        });
+        const titles = parsedImages.map(
+          (image: any, index: number) =>
+            image.headline || t("imageTitleDefault", { index: index + 1 }),
+        );
+        const initialDates = parsedImages.map((_: any, index: number) => {
+          const date = new Date();
+          date.setDate(date.getDate() + index);
+          const kstOffset = 9 * 60;
+          const localOffset = date.getTimezoneOffset();
+          const totalOffsetMinutes = kstOffset + localOffset;
+          date.setHours(10, 0, 0, 0);
+          date.setMinutes(date.getMinutes() + totalOffsetMinutes);
+          return date;
+        });
+        setImages(parsedImages);
+        setImageTitles(titles);
+        setPostDates(initialDates);
+        setLoading(false);
+      } else {
+        console.log("no userImages in zustandStore");
       }
     };
 
-    fetchDraftPosts();
+    const userInfoString = sessionStorage.getItem("userInfo");
+    if (userInfoString) {
+      const parsedUserInfo = JSON.parse(userInfoString);
+      const userId: number = parsedUserInfo.id;
+      setUserInfo(parsedUserInfo);
+      setUserId(userId);
+      fetchDraftPosts(userId);
+    } else {
+      fallbackToZustandStore();
+    }
+    return () => {
+      if (!userInfoString) {
+        images.forEach((img) => URL.revokeObjectURL(img.url));
+      }
+    };
   }, [t]);
 
   // Effect to auto-resize textareas when they are first rendered or when titles change
@@ -594,49 +484,6 @@ export default function PostPreview() {
       textarea.style.height = `${textarea.scrollHeight}px`;
     });
   }, [imageTitles]);
-
-  // Effect to get user ID from session storage
-  useEffect(() => {
-    let foundUserId: number | null = null;
-    const userInfoString = sessionStorage.getItem("userInfo");
-    if (userInfoString) {
-      try {
-        const parsedUserInfo = JSON.parse(userInfoString);
-        setUserInfo(parsedUserInfo); // Keep setting userInfo state
-        if (parsedUserInfo && parsedUserInfo.id) {
-          foundUserId = parsedUserInfo.id; // Prioritize userInfo.id
-        }
-      } catch (error) {
-        console.error(t("error.parsingUserInfo"), error);
-      }
-    }
-
-    // Fallback to accountInfo only if userId wasn't found in userInfo
-    // Also extract bio here
-    const savedAccount = sessionStorage.getItem("accountInfo");
-    if (savedAccount) {
-      try {
-        const accountInfo = JSON.parse(savedAccount);
-        if (foundUserId === null && accountInfo.userId) {
-          foundUserId = accountInfo.userId; // Use accountInfo.userId as fallback
-        }
-        // Set accountName, accountBio and businessName from accountInfo if available
-        if (accountInfo.username) {
-          setAccountName(accountInfo.username);
-        }
-        if (accountInfo.bio) {
-          setAccountBio(accountInfo.bio);
-        }
-        if (accountInfo.businessName) {
-          setBusinessName(accountInfo.businessName);
-        }
-      } catch (e) {
-        console.error(t("error.parsingAccountInfo"), e);
-      }
-    }
-
-    setUserId(foundUserId); // Set the userId state
-  }, [t]);
 
   // Effect to set editingTime when editingDateIndex changes
   useEffect(() => {
@@ -846,7 +693,7 @@ export default function PostPreview() {
     accountName,
     accountBio,
   ]);
-  
+
   // Effect to load account prompt data when available
   useEffect(() => {
     if (currentInstagramAccountId) {
@@ -882,47 +729,6 @@ export default function PostPreview() {
       setCaptionText("");
     }
   }, [selectedKeywords, textGenerateIndex]);
-  
-  const formatCaption = (text: string, hashtags: string[], index: number) => {
-    if (editingCaptionIndex === index) {
-      const currentCaption =
-        editedCaptions[index] !== undefined
-          ? editedCaptions[index]
-          : `${text} ${hashtags.join(" ")}`;
-      return (
-        <textarea
-          value={currentCaption}
-          onChange={(e) => handleCaptionChange(index, e.target.value)}
-          className="w-full bg-gray-50 text-xs md:text-sm p-1 resize-none focus:outline-none focus:ring-1 focus:ring-blue-500 rounded mt-1"
-          rows={3}
-          onBlur={() => {
-            if (editingCaptionIndex !== null)
-              saveCaptionToServer(editingCaptionIndex);
-            setEditingCaptionIndex(null);
-          }}
-          autoFocus
-          onFocus={(e) => {
-            const val = e.target.value;
-            e.target.value = "";
-            e.target.value = val;
-          }}
-          placeholder={t("captionPlaceholder")}
-        />
-      );
-    }
-    const displayText =
-      editedCaptions[index] !== undefined
-        ? editedCaptions[index]
-        : `${text} ${hashtags.join(" ")}`;
-    return (
-      <div
-        className="cursor-pointer"
-        onClick={() => setEditingCaptionIndex(index)}
-      >
-        {displayText}
-      </div>
-    );
-  };
 
   // Function to handle title text changes
   const handleTitleChange = (index: number, newTitle: string) => {
@@ -1288,28 +1094,27 @@ export default function PostPreview() {
           method: "DELETE",
           headers: { "Content-Type": "application/json" },
         });
-        if (!response.ok) {
-          console.error(t("error.deletePostServer"));
-          toast({
-            title: t("toast.deleteErrorServer.title"),
-            description: t("toast.deleteErrorServer.description"),
-            variant: "destructive",
-          });
-        }
+        if (!response.ok) throw new Error(`deletePost response : ${response.status} - ${response.statusText}`);
+        setImages((images) => images.filter((_, i) => i !== index));
       } catch (error) {
         console.error(t("error.deletePostServerError"), error);
+        toast({
+          title: t("toast.deleteErrorServer.title"),
+          description: t(`toast.deleteErrorServer.description\n${error}`),
+          variant: "destructive",
+        });
       }
     }
-    const newImages = [...images];
-    newImages.splice(index, 1);
-    setImages(newImages);
-    const newTitles = [...imageTitles];
-    newTitles.splice(index, 1);
-    setImageTitles(newTitles);
-    const newDates = [...postDates];
-    newDates.splice(index, 1);
-    setPostDates(newDates);
-    sessionStorage.setItem("uploadedImages", JSON.stringify(newImages));
+    // const newImages = [...images];
+    // newImages.splice(index, 1);
+    // setImages(newImages);
+    // const newTitles = [...imageTitles];
+    // newTitles.splice(index, 1);
+    // setImageTitles(newTitles);
+    // const newDates = [...postDates];
+    // newDates.splice(index, 1);
+    // setPostDates(newDates);
+    // sessionStorage.setItem("uploadedImages", JSON.stringify(newImages));
     toast({
       title: t("toast.postDeleted.title"),
       description: t("toast.postDeleted.description", { index: index + 1 }),
@@ -1384,33 +1189,41 @@ export default function PostPreview() {
 
   // Function to publish a single post
   const publishSinglePost = async (index: number) => {
-    const userInfo = sessionStorage.getItem("userInfo");
     if (!userInfo) {
       setLocation(`/auth?returnUrl=${encodeURIComponent("/post-preview")}`);
       return;
     }
+
     // Redirect to Connect Meta account page instead of publishing
-    //setLocation("/connect-meta");
-    
+    if (!linkedInstagram) {
+      setLocation("/profile");
+      return;
+    }
+
+    setPublishingIndices((prev) => [...prev, index]);
+
     const { id: postId } = images[index];
     // fetch publish-post
     try {
       const response = await fetch(`/api/publish-post/${postId}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-      }); 
-      if (!response.ok) { throw new Error("Failed to publish post response");}
+      });
+      if (!response.ok) {
+        throw new Error(`Failed to publish post response : ${response.status}`);
+      }
       const result = await response.json();
-      if (result.success) { 
-        setPublishingIndices((prev) => [...prev, index]);
+      if (result.success) {
+        setImages((images) => images.filter((_, i) => i !== index));
+        setPublishingIndices((prev) => prev.filter((i) => i !== index));
         toast({
           title: t("toast.publishSingleSuccess.title"),
           description: t("toast.publishSingleSuccess.description"),
         });
         console.log(`publishSinglePost success : ${JSON.stringify(result)}`);
-      }
-      else throw new Error(`Failed to publish post : ${result.error}`); 
+      } else throw new Error(`Failed to publish post : ${result.error}`);
     } catch (error) {
+      setPublishingIndices((prev) => []);
       console.error(`[publishSinglePost Err] - ${error}`);
       toast({
         title: t("toast.publishError.title"),
@@ -1524,6 +1337,8 @@ export default function PostPreview() {
     FiCoffee,
     FiMusic,
   ];
+
+  console.log("images : ", images);
 
   return (
     <div className="container mx-auto px-4 py-6 md:py-8 max-w-4xl">
@@ -1909,7 +1724,7 @@ export default function PostPreview() {
       </div>
 
       {/* Existing Post Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6 lg:gap-8">
+      <div className="grid grid-cols-2 xl:grid-cols-3 gap-4 xl:gap-8">
         {images.map((image, index) => {
           const { caption, hashtags } = generateContentForImage(
             image.fileName,
@@ -1924,6 +1739,7 @@ export default function PostPreview() {
             >
               {/* card-header */}
               <div className="p-2 md:p-3 flex items-center justify-between">
+                {/* account-name & icon */}
                 <div className="flex items-center gap-2">
                   <div className="w-7 h-7 md:w-8 md:h-8 bg-gradient-to-r from-pink-500 to-orange-500 rounded-full flex items-center justify-center">
                     <div className="w-6 h-6 md:w-7 md:h-7 bg-white rounded-full flex items-center justify-center">
@@ -1940,7 +1756,7 @@ export default function PostPreview() {
                     {accountName}
                   </span>
                 </div>
-
+                {/* delete post */}
                 <div className="relative">
                   <button
                     onClick={() =>
@@ -2147,7 +1963,9 @@ export default function PostPreview() {
                     </DialogContent>
                   </Dialog>
                 </div>
-                <div className="mt-1 text-xs md:text-sm line-clamp-3 md:line-clamp-none">
+
+                {/* caption area */}
+                <div className="mt-1 text-xs md:text-sm line-clamp-3 md:line-clamp-none whitespace-pre">
                   <span className="font-semibold mr-1">{accountName}</span>
                   {generatingCaptions[index] ? (
                     <div className="space-y-2 mt-2">
@@ -2157,16 +1975,10 @@ export default function PostPreview() {
                     </div>
                   ) : (
                     <Textarea
-                      value={
-                        editedCaptions[index] ??
-                        image.main_content ??
-                        image.caption ??
-                        ""
-                      }
+                      value={image.caption! ?? ""}
                       onChange={(e) =>
                         handleCaptionChange(index, e.target.value)
                       }
-                      onBlur={() => saveCaptionToServer(index)}
                       placeholder={t("captionPlaceholder")}
                       className="w-full min-h-[80px] text-sm resize-none bg-gray-50 border-gray-200 focus:ring-purple-500 focus:border-purple-500"
                       disabled={
@@ -2175,6 +1987,19 @@ export default function PostPreview() {
                     />
                   )}
                 </div>
+
+                {/* hashTag area */}
+                <div className="mt-1 text-xs md:text-sm text-blue-500 whitespace-pre">
+                  <Textarea
+                    value={image.hashtags!.replaceAll(/\\n/g, "\n") ?? ""}
+                    className="w-full min-h-[80px] text-sm resize-none bg-gray-50 border-gray-200 focus:ring-purple-500 focus:border-purple-500"
+                    disabled={
+                      publishingAll || publishingIndices.includes(index)
+                    }
+                  />
+                </div>
+
+                {/* date area */}
                 <div className="flex items-center justify-between mt-1">
                   <div className="flex items-center gap-1 w-full">
                     {editingDateIndex === index ? (
@@ -2219,109 +2044,11 @@ export default function PostPreview() {
                     )}
                   </div>
                 </div>
-                {editingDateIndex === index && (
-                  <div className="absolute inset-0 bg-black/70 flex items-center justify-center z-10">
-                    <div className="bg-white rounded-md p-3 w-[90%] max-w-xs">
-                      <div className="flex justify-between items-center mb-2">
-                        <h3 className="font-semibold text-base">
-                          {t("scheduleDialog.title")}
-                        </h3>
-                        <button
-                          onClick={() => setEditingDateIndex(null)}
-                          className="text-gray-500 hover:text-gray-700 p-1 rounded-full"
-                        >
-                          <FiX className="w-4 h-4" />
-                        </button>
-                      </div>
-                      <p className="text-xs text-gray-600 mb-2">
-                        {t("scheduleDialog.description")}
-                      </p>
-                      <Calendar
-                        mode="single"
-                        selected={postDates[index]}
-                        onSelect={(date) => handleDateChange(index, date)}
-                        className="rounded border p-1 mb-3"
-                        disabled={(date) => date < new Date()}
-                      />
-                      <div className="mb-3">
-                        <label className="block text-sm font-medium mb-1 text-gray-700">
-                          {t("scheduleDialog.timeLabel")}
-                        </label>
-                        <div className="flex items-center gap-2">
-                          <div className="relative">
-                            <input
-                              type="text"
-                              value={editingTime.hour}
-                              onChange={(e) =>
-                                setEditingTime({
-                                  ...editingTime,
-                                  hour: e.target.value,
-                                })
-                              }
-                              className="w-16 p-2 border rounded-md text-center"
-                              placeholder={t("scheduleDialog.hourPlaceholder")}
-                              maxLength={2}
-                              aria-label={t("aria.hour")}
-                            />
-                            <span className="text-xs text-gray-500 absolute -bottom-5 left-0 right-0 text-center">
-                              {t("scheduleDialog.hourLabel")}
-                            </span>
-                          </div>
-                          <span className="text-xl">:</span>
-                          <div className="relative">
-                            <input
-                              type="text"
-                              value={editingTime.minute}
-                              onChange={(e) =>
-                                setEditingTime({
-                                  ...editingTime,
-                                  minute: e.target.value,
-                                })
-                              }
-                              className="w-16 p-2 border rounded-md text-center"
-                              placeholder={t(
-                                "scheduleDialog.minutePlaceholder",
-                              )}
-                              maxLength={2}
-                              aria-label={t("aria.minute")}
-                            />
-                            <span className="text-xs text-gray-500 absolute -bottom-5 left-0 right-0 text-center">
-                              {t("scheduleDialog.minuteLabel")}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="text-xs text-gray-600 mt-4 mb-2 pt-2 border-t">
-                        <span className="font-medium text-blue-500">
-                          {t("scheduleDialog.notePrefix")}
-                        </span>{" "}
-                        {t("scheduleDialog.noteSuffix")}
-                      </div>
-                      <div className="flex justify-end mt-3 gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setEditingDateIndex(null)}
-                          className="text-xs"
-                        >
-                          {t("common:cancel")}
-                        </Button>
-                        <Button
-                          variant="default"
-                          size="sm"
-                          onClick={() => handleTimeChange(index)}
-                          className="text-xs"
-                        >
-                          {t("scheduleDialog.saveButton")}
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                )}
               </div>
 
-              {/* Download Image with Text */}
+              {/* Download Image & publishSinglePost */}
               <div className="px-2 md:px-3 pb-2 md:pb-3 mt-auto flex flex-col gap-2">
+                {/* Download Image */}
                 <div className="bg-gradient-to-r from-pink-500 to-purple-500 rounded-md p-0.5">
                   <DownloadButton
                     mediaUrl={image.url}
@@ -2339,6 +2066,8 @@ export default function PostPreview() {
                     className="w-full text-xs md:text-sm h-8 md:h-9 bg-white text-pink-600 hover:bg-gray-50"
                   />
                 </div>
+
+                {/* publishSinglePost */}
                 <Button
                   onClick={() => publishSinglePost(index)}
                   className="w-full text-xs md:text-sm h-8 md:h-9"
@@ -2356,6 +2085,105 @@ export default function PostPreview() {
                   )}
                 </Button>
               </div>
+
+              {/* Schedule Overlay */}
+              {editingDateIndex === index && (
+                <div className="absolute inset-0 bg-black/70 flex items-center justify-center z-10">
+                  <div className="bg-white rounded-md p-3 w-[90%] max-w-xs">
+                    <div className="flex justify-between items-center mb-2">
+                      <h3 className="font-semibold text-base">
+                        {t("scheduleDialog.title")}
+                      </h3>
+                      <button
+                        onClick={() => setEditingDateIndex(null)}
+                        className="text-gray-500 hover:text-gray-700 p-1 rounded-full"
+                      >
+                        <FiX className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <p className="text-xs text-gray-600 mb-2">
+                      {t("scheduleDialog.description")}
+                    </p>
+                    <Calendar
+                      mode="single"
+                      selected={postDates[index]}
+                      onSelect={(date) => handleDateChange(index, date)}
+                      className="rounded border p-1 mb-3"
+                      disabled={(date) => date < new Date()}
+                    />
+                    <div className="mb-3">
+                      <label className="block text-sm font-medium mb-1 text-gray-700">
+                        {t("scheduleDialog.timeLabel")}
+                      </label>
+                      <div className="flex items-center gap-2">
+                        <div className="relative">
+                          <input
+                            type="text"
+                            value={editingTime.hour}
+                            onChange={(e) =>
+                              setEditingTime({
+                                ...editingTime,
+                                hour: e.target.value,
+                              })
+                            }
+                            className="w-16 p-2 border rounded-md text-center"
+                            placeholder={t("scheduleDialog.hourPlaceholder")}
+                            maxLength={2}
+                            aria-label={t("aria.hour")}
+                          />
+                          <span className="text-xs text-gray-500 absolute -bottom-5 left-0 right-0 text-center">
+                            {t("scheduleDialog.hourLabel")}
+                          </span>
+                        </div>
+                        <span className="text-xl">:</span>
+                        <div className="relative">
+                          <input
+                            type="text"
+                            value={editingTime.minute}
+                            onChange={(e) =>
+                              setEditingTime({
+                                ...editingTime,
+                                minute: e.target.value,
+                              })
+                            }
+                            className="w-16 p-2 border rounded-md text-center"
+                            placeholder={t("scheduleDialog.minutePlaceholder")}
+                            maxLength={2}
+                            aria-label={t("aria.minute")}
+                          />
+                          <span className="text-xs text-gray-500 absolute -bottom-5 left-0 right-0 text-center">
+                            {t("scheduleDialog.minuteLabel")}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="text-xs text-gray-600 mt-4 mb-2 pt-2 border-t">
+                      <span className="font-medium text-blue-500">
+                        {t("scheduleDialog.notePrefix")}
+                      </span>{" "}
+                      {t("scheduleDialog.noteSuffix")}
+                    </div>
+                    <div className="flex justify-end mt-3 gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setEditingDateIndex(null)}
+                        className="text-xs"
+                      >
+                        {t("common:cancel")}
+                      </Button>
+                      <Button
+                        variant="default"
+                        size="sm"
+                        onClick={() => handleTimeChange(index)}
+                        className="text-xs"
+                      >
+                        {t("scheduleDialog.saveButton")}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {editingImageIndex === index && (
                 <div className="absolute inset-0 bg-black/70 flex items-center justify-center z-10">

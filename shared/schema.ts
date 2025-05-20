@@ -16,14 +16,15 @@ export const users = pgTable("users", {
 export const instagramAccounts = pgTable("instagram_accounts", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
-  instagramName: varchar("instagram_name", { length: 255 }),
-  instagramIdName: varchar("instagram_id_name", { length: 255 }),
-  instagramIdCode: varchar("instagram_id_code", { length: 100 }),
+  accountName: varchar("account_name", { length: 255 }),
+  businessName: varchar("business_name", { length: 255 }),
+  businessId: varchar("business_id", { length: 100 }),
   bio: text("bio"),
   profilePicture: varchar("profile_picture", { length: 1024 }),
   accessToken: varchar("access_token", { length: 1024 }),
   tokenRefresh: timestamp("token_refresh"),
   connectedAt: timestamp("connected_at").defaultNow().notNull(),
+  customPrompt: text("custom_prompt"),
 });
 
 // Content template model
@@ -117,21 +118,23 @@ export const insertUserSchema = createInsertSchema(users).pick({
 // Schema for inserting Instagram accounts
 export const insertInstagramAccountSchema = createInsertSchema(instagramAccounts).pick({
   userId: true,
-  instagramName: true,
-  instagramIdName: true,
-  instagramIdCode: true,
+  accountName: true,
+  businessName: true,
+  businessId: true,
   bio: true,
   profilePicture: true,
   accessToken: true,
   tokenRefresh: true,
+  customPrompt: true,
 }).partial({
-   instagramName: true,
-    instagramIdName: true,
-    instagramIdCode: true,
-    bio: true,
-    profilePicture: true,
-    accessToken: true,
-    tokenRefresh: true,
+  accountName: true,
+  businessName: true,
+  businessId: true,
+  bio: true,
+  profilePicture: true,
+  accessToken: true,
+  tokenRefresh: true,
+  customPrompt: true
 });
 
 // Schema for inserting content templates

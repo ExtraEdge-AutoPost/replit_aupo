@@ -3,6 +3,7 @@ import { Button } from "./button";
 import { X, Upload, ImageIcon, Film } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
+import {useZustandStore} from "@/lib/zustandStore";
 
 interface ImageCropperProps {
   onImagesChange: (files: File[]) => void;
@@ -22,10 +23,11 @@ export function ImageCropper({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-
+  const {setUserImages} = useZustandStore();
   const isVideoFile = (file: File): boolean => {
     return file.type.startsWith('video/');
   };
+  
 
   const handleFileChange = useCallback((fileList: FileList | null) => {
     if (!fileList) return;
@@ -143,37 +145,14 @@ export function ImageCropper({
     setIsUploading(true);
     
     try {
-      const formData = new FormData();
-      files.forEach(file => {
-        formData.append('images', file);
-      });
+      setUserImages(files);
       
-      const response = await fetch('/api/upload-images', {
-        method: 'POST',
-        body: formData,
-      });
-      
-      const data = await response.json();
-      
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to upload files');
-      }
-      
-      toast({
-        title: "Upload complete",
-        description: `Successfully uploaded ${data.count} ${data.count === 1 ? 'file' : 'files'}.`,
-      });
-      
-      // Reset state after successful upload
       setPreviews(prev => {
-        // Clean up URL objects
-        prev.forEach(preview => URL.revokeObjectURL(preview.url));
+       prev.forEach(preview => URL.revokeObjectURL(preview.url));
         return [];
       });
-      
-      // Store the media data in state and navigate to account setup page
-      const imagesParam = encodeURIComponent(JSON.stringify(data.images));
-      setLocation(`/account-setup?images=${imagesParam}`);
+    
+      setLocation(`/account-setup`);
       
       setFiles([]);
       onImagesChange([]);

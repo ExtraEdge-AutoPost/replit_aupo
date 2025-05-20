@@ -119,8 +119,8 @@ router.post("/draft-posts", async (req: Request, res: Response) => {
 
 // POST create multiple draft posts
 router.post("/draft-posts/batch", async (req: Request, res: Response) => {
-  const { userId, instagramAccountId, posts: postsData } = req.body;
-  let accountId = instagramAccountId; // Use provided or find/create one
+  const { userId, instagramAccountId, instagramAccountName, instagramBusinessName, instagramBio, posts: postsData } = req.body;
+  let accountId = instagramAccountId;
 
   try {
     if (!userId || !Array.isArray(postsData) || postsData.length === 0) {
@@ -134,9 +134,7 @@ router.post("/draft-posts/batch", async (req: Request, res: Response) => {
     }
 
     const parsedUserId = parseIdParam(String(userId)); // Validate user ID format early
-    console.log(
-      `Starting batch draft post creation for user ID: ${parsedUserId}`,
-    ); // Info log
+    console.log(`Starting batch draft post creation for user ID: ${parsedUserId}`); // Info log
 
     // Check if the user exists
     const user = await storage.getUser(parsedUserId);
@@ -157,25 +155,20 @@ router.post("/draft-posts/batch", async (req: Request, res: Response) => {
         accountId = accounts[0].id;
         console.log(`Using existing account ID: ${accountId}`); // Info log
       } else {
-        console.log(
-          `No existing accounts found for user ${parsedUserId}, creating a new one...`,
-        ); // Info log
+        console.log(`No existing accounts found for user ${parsedUserId}, creating a new one...`,); // Info log
         try {
           const accountData = insertInstagramAccountSchema.parse({
             userId: parsedUserId,
-            accountName: user.username || `user_${parsedUserId}_account`,
-            accountType: "business",
+            accountName: instagramAccountName,
+            businessName: instagramBusinessName,
+            bio: instagramBio,
           });
           const newAccount = await storage.createInstagramAccount(accountData);
           accountId = newAccount.id;
-          console.log(
-            `Created and using new Instagram account ID: ${accountId}`,
-          ); // Info log
+          console.log(`Created and using new Instagram account ID: ${accountId}`); // Info log
+          console.log(`newAccount: ${JSON.stringify(newAccount)}`);
         } catch (accError) {
-          console.error(
-            `Batch draft error: Failed to create Instagram account for user ${parsedUserId}:`,
-            accError,
-          ); // Error log
+          console.error(`Batch draft error: Failed to create Instagram account for user ${parsedUserId}:`, accError); // Error log
           throw new Error(
             `Failed to create Instagram account: ${accError instanceof Error ? accError.message : String(accError)}`,
           );
@@ -188,18 +181,18 @@ router.post("/draft-posts/batch", async (req: Request, res: Response) => {
       async (postData: any, index: number) => {
         try {
           // Parse the caption to extract tagged content if available
-          const captionText = postData.caption || "";
-          const parsedContent = parseTaggedContent(captionText);
+          // const captionText = postData.caption || "";
+          // const parsedContent = parseTaggedContent(captionText);
 
           // Validate individual post data
           const validPostData = insertPostSchema.parse({
             userId: parsedUserId,
             instagramAccountId: accountId, // Use the determined account ID
             imageUrl: postData.imageUrl,
-            caption: captionText,
-            headline: parsedContent.headline,
-            main_content: parsedContent.main_content,
-            hashtags: parsedContent.hashtags || postData.hashtags || "",
+            caption: postData.caption || "",
+            headline: postData.headline || "",
+            // main_content: parsedContent.main_content,
+            hashtags: postData.hashtags || "",
             scheduledFor: postData.scheduledFor
               ? new Date(postData.scheduledFor)
               : undefined,
@@ -439,7 +432,7 @@ router.post("/publish-post/:postId", async (req: Request, res: Response) => {
 
     // Create a Instagram media Container
     const responseContainer = await fetch(
-      `https://graph.instagram.com/v22.0/${instagramAccount.instagramIdCode}/media`,
+      `https://graph.instagram.com/v22.0/${instagramAccount.businessId}/media`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -459,13 +452,13 @@ router.post("/publish-post/:postId", async (req: Request, res: Response) => {
     console.log(`access_token : ${instagramAccount.accessToken}`);
     console.log(`\n`);
 
-    if (!responseContainer.ok) throw new Error("responseContainer not ok");
+    if (!responseContainer.ok) throw new Error(`responseContainer not ok ${responseContainer.status}`);
     const resultContainer = await responseContainer.json();
     console.log(`resultContainer : ${JSON.stringify(resultContainer)}`);
     const containerId = resultContainer.id;
     // Publish the media Container
     const responsePublish = await fetch(
-      `https://graph.instagram.com/v22.0/${instagramAccount.instagramIdCode}/media_publish`,
+      `https://graph.instagram.com/v22.0/${instagramAccount.businessId}/media_publish`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },

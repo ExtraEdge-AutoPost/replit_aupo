@@ -153,3 +153,10 @@ export function safeJsonParse<T>(str: string, fallback: T | null = null): T | nu
     return fallback;
   }
 }
+
+
+export function extractTagContent(tag:string, text:string) {
+  const regex = new RegExp(`<${tag}>\\s*([\\s\\S]*?)\\s*<\/${tag}>`, "i");
+  const match = text.match(regex);
+  return match ? match[1].trim() : "";
+}

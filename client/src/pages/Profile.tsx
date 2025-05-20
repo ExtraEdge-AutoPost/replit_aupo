@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation, Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -29,176 +29,56 @@ export default function Profile() {
   const [loading, setLoading] = useState(true);
   const [editingField, setEditingField] = useState<string | null>(null);
   const [editValue, setEditValue] = useState("");
+  const popupRef = useRef<Window | null>(null);
 
   useEffect(() => {
-    const fetchUserData = async (userInfo: string) => {
-      const parsedUserInfo = JSON.parse(userInfo);
-      try {
-        const response = await fetch(
-          `/api/instagram-accounts/${parsedUserInfo.id}`,
-        );
-        if (!response.ok) throw new Error("Failed to fetch instagram account");
-        const instagramAccountData = await response.json();
-        console.log(
-          `instagramAccountData: ${JSON.stringify(instagramAccountData)}`,
-        );
-        if (instagramAccountData.success && instagramAccountData.accounts[0]) {
-          const accountDetails = instagramAccountData.accounts[0];
-          setUserData({ ...parsedUserInfo, ...accountDetails });
-        } else if (
-          instagramAccountData.success &&
-          instagramAccountData.accounts.length === 0
-        ) {
-          setUserData({ ...parsedUserInfo });
-        } else {
-          throw new Error(
-            instagramAccountData.error ||
-              "Failed to parse Instagram account data",
-          );
-        }
-      } catch (err) {
-        console.error("Error - fetchUserData:", err);
-        // Potentially set userData to parsedUserInfo only, without Instagram details
-        setUserData(parsedUserInfo);
-      }
-    };
-
-    const getIdToken = async (codeParam: string) => {
-      try {
-        const response = await fetch(`/api/instagram-token?code=${codeParam}`);
-        if (!response.ok)
-          throw new Error(`Failed getIdToken: ${response.status}`);
-        const result = await response.json();
-        if (!result.success)
-          throw new Error(`Failed getIdToken: ${result.error}`);
-        return result;
-      } catch (err) {
-        console.log(`Error - getIdToken: ${err}`);
-      }
-    };
-
-    const getUserProfile = async (accessToken: string, userId: string) => {
-      try {
-        const response = await fetch(
-          `/api/instagram-profile?access_token=${accessToken}&user_id=${userId}`,
-        );
-        if (!response.ok)
-          throw new Error(`Failed getUserProfile response: ${response.status}`);
-        const result = await response.json();
-        if (!result.success)
-          throw new Error(`Failed getUserProfilen result: ${result.error}`);
-        return result.data;
-      } catch (err) {
-        console.log(`Error - getUserProfile: ${err}`);
-      }
-    };
-
-    const insertAccount = async (accountData: string) => {
-      try {
-        const response = await fetch("/api/instagram-accounts", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: accountData,
-        });
-        if (!response.ok)
-          throw new Error(`Failed insertAccount: ${response.status}`);
-        const result = await response.json();
-        if (!result.success || !result.account || result.account.length === 0) {
-          throw new Error(
-            `Failed insertAccount: ${result.error || "No account data returned"}`,
-          );
-        }
-        return result.account[0];
-      } catch (err) {
-        console.log(`Error - insertAccount: ${err}`);
-        throw err; // Re-throw to be caught by decideCondition
-      }
-    };
-
-    const decideCondition = async () => {
-      const codeParam = new URLSearchParams(window.location.search).get("code");
-      let userInfoString: string | null;
-      if (codeParam) {
-        sessionStorage.setItem(
-          "userInfo",
-          localStorage.getItem("userInfoLocal")!,
-        );
-        userInfoString = sessionStorage.getItem("userInfo");
-        
-        if (!userInfoString) {
-          console.log(
-            "Error - User info not found in session for new Instagram connection",
-          );
-          setLocation("/auth?returnUrl=/profile");
-          setLoading(false);
-          return;
-        }
-        const parsedUserInfo = JSON.parse(userInfoString);
-
-        try {
-          const { instagramIdCode, token } = await getIdToken(codeParam);
-          const {
-            username: igUsername,
-            name: igName,
-            biography: igBio,
-            profile_picture_url: igProfilePic,
-          } = await getUserProfile(token, instagramIdCode);
-          const accountDataToInsert = JSON.stringify({
-            userId: parsedUserInfo.id, // This is the app's internal user ID
-            instagramName: igName,
-            instagramIdName: igUsername,
-            instagramIdCode: instagramIdCode.toString(), // This is the Instagram platform user ID
-            bio: igBio,
-            profilePicture: igProfilePic,
-            accessToken: token,
-          });
-
-          const insertedAccountDetails = await insertAccount(accountDataToInsert);
-
-          setUserData({ ...parsedUserInfo, ...insertedAccountDetails });
-          // Clean up the URL by removing the code parameter
-          window.history.replaceState(
-            {},
-            document.title,
-            `${window.location.origin}/profile`,
-          );
-          sessionStorage.setItem(
-            "userInfo",
-            localStorage.getItem("userInfoLocal")!,
-          );
-          console.log(`userInfo: ${userInfoString}`);
-        } catch (error) {
-          console.error("Error during new Instagram connection flow:", error);
-          toast({
-            title: "Connection Error",
-            description:
-              "Failed to connect Instagram account. Please try again.",
-            variant: "destructive",
-          });
-          // Fallback to user info without Instagram if connection failed
-          setUserData(parsedUserInfo);
-        }
+    const fetchUserData = async () => {
+      const userInfoString = sessionStorage.getItem("userInfo");
+      if (!userInfoString) {
+        setLocation(`/auth?returnUrl=${"/profile"}`);
       } else {
-        userInfoString = sessionStorage.getItem("userInfo");
-        if (!userInfoString) {
-          console.log("Error - Not logged in, redirecting to login");
-          setLocation("/auth?returnUrl=/profile");
-        } else {
-          await fetchUserData(userInfoString); // Ensure await if fetchUserData is async and might have side effects relied upon before setLoading(false)
-        }
+        const parsedUserInfo = JSON.parse(userInfoString);
+        const accountResponse = await fetch(`/api/instagram-accounts/${parsedUserInfo.id}`);
+        const accountResult = await accountResponse.json();
+        setUserData({ ...parsedUserInfo, ...accountResult.accounts[0] });
       }
       setLoading(false);
-    };
-    decideCondition();
-    // return () => {
-    //   sessionStorage.setItem(
-    //     "userInfo",
-    //     localStorage.getItem("userInfoLocal")!,
-    //   );
-    //   localStorage.removeItem("userInfoLocal");
-    // }
-  }, []);
+    }
+    fetchUserData();
+  }, [setLocation]);
 
+  useEffect(() => {
+    if (!userData) {
+      console.log("noUserData");
+      return;
+    }
+    console.log("yes userData");
+    const handleMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+
+      const { type, payload } = event.data;
+      const messageData = { type: "DATA", payload: { userId: userData.id } };
+
+      const windowOrigin = window.location.origin;
+      if (type === "READY")
+        popupRef.current?.postMessage(messageData, windowOrigin);
+      if (type === "RESULT") {
+        const resultData = payload.data;
+        setUserData((prevState: any) => ({ ...prevState, ...resultData }));
+      }
+    };
+    window.addEventListener("message", handleMessage);
+    return () => window.removeEventListener("message", handleMessage);
+  }, [userData]);
+
+  const handleOpenWin = () => {
+    popupRef.current = window.open(
+      "/connect-meta",
+      "PopupWindow",
+      "width=800,height=600",
+    );
+    if (popupRef.current) popupRef.current.focus();
+  };
 
   const handleLogout = () => {
     if (auth) {
@@ -226,14 +106,10 @@ export default function Profile() {
         });
     } else {
       sessionStorage.removeItem("userInfo");
-      sessionStorage.removeItem("accountInfo");
-      sessionStorage.removeItem("uploadedImages");
-
       toast({
         title: t("toast.logout.title"),
         description: t("toast.logout.description"),
       });
-
       setLocation("/");
     }
   };
@@ -377,19 +253,6 @@ export default function Profile() {
     setEditValue("");
   };
 
-  // Function to connect Instagram account
-  const connectInstagram = async () => {
-    localStorage.setItem("userInfoLocal", sessionStorage.getItem("userInfo")!);
-    const oauthUrl = `${import.meta.env.VITE_INSTAGRAM_AUTH_URL}
-    ?enable_fb_login=0
-    &force_authentication=1
-    &client_id=${import.meta.env.VITE_INSTAGRAM_CLIENT_ID}
-    &redirect_uri=${import.meta.env.VITE_INSTAGRAM_REDIRECT_URI}
-    &response_type=code
-    &scope=${import.meta.env.VITE_INSTAGRAM_SCOPE}`;
-    window.location.href = oauthUrl.replaceAll(" ", "");
-  };
-
   // Function to handle account deletion
   const handleDeleteAccount = async () => {
     if (
@@ -445,6 +308,7 @@ export default function Profile() {
     }
   };
 
+  console.log("userData: ", userData);
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -491,14 +355,11 @@ export default function Profile() {
             ) : (
               <div className="w-20 h-20 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full flex items-center justify-center">
                 <FiUser className="h-12 w-12 text-white" />
-                {/* <span className="text-3xl font-bold text-white">
-                 {userData.username ? userData.username.charAt(0).toUpperCase() : "U"}
-               </span> */}
               </div>
             )}
           </div>
           <CardTitle className="text-2xl font-bold mb-2">
-            {userData.connectedAt ? userData.instagramName : userData.username}
+            {userData.connectedAt ? userData.accountName : userData.username}
           </CardTitle>
         </CardHeader>
 
@@ -535,7 +396,7 @@ export default function Profile() {
                       {t("accountInfo.instagram")}
                     </p>
                     <p className="text-sm text-gray-500">
-                      {userData.connectedAt
+                      {userData.tokenRefresh
                         ? t("accountInfo.connected")
                         : t("accountInfo.notConnected")}
                     </p>
@@ -543,12 +404,12 @@ export default function Profile() {
                 </div>
 
                 {/* Connect to Instagram button */}
-                {!userData.connectedAt && (
+                {!userData.tokenRefresh && (
                   <Button
                     variant="outline"
                     size="sm"
                     className="text-xs h-7 border-pink-200 text-pink-600 hover:bg-pink-50"
-                    onClick={connectInstagram}
+                    onClick={handleOpenWin}
                   >
                     <FiLink className="h-3 w-3 mr-1" />
                     {t("buttons.connect")}
@@ -575,7 +436,7 @@ export default function Profile() {
                         <span className="font-medium">
                           Instagram User Name (from IG):{" "}
                         </span>
-                        <span>{userData.instagramName}</span>
+                        <span>{userData.accountName}</span>
                       </div>
 
                       {/* Instagram ID / Business Name from Setup */}
@@ -584,7 +445,7 @@ export default function Profile() {
                           <span className="font-medium">
                             Display Name/ID (Your Business Name):{" "}
                           </span>
-                          {editingField === "instagramIdName" ? (
+                          {editingField === "businessName" ? (
                             <Input
                               value={editValue}
                               onChange={(
@@ -595,20 +456,20 @@ export default function Profile() {
                             />
                           ) : (
                             <span>
-                              {userData.instagramIdName ||
+                              {userData.businessName ||
                                 (userData.connectedAt
                                   ? t(
-                                      "accountInfo.instagramIdName.notSetByInstagram",
+                                      "accountInfo.businessName.notSetByInstagram",
                                       "Not set by Instagram",
                                     )
                                   : t(
-                                      "accountInfo.instagramIdName.setYours",
+                                      "accountInfo.businessName.setYours",
                                       "Set your business name",
                                     ))}
                             </span>
                           )}
                         </div>
-                        {editingField === "instagramIdName" ? (
+                        {editingField === "businessName" ? (
                           <div className="flex gap-1">
                             <Button
                               variant="ghost"
@@ -622,9 +483,7 @@ export default function Profile() {
                               variant="ghost"
                               size="sm"
                               className="h-5 w-5 p-0 text-green-500"
-                              onClick={() =>
-                                saveInstagramField("instagramIdName")
-                              }
+                              onClick={() => saveInstagramField("businessName")}
                             >
                               <FiCheck className="h-3 w-3" />
                             </Button>
@@ -636,8 +495,8 @@ export default function Profile() {
                             className="h-5 w-5 p-0 ml-1 text-gray-400 hover:text-gray-600"
                             onClick={() =>
                               startEditing(
-                                "instagramIdName",
-                                userData.instagramIdName || "",
+                                "businessName",
+                                userData.businessName || "",
                               )
                             }
                           >

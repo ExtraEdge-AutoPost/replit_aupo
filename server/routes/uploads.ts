@@ -35,8 +35,7 @@ router.post('/upload-images', upload.array('images', 10), async (req: Request, r
             type: result.isVideo ? 'video' : 'image'
           };
         } catch (error) {
-          console.error(`Error processing file ${file.originalname}:`, error); // Log specific file error
-          // Propagate error to be caught by the outer catch block, maybe add file info
+          console.error(`Error processing file ${file.originalname}:`, error); 
           throw new Error(`Failed to process file ${file.originalname}: ${error instanceof Error ? error.message : String(error)}`);
         }
       })

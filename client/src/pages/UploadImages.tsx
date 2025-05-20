@@ -15,6 +15,7 @@ import {
   FiArrowLeft,
 } from "react-icons/fi";
 import { FloatingButton } from "@/components/ui/floating-button";
+import { extractTagContent } from "@/lib/utils";
 
 interface UploadedMedia {
   originalName: string;
@@ -38,6 +39,12 @@ interface SharedPromptResponse {
   } | null;
 }
 
+interface Caption {
+  headLine: string;
+  mainContent: string;
+  hashTags: string;
+}
+
 export default function UploadImages() {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
@@ -51,8 +58,8 @@ export default function UploadImages() {
   const [isDragging, setIsDragging] = useState(false);
   const [sharedPrompt, setSharedPrompt] = useState<string>("");
   const [accountName, setAccountName] = useState<string>("");
-  const [accountBio, setAccountBio] = useState<string>("");
   const [businessName, setBusinessName] = useState<string>("");
+  const [accountBio, setAccountBio] = useState<string>("");
   const MAX_IMAGES = 30;
 
   // Fetch shared prompt for AI caption generation
@@ -84,49 +91,20 @@ export default function UploadImages() {
         return;
       }
 
+      const userInfo = JSON.parse(userInfoJson);
+      const userId = userInfo?.id;
+
       try {
-        // First parse user info to get userId
-        const userInfo = JSON.parse(userInfoJson);
-        const userId = userInfo?.id;
-
-        if (userId) {
-          // Directly fetch Instagram account info from API like in PostPreview
-          console.log("Fetching Instagram account data for user ID:", userId);
-          const accountsResponse = await fetch(
-            `/api/instagram-accounts/${userId}`,
-          );
-
-          if (accountsResponse.ok) {
-            const accountsData = await accountsResponse.json();
-            console.log("Raw Instagram account data response:", accountsData);
-
-            if (
-              accountsData.success &&
-              accountsData.accounts &&
-              accountsData.accounts.length > 0
-            ) {
-              const instagramAccount = accountsData.accounts[0];
-              console.log("Instagram account data loaded:", instagramAccount);
-
-              // Set Instagram account information using property names from API response
-              setAccountName(instagramAccount.instagramName || "");
-              setBusinessName(instagramAccount.businessName || "");
-              setAccountBio(instagramAccount.bio || "");
-
-              console.log("Instagram account info set for caption generation:");
-              console.log(
-                "- Account name:",
-                instagramAccount.instagramName || "(empty)",
-              );
-              console.log(
-                "- Business name:",
-                instagramAccount.businessName || "(empty)",
-              );
-              console.log("- Account bio:", instagramAccount.bio || "(empty)");
-
-              return; // Exit since we successfully loaded account info
-            }
-          }
+        const accountsResponse = await fetch(`/api/instagram-accounts/${userId}`);
+        if(!accountsResponse.ok) throw new Error("Failed to fetch Instagram accounts");
+        
+        const accountsData = await accountsResponse.json();
+        if(!accountsData.success) throw new Error(`Failed to fetch Instagram accounts ${accountsData.error}`);
+        if(accountsData.accounts.length > 0) {
+          const instagramAccount = accountsData.accounts[0];
+          setAccountName(instagramAccount.accountName || "");
+          setBusinessName(instagramAccount.businessName || "");
+          setAccountBio(instagramAccount.bio || "");
         }
       } catch (e) {
         console.error("Error loading Instagram account info:", e);
@@ -220,6 +198,9 @@ export default function UploadImages() {
       dropArea.removeEventListener("dragenter", handleDragEnter);
       dropArea.removeEventListener("dragleave", handleDragLeave);
       dropArea.removeEventListener("drop", handleDrop);
+      if(selectedFiles.length > 0) {
+        selectedFiles.map((file) => URL.revokeObjectURL(URL.createObjectURL(file)));
+      }
     };
   }, [selectedFiles, toast, t]);
 
@@ -301,361 +282,92 @@ export default function UploadImages() {
         method: "POST",
         body: formData,
       });
+      if (!response.ok) throw new Error(`Failed to upload images ${response.status}`);
+      const imageData = await response.json();
 
-      if (!response.ok) {
-        throw new Error("Failed to upload images");
-      }
+      if(!imageData.success) throw new Error(imageData.message || "Failed to upload images");
+      
+      setUploadedMedia(imageData.images);
 
-      const data = await response.json();
+      // Get user info from session storage
+      const userInfoJson = sessionStorage.getItem("userInfo");
+      let userId = null;
+      if (!userInfoJson) throw new Error("Error parsing user info"); 
+      const userInfo = JSON.parse(userInfoJson);
+      userId = userInfo.id;
 
-      if (data.success) {
-        setUploadedMedia(data.images);
-
-        // Get user info from session storage
-        const userInfoJson = sessionStorage.getItem("userInfo");
-        let userId = null;
-        let instagramAccountId = null;
-
-        if (userInfoJson) {
-          try {
-            const userInfo = JSON.parse(userInfoJson);
-            userId = userInfo.id;
-          } catch (e) {
-            console.error("Error parsing user info", e);
-          }
-        }
-
-        // If we have a userId, save these images as draft posts
-        if (userId) {
-          try {
-            // Always attempt to generate captions with AI if we have a prompt
-            let posts = [];
-
-            if (sharedPrompt && businessName && accountName) {
-              console.log(
-                "Generating captions for uploaded images using AI...",
-              );
-
-              // Generate captions for each image sequentially with rate limiting
-              // Generate basic captions to use as fallbacks
-              const fallbackCaptions = {
-                food: "Savoring delicious food moments. Good food, good mood! #foodie #instafood",
-                travel:
-                  "Exploring beautiful places and creating unforgettable memories. #travel #wanderlust",
-                nature:
-                  "Connecting with the beauty of nature. Finding peace in natural surroundings. #nature #outdoors",
-                fashion:
-                  "Expressing style and personality through fashion. #fashion #style #ootd",
-                portrait:
-                  "Capturing personality and emotion in every portrait. #portrait #photography",
-                art: "Expressing creativity through artistic expression. #art #creative",
-                business:
-                  "Building success through innovation and hard work. #business #entrepreneurship",
-                fitness:
-                  "Staying active and healthy. Dedicated to fitness and wellbeing. #fitness #workout",
-              };
-
-              // Process images in batches to avoid rate limits
-              const BATCH_SIZE = 2; // Process at most 2 images per batch
-
-              for (let i = 0; i < data.images.length; i += BATCH_SIZE) {
-                const batch = data.images.slice(i, i + BATCH_SIZE);
-                const batchPromises = batch.map(async (image: any) => {
-                  try {
-                    // Extract a description from filename as a fallback
-                    const imageDescription = image.originalName
-                      .split(".")[0]
-                      .replace(/[_-]/g, " ");
-
-                    // Determine a category based on the filename for fallback
-                    let category = "business"; // Default
-                    for (const cat of Object.keys(fallbackCaptions)) {
-                      if (imageDescription.toLowerCase().includes(cat)) {
-                        category = cat;
-                        break;
-                      }
-                    }
-
-                    console.log(
-                      `Generating caption for image: ${image.originalName}`,
-                    );
-                    console.log(
-                      `Using account info - Business: ${businessName}, Account: ${accountName}`,
-                    );
-
-                    // Add a small delay to avoid hitting rate limits
-                    if (i > 0) {
-                      await new Promise((resolve) => setTimeout(resolve, 1000));
-                    }
-
-                    try {
-                      // Call AI service to generate a caption
-                      const caption =
-                        await generateCaptionWithCollaborativePrompt(
-                          imageDescription,
-                          sharedPrompt,
-                          "Instagram",
-                          accountName,
-                          accountBio,
-                          businessName,
-                        );
-
-                      console.log(
-                        `Caption generated successfully: ${caption.substring(0, 50)}...`,
-                      );
-
-                      return {
-                        imageUrl: image.url,
-                        caption: caption,
-                        hashtags: "",
-                      };
-                    } catch (aiError) {
-                      console.error(
-                        `AI error generating caption for ${image.originalName}:`,
-                        aiError,
-                      );
-                      console.log(
-                        `Using fallback caption for category: ${category}`,
-                      );
-                      // Use a fallback caption based on the image category
-                      return {
-                        imageUrl: image.url,
-                        caption: `${businessName || "Business"} presents: ${imageDescription}\n\n${fallbackCaptions[category as keyof typeof fallbackCaptions]}`,
-                        hashtags: "",
-                      };
-                    }
-                  } catch (error) {
-                    console.error(
-                      `Error processing ${image.originalName}:`,
-                      error,
-                    );
-                    // If everything fails, add empty caption
-                    return {
-                      imageUrl: image.url,
-                      caption: "",
-                      hashtags: "",
-                    };
-                  }
-                });
-
-                // Wait for the batch to complete before starting the next batch
-                const batchResults = await Promise.all(batchPromises);
-                posts.push(...batchResults);
-              }
-            } else {
-              console.log(
-                "No shared prompt or account info available, using empty captions",
-              );
-              // If no prompt or account info, use empty captions
-              posts = data.images.map((image: UploadedMedia) => ({
-                imageUrl: image.url,
-                caption: "",
-                hashtags: "",
-              }));
-            }
-
-            // Create draft posts on the server
-            const draftResponse = await fetch("/api/draft-posts/batch", {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                userId,
-                // Instagram account will be created on the server if needed
-                instagramAccountId: instagramAccountId,
-                posts,
-              }),
-            });
-
-            if (!draftResponse.ok) {
-              console.error(
-                "Error saving draft posts. Using session storage as fallback.",
-              );
-              // Fallback to session storage
-              const existingImagesJson =
-                sessionStorage.getItem("uploadedImages");
-              let existingImages = [];
-              if (existingImagesJson) {
-                try {
-                  existingImages = JSON.parse(existingImagesJson);
-                } catch (e) {
-                  console.error("Error parsing existing images", e);
-                }
-              }
-
-              // Try to generate captions even for sessionStorage fallback
-              let combinedImages = [...existingImages];
-
-              if (sharedPrompt && businessName && accountName) {
-                // Try to generate captions for images before storing in session
-                for (const image of data.images) {
-                  let caption = "";
-                  try {
-                    // Extract a description from filename
-                    const imageDescription = image.originalName
-                      .split(".")[0]
-                      .replace(/[_-]/g, " ");
-                    caption = await generateCaptionWithCollaborativePrompt(
-                      imageDescription,
-                      sharedPrompt,
-                      "Instagram",
-                      accountName,
-                      accountBio,
-                      businessName,
-                    );
-                  } catch (e) {
-                    console.error(
-                      "Error generating caption for session storage fallback:",
-                      e,
-                    );
-                  }
-                  combinedImages.push({ ...image, caption: caption || "" });
-                }
-              } else {
-                // No prompt data, store with empty captions
-                combinedImages = [
-                  ...combinedImages,
-                  ...data.images.map((img: UploadedMedia) => ({
-                    ...img,
-                    caption: "",
-                  })),
-                ];
-              }
-
-              sessionStorage.setItem(
-                "uploadedImages",
-                JSON.stringify(combinedImages),
-              );
-            }
-          } catch (error) {
-            console.error("Error saving draft posts:", error);
-            // Fallback to session storage
-            const existingImagesJson = sessionStorage.getItem("uploadedImages");
-            let existingImages = [];
-            if (existingImagesJson) {
-              try {
-                existingImages = JSON.parse(existingImagesJson);
-              } catch (e) {
-                console.error("Error parsing existing images", e);
-              }
-            }
-
-            // Try to generate captions even for sessionStorage fallback
-            let combinedImages = [...existingImages];
-
-            if (sharedPrompt && businessName && accountName) {
-              // Try to generate captions for images before storing in session
-              for (const image of data.images) {
-                let caption = "";
-                try {
-                  // Extract a description from filename
-                  const imageDescription = image.originalName
-                    .split(".")[0]
-                    .replace(/[_-]/g, " ");
-                  caption = await generateCaptionWithCollaborativePrompt(
-                    imageDescription,
-                    sharedPrompt,
-                    "Instagram",
-                    accountName,
-                    accountBio,
-                    businessName,
-                  );
-                } catch (e) {
-                  console.error(
-                    "Error generating caption for session storage fallback:",
-                    e,
-                  );
-                }
-                combinedImages.push({ ...image, caption: caption || "" });
-              }
-            } else {
-              // No prompt data, store with empty captions
-              combinedImages = [
-                ...combinedImages,
-                ...data.images.map((img: UploadedMedia) => ({
-                  ...img,
-                  caption: "",
-                })),
-              ];
-            }
-
-            sessionStorage.setItem(
-              "uploadedImages",
-              JSON.stringify(combinedImages),
-            );
-          }
-        } else {
-          // No user ID, fallback to session storage
-          const existingImagesJson = sessionStorage.getItem("uploadedImages");
-          let existingImages = [];
-          if (existingImagesJson) {
-            try {
-              existingImages = JSON.parse(existingImagesJson);
-            } catch (e) {
-              console.error("Error parsing existing images", e);
-            }
-          }
-
-          // Try to generate captions even for sessionStorage fallback
-          let combinedImages = [...existingImages];
-
-          if (sharedPrompt && businessName && accountName) {
-            // Try to generate captions for images before storing in session
-            for (const image of data.images) {
-              let caption = "";
-              try {
-                // Extract a description from filename
-                const imageDescription = image.originalName
-                  .split(".")[0]
-                  .replace(/[_-]/g, " ");
-                caption = await generateCaptionWithCollaborativePrompt(
-                  imageDescription,
-                  sharedPrompt,
-                  "Instagram",
-                  accountName,
-                  accountBio,
-                  businessName,
-                );
-              } catch (e) {
-                console.error(
-                  "Error generating caption for session storage fallback:",
-                  e,
-                );
-              }
-              combinedImages.push({ ...image, caption: caption || "" });
-            }
-          } else {
-            // No prompt data, store with empty captions
-            combinedImages = [
-              ...combinedImages,
-              ...data.images.map((img: UploadedMedia) => ({
-                ...img,
-                caption: "",
-              })),
-            ];
-          }
-
-          sessionStorage.setItem(
-            "uploadedImages",
-            JSON.stringify(combinedImages),
+      // make posts array to save draft posts
+      let captions: Caption[] = [];
+      const BATCH_SIZE = 1;
+      for (let i = 0; i < imageData.images.length; i += BATCH_SIZE) {
+        const batch = imageData.images.slice(i, i + BATCH_SIZE);
+        const batchPromises = batch.map(async (image: any) => {
+          const imageDescription = image.originalName
+            .split(".")[0]
+            .replace(/[_-]/g, " ");
+          // Add a small delay to avoid hitting rate limits
+          if (i > 0) await new Promise((resolve) => setTimeout(resolve, 1000));
+          const caption = await generateCaptionWithCollaborativePrompt(
+            imageDescription,
+            "instagram",
+            accountName,
+            accountBio,
+            businessName,
           );
-        }
-
-        toast({
-          title: t("toast.uploadSuccess.title"),
-          description: t("toast.uploadSuccess.description", {
-            count: data.images.length,
-          }),
+          return caption;
         });
-
-        // Redirect to post preview to see all images after a short delay
-        setTimeout(() => {
-          setLocation("/post-preview");
-        }, 2000); // 2-second delay
-      } else {
-        throw new Error(data.message || "Failed to upload images");
+        const batchResults = await Promise.all(batchPromises);
+        const headline = extractTagContent(
+          "headline",
+          JSON.stringify(batchResults),
+        );
+        const maincontent = extractTagContent(
+          "main_content",
+          JSON.stringify(batchResults),
+        );
+        const hashtags = extractTagContent(
+          "hashtags",
+          JSON.stringify(batchResults),
+        );
+        captions.push({
+          headLine: headline.replaceAll(/\\n/g, '\n').trim(),
+          mainContent: maincontent.replaceAll(/\\n/g, '\n'),
+          hashTags: hashtags.replaceAll(/\\n/g, '\n'),
+        });
       }
+
+      const draftPostResponse = await fetch("/api/draft-posts/batch", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          userId,
+          posts: imageData.images.map((image: any, idx:number) => ({
+            imageUrl: image.url,
+            caption: captions[idx].mainContent,
+            hashtags: captions[idx].hashTags,
+            headline: captions[idx].headLine,
+          })),
+          instagramAccountName: accountName,
+          instagramBusinessName: businessName,
+          instagramBio: accountBio,
+        }),
+      });
+      if(!draftPostResponse.ok ) throw new Error(`[Failed to save draft posts] - ${draftPostResponse.statusText}`);
+      const draftResult = await draftPostResponse.json();
+      if (draftResult.posts.length > 0) {
+        toast({
+          title: "Your Creations Saved",
+          description: `We've safeguarded ${draftResult.posts.length} of your creative works. Your inspiration is valuable to us!`,
+        });
+      }
+
+      // Redirect to post preview to see all images after a short delay
+      setTimeout(() => {
+        setLocation("/post-preview");
+      }, 1000); // 2-second delay
+      
     } catch (error) {
       console.error("Error uploading images:", error);
       toast({

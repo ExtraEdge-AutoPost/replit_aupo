@@ -27,6 +27,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import { auth, provider, getGoogleProvider } from "./Firebase";
 import { FloatingButton } from "@/components/ui/floating-button";
+import { useZustandStore } from "@/lib/zustandStore";
 
 // Define schemas for form validation
 const formSchema = z.object({
@@ -41,6 +42,14 @@ export default function Auth() {
   const { toast } = useToast();
   const { t } = useTranslation("auth");
   const [isLoading, setIsLoading] = useState(false);
+  const {
+    userImages,
+    userAccountName,
+    userBusinessName,
+    userBio,
+    userCaptions,
+    zustandStoreClearAll,
+  } = useZustandStore();
 
   // Get the return URL from query parameters
   const searchParams = new URLSearchParams(window.location.search);
@@ -65,50 +74,56 @@ export default function Auth() {
 
   // Function to transfer posts from sessionStorage to user's account
   const transferUnsavedPosts = async (userId: number) => {
+    // Check if there are uploaded images in zustandStore
+    if (!userImages) return;
     try {
-      // Check if there are uploaded images in sessionStorage
-      const uploadedImagesStr = sessionStorage.getItem("uploadedImages");
-      if (!uploadedImagesStr) return;
-
-      const uploadedImages = JSON.parse(uploadedImagesStr);
-      if (
-        !uploadedImages ||
-        !Array.isArray(uploadedImages) ||
-        uploadedImages.length === 0
-      )
-        return;
+      // upload images to server from zustandStore
+      const formData = new FormData();
+      userImages.forEach((file) => {
+        formData.append("images", file);
+      });
+      const imgUploadResponse = await fetch("/api/upload-images", {
+        method: "POST",
+        body: formData,
+      });
+      if (!imgUploadResponse.ok)
+        throw new Error(
+          `[Failed to upload images] - ${imgUploadResponse.statusText}`,
+        );
+      const imgData = await imgUploadResponse.json();
+      const images = imgData.images;
 
       // Create a request to save these as draft posts for the user
-      const response = await fetch("/api/draft-posts/batch", {
+      const draftPostResponse = await fetch("/api/draft-posts/batch", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
           userId,
-          posts: uploadedImages.map((image: any) => ({
+          posts: images.map((image: any, idx: number) => ({
             imageUrl: image.url,
-            caption: "",
-            hashtags: "",
+            caption: userCaptions[idx].mainContent,
+            hashtags: userCaptions[idx].hashTags,
+            headline: userCaptions[idx].headLine,
           })),
+          instagramAccountName: userAccountName,
+          instagramBusinessName: userBusinessName,
+          instagramBio: userBio,
         }),
       });
-
-      if (response.ok) {
-        const data = await response.json();
-        console.log(`Transferred ${data.posts.length} posts to user account`);
-
-        // Clear the session storage since posts are now in the database
-        sessionStorage.removeItem("uploadedImages");
-
-        if (data.posts.length > 0) {
-          toast({
-            title: "Your Creations Saved",
-            description: `We've safeguarded ${data.posts.length} of your creative works. Your inspiration is valuable to us!`,
-          });
-        }
-      } else {
-        console.error("Failed to transfer posts");
+      if (!draftPostResponse.ok)
+        throw new Error(
+          `[Failed to save draft posts] - ${draftPostResponse.statusText}`,
+        );
+      const data = await draftPostResponse.json();
+      zustandStoreClearAll();
+      console.log(`Transferred ${data.posts.length} posts to user account`);
+      if (data.posts.length > 0) {
+        toast({
+          title: "Your Creations Saved",
+          description: `We've safeguarded ${data.posts.length} of your creative works. Your inspiration is valuable to us!`,
+        });
       }
     } catch (error) {
       console.error("Error transferring posts:", error);
@@ -130,7 +145,7 @@ export default function Auth() {
       if (response.ok) {
         const data = await response.json();
         sessionStorage.setItem("userInfo", JSON.stringify(data.user));
-        // await transferUnsavedPosts(data.user.id);
+        await transferUnsavedPosts(data.user.id);
 
         toast({
           title: t("toast.loginSuccess.title"),
@@ -172,7 +187,7 @@ export default function Auth() {
       if (response.ok) {
         const data = await response.json();
         sessionStorage.setItem("userInfo", JSON.stringify(data.user));
-        // await transferUnsavedPosts(data.user.id);
+        await transferUnsavedPosts(data.user.id);
 
         toast({
           title: t("toast.signupSuccess.title"),
@@ -392,7 +407,10 @@ export default function Auth() {
       <div className="flex justify-center mt-4">
         <Button
           variant="ghost"
-          onClick={() => setLocation("/")}
+          onClick={() => {
+            setLocation("/");
+            zustandStoreClearAll();
+          }}
           className="text-sm"
         >
           {t("buttons.backToHome")}
