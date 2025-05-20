@@ -191,7 +191,7 @@ const generatePostDate = (index: number): string => {
 export default function PostPreview() {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
-  const { t } = useTranslation();
+  const { t } = useTranslation("postPreview");
   const {
     userImages,
     userAccountName,
@@ -1094,7 +1094,10 @@ export default function PostPreview() {
           method: "DELETE",
           headers: { "Content-Type": "application/json" },
         });
-        if (!response.ok) throw new Error(`deletePost response : ${response.status} - ${response.statusText}`);
+        if (!response.ok)
+          throw new Error(
+            `deletePost response : ${response.status} - ${response.statusText}`,
+          );
         setImages((images) => images.filter((_, i) => i !== index));
       } catch (error) {
         console.error(t("error.deletePostServerError"), error);
@@ -1285,7 +1288,7 @@ export default function PostPreview() {
           <Link href={userInfo ? "/post-preview" : "/"}>
             <div className="text-2xl font-semibold flex items-center cursor-pointer">
               <div className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">
-                {t("common:appName")}
+                {"Auto Post"}
               </div>
             </div>
           </Link>
@@ -1311,7 +1314,7 @@ export default function PostPreview() {
             </div>
           </div>
           <h1 className="text-2xl md:text-3xl font-bold mb-4 bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">
-            {t("postPreview.emptyState.title")}
+            {t("emptyState.title")}
           </h1>
           <p className="text-gray-600 max-w-md mx-auto mb-8">
             {t("emptyState.description")}
@@ -1356,7 +1359,7 @@ export default function PostPreview() {
             className="bg-gradient-to-r from-pink-500 to-purple-500 text-white text-sm h-9 flex items-center gap-1"
           >
             <FiPlus className="h-4 w-4" />
-            {t("postPreview.shareStoryButton")}
+            {t("shareStoryButton")}
           </Button>
           {userInfo && (
             <Link href="/profile">
@@ -1373,16 +1376,16 @@ export default function PostPreview() {
         </div>
       </div>
       <h1 className="text-2xl md:text-3xl font-bold mb-3 md:mb-6 text-center bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">
-        {t("postPreview.pageTitle")}
+        {t("pageTitle")}
       </h1>
       <p className="text-center text-gray-600 text-sm md:text-base mb-2">
-        {t("postPreview.pageSubtitle", { count: images.length })}
+        {t("pageSubtitle", { count: images.length })}
       </p>
       <p className="text-center text-pink-600 text-xs md:text-sm mb-1 font-medium">
-        {t("postPreview.captionEditHint")}
+        {t("captionEditHint")}
       </p>
       <p className="text-center text-gray-600 text-xs mb-3">
-        {t("postPreview.captionEditHintEnter")}
+        {t("captionEditHintEnter")}
       </p>
       <div className="flex justify-center mb-6 md:mb-8">
         <Button
@@ -1396,7 +1399,7 @@ export default function PostPreview() {
               {t("publishingButton.publishing")}
             </span>
           ) : (
-            t("postPreview.publishAllButton")
+            t("publishAllButton")
           )}
         </Button>
       </div>
@@ -1763,7 +1766,7 @@ export default function PostPreview() {
                       setMenuOpenIndex(menuOpenIndex === index ? null : index)
                     }
                     className="hover:bg-gray-100 rounded-full p-1"
-                    aria-label={t("postPreview.aria.moreOptions")}
+                    aria-label={t("aria.moreOptions")}
                   >
                     <FiMoreHorizontal className="w-5 h-5 md:w-6 md:h-6" />
                   </button>
@@ -1778,7 +1781,7 @@ export default function PostPreview() {
                         className="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-gray-100 flex items-center gap-2"
                       >
                         <FiTrash2 className="w-4 h-4" />
-                        {t("postPreview.deletePostButton")}
+                        {t("deletePostButton")}
                       </button>
                     </div>
                   )}
