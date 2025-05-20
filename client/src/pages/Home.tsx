@@ -12,10 +12,7 @@ import Footer from "@/components/landing/Footer";
 import { FloatingButton } from "@/components/ui/floating-button";
 
 export default function Home() {
-  const { t } = useTranslation();
-
   const handleFloatingButtonClick = () => {
-    // Add your click handler logic here
     console.log("Floating button clicked");
   };
 
@@ -28,21 +25,8 @@ export default function Home() {
       <InstagramInterface />
       <TechSpecs />
       <Testimonials />
-      <CtaSection
-        title={t("landing.cta.title")}
-        subtitle={t("landing.cta.subtitle")}
-        buttonText={t("landing.cta.button")}
-      />
-      <ContactSection
-        title={t("landing.contact.title")}
-        subtitle={t("landing.contact.subtitle")}
-        formLabels={{
-          name: t("landing.contact.form.name"),
-          email: t("landing.contact.form.email"),
-          message: t("landing.contact.form.message"),
-          send: t("landing.contact.form.send"),
-        }}
-      />
+      <CtaSection />
+      <ContactSection />
       <Footer />
       <FloatingButton onClick={handleFloatingButtonClick} />
     </div>

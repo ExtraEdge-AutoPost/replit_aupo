@@ -107,6 +107,42 @@
     }
   },
 
+  "ctaSection": {
+    "title": "Begin Your Creative Journey",
+    "subtitle": "Join thousands of creators who reclaimed their time and authenticity",
+    "button": "Get Started"
+  },
+
+  "contactSection": {
+    "title": "Let's Connect",
+    "subtitle": "Have questions or ideas? We’d love to hear from you.",
+    "form": {
+      "name": "Your Name",
+      "email": "Your Email",
+      "message": "Your Message",
+      "send": "Send Message"
+    },
+    "contactInfo": {
+      "email": {
+        "title": "Email Us",
+        "details": "hello@autopost.com"
+      },
+      "phone": {
+        "title": "Call Us",
+        "details": "+1 (888) 456-7890"
+      },
+      "instagram": {
+        "title": "Follow Us",
+        "details": "@autopost"
+      }
+    },
+    "formSuccess": {
+      "title": "Message sent!",
+      "description": "We'll get back to you as soon as possible."
+    },
+    "formHeading": "Share your story with us"
+  },
+
   "footer": {
     "solutions": "Solutions",
     "benefits": "Creative Benefits",
@@ -181,27 +217,7 @@
       }
     }
   },
-  "landing": {
-    "testimonials": {
-      "title": "Creator Stories",
-      "subtitle": "Hear how creators transformed their content workflows"
-    },
-    "cta": {
-      "title": "Begin Your Creative Journey",
-      "subtitle": "Join thousands of creators who reclaimed their time and authenticity",
-      "button": "Get Started"
-    },
-    "contact": {
-      "title": "Connect",
-      "subtitle": "Have a question? We're here to support your creative journey",
-      "form": {
-        "name": "Name",
-        "email": "Email",
-        "message": "Message",
-        "send": "Send Message"
-      }
-    }
-  },
+
   "profile": {
     "defaultUsername": "User",
     "toast": {

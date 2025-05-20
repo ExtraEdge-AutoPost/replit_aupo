@@ -110,6 +110,42 @@
     }
   },
 
+  "ctaSection": {
+    "title": "창의적 여정을 시작하세요",
+    "subtitle": "시간과 진정성을 되찾은 수천 명의 크리에이터와 함께하세요",
+    "button": "시작하기"
+  },
+
+  "contactSection": {
+    "title": "함께 이야기해요",
+    "subtitle": "궁금한 점이나 아이디어가 있으신가요? 언제든 환영입니다.",
+    "form": {
+      "name": "이름",
+      "email": "이메일",
+      "message": "메시지",
+      "send": "메시지 보내기"
+    },
+    "contactInfo": {
+      "email": {
+        "title": "이메일 문의",
+        "details": "hello@autopost.com"
+      },
+      "phone": {
+        "title": "전화 문의",
+        "details": "+1 (888) 456-7890"
+      },
+      "instagram": {
+        "title": "인스타그램",
+        "details": "@autopost"
+      }
+    },
+    "formSuccess": {
+      "title": "메시지가 전송되었습니다!",
+      "description": "최대한 빠르게 연락드릴게요."
+    },
+    "formHeading": "당신의 이야기를 들려주세요"
+  },
+
   "footer": {
     "solutions": "솔루션",
     "benefits": "크리에이티브 혜택",
@@ -185,31 +221,7 @@
       }
     }
   },
-  "landing": {
-    "techSpecs": {
-      "title": "혁신적인 기술",
-      "subtitle": "당신의 창작 과정을 향상시키는 첨단 AI 기술"
-    },
-    "testimonials": {
-      "title": "크리에이터 이야기",
-      "subtitle": "콘텐츠 제작 과정을 혁신한 크리에이터들의 이야기를 들어보세요"
-    },
-    "cta": {
-      "title": "창의적 여정을 시작하세요",
-      "subtitle": "시간과 진정성을 되찾은 수천 명의 크리에이터와 함께하세요",
-      "button": "시작하기"
-    },
-    "contact": {
-      "title": "연결하기",
-      "subtitle": "궁금한 점이 있으신가요? 창의적 여정을 도와드리겠습니다",
-      "form": {
-        "name": "이름",
-        "email": "이메일",
-        "message": "메시지",
-        "send": "메시지 보내기"
-      }
-    }
-  },
+
   "profile": {
     "defaultUsername": "사용자",
     "toast": {

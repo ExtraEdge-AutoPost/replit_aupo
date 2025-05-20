@@ -4,6 +4,7 @@ import { Mail, Phone, Instagram } from "lucide-react";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,27 +18,17 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
-interface ContactSectionProps {
-  title: string;
-  subtitle: string;
-  formLabels: {
-    name: string;
-    email: string;
-    message: string;
-    send: string;
-  };
-}
-
 const formSchema = z.object({
-  name: z.string().min(2, { message: "Name must be at least 2 characters." }),
-  email: z.string().email({ message: "Please enter a valid email address." }),
-  message: z.string().min(10, { message: "Message must be at least 10 characters." }),
+  name: z.string().min(2),
+  email: z.string().email(),
+  message: z.string().min(5),
 });
 
-const ContactSection = ({ title, subtitle, formLabels }: ContactSectionProps) => {
+const ContactSection = () => {
+  const { t } = useTranslation();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -49,13 +40,11 @@ const ContactSection = ({ title, subtitle, formLabels }: ContactSectionProps) =>
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
-    
-    // Simulate form submission
     setTimeout(() => {
       setIsSubmitting(false);
       toast({
-        title: "Message sent!",
-        description: "We'll get back to you as soon as possible.",
+        title: t("contactSection.formSuccess.title"),
+        description: t("contactSection.formSuccess.description"),
       });
       form.reset();
     }, 1000);
@@ -64,18 +53,18 @@ const ContactSection = ({ title, subtitle, formLabels }: ContactSectionProps) =>
   const contactInfo = [
     {
       icon: <Mail className="h-5 w-5 text-white" />,
-      title: "Email Us",
-      details: "hello@autopost.com",
+      title: t("contactSection.contactInfo.email.title"),
+      details: t("contactSection.contactInfo.email.details"),
     },
     {
       icon: <Phone className="h-5 w-5 text-white" />,
-      title: "Call Us",
-      details: "+1 (888) 456-7890",
+      title: t("contactSection.contactInfo.phone.title"),
+      details: t("contactSection.contactInfo.phone.details"),
     },
     {
       icon: <Instagram className="h-5 w-5 text-white" />,
-      title: "Follow Us",
-      details: "@autopost",
+      title: t("contactSection.contactInfo.instagram.title"),
+      details: t("contactSection.contactInfo.instagram.details"),
     },
   ];
 
@@ -90,10 +79,10 @@ const ContactSection = ({ title, subtitle, formLabels }: ContactSectionProps) =>
             transition={{ duration: 0.6 }}
           >
             <h2 className="text-3xl md:text-5xl font-light mb-6">
-              {title}
+              {t("contactSection.title")}
             </h2>
             <p className="text-gray-500 text-lg mb-8">
-              {subtitle}
+              {t("contactSection.subtitle")}
             </p>
 
             <div className="space-y-6">
@@ -125,11 +114,13 @@ const ContactSection = ({ title, subtitle, formLabels }: ContactSectionProps) =>
             transition={{ duration: 0.6 }}
           >
             <Form {...form}>
-              <form 
-                onSubmit={form.handleSubmit(onSubmit)} 
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
                 className="bg-gray-50 p-8 rounded-3xl"
               >
-                <h3 className="text-2xl font-medium mb-6">Share your story with us</h3>
+                <h3 className="text-2xl font-medium mb-6">
+                  {t("contactSection.formHeading")}
+                </h3>
 
                 <div className="space-y-6">
                   <FormField
@@ -137,63 +128,64 @@ const ContactSection = ({ title, subtitle, formLabels }: ContactSectionProps) =>
                     name="name"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{formLabels.name}</FormLabel>
+                        <FormLabel>{t("contactSection.form.name")}</FormLabel>
                         <FormControl>
-                          <Input 
-                            placeholder={formLabels.name} 
-                            className="px-4 py-3 rounded-lg border" 
-                            {...field} 
+                          <Input
+                            placeholder={t("contactSection.form.name")}
+                            className="px-4 py-3 rounded-lg border"
+                            {...field}
                           />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
-
                   <FormField
                     control={form.control}
                     name="email"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{formLabels.email}</FormLabel>
+                        <FormLabel>{t("contactSection.form.email")}</FormLabel>
                         <FormControl>
-                          <Input 
-                            placeholder={formLabels.email} 
-                            type="email" 
-                            className="px-4 py-3 rounded-lg border" 
-                            {...field} 
+                          <Input
+                            placeholder={t("contactSection.form.email")}
+                            type="email"
+                            className="px-4 py-3 rounded-lg border"
+                            {...field}
                           />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
-
                   <FormField
                     control={form.control}
                     name="message"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{formLabels.message}</FormLabel>
+                        <FormLabel>
+                          {t("contactSection.form.message")}
+                        </FormLabel>
                         <FormControl>
-                          <Textarea 
-                            placeholder={formLabels.message} 
-                            className="px-4 py-3 rounded-lg border" 
-                            rows={4} 
-                            {...field} 
+                          <Textarea
+                            placeholder={t("contactSection.form.message")}
+                            className="px-4 py-3 rounded-lg border"
+                            rows={4}
+                            {...field}
                           />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
-
-                  <Button 
-                    type="submit" 
+                  <Button
+                    type="submit"
                     disabled={isSubmitting}
                     className="w-full px-6 py-4 rounded-lg bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:opacity-90 hover:scale-105 transition-all duration-200"
                   >
-                    {isSubmitting ? "Connecting..." : formLabels.send}
+                    {isSubmitting
+                      ? "Connecting..."
+                      : t("contactSection.form.send")}
                   </Button>
                 </div>
               </form>
