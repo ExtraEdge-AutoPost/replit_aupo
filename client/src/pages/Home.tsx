@@ -27,10 +27,7 @@ export default function Home() {
       <DesignShowcase />
       <InstagramInterface />
       <TechSpecs />
-      <Testimonials
-        title={t("landing.testimonials.title")}
-        subtitle={t("landing.testimonials.subtitle")}
-      />
+      <Testimonials />
       <CtaSection
         title={t("landing.cta.title")}
         subtitle={t("landing.cta.subtitle")}

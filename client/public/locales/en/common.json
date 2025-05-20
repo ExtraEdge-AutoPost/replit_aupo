@@ -82,6 +82,31 @@
     }
   },
 
+  "testimonials": {
+    "title": "Creator Stories",
+    "subtitle": "Hear from creators who revolutionized their content production with Autopost.",
+    "items": {
+      "0": {
+        "initials": "SK",
+        "name": "Soo Kim",
+        "position": "CEO of Bright Cafe",
+        "content": "AutoPost has completely changed how we approach Instagram. I can finally focus on my business, not marketing!"
+      },
+      "1": {
+        "initials": "RJ",
+        "name": "Ravi Jain",
+        "position": "Marketing Director at ZenMart",
+        "content": "The automation features are top-notch. We saw engagement go up by 300% in just two weeks."
+      },
+      "2": {
+        "initials": "MP",
+        "name": "Maria Park",
+        "position": "Freelancer & Content Creator",
+        "content": "It feels like having a full-time marketer on my team. So easy and effective."
+      }
+    }
+  },
+
   "footer": {
     "solutions": "Solutions",
     "benefits": "Creative Benefits",

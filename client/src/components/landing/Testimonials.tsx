@@ -1,37 +1,11 @@
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 
-interface TestimonialsProps {
-  title: string;
-  subtitle: string;
-}
+const Testimonials = () => {
+  const { t } = useTranslation();
 
-const Testimonials = ({ title: propTitle, subtitle: propSubtitle }: TestimonialsProps) => {
-  const { t } = useTranslation('landing');
-
-  const testimonials = [
-    {
-      initials: "SK",
-      name: t('testimonials.items.0.name'),
-      position: t('testimonials.items.0.position'),
-      content: t('testimonials.items.0.content'),
-    },
-    {
-      initials: "RJ",
-      name: t('testimonials.items.1.name'),
-      position: t('testimonials.items.1.position'),
-      content: t('testimonials.items.1.content'),
-    },
-    {
-      initials: "MP",
-      name: t('testimonials.items.2.name'),
-      position: t('testimonials.items.2.position'),
-      content: t('testimonials.items.2.content'),
-    },
-  ];
-
-  const title = t(propTitle, { defaultValue: propTitle });
-  const subtitle = t(propSubtitle, { defaultValue: propSubtitle });
+  // 총 3개 항목에 대한 다국어 키 사용
+  const testimonialKeys = ["0", "1", "2"];
 
   return (
     <section className="py-24 px-6 md:px-12">
@@ -44,7 +18,7 @@ const Testimonials = ({ title: propTitle, subtitle: propSubtitle }: Testimonials
             transition={{ duration: 0.6 }}
             className="text-3xl md:text-5xl font-light mb-6"
           >
-            {title}
+            {t("testimonials.title")}
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -53,14 +27,14 @@ const Testimonials = ({ title: propTitle, subtitle: propSubtitle }: Testimonials
             transition={{ duration: 0.6, delay: 0.1 }}
             className="text-gray-500 text-lg max-w-2xl mx-auto"
           >
-            {subtitle}
+            {t("testimonials.subtitle")}
           </motion.p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {testimonials.map((testimonial, index) => (
+          {testimonialKeys.map((key, index) => (
             <motion.div
-              key={index}
+              key={key}
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -69,14 +43,20 @@ const Testimonials = ({ title: propTitle, subtitle: propSubtitle }: Testimonials
             >
               <div className="flex items-center mb-6">
                 <div className="h-12 w-12 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 flex items-center justify-center text-white font-medium">
-                  {testimonial.initials}
+                  {t(`testimonials.items.${key}.initials`)}
                 </div>
                 <div className="ml-4">
-                  <h4 className="font-medium">{testimonial.name}</h4>
-                  <p className="text-gray-500 text-sm">{testimonial.position}</p>
+                  <h4 className="font-medium">
+                    {t(`testimonials.items.${key}.name`)}
+                  </h4>
+                  <p className="text-gray-500 text-sm">
+                    {t(`testimonials.items.${key}.position`)}
+                  </p>
                 </div>
               </div>
-              <p className="text-gray-500">{testimonial.content}</p>
+              <p className="text-gray-500">
+                {t(`testimonials.items.${key}.content`)}
+              </p>
             </motion.div>
           ))}
         </div>
