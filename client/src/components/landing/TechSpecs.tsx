@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 
-const TechSpecs = ({ title, subtitle }) => {
+const TechSpecs = () => {
   const { t } = useTranslation();
 
   const specs = [
