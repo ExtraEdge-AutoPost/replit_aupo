@@ -172,50 +172,6 @@
     "delete": "Delete",
     "edit": "Edit"
   },
-  "upload": {
-    "title": "Express Your Creative Vision",
-    "header": "Share Authentic Moments",
-    "description": "Select up to {maxImages} images or videos that represent your creative voice. Each will be a unique expression of your story.",
-    "videoLimit": "Capture perfect moments with videos up to 3 minutes (approx. 180MB).",
-    "dropzone": {
-      "default": "Drop images or videos here or click to browse your memories",
-      "dragging": "Drop to capture your vision",
-      "button": "Unleash your creativity"
-    },
-    "selectedMedia": {
-      "title": "Selected Media ({count}/{max})"
-    },
-    "uploadButton": {
-      "default": "Start Your Creative Journey",
-      "loading": "Bringing Your Vision to Life..."
-    },
-    "toast": {
-      "visualOnly": {
-        "title": "Visual Stories Only",
-        "description": "Your journey is visual—please share only image or video files."
-      },
-      "videoLimit": {
-        "title": "Focus Your Story",
-        "description": "Shorter moments leave a stronger impact. Please select videos under 3 minutes (180MB) to keep viewers engaged."
-      },
-      "maxImages": {
-        "title": "Your Collection is Growing",
-        "description": "Thank you for your creative energy! Please focus on up to {maxImages} favorites for the best experience."
-      },
-      "noImages": {
-        "title": "Ready to Capture Your Story?",
-        "description": "Choose images or videos that showcase moments you'd like to share."
-      },
-      "uploadError": {
-        "title": "Creative Moment Interrupted",
-        "description": "There was a hiccup in your journey. Please try again—your vision deserves to be shared."
-      },
-      "uploadSuccess": {
-        "title": "Your Vision is Captured!",
-        "description": "{count} creative moments are now captioned and ready to inspire your audience."
-      }
-    }
-  },
 
   "profile": {
     "defaultUsername": "User",

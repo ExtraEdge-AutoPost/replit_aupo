@@ -9,15 +9,16 @@ const I18N_CONFIG = {
   DEBUG: import.meta.env.DEV,
   LOAD_PATH: "/locales/{{lng}}/{{ns}}.json",
   NAMESPACES: [
-    "common",
+    "home",
     "landing",
     "auth",
     "app",
     "profile",
     "navbar",
     "postPreview",
+    "uploadImages",
   ],
-  DEFAULT_NAMESPACE: "common",
+  DEFAULT_NAMESPACE: "home",
   CACHE_ENABLED: true,
   CACHE_EXPIRATION: 7 * 24 * 60 * 60 * 1000, // 7일
 };

@@ -1,0 +1,46 @@
+{
+  "mediaUpload": {
+    "title": "Upload your images",
+    "header": "Share your moments",
+    "description": "Select up to {{maxImages}} images or videos that represent your voice. Each will be a unique expression of your story.",
+    "videoLimit": "Capture perfect moments in videos up to 3 minutes (180MB)."
+  },
+  "dropzone": {
+    "default": "Drop images or videos here, or click to browse your memories",
+    "dragging": "Drop to capture your vision",
+    "button": "Express your creativity"
+  },
+  "selectedMedia": {
+    "title": "Selected Media ({{count}}/{{max}})"
+  },
+  "uploadButton": {
+    "default": "Start your creative journey",
+    "loading": "Realizing your vision..."
+  },
+  "toast": {
+    "visualOnly": {
+      "title": "Only images or videos are allowed",
+      "description": "The selected files do not include any images or videos."
+    },
+    "videoLimit": {
+      "title": "Video file is too large",
+      "description": "Videos longer than 3 minutes (180MB) cannot be uploaded."
+    },
+    "maxImages": {
+      "title": "Upload limit exceeded",
+      "description": "You can upload up to {{maxImages}} files only."
+    },
+    "noImages": {
+      "title": "No files selected",
+      "description": "Please select at least one image or video before uploading."
+    },
+    "uploadError": {
+      "title": "Creative Moment Interrupted",
+      "description": "There was a hiccup in your journey. Please try again—your vision deserves to be shared."
+    },
+    "uploadSuccess": {
+      "title": "Your Vision is Captured!",
+      "description": "{{count}} creative moments are now captioned and ready to inspire your audience."
+    }
+  }
+}

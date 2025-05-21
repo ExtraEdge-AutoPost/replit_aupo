@@ -48,7 +48,7 @@ interface Caption {
 export default function UploadImages() {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
-  const { t } = useTranslation("upload");
+  const { t } = useTranslation("uploadImages");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const dropAreaRef = useRef<HTMLDivElement>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
@@ -95,12 +95,18 @@ export default function UploadImages() {
       const userId = userInfo?.id;
 
       try {
-        const accountsResponse = await fetch(`/api/instagram-accounts/${userId}`);
-        if(!accountsResponse.ok) throw new Error("Failed to fetch Instagram accounts");
-        
+        const accountsResponse = await fetch(
+          `/api/instagram-accounts/${userId}`,
+        );
+        if (!accountsResponse.ok)
+          throw new Error("Failed to fetch Instagram accounts");
+
         const accountsData = await accountsResponse.json();
-        if(!accountsData.success) throw new Error(`Failed to fetch Instagram accounts ${accountsData.error}`);
-        if(accountsData.accounts.length > 0) {
+        if (!accountsData.success)
+          throw new Error(
+            `Failed to fetch Instagram accounts ${accountsData.error}`,
+          );
+        if (accountsData.accounts.length > 0) {
           const instagramAccount = accountsData.accounts[0];
           setAccountName(instagramAccount.accountName || "");
           setBusinessName(instagramAccount.businessName || "");
@@ -198,8 +204,10 @@ export default function UploadImages() {
       dropArea.removeEventListener("dragenter", handleDragEnter);
       dropArea.removeEventListener("dragleave", handleDragLeave);
       dropArea.removeEventListener("drop", handleDrop);
-      if(selectedFiles.length > 0) {
-        selectedFiles.map((file) => URL.revokeObjectURL(URL.createObjectURL(file)));
+      if (selectedFiles.length > 0) {
+        selectedFiles.map((file) =>
+          URL.revokeObjectURL(URL.createObjectURL(file)),
+        );
       }
     };
   }, [selectedFiles, toast, t]);
@@ -282,17 +290,19 @@ export default function UploadImages() {
         method: "POST",
         body: formData,
       });
-      if (!response.ok) throw new Error(`Failed to upload images ${response.status}`);
+      if (!response.ok)
+        throw new Error(`Failed to upload images ${response.status}`);
       const imageData = await response.json();
 
-      if(!imageData.success) throw new Error(imageData.message || "Failed to upload images");
-      
+      if (!imageData.success)
+        throw new Error(imageData.message || "Failed to upload images");
+
       setUploadedMedia(imageData.images);
 
       // Get user info from session storage
       const userInfoJson = sessionStorage.getItem("userInfo");
       let userId = null;
-      if (!userInfoJson) throw new Error("Error parsing user info"); 
+      if (!userInfoJson) throw new Error("Error parsing user info");
       const userInfo = JSON.parse(userInfoJson);
       userId = userInfo.id;
 
@@ -330,9 +340,9 @@ export default function UploadImages() {
           JSON.stringify(batchResults),
         );
         captions.push({
-          headLine: headline.replaceAll(/\\n/g, '\n').trim(),
-          mainContent: maincontent.replaceAll(/\\n/g, '\n'),
-          hashTags: hashtags.replaceAll(/\\n/g, '\n'),
+          headLine: headline.replaceAll(/\\n/g, "\n").trim(),
+          mainContent: maincontent.replaceAll(/\\n/g, "\n"),
+          hashTags: hashtags.replaceAll(/\\n/g, "\n"),
         });
       }
 
@@ -343,7 +353,7 @@ export default function UploadImages() {
         },
         body: JSON.stringify({
           userId,
-          posts: imageData.images.map((image: any, idx:number) => ({
+          posts: imageData.images.map((image: any, idx: number) => ({
             imageUrl: image.url,
             caption: captions[idx].mainContent,
             hashtags: captions[idx].hashTags,
@@ -354,7 +364,10 @@ export default function UploadImages() {
           instagramBio: accountBio,
         }),
       });
-      if(!draftPostResponse.ok ) throw new Error(`[Failed to save draft posts] - ${draftPostResponse.statusText}`);
+      if (!draftPostResponse.ok)
+        throw new Error(
+          `[Failed to save draft posts] - ${draftPostResponse.statusText}`,
+        );
       const draftResult = await draftPostResponse.json();
       if (draftResult.posts.length > 0) {
         toast({
@@ -367,7 +380,6 @@ export default function UploadImages() {
       setTimeout(() => {
         setLocation("/post-preview");
       }, 1000); // 2-second delay
-      
     } catch (error) {
       console.error("Error uploading images:", error);
       toast({
@@ -397,18 +409,20 @@ export default function UploadImages() {
           </Button>
         </Link>
         <div className="text-xl font-semibold text-center flex-grow">
-          {t("title")}
+          {t("mediaUpload.title")}
         </div>
         <div className="w-24"></div> {/* Empty div for alignment */}
       </div>
 
       {/* Upload section */}
       <Card className="p-6">
-        <div className="text-lg font-medium mb-4">{t("header")}</div>
+        <div className="text-lg font-medium mb-4">
+          {t("mediaUpload.header")}
+        </div>
         <p className="text-sm text-gray-500 mb-6">
-          {t("description", { maxImages: MAX_IMAGES })}
+          {t("mediaUpload.description", { maxImages: MAX_IMAGES })}
           <span className="block mt-1 text-xs text-blue-500">
-            {t("videoLimit")}
+            {t("mediaUpload.videoLimit")}
           </span>
         </p>
 
