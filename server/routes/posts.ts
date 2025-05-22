@@ -53,69 +53,69 @@ router.get("/draft-posts/:userId", async (req: Request, res: Response) => {
 });
 
 // POST create single draft post
-router.post("/draft-posts", async (req: Request, res: Response) => {
-  try {
-    const {
-      userId,
-      instagramAccountId,
-      imageUrl,
-      caption,
-      hashtags,
-      scheduledFor,
-    } = req.body;
+// router.post("/draft-posts", async (req: Request, res: Response) => {
+//   try {
+//     const {
+//       userId,
+//       instagramAccountId,
+//       imageUrl,
+//       headline,
+//       caption,
+//       hashtags,
+//       scheduledFor,
+//     } = req.body;
 
-    // Basic check for required IDs
-    if (!userId || !instagramAccountId) {
-      console.error(
-        "Create draft error: Missing userId or instagramAccountId.",
-      ); // Error log
-      return res.status(400).json({
-        success: false,
-        error: "User ID and Instagram account ID are required.",
-      });
-    }
+//     // Basic check for required IDs
+//     if (!userId || !instagramAccountId) {
+//       console.error(
+//         "Create draft error: Missing userId or instagramAccountId.",
+//       ); // Error log
+//       return res.status(400).json({
+//         success: false,
+//         error: "User ID and Instagram account ID are required.",
+//       });
+//     }
 
-    // Parse the caption to extract tagged content if available
-    const captionText = caption || "";
-    const parsedContent = parseTaggedContent(captionText);
+//     // Parse the caption to extract tagged content if available
+//     const captionText = caption || "";
+//     const parsedContent = parseTaggedContent(captionText);
 
-    // Validate with zod schema
-    const postData = insertPostSchema.parse({
-      userId,
-      instagramAccountId,
-      imageUrl,
-      caption: captionText,
-      headline: parsedContent.headline,
-      main_content: parsedContent.main_content,
-      hashtags: parsedContent.hashtags || hashtags || "",
-      scheduledFor: scheduledFor ? new Date(scheduledFor) : undefined,
-      status: "draft", // Explicitly set status
-    });
+//     // Validate with zod schema
+//     const postData = insertPostSchema.parse({
+//       userId,
+//       instagramAccountId,
+//       imageUrl,
+//       caption: captionText,
+//       headline: parsedContent.headline,
+//       hashtags: parsedContent.hashtags || hashtags || "",
+//       scheduledFor: scheduledFor ? new Date(scheduledFor) : undefined,
+//       status: "draft", // Explicitly set status
+//     });
 
-    console.log(
-      `Creating draft post for user ID: ${userId}, account ID: ${instagramAccountId}`,
-    ); // Info log
-    const post = await storage.createDraftPost(postData);
-    console.log(`Successfully created draft post ID: ${post.id}`); // Info log
+//     console.log(
+//       `Creating draft post for user ID: ${userId}, account ID: ${instagramAccountId}`,
+//     ); // Info log
+//     const post = await storage.createDraftPost(postData);
+//     console.log(`Successfully created draft post ID: ${post.id}`); // Info log
 
-    res.status(200).json({ success: true, post });
-  } catch (error) {
-    console.error("Error saving draft post:", error); // Error log
-    if (error instanceof ZodError) {
-      res.status(400).json({
-        success: false,
-        error: "Invalid post data provided.",
-        details: error.errors,
-      });
-    } else {
-      res.status(500).json({
-        success: false,
-        error: "Failed to save draft post",
-        details: error instanceof Error ? error.message : "Unknown error",
-      });
-    }
-  }
-});
+//     res.status(200).json({ success: true, post });
+//   } catch (error) {
+//     console.error("Error saving draft post:", error); // Error log
+//     if (error instanceof ZodError) {
+//       res.status(400).json({
+//         success: false,
+//         error: "Invalid post data provided.",
+//         details: error.errors,
+//       });
+//     } else {
+//       res.status(500).json({
+//         success: false,
+//         error: "Failed to save draft post",
+//         details: error instanceof Error ? error.message : "Unknown error",
+//       });
+//     }
+//   }
+// });
 
 // POST create multiple draft posts
 router.post("/draft-posts/batch", async (req: Request, res: Response) => {
@@ -292,7 +292,6 @@ router.put("/draft-posts/:postId", async (req: Request, res: Response) => {
       // Extract tagged content from the new caption
       const parsedContent = parseTaggedContent(caption);
       updateData.headline = parsedContent.headline;
-      updateData.main_content = parsedContent.main_content;
 
       // Only update hashtags from parsed content if no explicit hashtags provided
       if (hashtags === undefined && parsedContent.hashtags) {
