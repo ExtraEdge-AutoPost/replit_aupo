@@ -16,6 +16,7 @@ import {
 } from "react-icons/fi";
 import { FloatingButton } from "@/components/ui/floating-button";
 import { extractTagContent } from "@/lib/utils";
+import { useZustandStore } from "@/lib/zustandStore";
 
 interface UploadedMedia {
   originalName: string;
@@ -57,9 +58,11 @@ export default function UploadImages() {
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [sharedPrompt, setSharedPrompt] = useState<string>("");
+  const [instagramId, setInstagramId] = useState<number|null>(null);
   const [accountName, setAccountName] = useState<string>("");
   const [businessName, setBusinessName] = useState<string>("");
   const [accountBio, setAccountBio] = useState<string>("");
+  const { userImages, userInstaAccountId, userAccountName, userBusinessName, userBio, setUserImages, setuserInstaAccountId } = useZustandStore();
   const MAX_IMAGES = 30;
 
   // Fetch shared prompt for AI caption generation
@@ -91,6 +94,15 @@ export default function UploadImages() {
         return;
       }
 
+      if(userImages.length > 0) {
+        setSelectedFiles(userImages);
+        setInstagramId(userInstaAccountId);
+        setAccountName(userAccountName);
+        setBusinessName(userBusinessName);
+        setAccountBio(userBio);
+        return;
+      }
+
       const userInfo = JSON.parse(userInfoJson);
       const userId = userInfo?.id;
 
@@ -108,12 +120,19 @@ export default function UploadImages() {
           );
         if (accountsData.accounts.length > 0) {
           const instagramAccount = accountsData.accounts[0];
+          setInstagramId(instagramAccount.instagramId);
           setAccountName(instagramAccount.accountName || "");
           setBusinessName(instagramAccount.businessName || "");
           setAccountBio(instagramAccount.bio || "");
-        }
-      } catch (e) {
-        console.error("Error loading Instagram account info:", e);
+        } else throw new Error("No Instagram accounts found");
+      } catch (error) {
+        console.error("Error loading Instagram account info:", error);
+        toast({
+          title: t("toast.error.title"),
+          description:
+            error instanceof Error ? error.message : t("toast.error.description"),
+          variant: "destructive",
+        });
       }
     };
 
@@ -274,6 +293,13 @@ export default function UploadImages() {
         description: t("toast.noImages.description"),
         variant: "destructive",
       });
+      return;
+    }
+
+    if(!accountName && !businessName && !accountBio) {
+      setUserImages(selectedFiles);
+      setuserInstaAccountId(instagramId!);
+      setLocation("/account-setup");
       return;
     }
 
