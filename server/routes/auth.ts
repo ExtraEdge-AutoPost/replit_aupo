@@ -2,9 +2,6 @@ import { Router, Request, Response } from "express";
 import { storage } from "../storage";
 import { insertUserSchema } from "../../shared/schema";
 import { ZodError } from "zod";
-import { useZustandStore } from "../../client/src/lib/zustandStore";
-const { userAccountName, userBusinessName, userBio } = useZustandStore();
-
 const router = Router();
 
 // POST /api/login
@@ -93,13 +90,13 @@ router.post("/signup", async (req: Request, res: Response) => {
     console.log(`Signup successful for new user ID: ${newUser.id}`); // Info log
 
     //회원가입을 하면 인스타 그램 계정도 같이 생성
-    const newAccountData = {
-      userId: newUser.id,
-      accountName: userAccountName || null,
-      businessName: userBusinessName || null,
-      bio: userBio || null,
-    };
-    await storage.createInstagramAccount(newAccountData);
+    // const newAccountData = {
+    //   userId: newUser.id,
+    //   accountName: userAccountName || null,
+    //   businessName: userBusinessName || null,
+    //   bio: userBio || null,
+    // };
+    // await storage.createInstagramAccount(newAccountData);
 
     res.status(201).json({ success: true, user: userWithoutPassword });
   } catch (error) {

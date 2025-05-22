@@ -11,9 +11,6 @@ import Footer from "@/components/landing/Footer";
 import { FloatingButton } from "@/components/ui/floating-button";
 
 export default function Home() {
-  const handleFloatingButtonClick = () => {
-    console.log("Floating button clicked");
-  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -27,7 +24,7 @@ export default function Home() {
       <CtaSection />
       <ContactSection />
       <Footer />
-      <FloatingButton onClick={handleFloatingButtonClick} />
+      <FloatingButton />
     </div>
   );
 }

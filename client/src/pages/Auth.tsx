@@ -51,6 +51,14 @@ export default function Auth() {
     password: z.string().min(6, { message: t("validation.password") }),
   });
 
+  const signFormSchema = z.object({
+    email: z.string().email({ message: t("validation.email") }),
+    password: z.string().min(6, { message: t("validation.password") }),
+    accountName: z.string() || null,
+    businessName: z.string() || null,
+    bio: z.string() || null,
+  });
+
   const searchParams = new URLSearchParams(window.location.search);
   const returnUrl: string | null = searchParams.get("returnUrl");
 
@@ -59,9 +67,9 @@ export default function Auth() {
     defaultValues: { email: "", password: "" },
   });
 
-  const signupForm = useForm<z.infer<typeof formSchema>>({
+  const signupForm = useForm<z.infer<typeof signFormSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: { email: "", password: "" },
+    defaultValues: { email: "", password: "", accountName: userAccountName, businessName: userBusinessName, bio: userBio },
   });
 
   const transferUnsavedPosts = async (userId: number) => {
