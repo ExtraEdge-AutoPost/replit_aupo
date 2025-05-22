@@ -44,8 +44,9 @@ export default function Profile() {
       }
       setLoading(false);
     }
+    
     fetchUserData();
-  }, [setLocation]);
+  }, []);
 
   useEffect(() => {
     if (!userData) {

@@ -74,6 +74,7 @@ export default function Auth() {
 
   const transferUnsavedPosts = async (userId: number) => {
     if (!userImages) return;
+    if (userImages.length === 0) return;
     try {
       const formData = new FormData();
       userImages.forEach((file) => {
@@ -170,7 +171,7 @@ export default function Auth() {
     }
   };
 
-  const onSignupSubmit = async (values: z.infer<typeof formSchema>) => {
+  const onSignupSubmit = async (values: z.infer<typeof signFormSchema>) => {
     setIsLoading(true);
     try {
       const response = await fetch("/api/signup", {
@@ -292,6 +293,7 @@ export default function Auth() {
                           <Input
                             type="password"
                             placeholder={t("form.passwordPlaceholder")}
+                            autoComplete="off"
                             {...field}
                           />
                         </FormControl>
@@ -362,6 +364,7 @@ export default function Auth() {
                           <Input
                             type="password"
                             placeholder={t("form.passwordPlaceholder")}
+                            autoComplete="off" 
                             {...field}
                           />
                         </FormControl>

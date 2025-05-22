@@ -17,7 +17,7 @@ interface Caption {
   hashTags: string;
 }
 
-const AccountSetup = async () => {
+function AccountSetup() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const { t } = useTranslation("accountSetup");
@@ -75,6 +75,9 @@ const AccountSetup = async () => {
     }
 
     setIsSubmitting(true);
+    setUserAccountName(accountName);
+    setUserBusinessName(businessName);
+    setUserBio(accountBio);
 
     if(userInstaAccountId === 0) await generateCaptions();
     else await insertInstagramAccount();
@@ -112,9 +115,6 @@ const AccountSetup = async () => {
 
   const generateCaptions = async () => {
     try {
-      setUserAccountName(accountName);
-      setUserBusinessName(businessName);
-      setUserBio(accountBio);
       let captions: Caption[] = [];
       const BATCH_SIZE = 1;
       for (let i = 0; i < userImages.length; i += BATCH_SIZE) {

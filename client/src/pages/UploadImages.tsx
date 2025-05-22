@@ -62,7 +62,7 @@ export default function UploadImages() {
   const [accountName, setAccountName] = useState<string>("");
   const [businessName, setBusinessName] = useState<string>("");
   const [accountBio, setAccountBio] = useState<string>("");
-  const { userImages, userInstaAccountId, userAccountName, userBusinessName, userBio, setUserImages, setuserInstaAccountId } = useZustandStore();
+  const { userImages, userInstaAccountId, userAccountName, userBusinessName, userBio, setUserImages, setuserInstaAccountId, zustandStoreClearAll } = useZustandStore();
   const MAX_IMAGES = 30;
 
   // Fetch shared prompt for AI caption generation
@@ -95,11 +95,13 @@ export default function UploadImages() {
       }
 
       if(userImages.length > 0) {
+        console.log("userImages.length > 0");
         setSelectedFiles(userImages);
         setInstagramId(userInstaAccountId);
         setAccountName(userAccountName);
         setBusinessName(userBusinessName);
         setAccountBio(userBio);
+        zustandStoreClearAll();
         return;
       }
 
@@ -107,6 +109,7 @@ export default function UploadImages() {
       const userId = userInfo?.id;
 
       try {
+        console.log("fetching instagram accounts");
         const accountsResponse = await fetch(
           `/api/instagram-accounts/${userId}`,
         );
@@ -137,7 +140,7 @@ export default function UploadImages() {
     };
 
     fetchUserAndAccountInfo();
-  }, [setLocation]);
+  }, []);
 
   // Setup drag and drop event listeners
   useEffect(() => {
@@ -424,6 +427,11 @@ export default function UploadImages() {
       fileInputRef.current.click();
     }
   };
+
+  console.log(`selectedFiles: ${selectedFiles}`);
+  console.log(`accountName: ${JSON.stringify(accountName)}`);
+  console.log(`businessName: ${JSON.stringify(businessName)}`);
+  console.log(`accountBio: ${JSON.stringify(accountBio)}`);
 
   return (
     <div className="container mx-auto px-4 py-6 md:py-8 max-w-4xl">

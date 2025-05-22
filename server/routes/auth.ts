@@ -53,7 +53,7 @@ router.post("/login", async (req: Request, res: Response) => {
 // POST /api/signup
 router.post("/signup", async (req: Request, res: Response) => {
   try {
-    const { email, password } = req.body;
+    const { email, password, accountName, businessName, bio } = req.body;
 
     // Check if user already exists (case-insensitive)
     // TODO: This is inefficient. Add a dedicated storage method like `getUserByEmail`.
@@ -90,13 +90,13 @@ router.post("/signup", async (req: Request, res: Response) => {
     console.log(`Signup successful for new user ID: ${newUser.id}`); // Info log
 
     //회원가입을 하면 인스타 그램 계정도 같이 생성
-    // const newAccountData = {
-    //   userId: newUser.id,
-    //   accountName: userAccountName || null,
-    //   businessName: userBusinessName || null,
-    //   bio: userBio || null,
-    // };
-    // await storage.createInstagramAccount(newAccountData);
+    const newAccountData = {
+      userId: newUser.id,
+      accountName: accountName || null,
+      businessName: businessName || null,
+      bio: bio || null,
+    };
+    await storage.createInstagramAccount(newAccountData);
 
     res.status(201).json({ success: true, user: userWithoutPassword });
   } catch (error) {
