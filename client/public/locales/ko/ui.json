@@ -1,0 +1,45 @@
+{
+  "imageCropper": {
+    "overSizeFiles": {
+      "title": "파일이 너무 큽니다",
+      "description": "180MB 이하의 파일만 업로드해 주세요."
+    },
+    "invalidFiles": {
+      "title": "유효하지 않은 파일",
+      "description": "이미지나 영상만 업로드해 주세요."
+    },
+    "tooManyFiles": {
+      "title": "파일이 너무 많습니다",
+      "description": "한 번에 최대 {{maxFiles}}개까지 업로드할 수 있어요."
+    },
+    "upload": {
+      "prompt": {
+        "withVideos": "이미지 또는 영상을 끌어다 놓거나 클릭해서 선택해 주세요",
+        "withoutVideos": "이미지만 끌어다 놓거나 클릭해서 선택해 주세요"
+      },
+      "Failed": {
+        "errorType": "업로드 오류 : ",
+        "title": "업로드에 실패했어요",
+        "description": "업로드 중 문제가 발생했어요"
+      },
+      "remaining": {
+        "withVideos": "총 {{max}}개 중 {{remaining}}개 남았어요.",
+        "withoutVideos": "총 {{max}}개 중 {{remaining}}개 이미지가 남았어요."
+      },
+      "fileType": {
+        "files": "파일",
+        "images": "이미지"
+      },
+      "videoLimitNote": "영상은 3분 이하만 업로드할 수 있어요"
+    },
+    "media": {
+      "previewAlt": "미리보기 {{index}}",
+      "remove": "삭제"
+    },
+    "process": {
+      "uploading": "업로드 중...",
+      "media": "미디어",
+      "images": "이미지"
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "imageCropper": {
+    "overSizeFiles": {
+      "title": "Files too large",
+      "description": "Please upload files smaller than 180MB"
+    },
+    "invalidFiles": {
+      "title": "Invalid files",
+      "description": "Please upload images or videos only."
+    },
+    "tooManyFiles": {
+      "title": "Too many files",
+      "description": "Please upload up to {{maxFiles}} files at a time."
+    },
+    "upload": {
+      "Prompt": {
+        "withVideos": "Drop images or videos here or click to select",
+        "withoutVideos": "Drop only images here or click to select"
+      },
+      "Failed": {
+        "errorType": "Upload error : ",
+        "title": "Upload failed",
+        "description": "Something went wrong during upload"
+      },
+      "remaining": {
+        "withVideos": "{{remaining}} of {{max}} files remaining.",
+        "withoutVideos": "{{remaining}} of {{max}} images remaining"
+      },
+      "fileType": {
+        "files": "files",
+        "images": "images"
+      },
+      "videoLimitNote": "Videos must be under 3 minutes"
+    },
+    "media": {
+      "previewAlt": "Preview {{index}}",
+      "remove": "Remove"
+    },
+    "process": {
+      "uploading": "Uploading...",
+      "media": "Media",
+      "images": "Images"
+    }
+  }
+}
