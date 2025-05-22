@@ -17,6 +17,7 @@ const I18N_CONFIG = {
     "navbar",
     "postPreview",
     "uploadImages",
+    "ui",
   ],
   DEFAULT_NAMESPACE: "home",
   CACHE_ENABLED: true,

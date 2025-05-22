@@ -1,209 +1,1075 @@
-import React, { useEffect, useState } from "react";
-import "@/index.css";
+import { useState, useEffect } from "react";
+import { useLocation, Link } from "wouter";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
 
+import {
+  FiEdit,
+  FiX,
+  FiUser,
+  FiPlus,
+  FiImage,
+  FiPenTool,
+  FiSave,
+  FiCopy,
+} from "react-icons/fi";
 
-export default function AdminLogin() {
-  type InstagramProfile = {
-    id: string;
-    username: string;
-    name?: string; // name은 비공식 필드일 수 있어서 optional 처리
-    biography?: string;
-    profile_picture_url?: string;
-  };
+import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
+import { useMutation } from "@tanstack/react-query";
+import { FloatingButton } from "@/components/ui/floating-button";
+import { useZustandStore } from "@/lib/zustandStore";
+import UserPost from "@/components/UserPost";
 
-  type InstagramMediaItem = {
-    id: string;
-    caption?: string;
-    media_type: 'IMAGE' | 'VIDEO' | 'CAROUSEL_ALBUM';
-    media_url: string;
-    permalink: string;
-    thumbnail_url?: string; // 영상인 경우 제공됨
-    timestamp: string;
-    username: string;
-  };
+interface ImageData {
+  imageName: string;
+  url: string;
+  postId?: number | null; // The post ID from the server for draft posts
+  headline?: string; // Headline from server for draft posts
+  caption?: string; // Caption from server for draft posts
+  hashtags?: string; // Hashtags from server for draft posts
+  scheduledFor?: Date | null; // Scheduled date from server
+  isVideo?: boolean; // Whether the file is a video
+  type?: "image" | "video"; // Type of media
+}
 
-  type InstagramMediaResponse = {
-    data: InstagramMediaItem[];
-  };
+interface TrendingResponse {
+  success: boolean;
+  keywords: string[];
+}
+
+interface SharedPromptResponse {
+  success: boolean;
+  prompt: {
+    id: number;
+    promptText: string;
+    lastUpdatedBy: number | null;
+    updatedAt: string;
+    createdAt: string;
+  } | null;
+}
+
+interface AccountPromptResponse {
+  success: boolean;
+  prompt: string | null;
+}
+
+// Function to generate related content based on the image filename and index
+
+export default function PostPreview() {
+  const [location, setLocation] = useLocation();
+  const { toast } = useToast();
+  const { t } = useTranslation("postPreview");
+  const {
+    userImages,
+    userAccountName,
+    userBusinessName,
+    userBio,
+    userCaptions,
+  } = useZustandStore();
+  const [loading, setLoading] = useState(true); //로딩
+  const [images, setImages] = useState<ImageData[]>([]); //사진 이미지
+  const [editingImageIndex, setEditingImageIndex] = useState<number | null>(null);
+  const [deleteConfirmIndex, setDeleteConfirmIndex] = useState<number | null>(null);
+  const [accountName, setAccountName] = useState<string>(""); //인스타계정
+  const [accountBio, setAccountBio] = useState<string>("");
+  const [businessName, setBusinessName] = useState<string>("");
+  const [instagramAccountId, setInstagramAccountId] = useState<number | null>(null); 
+  const [linkedInstagram, setLinkedInstagram] = useState<boolean>(false);
+  const [userInfo, setUserInfo] = useState<any>(null); //사용자 정보
+  const [publishingAll, setPublishingAll] = useState(false); //퍼블리싱
+  const [publishingIndices, setPublishingIndices] = useState<number[]>([]);
+  const [sharedPrompt, setSharedPrompt] = useState<string>(""); //공유 프롬프트 
+  const [isEditingPrompt, setIsEditingPrompt] = useState(false); 
+  const [customPrompt, setCustomPrompt] = useState<string>(""); // 사용자 프롬프트
+  const [isEditingCustomPrompt, setIsEditingCustomPrompt] = useState(false); 
+  const [editedCaptions, setEditedCaptions] = useState<{
+    [key: number]: string;
+  }>({});
+  const [textGenerateIndex, setTextGenerateIndex] = useState<number | null>(
+    null,
+  );
+  const [selectedKeywords, setSelectedKeywords] = useState<{
+    [key: number]: string[];
+  }>({});
+  const [captionText, setCaptionText] = useState<string>("");
   
-  const [code, setCode] = useState('');
-  const [token, setToken] = useState('');
-  const [userId, setUserId] = useState('');
-  const [profile, setProfile] = useState<InstagramProfile | null>(null);
-  const [media, setMedia] = useState<InstagramMediaItem[] | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [trendingKeywords, setTrendingKeywords] = useState<string[]>([]);
+  
+  const [pendingImages, setPendingImages] = useState<
+    { index: number; files: File[] }[]
+  >([]);
+  const [isProcessingImage, setIsProcessingImage] = useState(false);
+  
+  
+  
+  
+  
+  
+  
 
-  const instagramAuthUrl = `https://www.instagram.com/oauth/authorize?enable_fb_login=0&force_authentication=1&client_id=${import.meta.env.VITE_INSTAGRAM_CLIENT_ID}&redirect_uri=${import.meta.env.VITE_INSTAGRAM_REDIRECT_URI}&response_type=code&scope=${import.meta.env.VITE_INSTAGRAM_SCOPE}`;
+  // Fetch trending keywords
+  const {
+    data: trendingData,
+    isLoading: isLoadingTrends,
+    error: trendsError,
+  } = useQuery<TrendingResponse>({
+    queryKey: ["trending-keywords"],
+    queryFn: async () => {
+      const response = await fetch("/api/trending-keywords");
+      if (!response.ok) {
+        throw new Error(t("error.fetchTrendingKeywords"));
+      }
+      return response.json();
+    },
+  });
 
+  // Fetch shared prompt
+  const {
+    data: sharedPromptData,
+    isLoading: isLoadingSharedPrompt,
+    error: sharedPromptError,
+    refetch: refetchSharedPrompt,
+  } = useQuery<SharedPromptResponse>({
+    queryKey: ["shared-prompt"],
+    queryFn: async () => {
+      const response = await fetch("/api/shared-prompt");
+      if (!response.ok) {
+        throw new Error(t("error.fetchSharedPrompt"));
+      }
+      return response.json();
+    },
+  });
+
+ 
+
+  //trending data를 받아와서 trendingKeywords에 저장
   useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const codeParam = urlParams.get('code');
-    if (codeParam) {
-      setCode(codeParam);
+    if (trendingData?.success) {
+      setTrendingKeywords(trendingData.keywords);
     }
-  }, []);
+  }, [trendingData]);
 
+  // Effect to update shared prompt state from query data
   useEffect(() => {
-    if (code) {
-      fetchToken(code);
-      console.log('code:' + code);
+    if (sharedPromptData?.success && sharedPromptData.prompt) {
+      setSharedPrompt(sharedPromptData.prompt.promptText);
     }
-  }, [code]);
+  }, [sharedPromptData]);
+
+  // Fetch account data and draft posts from server
+  useEffect(() => {
+    const fetchDraftPosts = async (userId: number) => {
+      try {
+        const draftResponse = await fetch(`/api/draft-posts/${userId}`);
+        if (!draftResponse.ok)
+          throw new Error(`draftResponse error - ${draftResponse.status}`);
+        const data = await draftResponse.json();
+        if (
+          data.success &&
+          Array.isArray(data.posts) &&
+          data.posts.length > 0
+        ) {
+          const draftImages = data.posts.map((post: any) => {
+            const isVideo = /\.(mp4|mov|webm|avi|mkv)$/i.test(post.imageUrl || "");
+            return {
+              url: post.imageUrl,
+              imageName: post.imageUrl.split("/").pop() || "media.unknown",
+              postId: post.id,
+              headline: post.headline,
+              caption: post.caption,
+              hashtags: post.hashtags,
+              scheduledFor: null,
+              isVideo: isVideo, // Set based on extension
+              type: isVideo ? "video" : ("image" as "video" | "image"), // Set type
+            };
+          });
+          setImages(draftImages);
+        }
+      } catch (error) {
+        console.error(`[fetchDraftPosts Err] - ${error}`);
+      }
+      setLoading(false);
+    };
+
+    const fallbackToZustandStore = () => {
+      console.log("fallbackToZustandStore");
+      const savedImages = userImages;
+      if (savedImages) {
+        const parsedImages = savedImages.map((image: any, idx: number) => {
+          const isVideo = /\.(mp4|mov|webm|avi|mkv)$/i.test(image.name || "");
+          return {
+            url: URL.createObjectURL(image),
+            imageName: image.name || "media.unknown",
+            poistId: null,
+            headline: userCaptions[idx].headLine,
+            caption: userCaptions[idx].mainContent,
+            hashtags: userCaptions[idx].hashTags,
+            scheduledFor: null,
+            isVideo: isVideo, // Set based on extension
+            type: isVideo ? "video" : ("image" as "video" | "image"), // Set type
+          };
+        });
+        setImages(parsedImages);
+        setLoading(false);
+      } else {
+        console.log("no userImages in zustandStore");
+      }
+    };
+
+    const checkUserInfo = async () => {
+      try {
+        const userInfoString = sessionStorage.getItem("userInfo");
+        if (userInfoString) {
+          const parsedUserInfo = JSON.parse(userInfoString);
+          const instaAccountResponse = await fetch(`/api/instagram-accounts/${parsedUserInfo.id}`);
+          if(!instaAccountResponse.ok) throw new Error(`instaAccountResponse error - ${instaAccountResponse.status}`)
+          const instaAccountResult = await instaAccountResponse.json();
+          const userInfoData = {...parsedUserInfo, ...instaAccountResult.accounts[0]};
+          setUserInfo(userInfoData);
+          setAccountName(instaAccountResult.accounts[0].accountName);
+          setBusinessName(instaAccountResult.accounts[0].businessName);
+          setAccountBio(instaAccountResult.accounts[0].bio);
+          setInstagramAccountId(instaAccountResult.accounts[0].instagramId);
+          setCustomPrompt(instaAccountResult.accounts[0].customPrompt);
+          instaAccountResult.accounts[0].tokenRefresh
+            ? setLinkedInstagram(true)
+            : setLinkedInstagram(false);
+          await fetchDraftPosts(userInfoData.id);
+        } else {
+          setAccountName(userAccountName);
+          setBusinessName(userBusinessName);
+          setAccountBio(userBio);
+          fallbackToZustandStore();
+        }
+      } catch(error) {
+        console.error(`[checkUserInfo Err] - ${error}`);
+      }
+    };
+    
+    checkUserInfo();
+    return () => {
+      if (!userInfo) {
+        images.forEach((img) => URL.revokeObjectURL(img.url));
+      }
+    };
+  }, [t]);
+
+  // Effect to update caption text when keywords change
+  useEffect(() => {
+    if (textGenerateIndex !== null) {
+      const keywords = selectedKeywords[textGenerateIndex] || [];
+      const keywordText = keywords.map((k) => `#${k}`).join(" ");
+      setCaptionText(keywordText);
+    } else {
+      setCaptionText("");
+    }
+  }, [selectedKeywords, textGenerateIndex]);
+
+  
+
+  // Function to apply selected keywords to caption
+  // const applyKeywordsToCaption = (index: number) => {
+  //   const currentCaption = editedCaptions[index] || "";
+  //   const newCaption =
+  //     currentCaption + (currentCaption ? " " : "") + captionText;
+  //   const updatedCaptions = { ...editedCaptions };
+  //   updatedCaptions[index] = newCaption;
+  //   setEditedCaptions(updatedCaptions);
+  //   saveCaptionToServer(index);
+  //   setTextGenerateIndex(null);
+  //   toast({
+  //     title: t("toast.magicComplete.title"),
+  //     description: t("toast.magicComplete.description"),
+  //   });
+  // };
 
 
-  const fetchToken = async (authCode: string) => {
-    try {
-      setLoading(true);
-      const res = await fetch('/api/instagram-token', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: authCode }),
+  // Function to save the shared prompt
+  const handleSavePrompt = () => {
+    if (!userInfo) {
+      toast({
+        title: t("sharedPrompt.loginRequired.title", "Login Required"),
+        description: t(
+          "sharedPrompt.loginRequired.description",
+          "Please log in to save a shared prompt.",
+        ),
+        variant: "destructive",
+      });
+      return;
+    }
+
+    saveSharedPromptMutation.mutate(sharedPrompt);
+  };
+
+  // Save shared prompt mutation
+  const saveSharedPromptMutation = useMutation({
+    mutationFn: async (promptText: string) => {
+      const response = await fetch("/api/shared-prompt", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          promptText,
+          lastUpdatedBy: userInfo.id,
+        }),
       });
 
-      if (!res.ok) throw new Error(`res.status error: ${res.status}`);
-      const data = await res.json();
-      console.log('token data:' + data);
+      if (!response.ok) {
+        throw new Error(t("error.saveSharedPrompt"));
+      }
 
-      setToken(data.access_token);
-      setUserId(data.user_id);
-    } catch (err) {
-      setError(`토큰 요청 실패 : ${err}`);
-    } finally {
-      setLoading(false);
+      return response.json();
+    },
+    onSuccess: () => {
+      setIsEditingPrompt(false);
+      refetchSharedPrompt();
+      toast({
+        title: t("sharedPrompt.saveSuccess.title", "Prompt Saved"),
+        description: t(
+          "sharedPrompt.saveSuccess.description",
+          "Your prompt is now available to all users.",
+        ),
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: t("sharedPrompt.saveError.title", "Save Failed"),
+        description: t(
+          "sharedPrompt.saveError.description",
+          "Could not save the shared prompt.",
+        ),
+        variant: "destructive",
+      });
+      console.error("Error saving shared prompt:", error);
+    },
+  });
+
+  // Helper function to render prompt text with variable highlighting
+  const renderPromptWithVariables = (text: string) => {
+    const parts = text.split(/(\%subject\%|\%summary\%|\%business\%)/g);
+    return parts.map((part, index) => {
+      if (part === "%subject%") {
+        return (
+          <span
+            key={index}
+            className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded-sm font-medium mx-0.5"
+          >
+            {accountName || t("sharedPrompt.variable.subject", "Account Name")}
+          </span>
+        );
+      } else if (part === "%summary%") {
+        return (
+          <span
+            key={index}
+            className="bg-green-100 text-green-800 px-1 py-0.5 rounded-sm font-medium mx-0.5"
+          >
+            {accountBio || t("sharedPrompt.variable.summary", "Bio/Summary")}
+          </span>
+        );
+      } else if (part === "%business%") {
+        return (
+          <span
+            key={index}
+            className="bg-amber-100 text-amber-800 px-1 py-0.5 rounded-sm font-medium mx-0.5"
+          >
+            {businessName ||
+              t("sharedPrompt.variable.business", "Business Name")}
+          </span>
+        );
+      } else {
+        return part; // Return plain text part
+      }
+    });
+  };
+  
+ 
+  // Function to save the custom prompt
+  const handleSaveCustomPrompt = () => {
+    if (!instagramAccountId) {
+      toast({
+        title: t("customPrompt.error.title", "No Account Selected"),
+        description: t(
+          "customPrompt.error.description",
+          "Please select an Instagram account first.",
+        ),
+        variant: "destructive",
+      });
+      return;
     }
+
+    // Save to server using the account-prompt endpoint
+    fetch(`/api/account-prompt/${instagramAccountId}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        promptText: customPrompt,
+      }),
+    })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Failed to save account prompt");
+        }
+        return response.json();
+      })
+      .then((data) => {
+        if (data.success) {
+          setIsEditingCustomPrompt(false);
+          toast({
+            title: t("customPrompt.saveSuccess.title", "Account Prompt Saved"),
+            description: t(
+              "customPrompt.saveSuccess.description",
+              "Your account-specific prompt has been saved.",
+            ),
+          });
+        } else {
+          throw new Error(data.message || "Failed to save account prompt");
+        }
+      })
+      .catch((error) => {
+        console.error("Error saving account prompt:", error);
+        toast({
+          title: t("customPrompt.saveError.title", "Save Failed"),
+          description: t(
+            "customPrompt.saveError.description",
+            "Could not save the account prompt.",
+          ),
+          variant: "destructive",
+        });
+      });
   };
 
-  // const get_long_live_token = async (token: String) => {
-  //   const reqUri = `
-  //   https://graph.instagram.com/access_token
-  //   ?grant_type=ig_exchange_token
-  //   &client_secret=${import.meta.env.VITE_INSTAGRAM_CLIENT_SECRET}
-  //   &access_token=${token}
-  //   `;
-  //   const response = await fetch(reqUri.replaceAll(" ", ""), {
-  //     method: "GET",
-  //     headers: { "Content-Type": "application/json" },
-  //   });
-  // };
+    
 
-  // const get_long_live_refresh_token = async (token: String) => {
-  //   const reqUri = `
-  //   https://graph.instagram.com/refresh_access_token
-  //   ?grant_type=ig_refresh_token
-  //   &access_token=${token}
-  //   `;
-  //   const response = await fetch(reqUri.replaceAll(" ", ""), {
-  //     method: "GET",
-  //     headers: { "Content-Type": "application/json" },
-  //   });
-  // };
+  // Function to delete a post
+  const handleDeletePost = async (index: number) => {
+    const image = images[index];
+    const postId = image?.postId;
+    if (postId) {
+      try {
+        const response = await fetch(`/api/draft-posts/${postId}`, {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+        });
+        if (!response.ok)
+          throw new Error(
+            `deletePost response : ${response.status} - ${response.statusText}`,
+          );
+        setImages((images) => images.filter((_, i) => i !== index));
+      } catch (error) {
+        console.error(t("error.deletePostServerError"), error);
+        toast({
+          title: t("toast.deleteErrorServer.title"),
+          description: t(`toast.deleteErrorServer.description\n${error}`),
+          variant: "destructive",
+        });
+      }
+    }
+    toast({
+      title: t("toast.postDeleted.title"),
+      description: t("toast.postDeleted.description", { index: index + 1 }),
+    });
+    setDeleteConfirmIndex(null);
+  };
 
-  const fetchProfile = async () => {
-    if (!token || !userId) return;
+  
+
+  // Function to process and replace the image
+  const handleImageChange = (index: number) => {
+    const pendingImage = pendingImages.find((p) => p.index === index);
+    if (!pendingImage || !pendingImage.files.length) return;
+    setIsProcessingImage(true);
+    const formData = new FormData();
+    formData.append("images", pendingImage.files[0]);
+    toast({
+      title: t("toast.processingImage.title"),
+      description: t("toast.processingImage.description"),
+    });
+    fetch("/api/upload-images", { method: "POST", body: formData })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success && data.images.length > 0) {
+          const newImagesArray = [...images];
+          newImagesArray[index] = data.images[0];
+          setImages(newImagesArray);
+          sessionStorage.setItem(
+            "uploadedImages",
+            JSON.stringify(newImagesArray),
+          );
+          toast({
+            title: t("toast.imageUpdated.title"),
+            description: t("toast.imageUpdated.description", {
+              index: index + 1,
+            }),
+          });
+          setPendingImages(pendingImages.filter((p) => p.index !== index));
+        } else {
+          toast({
+            title: t("toast.imageError.title"),
+            description: t("toast.imageError.description"),
+            variant: "destructive",
+          });
+        }
+      })
+      .catch((error) => {
+        console.error(t("error.uploadImageError"), error);
+        toast({
+          title: t("toast.uploadError.title"),
+          description: t("toast.uploadError.description"),
+          variant: "destructive",
+        });
+      })
+      .finally(() => {
+        setIsProcessingImage(false);
+        setEditingImageIndex(null);
+      });
+  };
+
+  // Function to publish a single post
+  const publishSinglePost = async (index: number) => {
+    if (!userInfo) {
+      setLocation(`/auth?returnUrl=${encodeURIComponent("/post-preview")}`);
+      return;
+    }
+
+    // Redirect to Connect Meta account page instead of publishing
+    if (!linkedInstagram) {
+      setLocation("/profile");
+      return;
+    }
+
+    setPublishingIndices((prev) => [...prev, index]);
+
+    const { postId } = images[index];
+    // fetch publish-post
     try {
-      setLoading(true);
-      const res = await fetch(
-        `https://graph.instagram.com/v22.0/${userId}?fields=user_id,username,name,biography,profile_picture_url&access_token=${token}`
-      );
-      const data = await res.json();
-      setProfile(data);
-    } catch (err) {
-      setError('프로필 요청 실패');
-    } finally {
-      setLoading(false);
+      const response = await fetch(`/api/publish-post/${postId}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      });
+      if (!response.ok) {
+        throw new Error(`Failed to publish post response : ${response.status}`);
+      }
+      const result = await response.json();
+      if (result.success) {
+        setImages((images) => images.filter((_, i) => i !== index));
+        setPublishingIndices((prev) => prev.filter((i) => i !== index));
+        toast({
+          title: t("toast.publishSingleSuccess.title"),
+          description: t("toast.publishSingleSuccess.description"),
+        });
+        console.log(`publishSinglePost success : ${JSON.stringify(result)}`);
+      } else throw new Error(`Failed to publish post : ${result.error}`);
+    } catch (error) {
+      setPublishingIndices((prev) => []);
+      console.error(`[publishSinglePost Err] - ${error}`);
+      toast({
+        title: t("toast.publishError.title"),
+        description: t("toast.publishError.description"),
+        variant: "destructive",
+      });
     }
   };
 
-  const fetchMedia = async () => {
-    if (!token || !userId) return;
+  const publishAllPosts = async () => {
+    const userInfo = sessionStorage.getItem("userInfo");
+    if (!userInfo) {
+      setLocation(`/auth?returnUrl=${encodeURIComponent("/post-preview")}`);
+      return;
+    }
+
+    // Redirect to Connect Meta account page instead of publishing
+    setLocation("/connect-meta");
+    return;
+
+    // The code below is now unreachable, kept for reference
+    setPublishingAll(true);
     try {
-      setLoading(true);
-      const res = await fetch(
-        `https://graph.instagram.com/v22.0/${userId}/media?fields=id,caption,media_type,media_url,permalink,timestamp,username&access_token=${token}`
-      );
-      const data = await res.json();
-      setMedia(data.data);
-    } catch (err) {
-      setError('미디어 요청 실패');
+      // const response = await fetch("/api/publish-all-posts", { method: "POST", headers: {"Content-Type": "application/json"} }); // Assuming endpoint exists
+      // Mock success for now
+      await new Promise((resolve) => setTimeout(resolve, 2000)); // Simulate network delay
+      // if (response.ok) { const data = await response.json();
+      toast({
+        title: t("toast.publishAllSuccess.title"),
+        description: t("toast.publishAllSuccess.description", {
+          count: images.length,
+        }),
+      });
+      // } else { throw new Error("Failed to publish posts"); }
+    } catch (error) {
+      console.error(t("error.publishAllError"), error);
+      toast({
+        title: t("toast.publishError.title"),
+        description: t("toast.publishError.description"),
+        variant: "destructive",
+      });
     } finally {
-      setLoading(false);
+      setPublishingAll(false);
     }
   };
 
-  const handleLogin = () => {
-    window.location.href = instagramAuthUrl;
-  };
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="w-6 h-6 border-2 border-gray-300 border-t-black rounded-full animate-spin"></div>
+      </div>
+    );
+  }
+
+  if (images.length === 0) {
+    return (
+      <div className="container mx-auto px-4 py-6 md:py-8 max-w-4xl">
+        <div className="flex justify-between items-center mb-6">
+          <Link href={userInfo ? "/post-preview" : "/"}>
+            <div className="text-2xl font-semibold flex items-center cursor-pointer">
+              <div className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">
+                {"Auto Post"}
+              </div>
+            </div>
+          </Link>
+          <div className="flex items-center gap-4">
+            {userInfo && (
+              <Link href="/profile">
+                <div className="flex items-center space-x-2 group cursor-pointer">
+                  <div className="w-8 h-8 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full flex items-center justify-center transition-transform group-hover:scale-110">
+                    <FiUser className="text-white" />
+                  </div>
+                  <span className="text-sm font-medium group-hover:text-pink-600">
+                    {userInfo.username || t("profileLink")}
+                  </span>
+                </div>
+              </Link>
+            )}
+          </div>
+        </div>
+        <div className="text-center py-8 md:py-16">
+          <div className="mb-6 flex justify-center">
+            <div className="w-24 h-24 md:w-32 md:h-32 bg-gray-100 rounded-full flex items-center justify-center">
+              <FiImage className="w-12 h-12 md:w-16 md:h-16 text-gray-300" />
+            </div>
+          </div>
+          <h1 className="text-2xl md:text-3xl font-bold mb-4 bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">
+            {t("emptyState.title")}
+          </h1>
+          <p className="text-gray-600 max-w-md mx-auto mb-8">
+            {t("emptyState.description")}
+          </p>
+          <Button
+            onClick={() => setLocation("/upload-images")}
+            className="bg-gradient-to-r from-pink-500 to-purple-500 text-white px-8 py-3 rounded-full text-lg font-medium flex items-center gap-2 mx-auto"
+          >
+            <FiPlus className="h-5 w-5" />
+            {t("emptyState.button")}
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="flex flex-col gap-[30px] justify-center items-center w-full min-h-[300px]">
-      {error && <div className="text-red-500">오류: {error}</div>}
-      {loading && <div className="text-blue-500">로딩 중...</div>}
-      
-      {!code && (
-        <button
-          onClick={handleLogin}
-          className="px-4 py-2 border border-black rounded"
-        >
-          Instagram 로그인
-        </button>
-      )}
-      
-      <hr />
-      
-      {token && userId && (
-        <>
-          <button
-            onClick={fetchProfile}
-            className="px-4 py-2 border border-green-600"
+    <div className="container mx-auto px-4 py-6 md:py-8 max-w-4xl">
+      <div className="flex justify-between items-center mb-6">
+        <Link href={userInfo ? "/post-preview" : "/"}>
+          <div className="text-2xl font-semibold flex items-center cursor-pointer">
+            <div className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">
+              {t("common:appName")}
+            </div>
+          </div>
+        </Link>
+        <div className="flex items-center gap-4">
+          <Button
+            onClick={() => setLocation("/upload-images")}
+            className="bg-gradient-to-r from-pink-500 to-purple-500 text-white text-sm h-9 flex items-center gap-1"
           >
-            프로필 가져오기
-          </button>
-          <button
-            onClick={fetchMedia}
-            className="px-4 py-2 border border-purple-600"
-          >
-            미디어 가져오기
-          </button>
-        </>
-      )}
-
-      <hr />
-      
-      {profile && (
-        <div className="mt-4 border p-4 w-[400px]">
-          <h3 className="font-semibold">📄 프로필 정보</h3>
-          {profile.profile_picture_url && (
-            <img
-              src={profile.profile_picture_url}
-              alt="profile"
-              className="w-20 h-20 rounded-full mt-2"
-            />
+            <FiPlus className="h-4 w-4" />
+            {t("shareStoryButton")}
+          </Button>
+          {userInfo && (
+            <Link href="/profile">
+              <div className="flex items-center space-x-2 group cursor-pointer">
+                <div className="w-8 h-8 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full flex items-center justify-center transition-transform group-hover:scale-110">
+                  <FiUser className="text-white" />
+                </div>
+                <span className="text-sm font-medium group-hover:text-pink-600">
+                  {userInfo.username || t("profileLink")}
+                </span>
+              </div>
+            </Link>
           )}
-          <p>이름: {profile.name}</p>
-          <p>아이디: {profile.username}</p>
-          <p>소개: {profile.biography}</p>
         </div>
-      )}
+      </div>
+      <h1 className="text-2xl md:text-3xl font-bold mb-3 md:mb-6 text-center bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">
+        {t("pageTitle")}
+      </h1>
+      <p className="text-center text-gray-600 text-sm md:text-base mb-2">
+        {t("pageSubtitle", { count: images.length })}
+      </p>
+      <p className="text-center text-pink-600 text-xs md:text-sm mb-1 font-medium">
+        {t("captionEditHint")}
+      </p>
+      <p className="text-center text-gray-600 text-xs mb-3">
+        {t("captionEditHintEnter")}
+      </p>
+      <div className="flex justify-center mb-6 md:mb-8">
+        <Button
+          onClick={publishAllPosts}
+          className="bg-gradient-to-r from-pink-500 to-purple-500 text-sm md:text-base h-10 md:h-11 w-full max-w-xs"
+          disabled={publishingAll || publishingIndices.length > 0}
+        >
+          {publishingAll ? (
+            <span className="flex items-center justify-center">
+              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+              {t("publishingButton.publishing")}
+            </span>
+          ) : (
+            t("publishAllButton")
+          )}
+        </Button>
+      </div>
 
-      {media && (
-        <div className="mt-4 w-full max-w-[600px]">
-          <h3 className="font-semibold mb-2">🖼 미디어 목록</h3>
-          <ul className="grid grid-cols-3 gap-4">
-            {media.map((item) => (
-              <li key={item.id} className="border p-2">
-                <img
-                  src={item.media_url}
-                  alt={item.caption}
-                  className="w-full h-[300px] object-cover"
-                />
-                <p className="text-sm mt-1">{item.caption}</p>
-              </li>
-            ))}
-          </ul>
+      {/* Shared Prompt Section */}
+      <div className="mb-8 bg-gray-50 rounded-lg p-4 border border-gray-200">
+        <div className="flex justify-between items-center mb-3">
+          <h3 className="text-lg font-medium text-gray-800 flex items-center">
+            <FiPenTool className="mr-2 text-pink-500" />
+            {t("sharedPrompt.title", "Collaborative Prompt")}
+          </h3>
+          {isEditingPrompt ? (
+            <div className="flex gap-2">
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setIsEditingPrompt(false)}
+                className="text-gray-500"
+              >
+                <FiX className="w-4 h-4 mr-1" />
+                {t("sharedPrompt.cancel", "Cancel")}
+              </Button>
+              <Button
+                size="sm"
+                onClick={handleSavePrompt}
+                className="bg-gradient-to-r from-pink-500 to-purple-500 text-white"
+                disabled={saveSharedPromptMutation.isPending}
+              >
+                {saveSharedPromptMutation.isPending ? (
+                  <span className="flex items-center">
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-1"></div>
+                    {t("sharedPrompt.saving", "Saving...")}
+                  </span>
+                ) : (
+                  <>
+                    <FiSave className="w-4 h-4 mr-1" />
+                    {t("sharedPrompt.save", "Save")}
+                  </>
+                )}
+              </Button>
+            </div>
+          ) : (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setIsEditingPrompt(true)}
+              className="text-pink-600 border-pink-300 hover:bg-pink-50"
+            >
+              <FiEdit className="w-4 h-4 mr-1" />
+              {t("sharedPrompt.edit", "Edit")}
+            </Button>
+          )}
         </div>
-      )}
-      
+
+        <div className="mb-1 text-sm text-gray-500">
+          {isLoadingSharedPrompt ? (
+            <div className="flex items-center space-x-2">
+              <div className="w-4 h-4 border-2 border-gray-300 border-t-gray-600 rounded-full animate-spin"></div>
+              <span>{t("sharedPrompt.loading", "Loading prompt...")}</span>
+            </div>
+          ) : sharedPromptError ? (
+            <div className="text-red-500">
+              {t("sharedPrompt.error", "Failed to load shared prompt")}
+            </div>
+          ) : (
+            <div className="text-xs text-gray-500 mb-2">
+              {sharedPromptData?.prompt ? (
+                <>
+                  {t("sharedPrompt.lastUpdated", "Last updated")}:{" "}
+                  {new Date(sharedPromptData.prompt.updatedAt).toLocaleString()}
+                </>
+              ) : (
+                t(
+                  "sharedPrompt.noPromptYet",
+                  "No shared prompt yet. Be the first to create one!",
+                )
+              )}
+            </div>
+          )}
+        </div>
+
+        {isEditingPrompt ? (
+          <>
+            <textarea
+              value={sharedPrompt}
+              onChange={(e) => setSharedPrompt(e.target.value)}
+              className="w-full border border-gray-300 rounded-md p-3 focus:ring-2 focus:ring-pink-500 focus:border-transparent min-h-[100px] text-sm"
+              placeholder={t(
+                "sharedPrompt.placeholder",
+                "Enter a prompt that others can use and build upon...",
+              )}
+            />
+            <div className="mt-2 p-2 bg-blue-50 border border-blue-100 rounded text-xs text-gray-600">
+              <p className="font-medium mb-1">
+                {t(
+                  "sharedPrompt.variableHelp.title",
+                  "You can use these variables in your prompt:",
+                )}
+              </p>
+              <ul className="list-disc pl-5 space-y-1">
+                <li>
+                  <span className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded-sm font-medium">
+                    %subject%
+                  </span>{" "}
+                  - {t("sharedPrompt.variableHelp.subject", "Account name")}
+                </li>
+                <li>
+                  <span className="bg-green-100 text-green-800 px-1 py-0.5 rounded-sm font-medium">
+                    %summary%
+                  </span>{" "}
+                  - {t("sharedPrompt.variableHelp.summary", "Bio/Summary")}
+                </li>
+                <li>
+                  <span className="bg-amber-100 text-amber-800 px-1 py-0.5 rounded-sm font-medium">
+                    %business%
+                  </span>{" "}
+                  - {t("sharedPrompt.variableHelp.business", "Business name")}
+                </li>
+              </ul>
+            </div>
+          </>
+        ) : (
+          <div className="bg-white border border-gray-200 rounded-md p-3 text-sm min-h-[80px] max-h-[150px] overflow-y-auto whitespace-pre-wrap">
+            {sharedPrompt ? (
+              renderPromptWithVariables(sharedPrompt)
+            ) : (
+              <span className="text-gray-400 italic">
+                {t("sharedPrompt.empty", "No prompt has been shared yet.")}
+              </span>
+            )}
+          </div>
+        )}
+
+        {!isEditingPrompt && sharedPrompt && (
+          <>
+            <div className="mt-2 text-xs text-gray-500 border-t border-gray-200 pt-2">
+              <span className="italic">
+                {t(
+                  "sharedPrompt.variables.hint",
+                  "Variables in the prompt will be replaced with your account information:",
+                )}
+              </span>{" "}
+              <span className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">
+                %subject%
+              </span>{" "}
+              <span className="bg-green-100 text-green-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">
+                %summary%
+              </span>{" "}
+              <span className="bg-amber-100 text-amber-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">
+                %business%
+              </span>
+            </div>
+            <div className="mt-3 flex justify-end">
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  // Copy prompt to clipboard
+                  navigator.clipboard.writeText(sharedPrompt);
+                  toast({
+                    title: t("sharedPrompt.copied.title", "Copied!"),
+                    description: t(
+                      "sharedPrompt.copied.description",
+                      "Prompt copied to clipboard",
+                    ),
+                  });
+                }}
+                className="text-xs"
+              >
+                <FiCopy className="w-3 h-3 mr-1" />
+                {t("sharedPrompt.copy", "Copy to clipboard")}
+              </Button>
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* Custom Prompt Section */}
+      <div className="mb-8 bg-gray-50 rounded-lg p-4 border border-gray-200">
+        <div className="flex justify-between items-center mb-3">
+          <h3 className="text-lg font-medium text-gray-800 flex items-center">
+            <FiPenTool className="mr-2 text-purple-500" />
+            {t("customPrompt.title", "Custom Prompt")}
+          </h3>
+          {isEditingCustomPrompt ? (
+            <div className="flex gap-2">
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setIsEditingCustomPrompt(false)}
+                className="text-gray-500"
+              >
+                <FiX className="w-4 h-4 mr-1" />
+                {t("customPrompt.cancel", "Cancel")}
+              </Button>
+              <Button
+                size="sm"
+                onClick={handleSaveCustomPrompt}
+                className="bg-gradient-to-r from-pink-500 to-purple-500 text-white"
+              >
+                {/* Add loading state if needed */}
+                <FiSave className="w-4 h-4 mr-1" />
+                {t("customPrompt.save", "Save")}
+              </Button>
+            </div>
+          ) : (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setIsEditingCustomPrompt(true)}
+              className="text-purple-600 border-purple-300 hover:bg-purple-50"
+            >
+              <FiEdit className="w-4 h-4 mr-1" />
+              {t("customPrompt.edit", "Edit")}
+            </Button>
+          )}
+        </div>
+
+        {isEditingCustomPrompt ? (
+          <>
+            <textarea
+              value={customPrompt}
+              onChange={(e) => setCustomPrompt(e.target.value)}
+              className="w-full border border-gray-300 rounded-md p-3 focus:ring-2 focus:ring-pink-500 focus:border-transparent min-h-[100px] text-sm"
+              placeholder={t(
+                "customPrompt.placeholder",
+                "Enter your custom prompt...",
+              )}
+            />
+            <div className="mt-2 p-2 bg-blue-50 border border-blue-100 rounded text-xs text-gray-600">
+              <p className="font-medium mb-1">
+                {t(
+                  "customPrompt.variableHelp.title",
+                  "You can use these variables in your prompt:",
+                )}
+              </p>
+              <ul className="list-disc pl-5 space-y-1">
+                <li>
+                  <span className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded-sm font-medium">
+                    %subject%
+                  </span>{" "}
+                  - {t("customPrompt.variableHelp.subject", "Account name")}
+                </li>
+                <li>
+                  <span className="bg-green-100 text-green-800 px-1 py-0.5 rounded-sm font-medium">
+                    %summary%
+                  </span>{" "}
+                  - {t("customPrompt.variableHelp.summary", "Bio/Summary")}
+                </li>
+                <li>
+                  <span className="bg-amber-100 text-amber-800 px-1 py-0.5 rounded-sm font-medium">
+                    %business%
+                  </span>{" "}
+                  - {t("customPrompt.variableHelp.business", "Business name")}
+                </li>
+              </ul>
+            </div>
+          </>
+        ) : (
+          <div className="bg-white border border-gray-200 rounded-md p-3 text-sm min-h-[80px] max-h-[150px] overflow-y-auto whitespace-pre-wrap">
+            {customPrompt ? (
+              renderPromptWithVariables(customPrompt)
+            ) : (
+              <span className="text-gray-400 italic">
+                {t("customPrompt.empty", "Enter your custom prompt here.")}
+              </span>
+            )}
+          </div>
+        )}
+
+        {!isEditingCustomPrompt && customPrompt && (
+          <>
+            <div className="mt-2 text-xs text-gray-500 border-t border-gray-200 pt-2">
+              <span className="italic">
+                {t(
+                  "customPrompt.variables.hint",
+                  "Variables in the prompt will be replaced with your account information:",
+                )}
+              </span>{" "}
+              <span className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">
+                %subject%
+              </span>{" "}
+              <span className="bg-green-100 text-green-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">
+                %summary%
+              </span>{" "}
+              <span className="bg-amber-100 text-amber-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">
+                %business%
+              </span>
+            </div>
+            <div className="mt-3 flex justify-end">
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  try {
+                    navigator.clipboard.writeText(customPrompt);
+                    toast({
+                      title: t("customPrompt.copied.title", "Copied!"),
+                      description: t(
+                        "customPrompt.copied.description",
+                        "Custom prompt copied to clipboard",
+                      ),
+                    });
+                    console.log("Custom prompt copied to clipboard."); // Add log
+                  } catch (err) {
+                    console.error("Failed to copy custom prompt: ", err); // Add error log
+                    toast({
+                      title: t("customPrompt.copyError.title", "Copy Failed"),
+                      description: t(
+                        "customPrompt.copyError.description",
+                        "Could not copy the custom prompt to clipboard.",
+                      ),
+                      variant: "destructive",
+                    });
+                  }
+                }}
+                className="text-xs"
+              >
+                <FiCopy className="w-3 h-3 mr-1" />
+                {t("customPrompt.copy", "Copy to clipboard")}
+              </Button>
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* Existing Post Grid */}
+      <div className="grid grid-cols-2 xl:grid-cols-3 gap-4 xl:gap-8">
+        {images.map((image, index: number) => {
+          return (
+            <UserPost
+              key={index}
+              userInfo={userInfo}
+              image={image}
+              index={index}
+              accountName={accountName}
+              accountBio={accountBio}
+              businessName={businessName}
+              publishSinglePost={publishSinglePost}
+            />
+          );
+        })}
+      </div>
+      <FloatingButton />
     </div>
   );
 }

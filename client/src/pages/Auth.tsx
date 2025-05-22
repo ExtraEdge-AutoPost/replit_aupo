@@ -130,11 +130,19 @@ export default function Auth() {
       if (response.ok) {
         const data = await response.json();
         sessionStorage.setItem("userInfo", JSON.stringify(data.user));
+        
         await transferUnsavedPosts(data.user.id);
         toast({
           title: t("toast.loginSuccess.title"),
           description: t("toast.loginSuccess.description"),
         });
+        
+        // 테스트용 임시
+        if(JSON.parse(sessionStorage.getItem("userInfo")!).id === 178) {
+          setLocation("/admin");
+          return;
+        }
+        
         returnUrl ? setLocation(returnUrl) : setLocation("/post-preview");
       } else {
         const errorData = await response.json();

@@ -33,7 +33,7 @@ router.get('/account-prompt/:accountId', async (req: Request, res: Response) => 
     
     res.json({
       success: true,
-      prompt: account.promptText || null
+      prompt: account.customPrompt || null
     });
   } catch (error) {
     console.error('Error fetching account prompt:', error);

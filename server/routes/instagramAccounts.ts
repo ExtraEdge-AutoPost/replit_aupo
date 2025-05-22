@@ -188,7 +188,8 @@ router.get(
         `Found ${accounts.length} Instagram accounts for user ID: ${userId}`,
       ); // Info log
 
-      const [{id, userId:insta_user_id, businessId, accessToken, ...enhancedAccounts }] = accounts;
+      const account = accounts.map((list) => ({ instagramId : list.id, ...list }));
+      const [{id, userId:insta_user_id, businessId, accessToken, ...enhancedAccounts }] = account;
 
       res.status(200).json({ success: true, accounts: [enhancedAccounts] });
     } catch (error) {
