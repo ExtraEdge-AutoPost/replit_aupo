@@ -7,11 +7,13 @@ interface Caption {
 }
 
 interface Container {
+  userInstaAccountId:number;
   userImages: File[];
   userAccountName: string;
   userBusinessName: string;
   userBio: string;
   userCaptions: Caption[];
+  setuserInstaAccountId: (userInstaAccountId: number) => void;
   setUserImages: (images: File[]) => void;
   setUserAccountName: (accountName: string) => void;
   setUserBusinessName: (businessName: string) => void;
@@ -21,11 +23,13 @@ interface Container {
 }
 
 export const useZustandStore = create<Container>((set) => ({
+  userInstaAccountId: 0,
   userImages: [],
   userAccountName: "",
   userBusinessName: "",
   userBio: "",
   userCaptions: [],
+  setuserInstaAccountId: (accountId) => set({ userInstaAccountId: accountId }),
   setUserImages: (images) => set({ userImages: images }),
   setUserAccountName: (accountName) => set({ userAccountName: accountName }),
   setUserBusinessName: (businessName) =>
@@ -34,6 +38,7 @@ export const useZustandStore = create<Container>((set) => ({
   setUserCaptions: (captions) => set( {userCaptions: captions }),
   zustandStoreClearAll: () =>
     set({
+      userInstaAccountId: 0,
       userImages: [],
       userAccountName: "",
       userBusinessName: "",

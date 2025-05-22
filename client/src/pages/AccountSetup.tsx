@@ -8,20 +8,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
 import { FloatingButton } from "@/components/ui/floating-button";
 import { useZustandStore } from "@/lib/zustandStore";
-import { useQuery } from "@tanstack/react-query";
 import { generateCaptionWithCollaborativePrompt } from "@/lib/aiService";
 import { extractTagContent } from "@/lib/utils";
-
-interface SharedPromptResponse {
-  success: boolean;
-  prompt: {
-    id: number;
-    promptText: string;
-    lastUpdatedBy: number | null;
-    updatedAt: string;
-    createdAt: string;
-  } | null;
-}
 
 interface Caption {
   headLine: string;
@@ -29,11 +17,12 @@ interface Caption {
   hashTags: string;
 }
 
-const AccountSetup = () => {
+const AccountSetup = async () => {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const { t } = useTranslation("accountSetup");
   const {
+    userInstaAccountId,
     userImages,
     setUserAccountName,
     setUserBusinessName,
@@ -45,22 +34,6 @@ const AccountSetup = () => {
   const [businessName, setBusinessName] = useState("");
   const [accountBio, setAccountBio] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [sharedPrompt, setSharedPrompt] = useState<string>("");
-  const { data: sharedPromptData, isLoading: isLoadingSharedPrompt } =
-    useQuery<SharedPromptResponse>({
-      queryKey: ["shared-prompt"],
-      queryFn: async () => {
-        const response = await fetch("/api/shared-prompt");
-        if (!response.ok) console.log("Failed to fetch shared prompt");
-        return response.json();
-      },
-    });
-
-  useEffect(() => {
-    if (sharedPromptData?.success && sharedPromptData.prompt) {
-      setSharedPrompt(sharedPromptData.prompt.promptText);
-    }
-  }, [sharedPromptData]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -75,12 +48,20 @@ const AccountSetup = () => {
     }
 
     if (!businessName.trim()) {
-      alert("비즈니스 네임을 입력해 주세요");
+      toast({
+        title: t("toast.businessNameRequired.title"),
+        description: t("toast.businessNameRequired.description"),
+        variant: "destructive",
+      });
       return;
     }
 
     if (!accountBio.trim()) {
-      alert("바이오 그라피를 꼼꼼히 입력해 주세요");
+      toast({
+        title: t("toast.bioRequired.title"),
+        description: t("toast.bioRequired.description"),
+        variant: "destructive",
+      });
       return;
     }
 
@@ -95,11 +76,45 @@ const AccountSetup = () => {
 
     setIsSubmitting(true);
 
+    if(userInstaAccountId === 0) await generateCaptions();
+    else await insertInstagramAccount();
+  };
+
+  const insertInstagramAccount = async () => {
+    try {
+      const response = await fetch(`/api/instagram-accounts/${userInstaAccountId}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          accountName,
+          businessName,
+          bio: accountBio,
+        }),
+      });
+      if(!response.ok) throw new Error(`Failed to create Instagram account: ${response.statusText}`);
+      const result = await response.json();
+      if(!result.success) throw new Error(`Failed to create Instagram account: ${result.error}`);
+      setLocation("/upload-images");
+    } catch (error) {
+      console.error("Error setting up account:", error);
+      toast({
+        title: t("toast.error.title"),
+        description:
+          error instanceof Error ? error.message : t("toast.error.description"),
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  const generateCaptions = async () => {
     try {
       setUserAccountName(accountName);
       setUserBusinessName(businessName);
       setUserBio(accountBio);
-
       let captions: Caption[] = [];
       const BATCH_SIZE = 1;
       for (let i = 0; i < userImages.length; i += BATCH_SIZE) {
@@ -139,7 +154,7 @@ const AccountSetup = () => {
         });
       }
       setUserCaptions(captions);
-      
+
       // Redirect to the post preview page
       setTimeout(() => {
         setLocation("/post-preview");
