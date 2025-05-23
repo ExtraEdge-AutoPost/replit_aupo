@@ -1,10 +1,38 @@
 {
-  "brandName": "Auto Post",
-  "features": "Features",
-  "howItWorks": "How it Works",
-  "examples": "Examples",
-  "contact": "Contact",
-  "myProfile": "My Profile",
-  "tryFree": "Try Free",
-  "loginSignUp": "Login / Sign Up"
+  "defaultUsername": "User",
+  "toast": {
+    "logout": {
+      "title": "See You Again",
+      "description": "You’ve been logged out. We'll be here when you're ready to create again."
+    },
+    "logoutError": {
+      "title": "Logout Error",
+      "description": "Something went wrong during logout. Please try again."
+    }
+  },
+  "accountInfo": {
+    "title": "Account Info",
+    "email": "Email",
+    "instagram": "Instagram Account",
+    "connected": "Connected",
+    "notConnected": "Not Connected",
+    "details": "Account Details",
+    "bio": {
+      "notSetByInstagram": "Not set on Instagram",
+      "setYours": "Set Your Bio"
+    },
+    "instagramIdName": {
+      "notSetByInstagram": "Not set on Instagram",
+      "setYours": "Set Business Name"
+    }
+  },
+  "fields": {
+    "username": "Username",
+    "bio": "Bio"
+  },
+  "buttons": {
+    "connect": "Connect",
+    "logout": "Logout",
+    "deleteAccount": "Delete Account"
+  }
 }
