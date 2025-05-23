@@ -147,25 +147,27 @@ function UserPost({
     if (pendingImage.length < 1) return;
     setIsProcessingImage(true);
     const formData = new FormData();
-    formData.append("images", pendingImage[0]);
+    formData.append("image", pendingImage[0]);
+    formData.append("type", "change");
     toast({
       title: t("toast.processingImage.title"),
       description: t("toast.processingImage.description"),
     });
-    fetch("/api/upload-images", { method: "POST", body: formData })
+    fetch("/api/upload-change", { method: "POST", body: formData })
       .then((response) => response.json())
       .then((data) => {
         if (data.success && data.images.length > 0) {
-          const newImagesArray = [...images];
-          newImagesArray[index] = data.images[0];
-          setImages(newImagesArray);
+          const newImage = {...image, ...data.images[0]};
+          image = newImage;
           toast({
             title: t("toast.imageUpdated.title"),
             description: t("toast.imageUpdated.description", {
               index: index + 1,
             }),
           });
-          setPendingImage(pendingImage.filter((p) => p.index !== index));
+          const newPending = [...pendingImage];
+          newPending.splice(0);
+          setPendingImage(newPending);
         } else {
           toast({
             title: t("toast.imageError.title"),
@@ -187,12 +189,12 @@ function UserPost({
       });
   };
 
-  // // Function to handle title text changes
-  // const handleTitleChange = (index: number, newTitle: string) => {
-  //   const newTitles = [...imageTitles];
-  //   newTitles[index] = newTitle;
-  //   setImageTitles(newTitles);
-  // };
+  // Function to handle title text changes
+  const handleTitleChange = (index: number, newTitle: string) => {
+    const newTitles = [...imageTitles];
+    newTitles[index] = newTitle;
+    setImageTitles(newTitles);
+  };
 
   // // Function to handle caption text changes
   // const handleCaptionChange = (index: number, newCaption: string) => {
