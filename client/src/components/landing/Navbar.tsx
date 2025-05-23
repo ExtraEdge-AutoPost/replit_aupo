@@ -119,7 +119,7 @@ const Navbar = () => {
               asChild
               className="rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:opacity-90 hover:scale-105 transition-all duration-200"
             >
-              <Link href="/auth">Try Free</Link>
+              <Link href="/auth">{t("tryBtn")}</Link>
             </Button>
           )}
         </div>
