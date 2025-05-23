@@ -125,15 +125,16 @@
     "contactInfo": {
       "email": {
         "title": "Email Us",
-        "details": "hello@autopost.com"
+        "details": "auto.post.contact@gmail.com"
       },
       "phone": {
         "title": "Call Us",
-        "details": "+1 (888) 456-7890"
+        "details": "+82 050-71470-5547"
       },
       "instagram": {
         "title": "Follow Us",
-        "details": "@autopost"
+        "details": "@autopost_exe_official",
+        "link": "https://www.instagram.com/autopost_exe_official/#"
       }
     },
     "formSuccess": {

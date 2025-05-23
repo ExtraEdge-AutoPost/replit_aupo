@@ -64,7 +64,16 @@ const ContactSection = () => {
     {
       icon: <Instagram className="h-5 w-5 text-white" />,
       title: t("contactSection.contactInfo.instagram.title"),
-      details: t("contactSection.contactInfo.instagram.details"),
+      details: (
+        <a
+          href={t("contactSection.contactInfo.instagram.link")}
+          target="_blank" // 새 창에서 열기
+          rel="noopener noreferrer" // 안상 새 창 열 때 권장
+          className="hover:underline"
+        >
+          {t("contactSection.contactInfo.instagram.details")}
+        </a>
+      ),
     },
   ];
 

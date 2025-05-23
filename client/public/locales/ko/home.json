@@ -128,15 +128,16 @@
     "contactInfo": {
       "email": {
         "title": "이메일 문의",
-        "details": "hello@autopost.com"
+        "details": "auto.post.contact@gmail.com"
       },
       "phone": {
         "title": "전화 문의",
-        "details": "+1 (888) 456-7890"
+        "details": "+82 050-71470-5547"
       },
       "instagram": {
         "title": "인스타그램",
-        "details": "@autopost"
+        "details": "@autopost_exe_official",
+        "link": "https://www.instagram.com/autopost_exe_official/#"
       }
     },
     "formSuccess": {
@@ -177,7 +178,6 @@
     "edit": "수정"
   },
 
-  
   "upload": {
     "title": "당신의 창의적 비전을 표현하세요",
     "header": "진정성 있는 순간을 공유하세요",
