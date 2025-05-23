@@ -17,13 +17,6 @@ import {
   FiEdit,
   FiTrash2,
   FiX,
-  FiThumbsUp,
-  FiAward,
-  FiStar,
-  FiCamera,
-  FiSmile,
-  FiCoffee,
-  FiMusic,
   FiFileText,
 } from "react-icons/fi";
 import { Button } from "@/components/ui/button";
@@ -59,6 +52,9 @@ interface UserPostProps {
   accountBio: string;
   businessName: string;
   publishSinglePost: (index: number) => void;
+  publishingIndices: number[];
+  publishingAll: boolean;
+  handleDeletePost: (index: number) => void;
 }
 
 // Function to generate specific date for posts
@@ -83,14 +79,23 @@ function UserPost({
   accountBio,
   businessName,
   publishSinglePost,
+  publishingIndices,
+  publishingAll,
+  handleDeletePost,
 }: UserPostProps) {
   const { toast } = useToast();
   const { t } = useTranslation("postPreview");
+  const [delOpen, setDelOpen] = useState<boolean>(false);
+  const [delConfirm, setDelConfirm] = useState<boolean>(false);
+  const [editImage, setEditImage] = useState<boolean>(false);
+  const [pendingImage, setPendingImage] = useState<File[]>([]);
+  const [isProcessingImage, setIsProcessingImage] = useState(false);
   const [imageTitles, setImageTitles] = useState<string[]>([]);
+  
   const [postDates, setPostDates] = useState<Date[]>([]);
   const [editingDateIndex, setEditingDateIndex] = useState<number | null>(null);
   const [deleteConfirmIndex, setDeleteConfirmIndex] = useState<number | null>(null);
-  const [menuOpenIndex, setMenuOpenIndex] = useState<number | null>(null);
+  
   const [editingTime, setEditingTime] = useState<{
     hour: string;
     minute: string;
@@ -105,231 +110,274 @@ function UserPost({
     "trending",
   );
 
-  // Effect to auto-resize textareas when they are first rendered or when titles change
-  useEffect(() => {
-    const textareas = document.querySelectorAll("textarea");
-    textareas.forEach((textarea) => {
-      textarea.style.height = "auto";
-      textarea.style.height = `${textarea.scrollHeight}px`;
-    });
-  }, [imageTitles]);
+  // // Effect to auto-resize textareas when they are first rendered or when titles change
+  // useEffect(() => {
+  //   const textareas = document.querySelectorAll("textarea");
+  //   textareas.forEach((textarea) => {
+  //     textarea.style.height = "auto";
+  //     textarea.style.height = `${textarea.scrollHeight}px`;
+  //   });
+  // }, [imageTitles]);
 
-  // Effect to set editingTime when editingDateIndex changes
-  useEffect(() => {
-    if (editingDateIndex !== null && postDates[editingDateIndex]) {
-      const currentDate = postDates[editingDateIndex];
-      setEditingTime({
-        hour: currentDate.getHours().toString().padStart(2, "0"),
-        minute: currentDate.getMinutes().toString().padStart(2, "0"),
-      });
-    }
-  }, [editingDateIndex, postDates]);
+  // // Effect to set editingTime when editingDateIndex changes
+  // useEffect(() => {
+  //   if (editingDateIndex !== null && postDates[editingDateIndex]) {
+  //     const currentDate = postDates[editingDateIndex];
+  //     setEditingTime({
+  //       hour: currentDate.getHours().toString().padStart(2, "0"),
+  //       minute: currentDate.getMinutes().toString().padStart(2, "0"),
+  //     });
+  //   }
+  // }, [editingDateIndex, postDates]);
 
   // Function to handle temporary image change
-  const handleImageSelect = (newImages: File[]) => {
-    if (newImages && newImages.length > 0) {
-      setPendingImages([
-        { index: editingImageIndex as number, files: newImages },
-      ]);
+  const handleImageSelect = (newImage: File[]) => {
+    if (newImage) {
+      setPendingImage((prev) => [...prev, newImage[0]]);
 
       // Auto-process the image when selected
-      if (editingImageIndex !== null) {
-        handleImageChange(editingImageIndex);
+      if (editImage) {
+        handleImageChange();
       }
     }
   };
 
-  // Function to handle title text changes
-  const handleTitleChange = (index: number, newTitle: string) => {
-    const newTitles = [...imageTitles];
-    newTitles[index] = newTitle;
-    setImageTitles(newTitles);
-  };
-
-  // Function to handle caption text changes
-  const handleCaptionChange = (index: number, newCaption: string) => {
-    const updatedCaptions = { ...editedCaptions };
-    updatedCaptions[index] = newCaption;
-    setEditedCaptions(updatedCaptions);
-  };
-
-  // Function to save caption changes to the server
-  const saveCaptionToServer = async (index: number) => {
-    const image = images[index];
-    if (!image || !image.id) {
-      console.log(t("log.noPostIdCaption"));
-      return;
-    }
-    const postId = image.id;
-
-    // Get the raw caption text that the user entered
-    const rawCaptionText = editedCaptions[index] || "";
-
-    // Format the caption with the proper tags for parsing on the server
-    // Put the entire content in <main_content> tags
-    const formattedCaption = `<main_content>${rawCaptionText}</main_content>`;
-
-    console.log(
-      `Saving formatted caption for post ID ${postId}:`,
-      formattedCaption,
-    );
-
-    try {
-      const response = await fetch(`/api/draft-posts/${postId}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ caption: formattedCaption }),
-      });
-
-      if (!response.ok) {
-        console.error(t("error.updateCaptionServer"));
-      } else {
-        // Update our local image state with the returned post data
-        const data = await response.json();
-        if (data.success && data.post) {
-          // Create a new images array with the updated post data
-          const updatedImages = [...images];
-          updatedImages[index] = {
-            ...images[index],
-            caption: data.post.caption,
-            headline: data.post.headline,
-            main_content: data.post.main_content,
-            hashtags: data.post.hashtags,
-          };
-          setImages(updatedImages);
-
-          // Log the updates
-          console.log(
-            `Updated post at index ${index} with main_content: "${data.post.main_content?.substring(0, 30)}..."`,
-          );
-
-          // Toast to confirm the change was saved
+  // Function to process and replace the image
+  const handleImageChange = () => {
+    if (pendingImage.length < 1) return;
+    setIsProcessingImage(true);
+    const formData = new FormData();
+    formData.append("images", pendingImage[0]);
+    toast({
+      title: t("toast.processingImage.title"),
+      description: t("toast.processingImage.description"),
+    });
+    fetch("/api/upload-images", { method: "POST", body: formData })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success && data.images.length > 0) {
+          const newImagesArray = [...images];
+          newImagesArray[index] = data.images[0];
+          setImages(newImagesArray);
           toast({
-            title: "Caption Updated",
-            description: "Your caption has been saved.",
-            duration: 2000,
+            title: t("toast.imageUpdated.title"),
+            description: t("toast.imageUpdated.description", {
+              index: index + 1,
+            }),
+          });
+          setPendingImage(pendingImage.filter((p) => p.index !== index));
+        } else {
+          toast({
+            title: t("toast.imageError.title"),
+            description: t("toast.imageError.description"),
+            variant: "destructive",
           });
         }
-      }
-    } catch (error) {
-      console.error(t("error.updateCaptionServerError"), error);
-      toast({
-        title: "Error",
-        description: "Failed to save caption. Please try again.",
-        variant: "destructive",
+      })
+      .catch((error) => {
+        console.error(t("error.uploadImageError"), error);
+        toast({
+          title: t("toast.uploadError.title"),
+          description: t("toast.uploadError.description"),
+          variant: "destructive",
+        });
+      })
+      .finally(() => {
+        setIsProcessingImage(false);
       });
-    }
   };
 
-  // Function to handle keyword selection
-  const handleKeywordSelect = (index: number, keyword: string) => {
-    // Update selected keywords for this post
-    const updatedKeywords = { ...selectedKeywords };
-    if (!updatedKeywords[index]) {
-      updatedKeywords[index] = [];
-    }
+  // // Function to handle title text changes
+  // const handleTitleChange = (index: number, newTitle: string) => {
+  //   const newTitles = [...imageTitles];
+  //   newTitles[index] = newTitle;
+  //   setImageTitles(newTitles);
+  // };
 
-    // Add keyword if not already selected, remove if already there (toggle)
-    if (updatedKeywords[index].includes(keyword)) {
-      updatedKeywords[index] = updatedKeywords[index].filter(
-        (k) => k !== keyword,
-      );
-    } else {
-      updatedKeywords[index].push(keyword);
-    }
+  // // Function to handle caption text changes
+  // const handleCaptionChange = (index: number, newCaption: string) => {
+  //   const updatedCaptions = { ...editedCaptions };
+  //   updatedCaptions[index] = newCaption;
+  //   setEditedCaptions(updatedCaptions);
+  // };
 
-    setSelectedKeywords(updatedKeywords);
-  };
+  // // Function to save caption changes to the server
+  // const saveCaptionToServer = async (index: number) => {
+  //   const image = images[index];
+  //   if (!image || !image.id) {
+  //     console.log(t("log.noPostIdCaption"));
+  //     return;
+  //   }
+  //   const postId = image.id;
 
-  // Function to handle date changes
-  const handleDateChange = (index: number, date: Date | undefined) => {
-    if (date) {
-      const newDates = [...postDates];
+  //   // Get the raw caption text that the user entered
+  //   const rawCaptionText = editedCaptions[index] || "";
 
-      // Keep the time from the original date if it exists
-      if (postDates[index]) {
-        date.setHours(postDates[index].getHours());
-        date.setMinutes(postDates[index].getMinutes());
-      }
+  //   // Format the caption with the proper tags for parsing on the server
+  //   // Put the entire content in <main_content> tags
+  //   const formattedCaption = `<main_content>${rawCaptionText}</main_content>`;
 
-      newDates[index] = date;
-      setPostDates(newDates);
+  //   console.log(
+  //     `Saving formatted caption for post ID ${postId}:`,
+  //     formattedCaption,
+  //   );
 
-      // Set the editing time to match the selected date's time
-      setEditingTime({
-        hour: date.getHours().toString().padStart(2, "0"),
-        minute: date.getMinutes().toString().padStart(2, "0"),
-      });
-    }
-  };
+  //   try {
+  //     const response = await fetch(`/api/draft-posts/${postId}`, {
+  //       method: "PUT",
+  //       headers: { "Content-Type": "application/json" },
+  //       body: JSON.stringify({ caption: formattedCaption }),
+  //     });
 
-  // Function to handle time changes
-  const handleTimeChange = (index: number) => {
-    const hour = parseInt(editingTime.hour, 10);
-    const minute = parseInt(editingTime.minute, 10);
-    if (
-      isNaN(hour) ||
-      hour < 0 ||
-      hour > 23 ||
-      isNaN(minute) ||
-      minute < 0 ||
-      minute > 59
-    ) {
-      toast({
-        title: t("toast.invalidTime.title"),
-        description: t("toast.invalidTime.description"),
-        variant: "destructive",
-      });
-      return;
-    }
-    const newDates = [...postDates];
-    const date = new Date(postDates[index]);
-    date.setHours(hour);
-    date.setMinutes(minute);
-    newDates[index] = date;
-    setPostDates(newDates);
-    setEditingDateIndex(null);
-    saveScheduleToServer(index, date);
-    toast({
-      title: t("toast.scheduleUpdated.title"),
-      description: t("toast.scheduleUpdated.description", {
-        index: index + 1,
-        date: date.toLocaleDateString("en-US"),
-        time: date.toLocaleTimeString([], {
-          hour: "numeric",
-          minute: "2-digit",
-          hour12: true,
-        }),
-      }),
-    });
-  };
+  //     if (!response.ok) {
+  //       console.error(t("error.updateCaptionServer"));
+  //     } else {
+  //       // Update our local image state with the returned post data
+  //       const data = await response.json();
+  //       if (data.success && data.post) {
+  //         // Create a new images array with the updated post data
+  //         const updatedImages = [...images];
+  //         updatedImages[index] = {
+  //           ...images[index],
+  //           caption: data.post.caption,
+  //           headline: data.post.headline,
+  //           main_content: data.post.main_content,
+  //           hashtags: data.post.hashtags,
+  //         };
+  //         setImages(updatedImages);
 
-  // Function to save schedule to server
-  const saveScheduleToServer = async (index: number, scheduledDate: Date) => {
-    const image = images[index];
-    if (!image || !image.id) {
-      console.log(t("log.noPostIdSchedule"));
-      return;
-    }
-    const postId = image.id;
-    try {
-      const response = await fetch(`/api/draft-posts/${postId}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ scheduledFor: scheduledDate.toISOString() }),
-      });
-      if (!response.ok) console.error(t("error.updateScheduleServer"));
-    } catch (error) {
-      console.error(t("error.updateScheduleServerError"), error);
-    }
-  };
+  //         // Log the updates
+  //         console.log(
+  //           `Updated post at index ${index} with main_content: "${data.post.main_content?.substring(0, 30)}..."`,
+  //         );
 
-  // Function to handle caption text input change
-  const handleCaptionTextChange = (
-    e: React.ChangeEvent<HTMLTextAreaElement>,
-  ) => {
-    setCaptionText(e.target.value);
-  };
+  //         // Toast to confirm the change was saved
+  //         toast({
+  //           title: "Caption Updated",
+  //           description: "Your caption has been saved.",
+  //           duration: 2000,
+  //         });
+  //       }
+  //     }
+  //   } catch (error) {
+  //     console.error(t("error.updateCaptionServerError"), error);
+  //     toast({
+  //       title: "Error",
+  //       description: "Failed to save caption. Please try again.",
+  //       variant: "destructive",
+  //     });
+  //   }
+  // };
+
+  // // Function to handle keyword selection
+  // const handleKeywordSelect = (index: number, keyword: string) => {
+  //   // Update selected keywords for this post
+  //   const updatedKeywords = { ...selectedKeywords };
+  //   if (!updatedKeywords[index]) {
+  //     updatedKeywords[index] = [];
+  //   }
+
+  //   // Add keyword if not already selected, remove if already there (toggle)
+  //   if (updatedKeywords[index].includes(keyword)) {
+  //     updatedKeywords[index] = updatedKeywords[index].filter(
+  //       (k) => k !== keyword,
+  //     );
+  //   } else {
+  //     updatedKeywords[index].push(keyword);
+  //   }
+
+  //   setSelectedKeywords(updatedKeywords);
+  // };
+
+  // // Function to handle date changes
+  // const handleDateChange = (index: number, date: Date | undefined) => {
+  //   if (date) {
+  //     const newDates = [...postDates];
+
+  //     // Keep the time from the original date if it exists
+  //     if (postDates[index]) {
+  //       date.setHours(postDates[index].getHours());
+  //       date.setMinutes(postDates[index].getMinutes());
+  //     }
+
+  //     newDates[index] = date;
+  //     setPostDates(newDates);
+
+  //     // Set the editing time to match the selected date's time
+  //     setEditingTime({
+  //       hour: date.getHours().toString().padStart(2, "0"),
+  //       minute: date.getMinutes().toString().padStart(2, "0"),
+  //     });
+  //   }
+  // };
+
+  // // Function to handle time changes
+  // const handleTimeChange = (index: number) => {
+  //   const hour = parseInt(editingTime.hour, 10);
+  //   const minute = parseInt(editingTime.minute, 10);
+  //   if (
+  //     isNaN(hour) ||
+  //     hour < 0 ||
+  //     hour > 23 ||
+  //     isNaN(minute) ||
+  //     minute < 0 ||
+  //     minute > 59
+  //   ) {
+  //     toast({
+  //       title: t("toast.invalidTime.title"),
+  //       description: t("toast.invalidTime.description"),
+  //       variant: "destructive",
+  //     });
+  //     return;
+  //   }
+  //   const newDates = [...postDates];
+  //   const date = new Date(postDates[index]);
+  //   date.setHours(hour);
+  //   date.setMinutes(minute);
+  //   newDates[index] = date;
+  //   setPostDates(newDates);
+  //   setEditingDateIndex(null);
+  //   saveScheduleToServer(index, date);
+  //   toast({
+  //     title: t("toast.scheduleUpdated.title"),
+  //     description: t("toast.scheduleUpdated.description", {
+  //       index: index + 1,
+  //       date: date.toLocaleDateString("en-US"),
+  //       time: date.toLocaleTimeString([], {
+  //         hour: "numeric",
+  //         minute: "2-digit",
+  //         hour12: true,
+  //       }),
+  //     }),
+  //   });
+  // };
+
+  // // Function to save schedule to server
+  // const saveScheduleToServer = async (index: number, scheduledDate: Date) => {
+  //   const image = images[index];
+  //   if (!image || !image.id) {
+  //     console.log(t("log.noPostIdSchedule"));
+  //     return;
+  //   }
+  //   const postId = image.id;
+  //   try {
+  //     const response = await fetch(`/api/draft-posts/${postId}`, {
+  //       method: "PUT",
+  //       headers: { "Content-Type": "application/json" },
+  //       body: JSON.stringify({ scheduledFor: scheduledDate.toISOString() }),
+  //     });
+  //     if (!response.ok) console.error(t("error.updateScheduleServer"));
+  //   } catch (error) {
+  //     console.error(t("error.updateScheduleServerError"), error);
+  //   }
+  // };
+
+  // // Function to handle caption text input change
+  // const handleCaptionTextChange = (
+  //   e: React.ChangeEvent<HTMLTextAreaElement>,
+  // ) => {
+  //   setCaptionText(e.target.value);
+  // };
 
   return (
     <Card className="overflow-hidden h-full flex flex-col relative">
@@ -356,11 +404,12 @@ function UserPost({
             {accountName}
           </span>
         </div>
+        
         {/* delete post */}
         <div className="relative">
           <button
             onClick={() =>
-              setMenuOpenIndex(menuOpenIndex === index ? null : index)
+              setDelOpen(true)
             }
             className="hover:bg-gray-100 rounded-full p-1"
             aria-label={t("aria.moreOptions")}
@@ -368,18 +417,59 @@ function UserPost({
             <FiMoreHorizontal className="w-5 h-5 md:w-6 md:h-6" />
           </button>
 
-          {menuOpenIndex === index && (
+          {/* 게시물삭제메뉴 */}
+          {delOpen && (
             <div className="absolute right-0 top-full mt-1 bg-white shadow-md rounded-md py-1 z-20 w-32">
               <button
                 onClick={() => {
-                  setMenuOpenIndex(null);
-                  setDeleteConfirmIndex(index);
+                  setDelOpen(false);
+                  setDelConfirm(true);
                 }}
                 className="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-gray-100 flex items-center gap-2"
               >
                 <FiTrash2 className="w-4 h-4" />
                 {t("deletePostButton")}
               </button>
+            </div>
+          )}
+          
+          {/* 취소|삭제 확인창 */}
+          {delConfirm && (
+            <div className="absolute inset-0 bg-black/70 flex items-center justify-center z-10">
+              <div className="bg-white rounded-md p-3 w-[90%] max-w-xs">
+                <div className="flex justify-between items-center">
+                  <h3 className="font-semibold text-base">
+                    {t("deleteDialog.title")}
+                  </h3>
+                  <button
+                    onClick={() => setDelConfirm(false)}
+                    className="text-gray-500 hover:text-gray-700 p-1 rounded-full"
+                  >
+                    <FiX className="w-4 h-4" />
+                  </button>
+                </div>
+                <p className="text-xs text-gray-600 my-3">
+                  {t("deleteDialog.description")}
+                </p>
+                <div className="flex justify-end gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setDelConfirm(false)}
+                    className="text-xs"
+                  >
+                    {t("deleteDialog.cancelButton")}
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={() => handleDeletePost(index)}
+                    className="text-xs"
+                  >
+                    {t("deleteDialog.confirmButton")}
+                  </Button>
+                </div>
+              </div>
             </div>
           )}
         </div>
@@ -409,13 +499,44 @@ function UserPost({
           />
         )}
 
+        {/* 이미지 교체 버튼 */}
         <button
-          onClick={() => setEditingImageIndex(index)}
+          onClick={() => setEditImage(true)}
           className="absolute top-2 right-2 bg-white/80 hover:bg-white text-blue-500 hover:text-blue-700 rounded-full p-2 shadow-md"
           aria-label={t("aria.changeImage")}
         >
           <FiEdit className="w-4 h-4" />
         </button>
+        
+        {/* 이미지 교체 창 */}
+        {editImage && (
+          <div className="absolute inset-0 bg-black/70 flex items-center justify-center z-10">
+            <div className="bg-white rounded-md p-3 w-[90%] max-w-xs">
+              <div className="flex justify-between items-center mb-2">
+                <h3 className="font-semibold text-base">
+                  {t("editImageDialog.title")}
+                </h3>
+                <button
+                  onClick={() => {
+                    setEditImage(false);
+                    setPendingImage(() => []);
+                  }}
+                  className="text-gray-500 hover:text-gray-700 p-1 rounded-full"
+                >
+                  <FiX className="w-4 h-4" />
+                </button>
+              </div>
+              <p className="text-xs text-gray-600 mb-2">
+                {t("editImageDialog.description")}
+              </p>
+              <ImageCropper
+                onImagesChange={handleImageSelect}
+                maxFiles={1}
+                allowVideos={true}
+              />
+            </div>
+          </div>
+        )}
 
         <div className="absolute bottom-0 left-0 right-0 flex justify-center mb-2 sm:mb-3 md:mb-4 px-2">
           <div className="bg-black/70 px-2 sm:px-3 py-1 rounded max-w-[90%]">
@@ -773,75 +894,9 @@ function UserPost({
         </div>
       )}
 
-      {editingImageIndex === index && (
-        <div className="absolute inset-0 bg-black/70 flex items-center justify-center z-10">
-          <div className="bg-white rounded-md p-3 w-[90%] max-w-xs">
-            <div className="flex justify-between items-center mb-2">
-              <h3 className="font-semibold text-base">
-                {t("editImageDialog.title")}
-              </h3>
-              <button
-                onClick={() => {
-                  setEditingImageIndex(null);
-                  setPendingImages(
-                    pendingImages.filter((p) => p.index !== index),
-                  );
-                }}
-                className="text-gray-500 hover:text-gray-700 p-1 rounded-full"
-              >
-                <FiX className="w-4 h-4" />
-              </button>
-            </div>
-            <p className="text-xs text-gray-600 mb-2">
-              {t("editImageDialog.description")}
-            </p>
-            <ImageCropper
-              onImagesChange={handleImageSelect}
-              maxFiles={1}
-              allowVideos={true}
-            />
-          </div>
-        </div>
-      )}
+      
 
-      {deleteConfirmIndex === index && (
-        <div className="absolute inset-0 bg-black/70 flex items-center justify-center z-10">
-          <div className="bg-white rounded-md p-3 w-[90%] max-w-xs">
-            <div className="flex justify-between items-center">
-              <h3 className="font-semibold text-base">
-                {t("deleteDialog.title")}
-              </h3>
-              <button
-                onClick={() => setDeleteConfirmIndex(null)}
-                className="text-gray-500 hover:text-gray-700 p-1 rounded-full"
-              >
-                <FiX className="w-4 h-4" />
-              </button>
-            </div>
-            <p className="text-xs text-gray-600 my-3">
-              {t("deleteDialog.description")}
-            </p>
-            <div className="flex justify-end gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setDeleteConfirmIndex(null)}
-                className="text-xs"
-              >
-                {t("deleteDialog.cancelButton")}
-              </Button>
-              <Button
-                variant="destructive"
-                size="sm"
-                onClick={() => handleDeletePost(index)}
-                className="text-xs"
-              >
-                {t("deleteDialog.confirmButton")}
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+      
     </Card>
   );
 }

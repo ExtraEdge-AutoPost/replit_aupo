@@ -23,6 +23,7 @@ import UserPost from "@/components/UserPost";
 
 interface ImageData {
   imageName: string;
+  imageBase64: string | null;
   url: string;
   postId?: number | null; // The post ID from the server for draft posts
   headline?: string; // Headline from server for draft posts
@@ -49,12 +50,7 @@ interface SharedPromptResponse {
   } | null;
 }
 
-interface AccountPromptResponse {
-  success: boolean;
-  prompt: string | null;
-}
 
-// Function to generate related content based on the image filename and index
 
 export default function PostPreview() {
   const [location, setLocation] = useLocation();
@@ -83,9 +79,7 @@ export default function PostPreview() {
   const [isEditingPrompt, setIsEditingPrompt] = useState(false); 
   const [customPrompt, setCustomPrompt] = useState<string>(""); // 사용자 프롬프트
   const [isEditingCustomPrompt, setIsEditingCustomPrompt] = useState(false); 
-  const [editedCaptions, setEditedCaptions] = useState<{
-    [key: number]: string;
-  }>({});
+  
   const [textGenerateIndex, setTextGenerateIndex] = useState<number | null>(
     null,
   );
@@ -95,16 +89,6 @@ export default function PostPreview() {
   const [captionText, setCaptionText] = useState<string>("");
   
   const [trendingKeywords, setTrendingKeywords] = useState<string[]>([]);
-  
-  const [pendingImages, setPendingImages] = useState<
-    { index: number; files: File[] }[]
-  >([]);
-  const [isProcessingImage, setIsProcessingImage] = useState(false);
-  
-  
-  
-  
-  
   
   
 
@@ -141,8 +125,6 @@ export default function PostPreview() {
     },
   });
 
- 
-
   //trending data를 받아와서 trendingKeywords에 저장
   useEffect(() => {
     if (trendingData?.success) {
@@ -175,6 +157,7 @@ export default function PostPreview() {
             return {
               url: post.imageUrl,
               imageName: post.imageUrl.split("/").pop() || "media.unknown",
+              imageBase64: null,
               postId: post.id,
               headline: post.headline,
               caption: post.caption,
@@ -194,13 +177,13 @@ export default function PostPreview() {
 
     const fallbackToZustandStore = () => {
       console.log("fallbackToZustandStore");
-      const savedImages = userImages;
-      if (savedImages) {
-        const parsedImages = savedImages.map((image: any, idx: number) => {
+      if (userImages) {
+        const parsedImages = userImages.map((image: any, idx: number) => {
           const isVideo = /\.(mp4|mov|webm|avi|mkv)$/i.test(image.name || "");
           return {
             url: URL.createObjectURL(image),
             imageName: image.name || "media.unknown",
+            imageBase64: null,
             poistId: null,
             headline: userCaptions[idx].headLine,
             caption: userCaptions[idx].mainContent,
@@ -383,7 +366,6 @@ export default function PostPreview() {
       }
     });
   };
-  
  
   // Function to save the custom prompt
   const handleSaveCustomPrompt = () => {
@@ -442,8 +424,6 @@ export default function PostPreview() {
       });
   };
 
-    
-
   // Function to delete a post
   const handleDeletePost = async (index: number) => {
     const image = images[index];
@@ -474,59 +454,7 @@ export default function PostPreview() {
     });
     setDeleteConfirmIndex(null);
   };
-
-  
-
-  // Function to process and replace the image
-  const handleImageChange = (index: number) => {
-    const pendingImage = pendingImages.find((p) => p.index === index);
-    if (!pendingImage || !pendingImage.files.length) return;
-    setIsProcessingImage(true);
-    const formData = new FormData();
-    formData.append("images", pendingImage.files[0]);
-    toast({
-      title: t("toast.processingImage.title"),
-      description: t("toast.processingImage.description"),
-    });
-    fetch("/api/upload-images", { method: "POST", body: formData })
-      .then((response) => response.json())
-      .then((data) => {
-        if (data.success && data.images.length > 0) {
-          const newImagesArray = [...images];
-          newImagesArray[index] = data.images[0];
-          setImages(newImagesArray);
-          sessionStorage.setItem(
-            "uploadedImages",
-            JSON.stringify(newImagesArray),
-          );
-          toast({
-            title: t("toast.imageUpdated.title"),
-            description: t("toast.imageUpdated.description", {
-              index: index + 1,
-            }),
-          });
-          setPendingImages(pendingImages.filter((p) => p.index !== index));
-        } else {
-          toast({
-            title: t("toast.imageError.title"),
-            description: t("toast.imageError.description"),
-            variant: "destructive",
-          });
-        }
-      })
-      .catch((error) => {
-        console.error(t("error.uploadImageError"), error);
-        toast({
-          title: t("toast.uploadError.title"),
-          description: t("toast.uploadError.description"),
-          variant: "destructive",
-        });
-      })
-      .finally(() => {
-        setIsProcessingImage(false);
-        setEditingImageIndex(null);
-      });
-  };
+ 
 
   // Function to publish a single post
   const publishSinglePost = async (index: number) => {
@@ -1065,6 +993,9 @@ export default function PostPreview() {
               accountBio={accountBio}
               businessName={businessName}
               publishSinglePost={publishSinglePost}
+              publishingIndices={publishingIndices}
+              publishingAll={publishingAll}
+              handleDeletePost={handleDeletePost}
             />
           );
         })}
