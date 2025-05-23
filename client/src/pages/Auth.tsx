@@ -69,7 +69,13 @@ export default function Auth() {
 
   const signupForm = useForm<z.infer<typeof signFormSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: { email: "", password: "", accountName: userAccountName, businessName: userBusinessName, bio: userBio },
+    defaultValues: {
+      email: "",
+      password: "",
+      accountName: userAccountName,
+      businessName: userBusinessName,
+      bio: userBio,
+    },
   });
 
   const transferUnsavedPosts = async (userId: number) => {
@@ -139,19 +145,19 @@ export default function Auth() {
       if (response.ok) {
         const data = await response.json();
         sessionStorage.setItem("userInfo", JSON.stringify(data.user));
-        
+
         await transferUnsavedPosts(data.user.id);
         toast({
           title: t("toast.loginSuccess.title"),
           description: t("toast.loginSuccess.description"),
         });
-        
+
         // 테스트용 임시
-        if(JSON.parse(sessionStorage.getItem("userInfo")!).id === 178) {
+        if (JSON.parse(sessionStorage.getItem("userInfo")!).id === 178) {
           setLocation("/admin");
           return;
         }
-        
+
         returnUrl ? setLocation(returnUrl) : setLocation("/post-preview");
       } else {
         const errorData = await response.json();
@@ -323,7 +329,7 @@ export default function Auth() {
                       alt="Google Logo"
                       className="w-5 h-5"
                     />
-                    {t("buttons.google")}
+                    {t("buttons.googleLogin")}
                   </Button>
                 </form>
               </Form>
@@ -364,7 +370,7 @@ export default function Auth() {
                           <Input
                             type="password"
                             placeholder={t("form.passwordPlaceholder")}
-                            autoComplete="off" 
+                            autoComplete="off"
                             {...field}
                           />
                         </FormControl>
@@ -381,6 +387,20 @@ export default function Auth() {
                     ) : (
                       t("buttons.signup")
                     )}
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={handleLogin}
+                    className="w-full mt-2 gap-2"
+                    variant="outline"
+                    disabled={isLoading}
+                  >
+                    <img
+                      src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+                      alt="Google Logo"
+                      className="w-5 h-5"
+                    />
+                    {t("buttons.googleSignup")}
                   </Button>
                 </form>
               </Form>
