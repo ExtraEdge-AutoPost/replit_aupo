@@ -245,7 +245,7 @@ export default function Auth() {
   };
 
   return (
-    <div className="container max-w-md mx-auto px-4 py-8">
+    <div className="container max-w-2xl mx-auto px-4 py-8">
       <Card className="w-full">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl font-bold">
