@@ -21,7 +21,7 @@ import UserPost from "@/components/UserPost";
 
 interface ImageData {
   imageName: string;
-  imageBase64: string | null;
+  imageBase64: {base64:string, mimeType:string} | null;
   url: string;
   postId?: number | null; // The post ID from the server for draft posts
   headline?: string | null; // Headline from server for draft posts
@@ -200,15 +200,15 @@ export default function PostPreview() {
     const fallbackToZustandStore = async () => {
       console.log("fallbackToZustandStore");
       if (userImages) {
-        const parsedImages = await Promise.all(
-          userImages.map(async (image: any, idx: number) => {
+        const parsedImages:ImageData[] = await Promise.all(
+          userImages.map(async (image: any) => {
             // Use Promise.all to handle array of promises
             const isVideo = /\.(mp4|mov|webm|avi|mkv)$/i.test(image.name || "");
             const imageBase64Data = await imageToBase64(image);
             return {
               url: URL.createObjectURL(image),
               imageName: image.name || "media.unknown",
-              imageBase64: imageBase64Data?.base64 || null, // Use base64 from result
+              imageBase64: imageBase64Data, // Use base64 from result
               postId: null,
               headline: null,
               caption: null,
