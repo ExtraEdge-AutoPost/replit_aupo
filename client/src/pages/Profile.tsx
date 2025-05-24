@@ -38,13 +38,15 @@ export default function Profile() {
         setLocation(`/auth?returnUrl=${"/profile"}`);
       } else {
         const parsedUserInfo = JSON.parse(userInfoString);
-        const accountResponse = await fetch(`/api/instagram-accounts/${parsedUserInfo.id}`);
+        const accountResponse = await fetch(
+          `/api/instagram-accounts/${parsedUserInfo.id}`,
+        );
         const accountResult = await accountResponse.json();
         setUserData({ ...parsedUserInfo, ...accountResult.accounts[0] });
       }
       setLoading(false);
-    }
-    
+    };
+
     fetchUserData();
   }, []);
 
@@ -368,7 +370,7 @@ export default function Profile() {
           <div className="bg-gray-50 p-4 rounded-lg">
             <div className="flex justify-between mb-3">
               <h3 className="text-sm font-medium text-gray-500">
-                {t("accountInfo.title")}
+                {t("AP_accountInfo.title")}
               </h3>
             </div>
 
@@ -380,7 +382,7 @@ export default function Profile() {
                   </div>
                   <div className="ml-3">
                     <p className="text-sm font-medium text-gray-700">
-                      {t("accountInfo.email")}
+                      {t("AP_accountInfo.email")}
                     </p>
                     <p className="text-sm text-gray-500">{userData.email}</p>
                   </div>
@@ -394,12 +396,12 @@ export default function Profile() {
                   </div>
                   <div className="ml-3">
                     <p className="text-sm font-medium text-gray-700">
-                      {t("accountInfo.instagram")}
+                      {t("AP_accountInfo.instagram")}
                     </p>
                     <p className="text-sm text-gray-500">
                       {userData.tokenRefresh
-                        ? t("accountInfo.connected")
-                        : t("accountInfo.notConnected")}
+                        ? t("AP_accountInfo.connected")
+                        : t("AP_accountInfo.notConnected")}
                     </p>
                   </div>
                 </div>
@@ -413,7 +415,7 @@ export default function Profile() {
                     onClick={handleOpenWin}
                   >
                     <FiLink className="h-3 w-3 mr-1" />
-                    {t("buttons.connect")}
+                    {t("buttons.IGconnect")}
                   </Button>
                 )}
               </div>
@@ -421,7 +423,7 @@ export default function Profile() {
               {/* Account Info Section (combines both additional info and Instagram details) */}
               <div className="mt-4 border-t pt-3">
                 <p className="text-sm font-medium text-gray-700 mb-1">
-                  {t("accountInfo.details")}
+                  {t("AP_accountInfo.details")}
                 </p>
                 <div className="bg-gray-100 p-2 rounded text-xs">
                   {/* Dynamically created account fields */}
@@ -430,12 +432,12 @@ export default function Profile() {
                   {userData.connectedAt ? (
                     <div className="mb-4 p-2 bg-white rounded-md border border-gray-200">
                       <h4 className="text-xs font-medium text-gray-700 mb-2">
-                        Instagram Account Settings
+                        {t("IG_accountInfo.title")}
                       </h4>
 
                       <div className="mb-1">
                         <span className="font-medium">
-                          Instagram User Name (from IG):{" "}
+                          {t("IG_accountInfo.name")}{" "}
                         </span>
                         <span>{userData.accountName}</span>
                       </div>
@@ -444,7 +446,7 @@ export default function Profile() {
                       <div className="mb-1 flex justify-between items-center">
                         <div>
                           <span className="font-medium">
-                            Display Name/ID (Your Business Name):{" "}
+                            {t("IG_accountInfo.businessName.title")}
                           </span>
                           {editingField === "businessName" ? (
                             <Input
@@ -460,13 +462,9 @@ export default function Profile() {
                               {userData.businessName ||
                                 (userData.connectedAt
                                   ? t(
-                                      "accountInfo.businessName.notSetByInstagram",
-                                      "Not set by Instagram",
+                                      "IG_accountInfo.businessName.notSetByInstagram",
                                     )
-                                  : t(
-                                      "accountInfo.businessName.setYours",
-                                      "Set your business name",
-                                    ))}
+                                  : t("IG_accountInfo.businessName.setYours"))}
                             </span>
                           )}
                         </div>
@@ -510,7 +508,7 @@ export default function Profile() {
                       <div className="mb-1 flex justify-between items-center">
                         <div>
                           <span className="font-medium">
-                            Bio/Summary (For your posts):{" "}
+                            {t("IG_accountInfo.bio")}{" "}
                           </span>
                           {editingField === "bio" ? (
                             <Textarea

@@ -10,7 +10,7 @@
       "description": "Something went wrong during logout. Please try again."
     }
   },
-  "accountInfo": {
+  "AP_accountInfo": {
     "title": "Account Info",
     "email": "Email",
     "instagram": "Instagram Account",
@@ -29,6 +29,16 @@
   "fields": {
     "username": "Username",
     "bio": "Bio"
+  },
+  "IG_accountInfo": {
+    "title": "Instagram Account Setting",
+    "name": "Instagram User Name (from IG)",
+    "businessName": {
+      "title": "Display Name/ID (Your Business Name) : ",
+      "notSetByInstagram": "Not set by Instagram",
+      "setYours": "Set Business Name"
+    },
+    "bio": "Bio/Summary (For your posts)"
   },
   "buttons": {
     "connect": "Connect",
