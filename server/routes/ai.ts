@@ -348,4 +348,32 @@ router.post('/generate-preview-caption', async (req: Request, res: Response) => 
   }
 });
 
+//계정관 연관된 키워드 생성을 위한 프롬프트 명령 생성 AI 에게 요청
+router.post('/generate-account-keywords', async (req: Request, res: Response) => {
+  const {accountName, accountBio, businessName} = req.body;
+  try {
+    if (!accountName || !accountBio || !businessName) throw new Error('Account details are required');
+    
+    const prompt = `
+      나는 인스타그램 계정을 운영 중이며, 다음은 해당 계정의 주요 정보입니다:
+  
+      - accountName: ${accountName}
+      - businessName: ${businessName}
+      - biography: ${accountBio}
+  
+      이 정보를 바탕으로 이 계정에 어울리는 트렌디하고 관련성 높은 키워드 10개를 생성해 주세요.
+      이 키워드는 이후 인스타그램 캡션 생성에 활용할 예정입니다.
+      각 키워드는 짧고 간결하며, 해시태그로도 사용 가능해야 합니다.
+  
+      출력 형식: 키워드 리스트 (예: keyword1, keyword2, ..., keyword10)
+    `;
+    const result = await generateTextContent(prompt);
+    const keywords = result.split(',').map((keyword: string) => keyword.trim());
+    res.json({success: true, keywords});
+  } catch(error) {
+    console.error(`[generate-account-keywords Err] - ${error}`);
+    res.status(500).json({success: false, error: `[generate-account-keywords Err] - ${error}`});
+  })
+};
+
 export default router;
