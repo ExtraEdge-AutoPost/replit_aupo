@@ -48,8 +48,6 @@ interface SharedPromptResponse {
   } | null;
 }
 
-
-
 export default function PostPreview() {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
@@ -63,21 +61,24 @@ export default function PostPreview() {
   } = useZustandStore();
   const [loading, setLoading] = useState(true); //로딩
   const [images, setImages] = useState<ImageData[]>([]); //사진 이미지
-  const [deleteConfirmIndex, setDeleteConfirmIndex] = useState<number | null>(null);
+  const [deleteConfirmIndex, setDeleteConfirmIndex] = useState<number | null>(
+    null,
+  );
   const [accountName, setAccountName] = useState<string>(""); //인스타계정
   const [accountBio, setAccountBio] = useState<string>("");
   const [businessName, setBusinessName] = useState<string>("");
-  const [instagramAccountId, setInstagramAccountId] = useState<number | null>(null); 
+  const [instagramAccountId, setInstagramAccountId] = useState<number | null>(
+    null,
+  );
   const [linkedInstagram, setLinkedInstagram] = useState<boolean>(false);
   const [userInfo, setUserInfo] = useState<any>(null); //사용자 정보
   const [publishingAll, setPublishingAll] = useState(false); //퍼블리싱
   const [publishingIndices, setPublishingIndices] = useState<number[]>([]);
-  const [sharedPrompt, setSharedPrompt] = useState<string>(""); //공유 프롬프트 
-  const [isEditingPrompt, setIsEditingPrompt] = useState(false); 
+  const [sharedPrompt, setSharedPrompt] = useState<string>(""); //공유 프롬프트
+  const [isEditingPrompt, setIsEditingPrompt] = useState(false);
   const [customPrompt, setCustomPrompt] = useState<string>(""); // 사용자 프롬프트
-  const [isEditingCustomPrompt, setIsEditingCustomPrompt] = useState(false); 
+  const [isEditingCustomPrompt, setIsEditingCustomPrompt] = useState(false);
   const [trendingKeywords, setTrendingKeywords] = useState<string[]>([]); //키워드
-  
 
   // Fetch trending keywords
   const {
@@ -112,7 +113,6 @@ export default function PostPreview() {
     },
   });
 
-  
   //trending data를 받아와서 trendingKeywords에 저장
   useEffect(() => {
     if (trendingData?.success) {
@@ -129,32 +129,37 @@ export default function PostPreview() {
 
   // Fetch account data and draft posts from server
   useEffect(() => {
-    const imageToBase64 = async (image: string | File | Blob): Promise<{ base64:string; mimeType:string } | null> => {
+    const imageToBase64 = async (
+      image: string | File | Blob,
+    ): Promise<{ base64: string; mimeType: string } | null> => {
       try {
-        let blob:Blop;
-        if(typeof image === "string" ) {
-          const response = await fetch(imageUrl);
-          if (!response.ok) throw new Error(`response error - ${response.status}`);
+        let blob: Blob;
+        if (typeof image === "string") {
+          const response = await fetch(image);
+          if (!response.ok)
+            throw new Error(`response error - ${response.status}`);
           blob = await response.blob();
         } else {
           blob = image;
         }
         if (!blob) throw new Error("blob is null");
-        
+
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.readAsDataURL(blob);
           reader.onloadend = () => {
             const base64 = (reader.result as string).split(",")[1];
-            resolve({base64, mimeType: blob.type});
-          }
+            resolve({ base64, mimeType: blob.type });
+          };
           reader.onerror = reject;
         });
       } catch (error) {
         console.error(`[imageToBase64 Err] - ${error}`);
+        return null; // Return null to satisfy the function return type promise
+
       }
     };
-    
+
     const fetchDraftPosts = async (userId: number) => {
       try {
         const draftResponse = await fetch(`/api/draft-posts/${userId}`);
@@ -167,7 +172,9 @@ export default function PostPreview() {
           data.posts.length > 0
         ) {
           const draftImages = data.posts.map((post: any) => {
-            const isVideo = /\.(mp4|mov|webm|avi|mkv)$/i.test(post.imageUrl || "");
+            const isVideo = /\.(mp4|mov|webm|avi|mkv)$/i.test(
+              post.imageUrl || "",
+            );
             return {
               url: post.imageUrl,
               imageName: post.imageUrl.split("/").pop() || "media.unknown",
@@ -219,10 +226,18 @@ export default function PostPreview() {
         const userInfoString = sessionStorage.getItem("userInfo");
         if (userInfoString) {
           const parsedUserInfo = JSON.parse(userInfoString);
-          const instaAccountResponse = await fetch(`/api/instagram-accounts/${parsedUserInfo.id}`);
-          if(!instaAccountResponse.ok) throw new Error(`instaAccountResponse error - ${instaAccountResponse.status}`)
+          const instaAccountResponse = await fetch(
+            `/api/instagram-accounts/${parsedUserInfo.id}`,
+          );
+          if (!instaAccountResponse.ok)
+            throw new Error(
+              `instaAccountResponse error - ${instaAccountResponse.status}`,
+            );
           const instaAccountResult = await instaAccountResponse.json();
-          const userInfoData = {...parsedUserInfo, ...instaAccountResult.accounts[0]};
+          const userInfoData = {
+            ...parsedUserInfo,
+            ...instaAccountResult.accounts[0],
+          };
           setUserInfo(userInfoData);
           setAccountName(instaAccountResult.accounts[0].accountName);
           setBusinessName(instaAccountResult.accounts[0].businessName);
@@ -239,11 +254,11 @@ export default function PostPreview() {
           setAccountBio(userBio);
           fallbackToZustandStore();
         }
-      } catch(error) {
+      } catch (error) {
         console.error(`[checkUserInfo Err] - ${error}`);
       }
     };
-    
+
     checkUserInfo();
     return () => {
       if (!userInfo) {
@@ -251,7 +266,6 @@ export default function PostPreview() {
       }
     };
   }, [t]);
-  
 
   // Function to save the shared prompt
   const handleSavePrompt = () => {
@@ -351,7 +365,7 @@ export default function PostPreview() {
       }
     });
   };
- 
+
   // Function to save the custom prompt
   const handleSaveCustomPrompt = () => {
     if (!instagramAccountId) {
@@ -439,7 +453,7 @@ export default function PostPreview() {
     });
     setDeleteConfirmIndex(null);
   };
- 
+
   // Function to publish a single post
   const publishSinglePost = async (index: number) => {
     if (!userInfo) {
@@ -523,7 +537,6 @@ export default function PostPreview() {
       setPublishingAll(false);
     }
   };
-  
 
   if (loading) {
     return (
