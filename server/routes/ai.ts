@@ -164,13 +164,13 @@ router.post('/generate-content-ideas', async (req: Request, res: Response) => {
  */
 router.post('/analyze-image', async (req: Request, res: Response) => {
   try {
-    const { imageDescription } = req.body;
+    const { base64Image, mimeType } = req.body;
 
-    if (!imageDescription) {
+    if (!base64Image) {
       return res.status(400).json({ error: 'Image description is required' });
     }
 
-    const analysis = await analyzeImageContent(imageDescription);
+    const analysis = await analyzeImageContent(base64Image, mimeType);
     res.json({ analysis });
   } catch (error) {
     console.error('Error analyzing image content:', error);
@@ -190,13 +190,16 @@ function fillPromptVariables(promptTemplate: string, variables: Record<string, s
     '%business%': variables.businessName || '',
     '%summary%': variables.accountBio || '',
     '%subject%': variables.accountName || '',
+    '%imageDescription%': variables.imageDescription || '',
+    '%selectedKeywords%': variables.selectedKeywords || '',
+    '%collaborativePrompt%': variables.collaborativePrompt || '',
     // Add direct {{}} mappings if needed as fallback/alternative
     '{{businessName}}': variables.businessName || '',
     '{{accountBio}}': variables.accountBio || '',
     '{{accountName}}': variables.accountName || '',
     '{{imageDescription}}': variables.imageDescription || '',
     '{{selectedKeywords}}': variables.selectedKeywords || '',
-    '{{imageTitle}}': variables.imageTitle || '',
+    '{{collaborativePrompt}}': variables.collaborativePrompt || '',
   };
 
   // --- Replace Known Variables ---

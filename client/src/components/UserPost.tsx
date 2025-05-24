@@ -30,10 +30,12 @@ import { Calendar } from "@/components/ui/calendar";
 import { ImageCropper } from "@/components/ui/image-cropper";
 import DownloadButton from "@/components/DownloadButton.enhanced";
 import { KeywordButton } from "@/components/ui/keyword-button";
+import { generateCaptionWithCollaborativePrompt } from "@/lib/aiService";
+import { extractTagContent } from "@/lib/utils";
 
 interface ImageData {
   imageName: string;
-  imageBase64: string | null;
+  imageBase64: {base64:string, mimeType:string} | null;
   url: string;
   postId?: number | null; // The post ID from the server for draft posts
   headline?: string | null; // Headline from server for draft posts
@@ -113,9 +115,35 @@ function UserPost({
   }>({});
 
   useEffect(() => {
+    const getPostDatas = async () => {
+      try {
+        const postDatas = await generateCaptionWithCollaborativePrompt(
+          image.imageBase64!,
+          "",
+          "instagram",
+          accountName,
+          accountBio,
+          businessName,
+          [],
+        );
+        setHeadLine(extractTagContent(postDatas, "headline").replaceAll(/\\n/g, '\n').trim());
+        setCaption(extractTagContent(postDatas, "main_content").replaceAll(/\\n/g, '\n'));
+        setHashTag(extractTagContent(postDatas, "hashtags").replaceAll(/\\n/g, '\n'));
+      } catch (error) {
+        console.error(`[getPostDatas Err] - ${error}`);
+        toast({
+          title: t("toast.captionGenerateError.title"),
+          description: t(`toast.captionGenerateError.description : ${error}`),
+          variant: "destructive",
+        });
+      } finally {
+        setCaptionsGenerate(false);
+      }
+    };
     if(!headLine && !caption && !hashTag) {
       setCaptionsGenerate(true);
-    } 
+      getPostDatas();
+    }
   },[]);
   
   // Effect to auto-resize textareas when they are first rendered or when headLine, caption, hashTag change

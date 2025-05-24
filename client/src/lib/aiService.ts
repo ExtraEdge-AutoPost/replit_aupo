@@ -77,10 +77,10 @@ export async function generateContentIdeas(
  * @param imageDescription Description of the image content
  * @returns Analysis and suggestions
  */
-export async function analyzeImage(imageDescription: string): Promise<string> {
+export async function analyzeImage(base64Image: string, mimeType:string): Promise<string> {
   try {
     const response = await axios.post('/api/ai/analyze-image', {
-      imageDescription
+      base64Image, mimeType
     });
     return response.data.analysis;
   } catch (error) {
@@ -100,35 +100,39 @@ export async function analyzeImage(imageDescription: string): Promise<string> {
  * @returns Generated caption
  */
 export async function generateCaptionWithCollaborativePrompt(
-  imageContext: string,
-  collaborativePrompt: string,
+  imageContext: {base64:string, mimeType:string},
+  collaborativePrompt: string = '',
   targetPlatform: string = 'Instagram',
   accountName: string = '',
   accountBio: string = '',
-  businessName: string = ''
+  businessName: string = '',
+  selectedKeywords: string[] = [],
 ): Promise<string> {
   console.log('--- Generating Caption with Collaborative Prompt ---');
   console.log('Inputs:');
-  console.log(`  Image Context: ${imageContext}`);
+  console.log(`  Image Context: ${imageContext.mimeType}`);
   console.log(`  Collaborative Prompt (Template): ${collaborativePrompt}`);
   console.log(`  Target Platform: ${targetPlatform}`);
   console.log(`  Account Name (%subject%): ${accountName}`);
   console.log(`  Account Bio (%summary%): ${accountBio}`);
   console.log(`  Business Name (%business%): ${businessName}`);
+  console.log(`  SelectedKeywords : ${selectedKeywords}`);
 
   try {
     // Instead of sending to /api/ai/generate-caption, we'll use the same endpoint
     // that works well in PostPreview: /api/ai/generate-preview-caption
+
+    const imageDescription = await analyzeImage(imageContext.base64, imageContext.mimeType);
     
     // Create a variables object in the same structure used by PostPreview
     const variables = {
-      imageDescription: imageContext,
+      imageDescription: imageDescription,
+      collaborativePrompt: collaborativePrompt,
       targetPlatform: targetPlatform,
       accountName: accountName || '',
       accountBio: accountBio || '',
       businessName: businessName || '',
-      selectedKeywords: '',
-      imageTitle: ''
+      selectedKeywords: selectedKeywords.join(", ") || '',
     };
     
     console.log('Using the successful PostPreview approach with variables object:');

@@ -232,18 +232,25 @@ export async function generateContentIdeas(niche: string, count: number = 5): Pr
  * @param imageDescription Description of the current image
  * @returns Suggestions for improving the visual content
  */
-export async function analyzeImageContent(imageDescription: string): Promise<string> {
-  const prompt = `
-    Based on this image description, provide suggestions for visual enhancement:
-    
-    IMAGE: ${imageDescription}
-    
-    Please analyze this content and suggest:
-    1. Composition improvements
-    2. Visual elements that could be added
-    3. Potential edits to increase engagement
-    4. Best practices for this type of content
-  `;
-  
-  return generateTextContent(prompt);
+export async function analyzeImageContent(base64Image: string, mimeType:string): Promise<string> {
+  try {
+    const model = getGeminiModel(DEFAULT_MODEL);
+    const result = await model.generateContent([
+        {
+          inlineData: {
+            data: base64Image,
+            mimeType: mimeType,
+          },
+        },
+        {
+          text: 'Describe this image (short and to the point)'
+        },
+    ]);
+    const response = result.response;
+    const text = response.text();
+    return text.trim();
+  } catch(error) {
+    console.error('Error analyzing image content:', error);
+    throw new Error('Failed to analyze image content');
+  }
 }
