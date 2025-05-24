@@ -373,7 +373,7 @@ router.post('/generate-account-keywords', async (req: Request, res: Response) =>
   } catch(error) {
     console.error(`[generate-account-keywords Err] - ${error}`);
     res.status(500).json({success: false, error: `[generate-account-keywords Err] - ${error}`});
-  })
-};
+  }
+});
 
 export default router;
