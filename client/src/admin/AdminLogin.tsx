@@ -170,23 +170,25 @@ export default function PostPreview() {
           Array.isArray(data.posts) &&
           data.posts.length > 0
         ) {
-          const draftImages = data.posts.map((post: any) => {
-            const isVideo = /\.(mp4|mov|webm|avi|mkv)$/i.test(
-              post.imageUrl || "",
-            );
-            return {
-              url: post.imageUrl,
-              imageName: post.imageUrl.split("/").pop() || "media.unknown",
-              imageBase64: await imageToBase64(imageUrl),
-              postId: post.id,
-              headline: post.headline,
-              caption: post.caption,
-              hashtags: post.hashtags,
-              scheduledFor: post.scaduledFor,
-              isVideo: isVideo, // Set based on extension
-              type: isVideo ? "video" : ("image" as "video" | "image"), // Set type
-            };
-          });
+          const draftImages = await Promise.all(
+            data.posts.map(async (post: any) => {
+              const isVideo = /\.(mp4|mov|webm|avi|mkv)$/i.test(
+                post.imageUrl || "",
+              );
+              return {
+                url: post.imageUrl,
+                imageName: post.imageUrl.split("/").pop() || "media.unknown",
+                imageBase64: await imageToBase64(post.imageUrl),
+                postId: post.id,
+                headline: post.headline,
+                caption: post.caption,
+                hashtags: post.hashtags,
+                scheduledFor: post.scaduledFor,
+                isVideo: isVideo, // Set based on extension
+                type: isVideo ? "video" : ("image" as "video" | "image"), // Set type
+              };
+            }),
+          );
           setImages(draftImages);
         }
       } catch (error) {
