@@ -348,7 +348,7 @@ router.post('/generate-preview-caption', async (req: Request, res: Response) => 
   }
 });
 
-//계정관 연관된 키워드 생성을 위한 프롬프트 명령 생성 AI 에게 요청
+//계정과 연관된 키워드 생성을 위한 프롬프트 명령 생성 AI 에게 요청
 router.post('/generate-account-keywords', async (req: Request, res: Response) => {
   const {accountName, accountBio, businessName} = req.body;
   try {
