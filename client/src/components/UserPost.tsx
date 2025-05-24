@@ -33,14 +33,14 @@ import { KeywordButton } from "@/components/ui/keyword-button";
 
 interface ImageData {
   imageName: string;
+  imageBase64: string | null;
   url: string;
-  id?: number; // The post ID from the server for draft posts
-  caption?: string; // Caption from server for draft posts
-  headline?: string; // Headline from server for draft posts
-  hashtags?: string; // Hashtags from server for draft posts
-  scheduledFor?: Date | null; // Scheduled date from server
+  postId?: number | null; // The post ID from the server for draft posts
+  headline?: string | null; // Headline from server for draft posts
+  caption?: string | null; // Caption from server for draft posts
+  hashtags?: string | null; // Hashtags from server for draft posts
+  scheduledFor?: Date | undefined; // Scheduled date from server
   isVideo?: boolean; // Whether the file is a video
-  duration?: number | null; // For videos, the length in seconds
   type?: "image" | "video"; // Type of media
 }
 
@@ -55,6 +55,7 @@ interface UserPostProps {
   publishingIndices: number[];
   publishingAll: boolean;
   handleDeletePost: (index: number) => void;
+  trendingKeywords: string[];
 }
 
 // Function to generate specific date for posts
@@ -82,6 +83,7 @@ function UserPost({
   publishingIndices,
   publishingAll,
   handleDeletePost,
+  trendingKeywords,
 }: UserPostProps) {
   const { toast } = useToast();
   const { t } = useTranslation("postPreview");
@@ -90,12 +92,12 @@ function UserPost({
   const [editImage, setEditImage] = useState<boolean>(false);
   const [pendingImage, setPendingImage] = useState<File[]>([]);
   const [isProcessingImage, setIsProcessingImage] = useState(false);
-  const [imageTitles, setImageTitles] = useState<string[]>([]);
-  
-  const [postDates, setPostDates] = useState<Date[]>([]);
-  const [editingDateIndex, setEditingDateIndex] = useState<number | null>(null);
-  const [deleteConfirmIndex, setDeleteConfirmIndex] = useState<number | null>(null);
-  
+  const [headLine, setHeadLine] = useState<string | null>(image.headline || null);
+  const [caption, setCaption] = useState<string | null>(image.caption || null);
+  const [hashTag, setHashTag] = useState<string | null>(image.hashtags || null);
+  const [captionsGenerate, setCaptionsGenerate] = useState<boolean>(false);
+  const [postDate, setPostDate] = useState<Date | undefined>(image.scheduledFor || undefined);
+  const [editingDate, setEditingDate] = useState<boolean>(false);
   const [editingTime, setEditingTime] = useState<{
     hour: string;
     minute: string;
@@ -103,32 +105,38 @@ function UserPost({
     hour: "10",
     minute: "00",
   });
-  const [generatingCaptions, setGeneratingCaptions] = useState<{
-    [key: number]: boolean;
+  const [activeTab, setActiveTab] = useState<"trending" | "related">("trending");
+  const [deleteConfirmIndex, setDeleteConfirmIndex] = useState<number | null>(null);
+  const [relationKeywords, setRelationKeywords] = useState<string[]>([]);
+  const [selectedKeywords, setSelectedKeywords] = useState<{
+    [key: number]: string[];
   }>({});
-  const [activeTab, setActiveTab] = useState<"trending" | "related">(
-    "trending",
-  );
 
-  // // Effect to auto-resize textareas when they are first rendered or when titles change
-  // useEffect(() => {
-  //   const textareas = document.querySelectorAll("textarea");
-  //   textareas.forEach((textarea) => {
-  //     textarea.style.height = "auto";
-  //     textarea.style.height = `${textarea.scrollHeight}px`;
-  //   });
-  // }, [imageTitles]);
+  useEffect(() => {
+    if(!headLine && !caption && !hashTag) {
+      setCaptionsGenerate(true);
+    } 
+  },[]);
+  
+  // Effect to auto-resize textareas when they are first rendered or when headLine, caption, hashTag change
+  useEffect(() => {
+    const textareas = document.querySelectorAll("textarea");
+    textareas.forEach((textarea) => {
+      textarea.style.height = "auto";
+      textarea.style.height = `${textarea.scrollHeight}px`;
+    });
+  }, [headLine, caption, hashTag]);
 
-  // // Effect to set editingTime when editingDateIndex changes
+  // // Effect to update caption text when keywords change
   // useEffect(() => {
-  //   if (editingDateIndex !== null && postDates[editingDateIndex]) {
-  //     const currentDate = postDates[editingDateIndex];
-  //     setEditingTime({
-  //       hour: currentDate.getHours().toString().padStart(2, "0"),
-  //       minute: currentDate.getMinutes().toString().padStart(2, "0"),
-  //     });
+  //   if (textGenerateIndex !== null) {
+  //     const keywords = selectedKeywords[textGenerateIndex] || [];
+  //     const keywordText = keywords.map((k) => `#${k}`).join(" ");
+  //     setCaptionText(keywordText);
+  //   } else {
+  //     setCaptionText("");
   //   }
-  // }, [editingDateIndex, postDates]);
+  // }, [selectedKeywords, textGenerateIndex]);
 
   // Function to handle temporary image change
   const handleImageSelect = (newImage: File[]) => {
@@ -188,14 +196,23 @@ function UserPost({
         setIsProcessingImage(false);
       });
   };
-
-  // Function to handle title text changes
-  const handleTitleChange = (index: number, newTitle: string) => {
-    const newTitles = [...imageTitles];
-    newTitles[index] = newTitle;
-    setImageTitles(newTitles);
-  };
-
+  
+  // Function to apply selected keywords to caption
+  // const applyKeywordsToCaption = (index: number) => {
+  //   const currentCaption = editedCaptions[index] || "";
+  //   const newCaption =
+  //     currentCaption + (currentCaption ? " " : "") + captionText;
+  //   const updatedCaptions = { ...editedCaptions };
+  //   updatedCaptions[index] = newCaption;
+  //   setEditedCaptions(updatedCaptions);
+  //   saveCaptionToServer(index);
+  //   setTextGenerateIndex(null);
+  //   toast({
+  //     title: t("toast.magicComplete.title"),
+  //     description: t("toast.magicComplete.description"),
+  //   });
+  // };
+  
   // // Function to handle caption text changes
   // const handleCaptionChange = (index: number, newCaption: string) => {
   //   const updatedCaptions = { ...editedCaptions };
@@ -291,88 +308,83 @@ function UserPost({
   //   setSelectedKeywords(updatedKeywords);
   // };
 
-  // // Function to handle date changes
-  // const handleDateChange = (index: number, date: Date | undefined) => {
-  //   if (date) {
-  //     const newDates = [...postDates];
+  // Function to handle date changes
+  const handleDateChange = (date: Date | undefined) => {
+    if (date) {
+      let newDate = postDate;
 
-  //     // Keep the time from the original date if it exists
-  //     if (postDates[index]) {
-  //       date.setHours(postDates[index].getHours());
-  //       date.setMinutes(postDates[index].getMinutes());
-  //     }
+      // Keep the time from the original date if it exists
+      if (postDate) {
+        date.setHours(postDate.getHours());
+        date.setMinutes(postDate.getMinutes());
+      }
 
-  //     newDates[index] = date;
-  //     setPostDates(newDates);
+      newDate = date;
+      setPostDate(newDate);
 
-  //     // Set the editing time to match the selected date's time
-  //     setEditingTime({
-  //       hour: date.getHours().toString().padStart(2, "0"),
-  //       minute: date.getMinutes().toString().padStart(2, "0"),
-  //     });
-  //   }
-  // };
+      // Set the editing time to match the selected date's time
+      setEditingTime({
+        hour: date.getHours().toString().padStart(2, "0"),
+        minute: date.getMinutes().toString().padStart(2, "0"),
+      });
+    }
+  };
 
-  // // Function to handle time changes
-  // const handleTimeChange = (index: number) => {
-  //   const hour = parseInt(editingTime.hour, 10);
-  //   const minute = parseInt(editingTime.minute, 10);
-  //   if (
-  //     isNaN(hour) ||
-  //     hour < 0 ||
-  //     hour > 23 ||
-  //     isNaN(minute) ||
-  //     minute < 0 ||
-  //     minute > 59
-  //   ) {
-  //     toast({
-  //       title: t("toast.invalidTime.title"),
-  //       description: t("toast.invalidTime.description"),
-  //       variant: "destructive",
-  //     });
-  //     return;
-  //   }
-  //   const newDates = [...postDates];
-  //   const date = new Date(postDates[index]);
-  //   date.setHours(hour);
-  //   date.setMinutes(minute);
-  //   newDates[index] = date;
-  //   setPostDates(newDates);
-  //   setEditingDateIndex(null);
-  //   saveScheduleToServer(index, date);
-  //   toast({
-  //     title: t("toast.scheduleUpdated.title"),
-  //     description: t("toast.scheduleUpdated.description", {
-  //       index: index + 1,
-  //       date: date.toLocaleDateString("en-US"),
-  //       time: date.toLocaleTimeString([], {
-  //         hour: "numeric",
-  //         minute: "2-digit",
-  //         hour12: true,
-  //       }),
-  //     }),
-  //   });
-  // };
+  // Function to handle time changes
+  const handleTimeChange = () => {
+    const hour = parseInt(editingTime.hour, 10);
+    const minute = parseInt(editingTime.minute, 10);
+    if (
+      isNaN(hour) ||
+      hour < 0 ||
+      hour > 23 ||
+      isNaN(minute) ||
+      minute < 0 ||
+      minute > 59
+    ) {
+      toast({
+        title: t("toast.invalidTime.title"),
+        description: t("toast.invalidTime.description"),
+        variant: "destructive",
+      });
+      return;
+    }
+    let newDate = postDate;
+    const date = new Date(postDate);
+    date.setHours(hour);
+    date.setMinutes(minute);
+    newDate = date;
+    setPostDate(newDate);
+    setEditingDate(false);
+    saveScheduleToServer(date);
+    toast({
+      title: t("toast.scheduleUpdated.title"),
+      description: t("toast.scheduleUpdated.description", {
+        index: index + 1,
+        date: date.toLocaleDateString("en-US"),
+        time: date.toLocaleTimeString([], {
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true,
+        }),
+      }),
+    });
+  };
 
-  // // Function to save schedule to server
-  // const saveScheduleToServer = async (index: number, scheduledDate: Date) => {
-  //   const image = images[index];
-  //   if (!image || !image.id) {
-  //     console.log(t("log.noPostIdSchedule"));
-  //     return;
-  //   }
-  //   const postId = image.id;
-  //   try {
-  //     const response = await fetch(`/api/draft-posts/${postId}`, {
-  //       method: "PUT",
-  //       headers: { "Content-Type": "application/json" },
-  //       body: JSON.stringify({ scheduledFor: scheduledDate.toISOString() }),
-  //     });
-  //     if (!response.ok) console.error(t("error.updateScheduleServer"));
-  //   } catch (error) {
-  //     console.error(t("error.updateScheduleServerError"), error);
-  //   }
-  // };
+  // Function to save schedule to server
+  const saveScheduleToServer = async (scheduledDate: Date) => {
+    const postId = image.id;
+    try {
+      const response = await fetch(`/api/draft-posts/${postId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ scheduledFor: scheduledDate.toISOString() }),
+      });
+      if (!response.ok) console.error(t("error.updateScheduleServer"));
+    } catch (error) {
+      console.error(t("error.updateScheduleServerError"), error);
+    }
+  };
 
   // // Function to handle caption text input change
   // const handleCaptionTextChange = (
@@ -543,8 +555,8 @@ function UserPost({
         <div className="absolute bottom-0 left-0 right-0 flex justify-center mb-2 sm:mb-3 md:mb-4 px-2">
           <div className="bg-black/70 px-2 sm:px-3 py-1 rounded max-w-[90%]">
             <textarea
-              value={imageTitles[index]}
-              onChange={(e) => handleTitleChange(index, e.target.value)}
+              value={headLine}
+              onChange={(e) => setHeadLine(e.target.value)}
               className="bg-transparent text-white text-center font-medium resize-none overflow-hidden focus:outline-none w-full placeholder-white/70"
               style={{ fontSize: "20px", lineHeight: "1.3" }}
               placeholder={t("imageTitlePlaceholder")}
@@ -688,7 +700,7 @@ function UserPost({
         {/* caption area */}
         <div className="mt-1 text-xs md:text-sm line-clamp-3 md:line-clamp-none whitespace-pre">
           <span className="font-semibold mr-1">{accountName}</span>
-          {generatingCaptions[index] ? (
+          {captionsGenerate ? (
             <div className="space-y-2 mt-2">
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-4 w-full" />
@@ -696,8 +708,8 @@ function UserPost({
             </div>
           ) : (
             <Textarea
-              value={image.caption! ?? ""}
-              onChange={(e) => handleCaptionChange(index, e.target.value)}
+              value={caption ?? ""}
+              onChange={(e) => setCaption(e.target.value)}
               placeholder={t("captionPlaceholder")}
               className="w-full min-h-[80px] text-sm resize-none bg-gray-50 border-gray-200 focus:ring-purple-500 focus:border-purple-500"
               disabled={publishingAll || publishingIndices.includes(index)}
@@ -707,30 +719,39 @@ function UserPost({
 
         {/* hashTag area */}
         <div className="mt-1 text-xs md:text-sm text-blue-500 whitespace-pre">
-          <Textarea
-            value={image.hashtags!.replaceAll(/\\n/g, "\n") ?? ""}
-            className="w-full min-h-[80px] text-sm resize-none bg-gray-50 border-gray-200 focus:ring-purple-500 focus:border-purple-500"
-            disabled={publishingAll || publishingIndices.includes(index)}
-          />
+          {captionsGenerate ? (
+            <div className="space-y-2 mt-2">
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-3/4" />
+            </div>
+          ) : (
+            <Textarea
+              value={hashTag ?? ""}
+              className="w-full min-h-[80px] text-sm resize-none bg-gray-50 border-gray-200 focus:ring-purple-500 focus:border-purple-500"
+              disabled={publishingAll || publishingIndices.includes(index)}
+            />
+          )}
+          
         </div>
 
         {/* date area */}
         <div className="flex items-center justify-between mt-1">
           <div className="flex items-center gap-1 w-full">
-            {editingDateIndex === index ? (
+            {editingDate ? (
               <p className="text-gray-500 text-xs">
                 {t("schedule.selectDateTime")}
               </p>
             ) : (
               <button
-                onClick={() => setEditingDateIndex(index)}
+                onClick={() => setEditingDate(true)}
                 className="text-gray-500 hover:text-gray-700 hover:bg-gray-50 text-xs text-left flex items-center group w-full rounded px-1 py-0.5 transition-colors"
                 aria-label={t("aria.editSchedule")}
               >
-                {postDates[index] ? (
+                {postDate ? (
                   <div className="flex items-center flex-wrap">
                     <span className="uppercase">
-                      {postDates[index].toLocaleDateString("en-US", {
+                      {postDate.toLocaleDateString("en-US", {
                         month: "long",
                         day: "numeric",
                         year: "numeric",
@@ -738,7 +759,7 @@ function UserPost({
                     </span>
                     <span className="ml-1">
                       at{" "}
-                      {postDates[index].toLocaleTimeString("en-US", {
+                      {postDate.toLocaleTimeString("en-US", {
                         hour: "numeric",
                         minute: "2-digit",
                         hour12: true,
@@ -760,45 +781,8 @@ function UserPost({
           </div>
         </div>
       </div>
-
-      {/* Download Image & publishSinglePost */}
-      <div className="px-2 md:px-3 pb-2 md:pb-3 mt-auto flex flex-col gap-2">
-        {/* Download Image */}
-        <div className="bg-gradient-to-r from-pink-500 to-purple-500 rounded-md p-0.5">
-          <DownloadButton
-            mediaUrl={image.url}
-            mediaType={image.isVideo ? "video" : "image"}
-            overlayText={
-              imageTitles[index] || t("imageTitleDefault", { index: index + 1 })
-            }
-            caption={
-              editedCaptions[index] || image.main_content || image.caption || ""
-            }
-            className="w-full text-xs md:text-sm h-8 md:h-9 bg-white text-pink-600 hover:bg-gray-50"
-          />
-        </div>
-
-        {/* publishSinglePost */}
-        <Button
-          onClick={() => publishSinglePost(index)}
-          className="w-full text-xs md:text-sm h-8 md:h-9"
-          variant="outline"
-          size="sm"
-          disabled={publishingIndices.includes(index) || publishingAll}
-        >
-          {publishingIndices.includes(index) ? (
-            <span className="flex items-center justify-center">
-              <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin mr-2"></div>
-              {t("publishingButton.publishing")}
-            </span>
-          ) : (
-            t("publishSingleButton")
-          )}
-        </Button>
-      </div>
-
       {/* Schedule Overlay */}
-      {editingDateIndex === index && (
+      {editingDate && (
         <div className="absolute inset-0 bg-black/70 flex items-center justify-center z-10">
           <div className="bg-white rounded-md p-3 w-[90%] max-w-xs">
             <div className="flex justify-between items-center mb-2">
@@ -806,7 +790,7 @@ function UserPost({
                 {t("scheduleDialog.title")}
               </h3>
               <button
-                onClick={() => setEditingDateIndex(null)}
+                onClick={() => setEditingDate(false)}
                 className="text-gray-500 hover:text-gray-700 p-1 rounded-full"
               >
                 <FiX className="w-4 h-4" />
@@ -817,8 +801,8 @@ function UserPost({
             </p>
             <Calendar
               mode="single"
-              selected={postDates[index]}
-              onSelect={(date) => handleDateChange(index, date)}
+              selected={postDate}
+              onSelect={(date) => handleDateChange(date)}
               className="rounded border p-1 mb-3"
               disabled={(date) => date < new Date()}
             />
@@ -878,7 +862,7 @@ function UserPost({
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setEditingDateIndex(null)}
+                onClick={() => setEditingDate(false)}
                 className="text-xs"
               >
                 {t("common:cancel")}
@@ -886,7 +870,7 @@ function UserPost({
               <Button
                 variant="default"
                 size="sm"
-                onClick={() => handleTimeChange(index)}
+                onClick={() => handleTimeChange()}
                 className="text-xs"
               >
                 {t("scheduleDialog.saveButton")}
@@ -895,6 +879,44 @@ function UserPost({
           </div>
         </div>
       )}
+
+      {/* Download Image & publishSinglePost */}
+      <div className="px-2 md:px-3 pb-2 md:pb-3 mt-auto flex flex-col gap-2">
+        {/* Download Image */}
+        <div className="bg-gradient-to-r from-pink-500 to-purple-500 rounded-md p-0.5">
+          <DownloadButton
+            mediaUrl={image.url}
+            mediaType={image.isVideo ? "video" : "image"}
+            overlayText={
+              headLine || t("imageTitleDefault", { index: index + 1 })
+            }
+            caption={
+              caption|| ""
+            }
+            className="w-full text-xs md:text-sm h-8 md:h-9 bg-white text-pink-600 hover:bg-gray-50"
+          />
+        </div>
+
+        {/* publishSinglePost */}
+        <Button
+          onClick={() => publishSinglePost(index)}
+          className="w-full text-xs md:text-sm h-8 md:h-9"
+          variant="outline"
+          size="sm"
+          disabled={publishingIndices.includes(index) || publishingAll}
+        >
+          {publishingIndices.includes(index) ? (
+            <span className="flex items-center justify-center">
+              <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin mr-2"></div>
+              {t("publishingButton.publishing")}
+            </span>
+          ) : (
+            t("publishSingleButton")
+          )}
+        </Button>
+      </div>
+
+      
 
       
 

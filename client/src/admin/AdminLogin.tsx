@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { useLocation, Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-
 import {
   FiEdit,
   FiX,
@@ -13,7 +12,6 @@ import {
   FiSave,
   FiCopy,
 } from "react-icons/fi";
-
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useMutation } from "@tanstack/react-query";
@@ -26,10 +24,10 @@ interface ImageData {
   imageBase64: string | null;
   url: string;
   postId?: number | null; // The post ID from the server for draft posts
-  headline?: string; // Headline from server for draft posts
-  caption?: string; // Caption from server for draft posts
-  hashtags?: string; // Hashtags from server for draft posts
-  scheduledFor?: Date | null; // Scheduled date from server
+  headline?: string | null; // Headline from server for draft posts
+  caption?: string | null; // Caption from server for draft posts
+  hashtags?: string | null; // Hashtags from server for draft posts
+  scheduledFor?: Date | undefined; // Scheduled date from server
   isVideo?: boolean; // Whether the file is a video
   type?: "image" | "video"; // Type of media
 }
@@ -65,7 +63,6 @@ export default function PostPreview() {
   } = useZustandStore();
   const [loading, setLoading] = useState(true); //로딩
   const [images, setImages] = useState<ImageData[]>([]); //사진 이미지
-  const [editingImageIndex, setEditingImageIndex] = useState<number | null>(null);
   const [deleteConfirmIndex, setDeleteConfirmIndex] = useState<number | null>(null);
   const [accountName, setAccountName] = useState<string>(""); //인스타계정
   const [accountBio, setAccountBio] = useState<string>("");
@@ -79,17 +76,7 @@ export default function PostPreview() {
   const [isEditingPrompt, setIsEditingPrompt] = useState(false); 
   const [customPrompt, setCustomPrompt] = useState<string>(""); // 사용자 프롬프트
   const [isEditingCustomPrompt, setIsEditingCustomPrompt] = useState(false); 
-  
-  const [textGenerateIndex, setTextGenerateIndex] = useState<number | null>(
-    null,
-  );
-  const [selectedKeywords, setSelectedKeywords] = useState<{
-    [key: number]: string[];
-  }>({});
-  const [captionText, setCaptionText] = useState<string>("");
-  
-  const [trendingKeywords, setTrendingKeywords] = useState<string[]>([]);
-  
+  const [trendingKeywords, setTrendingKeywords] = useState<string[]>([]); //키워드
   
 
   // Fetch trending keywords
@@ -125,6 +112,7 @@ export default function PostPreview() {
     },
   });
 
+  
   //trending data를 받아와서 trendingKeywords에 저장
   useEffect(() => {
     if (trendingData?.success) {
@@ -141,6 +129,32 @@ export default function PostPreview() {
 
   // Fetch account data and draft posts from server
   useEffect(() => {
+    const imageToBase64 = async (image: string | File | Blob): Promise<{ base64:string; mimeType:string } | null> => {
+      try {
+        let blob:Blop;
+        if(typeof image === "string" ) {
+          const response = await fetch(imageUrl);
+          if (!response.ok) throw new Error(`response error - ${response.status}`);
+          blob = await response.blob();
+        } else {
+          blob = image;
+        }
+        if (!blob) throw new Error("blob is null");
+        
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.readAsDataURL(blob);
+          reader.onloadend = () => {
+            const base64 = (reader.result as string).split(",")[1];
+            resolve({base64, mimeType: blob.type});
+          }
+          reader.onerror = reject;
+        });
+      } catch (error) {
+        console.error(`[imageToBase64 Err] - ${error}`);
+      }
+    };
+    
     const fetchDraftPosts = async (userId: number) => {
       try {
         const draftResponse = await fetch(`/api/draft-posts/${userId}`);
@@ -157,12 +171,12 @@ export default function PostPreview() {
             return {
               url: post.imageUrl,
               imageName: post.imageUrl.split("/").pop() || "media.unknown",
-              imageBase64: null,
+              imageBase64: await imageToBase64(imageUrl),
               postId: post.id,
               headline: post.headline,
               caption: post.caption,
               hashtags: post.hashtags,
-              scheduledFor: null,
+              scheduledFor: post.scaduledFor,
               isVideo: isVideo, // Set based on extension
               type: isVideo ? "video" : ("image" as "video" | "image"), // Set type
             };
@@ -183,12 +197,12 @@ export default function PostPreview() {
           return {
             url: URL.createObjectURL(image),
             imageName: image.name || "media.unknown",
-            imageBase64: null,
+            imageBase64: await imageToBase64(image),
             poistId: null,
-            headline: userCaptions[idx].headLine,
-            caption: userCaptions[idx].mainContent,
-            hashtags: userCaptions[idx].hashTags,
-            scheduledFor: null,
+            headline: null,
+            caption: null,
+            hashtags: null,
+            scheduledFor: undefined,
             isVideo: isVideo, // Set based on extension
             type: isVideo ? "video" : ("image" as "video" | "image"), // Set type
           };
@@ -237,36 +251,7 @@ export default function PostPreview() {
       }
     };
   }, [t]);
-
-  // Effect to update caption text when keywords change
-  useEffect(() => {
-    if (textGenerateIndex !== null) {
-      const keywords = selectedKeywords[textGenerateIndex] || [];
-      const keywordText = keywords.map((k) => `#${k}`).join(" ");
-      setCaptionText(keywordText);
-    } else {
-      setCaptionText("");
-    }
-  }, [selectedKeywords, textGenerateIndex]);
-
   
-
-  // Function to apply selected keywords to caption
-  // const applyKeywordsToCaption = (index: number) => {
-  //   const currentCaption = editedCaptions[index] || "";
-  //   const newCaption =
-  //     currentCaption + (currentCaption ? " " : "") + captionText;
-  //   const updatedCaptions = { ...editedCaptions };
-  //   updatedCaptions[index] = newCaption;
-  //   setEditedCaptions(updatedCaptions);
-  //   saveCaptionToServer(index);
-  //   setTextGenerateIndex(null);
-  //   toast({
-  //     title: t("toast.magicComplete.title"),
-  //     description: t("toast.magicComplete.description"),
-  //   });
-  // };
-
 
   // Function to save the shared prompt
   const handleSavePrompt = () => {
@@ -455,7 +440,6 @@ export default function PostPreview() {
     setDeleteConfirmIndex(null);
   };
  
-
   // Function to publish a single post
   const publishSinglePost = async (index: number) => {
     if (!userInfo) {
@@ -502,6 +486,7 @@ export default function PostPreview() {
     }
   };
 
+  // Function to publish all post
   const publishAllPosts = async () => {
     const userInfo = sessionStorage.getItem("userInfo");
     if (!userInfo) {
@@ -538,6 +523,7 @@ export default function PostPreview() {
       setPublishingAll(false);
     }
   };
+  
 
   if (loading) {
     return (
@@ -996,6 +982,7 @@ export default function PostPreview() {
               publishingIndices={publishingIndices}
               publishingAll={publishingAll}
               handleDeletePost={handleDeletePost}
+              trendingKeywords={trendingKeywords}
             />
           );
         })}
