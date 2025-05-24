@@ -378,7 +378,7 @@ function UserPost({
       return;
     }
     let newDate = postDate;
-    const date = new Date(postDate);
+    const date = new Date(postDate!);
     date.setHours(hour);
     date.setMinutes(minute);
     newDate = date;
@@ -401,7 +401,7 @@ function UserPost({
 
   // Function to save schedule to server
   const saveScheduleToServer = async (scheduledDate: Date) => {
-    const postId = image.id;
+    const postId = image.postId;
     try {
       const response = await fetch(`/api/draft-posts/${postId}`, {
         method: "PUT",
@@ -583,7 +583,7 @@ function UserPost({
         <div className="absolute bottom-0 left-0 right-0 flex justify-center mb-2 sm:mb-3 md:mb-4 px-2">
           <div className="bg-black/70 px-2 sm:px-3 py-1 rounded max-w-[90%]">
             <textarea
-              value={headLine}
+              value={headLine ?? ""}
               onChange={(e) => setHeadLine(e.target.value)}
               className="bg-transparent text-white text-center font-medium resize-none overflow-hidden focus:outline-none w-full placeholder-white/70"
               style={{ fontSize: "20px", lineHeight: "1.3" }}
