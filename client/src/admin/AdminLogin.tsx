@@ -156,7 +156,6 @@ export default function PostPreview() {
       } catch (error) {
         console.error(`[imageToBase64 Err] - ${error}`);
         return null; // Return null to satisfy the function return type promise
-
       }
     };
 
@@ -196,24 +195,28 @@ export default function PostPreview() {
       setLoading(false);
     };
 
-    const fallbackToZustandStore = () => {
+    const fallbackToZustandStore = async () => {
       console.log("fallbackToZustandStore");
       if (userImages) {
-        const parsedImages = userImages.map((image: any, idx: number) => {
-          const isVideo = /\.(mp4|mov|webm|avi|mkv)$/i.test(image.name || "");
-          return {
-            url: URL.createObjectURL(image),
-            imageName: image.name || "media.unknown",
-            imageBase64: await imageToBase64(image),
-            poistId: null,
-            headline: null,
-            caption: null,
-            hashtags: null,
-            scheduledFor: undefined,
-            isVideo: isVideo, // Set based on extension
-            type: isVideo ? "video" : ("image" as "video" | "image"), // Set type
-          };
-        });
+        const parsedImages = await Promise.all(
+          userImages.map(async (image: any, idx: number) => {
+            // Use Promise.all to handle array of promises
+            const isVideo = /\.(mp4|mov|webm|avi|mkv)$/i.test(image.name || "");
+            const imageBase64Data = await imageToBase64(image);
+            return {
+              url: URL.createObjectURL(image),
+              imageName: image.name || "media.unknown",
+              imageBase64: imageBase64Data?.base64 || null, // Use base64 from result
+              postId: null,
+              headline: null,
+              caption: null,
+              hashtags: null,
+              scheduledFor: undefined,
+              isVideo: isVideo,
+              type: isVideo ? "video" : "image",
+            };
+          }),
+        );
         setImages(parsedImages);
         setLoading(false);
       } else {
