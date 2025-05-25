@@ -19,9 +19,9 @@ import { FloatingButton } from "@/components/ui/floating-button";
 import { useZustandStore } from "@/lib/zustandStore";
 import UserPost from "@/components/UserPost";
 
-interface ImageData {
+export interface ImageData {
   imageName: string;
-  imageBase64: {base64:string, mimeType:string} | null;
+  // imageBase64: {base64:string, mimeType:string} | null;
   url: string;
   postId?: number | null; // The post ID from the server for draft posts
   headline?: string | null; // Headline from server for draft posts
@@ -126,35 +126,35 @@ export default function PostPreview() {
 
   // Fetch account data and draft posts from server
   useEffect(() => {
-    const imageToBase64 = async (
-      image: string | File | Blob,
-    ): Promise<{ base64: string; mimeType: string } | null> => {
-      try {
-        let blob: Blob;
-        if (typeof image === "string") {
-          const response = await fetch(image);
-          if (!response.ok)
-            throw new Error(`response error - ${response.status}`);
-          blob = await response.blob();
-        } else {
-          blob = image;
-        }
-        if (!blob) throw new Error("blob is null");
+    // const imageToBase64 = async (
+    //   image: string | File | Blob,
+    // ): Promise<{ base64: string; mimeType: string } | null> => {
+    //   try {
+    //     let blob: Blob;
+    //     if (typeof image === "string") {
+    //       const response = await fetch(image);
+    //       if (!response.ok)
+    //         throw new Error(`response error - ${response.status}`);
+    //       blob = await response.blob();
+    //     } else {
+    //       blob = image;
+    //     }
+    //     if (!blob) throw new Error("blob is null");
 
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.readAsDataURL(blob);
-          reader.onloadend = () => {
-            const base64 = (reader.result as string).split(",")[1];
-            resolve({ base64, mimeType: blob.type });
-          };
-          reader.onerror = reject;
-        });
-      } catch (error) {
-        console.error(`[imageToBase64 Err] - ${error}`);
-        return null; // Return null to satisfy the function return type promise
-      }
-    };
+    //     return new Promise((resolve, reject) => {
+    //       const reader = new FileReader();
+    //       reader.readAsDataURL(blob);
+    //       reader.onloadend = () => {
+    //         const base64 = (reader.result as string).split(",")[1];
+    //         resolve({ base64, mimeType: blob.type });
+    //       };
+    //       reader.onerror = reject;
+    //     });
+    //   } catch (error) {
+    //     console.error(`[imageToBase64 Err] - ${error}`);
+    //     return null; // Return null to satisfy the function return type promise
+    //   }
+    // };
 
     const fetchDraftPosts = async (userId: number) => {
       try {
@@ -175,7 +175,7 @@ export default function PostPreview() {
               return {
                 url: post.imageUrl,
                 imageName: post.imageUrl.split("/").pop() || "media.unknown",
-                imageBase64: await imageToBase64(post.imageUrl),
+                // imageBase64: await imageToBase64(post.imageUrl),
                 postId: post.id,
                 headline: post.headline,
                 caption: post.caption,
@@ -201,11 +201,11 @@ export default function PostPreview() {
           userImages.map(async (image: any) => {
             // Use Promise.all to handle array of promises
             const isVideo = /\.(mp4|mov|webm|avi|mkv)$/i.test(image.name || "");
-            const imageBase64Data = await imageToBase64(image);
+            // const imageBase64Data = await imageToBase64(image);
             return {
               url: URL.createObjectURL(image),
               imageName: image.name || "media.unknown",
-              imageBase64: imageBase64Data, // Use base64 from result
+              // imageBase64: imageBase64Data, // Use base64 from result
               postId: null,
               headline: null,
               caption: null,

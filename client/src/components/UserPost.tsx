@@ -32,19 +32,7 @@ import DownloadButton from "@/components/DownloadButton.enhanced";
 import { KeywordButton } from "@/components/ui/keyword-button";
 import { generateCaptionWithCollaborativePrompt } from "@/lib/aiService";
 import { extractTagContent } from "@/lib/utils";
-
-interface ImageData {
-  imageName: string;
-  imageBase64: {base64:string, mimeType:string} | null;
-  url: string;
-  postId?: number | null; // The post ID from the server for draft posts
-  headline?: string | null; // Headline from server for draft posts
-  caption?: string | null; // Caption from server for draft posts
-  hashtags?: string | null; // Hashtags from server for draft posts
-  scheduledFor?: Date | undefined; // Scheduled date from server
-  isVideo?: boolean; // Whether the file is a video
-  type?: "image" | "video"; // Type of media
-}
+import { ImageData } from "../pages/PostPreview";
 
 interface UserPostProps {
   userInfo:any;
@@ -122,7 +110,7 @@ function UserPost({
     const getPostDatas = async () => {
       try {
         const postDatas = await generateCaptionWithCollaborativePrompt(
-          image.imageBase64!,
+          "", //image.imageBase64!
           "",
           "instagram",
           accountName,

@@ -100,7 +100,7 @@ export async function analyzeImage(base64Image: string, mimeType:string): Promis
  * @returns Generated caption
  */
 export async function generateCaptionWithCollaborativePrompt(
-  imageContext: {base64:string, mimeType:string},
+  imageContext: '', //{base64:string, mimeType:string}
   collaborativePrompt: string = '',
   targetPlatform: string = 'Instagram',
   accountName: string = '',
@@ -110,7 +110,7 @@ export async function generateCaptionWithCollaborativePrompt(
 ): Promise<string> {
   console.log('--- Generating Caption with Collaborative Prompt ---');
   console.log('Inputs:');
-  console.log(`  Image Context: ${imageContext.mimeType}`);
+  console.log(`  Image Context:`);
   console.log(`  Collaborative Prompt (Template): ${collaborativePrompt}`);
   console.log(`  Target Platform: ${targetPlatform}`);
   console.log(`  Account Name (%subject%): ${accountName}`);
@@ -119,11 +119,11 @@ export async function generateCaptionWithCollaborativePrompt(
   console.log(`  SelectedKeywords : ${selectedKeywords}`);
 
   try {
-    const imageDescription = await analyzeImage(imageContext.base64, imageContext.mimeType);
+    // const imageDescription = await analyzeImage(imageContext.base64, imageContext.mimeType);
     
     // Create a variables object in the same structure used by PostPreview
     const variables = {
-      imageDescription: imageDescription,
+      imageDescription: imageContext,
       collaborativePrompt: collaborativePrompt,
       targetPlatform: targetPlatform,
       accountName: accountName || '',
