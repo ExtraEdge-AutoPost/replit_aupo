@@ -58,6 +58,8 @@ interface UserPostProps {
   publishingAll: boolean;
   handleDeletePost: (index: number) => void;
   trendingKeywords: string[];
+  isLoadingTrends: boolean;
+  trendsError: Error | null;
 }
 
 // Function to generate specific date for posts
@@ -86,6 +88,8 @@ function UserPost({
   publishingAll,
   handleDeletePost,
   trendingKeywords,
+  isLoadingTrends,
+  trendsError,
 }: UserPostProps) {
   const { toast } = useToast();
   const { t } = useTranslation("postPreview");
@@ -108,11 +112,11 @@ function UserPost({
     minute: "00",
   });
   const [activeTab, setActiveTab] = useState<"trending" | "related">("trending");
-  const [deleteConfirmIndex, setDeleteConfirmIndex] = useState<number | null>(null);
-  const [relationKeywords, setRelationKeywords] = useState<string[]>([]);
+  const [showKeyWordDialog, setShowKeyWordDialog] = useState<boolean>(false);
   const [selectedKeywords, setSelectedKeywords] = useState<{
     [key: number]: string[];
   }>({});
+  const [keywordText, setKeywordText] = useState<string>("");
 
   useEffect(() => {
     const getPostDatas = async () => {
@@ -124,11 +128,15 @@ function UserPost({
           accountName,
           accountBio,
           businessName,
-          [],
+          keywordText,
         );
-        setHeadLine(extractTagContent(postDatas, "headline").replaceAll(/\\n/g, '\n').trim());
-        setCaption(extractTagContent(postDatas, "main_content").replaceAll(/\\n/g, '\n'));
-        setHashTag(extractTagContent(postDatas, "hashtags").replaceAll(/\\n/g, '\n'));
+        
+        const headLineResult = extractTagContent("headline", postDatas);
+        const captionResult = extractTagContent("main_content", postDatas);
+        const hashTagResult = extractTagContent("hashtags", postDatas);
+        setHeadLine(headLineResult);
+        setCaption(captionResult);
+        setHashTag(hashTagResult);
       } catch (error) {
         console.error(`[getPostDatas Err] - ${error}`);
         toast({
@@ -148,6 +156,7 @@ function UserPost({
   
   // Effect to auto-resize textareas when they are first rendered or when headLine, caption, hashTag change
   useEffect(() => {
+    console.log("auto resize testareas");
     const textareas = document.querySelectorAll("textarea");
     textareas.forEach((textarea) => {
       textarea.style.height = "auto";
@@ -155,16 +164,16 @@ function UserPost({
     });
   }, [headLine, caption, hashTag]);
 
-  // // Effect to update caption text when keywords change
-  // useEffect(() => {
-  //   if (textGenerateIndex !== null) {
-  //     const keywords = selectedKeywords[textGenerateIndex] || [];
-  //     const keywordText = keywords.map((k) => `#${k}`).join(" ");
-  //     setCaptionText(keywordText);
-  //   } else {
-  //     setCaptionText("");
-  //   }
-  // }, [selectedKeywords, textGenerateIndex]);
+  // Effect to update keyword text when keywords change
+  useEffect(() => {
+    if (showKeyWordDialog) {
+      const keywords = selectedKeywords[index] || [];
+      const keywordText = keywords.map((k) => `#${k}`).join(" ");
+      setKeywordText(keywordText);
+    } else {
+      setKeywordText("");
+    }
+  }, [selectedKeywords]);
 
   // Function to handle temporary image change
   const handleImageSelect = (newImage: File[]) => {
@@ -225,21 +234,13 @@ function UserPost({
       });
   };
   
-  // Function to apply selected keywords to caption
-  // const applyKeywordsToCaption = (index: number) => {
-  //   const currentCaption = editedCaptions[index] || "";
-  //   const newCaption =
-  //     currentCaption + (currentCaption ? " " : "") + captionText;
-  //   const updatedCaptions = { ...editedCaptions };
-  //   updatedCaptions[index] = newCaption;
-  //   setEditedCaptions(updatedCaptions);
-  //   saveCaptionToServer(index);
-  //   setTextGenerateIndex(null);
-  //   toast({
-  //     title: t("toast.magicComplete.title"),
-  //     description: t("toast.magicComplete.description"),
-  //   });
-  // };
+  //Function to apply selected keywords to caption
+  const applyKeywordsToCaption = () => {
+    toast({
+      title: t("toast.magicComplete.title"),
+      description: t("toast.magicComplete.description"),
+    });
+  };
   
   // // Function to handle caption text changes
   // const handleCaptionChange = (index: number, newCaption: string) => {
@@ -316,25 +317,24 @@ function UserPost({
   //   }
   // };
 
-  // // Function to handle keyword selection
-  // const handleKeywordSelect = (index: number, keyword: string) => {
-  //   // Update selected keywords for this post
-  //   const updatedKeywords = { ...selectedKeywords };
-  //   if (!updatedKeywords[index]) {
-  //     updatedKeywords[index] = [];
-  //   }
+  // Function to handle keyword selection
+  const handleKeywordSelect = (index: number, keyword: string) => {
+    // Update selected keywords for this post
+    const updatedKeywords = { ...selectedKeywords };
+    if (!updatedKeywords[index]) {
+      updatedKeywords[index] = [];
+    }
 
-  //   // Add keyword if not already selected, remove if already there (toggle)
-  //   if (updatedKeywords[index].includes(keyword)) {
-  //     updatedKeywords[index] = updatedKeywords[index].filter(
-  //       (k) => k !== keyword,
-  //     );
-  //   } else {
-  //     updatedKeywords[index].push(keyword);
-  //   }
-
-  //   setSelectedKeywords(updatedKeywords);
-  // };
+    // Add keyword if not already selected, remove if already there (toggle)
+    if (updatedKeywords[index].includes(keyword)) {
+      updatedKeywords[index] = updatedKeywords[index].filter(
+        (k) => k !== keyword,
+      );
+    } else {
+      updatedKeywords[index].push(keyword);
+    }
+    setSelectedKeywords(updatedKeywords);
+  };
 
   // Function to handle date changes
   const handleDateChange = (date: Date | undefined) => {
@@ -429,7 +429,7 @@ function UserPost({
         <div className="flex items-center gap-2">
           <div className="w-7 h-7 md:w-8 md:h-8 bg-gradient-to-r from-pink-500 to-orange-500 rounded-full flex items-center justify-center">
             <div className="w-6 h-6 md:w-7 md:h-7 bg-white rounded-full flex items-center justify-center">
-              {userInfo.profilePicture ? (
+              {userInfo && userInfo.profilePicture ? (
                 <img
                   src={userInfo.profilePicture}
                   alt={accountName}
@@ -451,7 +451,7 @@ function UserPost({
         <div className="relative">
           <button
             onClick={() =>
-              setDelOpen(true)
+              setDelOpen((prev) => !prev)
             }
             className="hover:bg-gray-100 rounded-full p-1"
             aria-label={t("aria.moreOptions")}
@@ -464,7 +464,7 @@ function UserPost({
             <div className="absolute right-0 top-full mt-1 bg-white shadow-md rounded-md py-1 z-20 w-32">
               <button
                 onClick={() => {
-                  setDelOpen(false);
+                  setDelOpen((false));
                   setDelConfirm(true);
                 }}
                 className="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-gray-100 flex items-center gap-2"
@@ -475,46 +475,47 @@ function UserPost({
             </div>
           )}
           
-          {/* 취소|삭제 확인창 */}
-          {delConfirm && (
-            <div className="absolute inset-0 bg-black/70 flex items-center justify-center z-10">
-              <div className="bg-white rounded-md p-3 w-[90%] max-w-xs">
-                <div className="flex justify-between items-center">
-                  <h3 className="font-semibold text-base">
-                    {t("deleteDialog.title")}
-                  </h3>
-                  <button
-                    onClick={() => setDelConfirm(false)}
-                    className="text-gray-500 hover:text-gray-700 p-1 rounded-full"
-                  >
-                    <FiX className="w-4 h-4" />
-                  </button>
-                </div>
-                <p className="text-xs text-gray-600 my-3">
-                  {t("deleteDialog.description")}
-                </p>
-                <div className="flex justify-end gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setDelConfirm(false)}
-                    className="text-xs"
-                  >
-                    {t("deleteDialog.cancelButton")}
-                  </Button>
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    onClick={() => handleDeletePost(index)}
-                    className="text-xs"
-                  >
-                    {t("deleteDialog.confirmButton")}
-                  </Button>
-                </div>
+          
+        </div>
+        {/* 취소|삭제 확인창 */}
+        {delConfirm && (
+          <div className="absolute inset-0 bg-black/70 flex items-center justify-center z-10">
+            <div className="bg-white rounded-md p-3 w-[90%] max-w-xs">
+              <div className="flex justify-between items-center">
+                <h3 className="font-semibold text-base">
+                  {t("deleteDialog.title")}
+                </h3>
+                <button
+                  onClick={() => setDelConfirm(false)}
+                  className="text-gray-500 hover:text-gray-700 p-1 rounded-full"
+                >
+                  <FiX className="w-4 h-4" />
+                </button>
+              </div>
+              <p className="text-xs text-gray-600 my-3">
+                {t("deleteDialog.description")}
+              </p>
+              <div className="flex justify-end gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setDelConfirm(false)}
+                  className="text-xs"
+                >
+                  {t("deleteDialog.cancelButton")}
+                </Button>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => handleDeletePost(index)}
+                  className="text-xs"
+                >
+                  {t("deleteDialog.confirmButton")}
+                </Button>
               </div>
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       {/* image-area */}
@@ -612,12 +613,12 @@ function UserPost({
 
           {/* keywordsDialog */}
           <Dialog
-            open={textGenerateIndex === index}
-            onOpenChange={(open) => !open && setTextGenerateIndex(null)}
+            open={showKeyWordDialog}
+            onOpenChange={(open) => open && setShowKeyWordDialog(false)}
           >
             <DialogTrigger asChild>
               <button
-                onClick={() => setTextGenerateIndex(index)}
+                onClick={() => setShowKeyWordDialog(true)}
                 className="focus:outline-none"
               >
                 <FiFileText className="w-5 h-5 md:w-6 md:h-6 hover:text-pink-500 transition-colors" />
@@ -703,11 +704,11 @@ function UserPost({
                 )}
               </div>
 
-              {/* Caption Input */}
+              {/* selected keyword list */}
               <div className="mt-6">
                 <textarea
-                  value={captionText}
-                  onChange={handleCaptionTextChange}
+                  value={keywordText}
+                  onChange={(e) => setKeywordText(e.target.value)}
                   className="w-full p-3 border border-gray-300 rounded-lg min-h-[100px] text-sm resize-none overflow-auto"
                   placeholder={t("keywordsDialog.captionPlaceholder")}
                 />
@@ -715,7 +716,7 @@ function UserPost({
 
               <DialogFooter className="mt-4">
                 <Button
-                  onClick={() => applyKeywordsToCaption(index)}
+                  onClick={() => applyKeywordsToCaption()}
                   className="w-full bg-gradient-to-r from-pink-500 to-purple-500"
                 >
                   {t("keywordsDialog.applyButton")}

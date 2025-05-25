@@ -56,14 +56,10 @@ export default function PostPreview() {
     userImages,
     userAccountName,
     userBusinessName,
-    userBio,
-    userCaptions,
+    userBio
   } = useZustandStore();
   const [loading, setLoading] = useState(true); //로딩
   const [images, setImages] = useState<ImageData[]>([]); //사진 이미지
-  const [deleteConfirmIndex, setDeleteConfirmIndex] = useState<number | null>(
-    null,
-  );
   const [accountName, setAccountName] = useState<string>(""); //인스타계정
   const [accountBio, setAccountBio] = useState<string>("");
   const [businessName, setBusinessName] = useState<string>("");
@@ -78,7 +74,8 @@ export default function PostPreview() {
   const [isEditingPrompt, setIsEditingPrompt] = useState(false);
   const [customPrompt, setCustomPrompt] = useState<string>(""); // 사용자 프롬프트
   const [isEditingCustomPrompt, setIsEditingCustomPrompt] = useState(false);
-  const [trendingKeywords, setTrendingKeywords] = useState<string[]>([]); //키워드
+  const [trendingKeywords, setTrendingKeywords] = useState<string[]>([]); // 트렌드 키워드
+  const [relationKeywords, setRelationKeywords] = useState<string[]>([]); // 연관 키워드
 
   // Fetch trending keywords
   const {
@@ -451,12 +448,13 @@ export default function PostPreview() {
           variant: "destructive",
         });
       }
+    } else {
+      setImages((images) => images.filter((_, i) => i !== index));
     }
     toast({
       title: t("toast.postDeleted.title"),
       description: t("toast.postDeleted.description", { index: index + 1 }),
     });
-    setDeleteConfirmIndex(null);
   };
 
   // Function to publish a single post
@@ -1001,6 +999,8 @@ export default function PostPreview() {
               publishingAll={publishingAll}
               handleDeletePost={handleDeletePost}
               trendingKeywords={trendingKeywords}
+              isLoadingTrends={isLoadingTrends}
+              trendsError={trendsError}
             />
           );
         })}

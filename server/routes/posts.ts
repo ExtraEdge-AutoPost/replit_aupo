@@ -119,8 +119,9 @@ router.get("/draft-posts/:userId", async (req: Request, res: Response) => {
 
 // POST create multiple draft posts
 router.post("/draft-posts/batch", async (req: Request, res: Response) => {
-  const { userId, instagramAccountId, instagramAccountName, instagramBusinessName, instagramBio, posts: postsData } = req.body;
-  let accountId = instagramAccountId;
+  const { userId, instagramAccountName, instagramBusinessName, instagramBio, posts: postsData } = req.body;
+  let accountId:number | null = null;
+  let instagramConnected = false;
 
   try {
     if (!userId || !Array.isArray(postsData) || postsData.length === 0) {
@@ -134,8 +135,7 @@ router.post("/draft-posts/batch", async (req: Request, res: Response) => {
     }
 
     const parsedUserId = parseIdParam(String(userId)); // Validate user ID format early
-    console.log(`Starting batch draft post creation for user ID: ${parsedUserId}`); // Info log
-
+    
     // Check if the user exists
     const user = await storage.getUser(parsedUserId);
     if (!user) {
@@ -145,57 +145,49 @@ router.post("/draft-posts/batch", async (req: Request, res: Response) => {
       return res.status(404).json({ success: false, error: "User not found" });
     }
 
-    // Determine Instagram Account ID if not provided
-    if (!accountId) {
-      console.log(
-        `No account ID provided for user ${parsedUserId}, checking existing accounts...`,
-      ); // Info log
-      const accounts = await storage.getInstagramAccountsByUserId(parsedUserId);
-      if (accounts && accounts.length > 0) {
-        accountId = accounts[0].id;
-        console.log(`Using existing account ID: ${accountId}`); // Info log
-      } else {
-        console.log(`No existing accounts found for user ${parsedUserId}, creating a new one...`,); // Info log
-        try {
-          const accountData = insertInstagramAccountSchema.parse({
-            userId: parsedUserId,
-            accountName: instagramAccountName,
-            businessName: instagramBusinessName,
-            bio: instagramBio,
-          });
-          const newAccount = await storage.createInstagramAccount(accountData);
-          accountId = newAccount.id;
-          console.log(`Created and using new Instagram account ID: ${accountId}`); // Info log
-          console.log(`newAccount: ${JSON.stringify(newAccount)}`);
-        } catch (accError) {
-          console.error(`Batch draft error: Failed to create Instagram account for user ${parsedUserId}:`, accError); // Error log
-          throw new Error(
-            `Failed to create Instagram account: ${accError instanceof Error ? accError.message : String(accError)}`,
-          );
-        }
+    const accounts = await storage.getInstagramAccountsByUserId(parsedUserId);
+    if (accounts && accounts.length > 0) {
+      accountId = accounts[0].id;
+      instagramConnected = accounts[0].tokenRefresh ? true : false;
+      console.log(`Using existing account ID: ${accountId}`); // Info log
+    } else {
+      console.log(`No existing accounts found for user ${parsedUserId}, creating a new one...`,); // Info log
+      try {
+        const accountData = insertInstagramAccountSchema.parse({
+          userId: parsedUserId,
+          accountName: instagramAccountName,
+          businessName: instagramBusinessName,
+          bio: instagramBio,
+        });
+        const newAccount = await storage.createInstagramAccount(accountData);
+        accountId = newAccount.id;
+        instagramConnected = newAccount.tokenRefresh ? true : false;
+        console.log(`Created and using new Instagram account ID: ${accountId}`); // Info log
+        console.log(`newAccount: ${JSON.stringify(newAccount)}`);
+      } catch (accError) {
+        console.error(`Batch draft error: Failed to create Instagram account for user ${parsedUserId}:`, accError); // Error log
+        throw new Error(
+          `Failed to create Instagram account: ${accError instanceof Error ? accError.message : String(accError)}`,
+        );
       }
     }
+
+    // 포스팅 스케쥴을 얻기위해 유저 포스팅의 최근 예약 날짜를 얻어옴
+    const scheduledPosts = await storage.getDraftPostsLatestScheduledFor(parsedUserId);
+    let latestScheduledFor = scheduledPosts.length > 0 ? new Date(`${scheduledPosts[0].scheduledFor}`) : new Date();
+    // 포스팅 스케쥴이 이미 지난 날짜라면 오늘 날짜로 대체
+    if(latestScheduledFor < new Date()) latestScheduledFor = new Date();
 
     // Create each draft post
     const creationPromises = postsData.map(
       async (postData: any, index: number) => {
         try {
-          // Parse the caption to extract tagged content if available
-          // const captionText = postData.caption || "";
-          // const parsedContent = parseTaggedContent(captionText);
-
-          // Validate individual post data
+          const scheduledFor = latestScheduledFor.setDate(latestScheduledFor.getDate() + 2 * index);
           const validPostData = insertPostSchema.parse({
             userId: parsedUserId,
             instagramAccountId: accountId, // Use the determined account ID
             imageUrl: postData.imageUrl,
-            caption: postData.caption || "",
-            headline: postData.headline || "",
-            // main_content: parsedContent.main_content,
-            hashtags: postData.hashtags || "",
-            scheduledFor: postData.scheduledFor
-              ? new Date(postData.scheduledFor)
-              : undefined,
+            scheduledFor: instagramConnected ? scheduledFor : null, //인스타 계정 연결되어 있으면 스케쥴 할당 그렇지 않으면 null;
             status: "draft",
           });
           const createdPost = await storage.createDraftPost(validPostData);

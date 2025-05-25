@@ -42,7 +42,6 @@ export default function Auth() {
     userAccountName,
     userBusinessName,
     userBio,
-    userCaptions,
     zustandStoreClearAll,
   } = useZustandStore();
 
@@ -103,11 +102,8 @@ export default function Auth() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           userId,
-          posts: images.map((image: any, idx: number) => ({
+          posts: images.map((image: any) => ({
             imageUrl: image.url,
-            caption: userCaptions[idx].mainContent,
-            hashtags: userCaptions[idx].hashTags,
-            headline: userCaptions[idx].headLine,
           })),
           instagramAccountName: userAccountName,
           instagramBusinessName: userBusinessName,

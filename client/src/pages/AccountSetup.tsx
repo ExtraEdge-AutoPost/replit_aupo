@@ -8,14 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
 import { FloatingButton } from "@/components/ui/floating-button";
 import { useZustandStore } from "@/lib/zustandStore";
-import { generateCaptionWithCollaborativePrompt } from "@/lib/aiService";
-import { extractTagContent } from "@/lib/utils";
 
-interface Caption {
-  headLine: string;
-  mainContent: string;
-  hashTags: string;
-}
 
 function AccountSetup() {
   const [, setLocation] = useLocation();
@@ -27,7 +20,6 @@ function AccountSetup() {
     setUserAccountName,
     setUserBusinessName,
     setUserBio,
-    setUserCaptions,
   } = useZustandStore();
 
   const [accountName, setAccountName] = useState("");
@@ -79,98 +71,42 @@ function AccountSetup() {
     setUserBusinessName(businessName);
     setUserBio(accountBio);
 
-    if(userInstaAccountId === 0) await generateCaptions();
-    else await insertInstagramAccount();
-  };
-
-  const insertInstagramAccount = async () => {
-    try {
-      const response = await fetch(`/api/instagram-accounts/${userInstaAccountId}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          accountName,
-          businessName,
-          bio: accountBio,
-        }),
-      });
-      if(!response.ok) throw new Error(`Failed to create Instagram account: ${response.statusText}`);
-      const result = await response.json();
-      if(!result.success) throw new Error(`Failed to create Instagram account: ${result.error}`);
-      setLocation("/upload-images");
-    } catch (error) {
-      console.error("Error setting up account:", error);
-      toast({
-        title: t("toast.error.title"),
-        description:
-          error instanceof Error ? error.message : t("toast.error.description"),
-        variant: "destructive",
-      });
-    } finally {
+    if(userInstaAccountId === 0) {
+      setLocation("/post-preview");
       setIsSubmitting(false);
     }
-  }
-
-  const generateCaptions = async () => {
-    try {
-      let captions: Caption[] = [];
-      const BATCH_SIZE = 1;
-      for (let i = 0; i < userImages.length; i += BATCH_SIZE) {
-        const batch = userImages.slice(i, i + BATCH_SIZE);
-        const batchPromises = batch.map(async (image: File) => {
-          const imageDescription = image.name
-            .split(".")[0]
-            .replace(/[_-]/g, " ");
-          // Add a small delay to avoid hitting rate limits
-          if (i > 0) await new Promise((resolve) => setTimeout(resolve, 1000));
-          const caption = await generateCaptionWithCollaborativePrompt(
-            imageDescription,
-            "instagram",
+    else {
+      try {
+        const response = await fetch(`/api/instagram-accounts/${userInstaAccountId}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
             accountName,
-            accountBio,
             businessName,
-          );
-          return caption;
+            bio: accountBio,
+          }),
         });
-        const batchResults = await Promise.all(batchPromises);
-        const headline = extractTagContent(
-          "headline",
-          JSON.stringify(batchResults),
-        );
-        const maincontent = extractTagContent(
-          "main_content",
-          JSON.stringify(batchResults),
-        );
-        const hashtags = extractTagContent(
-          "hashtags",
-          JSON.stringify(batchResults),
-        );
-        captions.push({
-          headLine: headline.replaceAll(/\\n/g, '\n').trim(),
-          mainContent: maincontent.replaceAll(/\\n/g, '\n'),
-          hashTags: hashtags.replaceAll(/\\n/g, '\n'),
+        if(!response.ok) throw new Error(`Failed to create Instagram account: ${response.statusText}`);
+        const result = await response.json();
+        if(!result.success) throw new Error(`Failed to create Instagram account: ${result.error}`);
+        setLocation("/upload-images");
+      } catch (error) {
+        console.error("Error setting up account:", error);
+        toast({
+          title: t("toast.error.title"),
+          description:
+            error instanceof Error ? error.message : t("toast.error.description"),
+          variant: "destructive",
         });
+      } finally {
+        setIsSubmitting(false);
       }
-      setUserCaptions(captions);
-
-      // Redirect to the post preview page
-      setTimeout(() => {
-        setLocation("/post-preview");
-      }, 500);
-    } catch (error) {
-      console.error("Error setting up account:", error);
-      toast({
-        title: t("toast.error.title"),
-        description:
-          error instanceof Error ? error.message : t("toast.error.description"),
-        variant: "destructive",
-      });
-    } finally {
-      setIsSubmitting(false);
     }
   };
+
+  
 
   return (
     <section className="py-8 sm:py-12 md:py-16 px-4 sm:px-6 md:px-8 max-w-4xl mx-auto">

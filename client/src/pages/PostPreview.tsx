@@ -1,78 +1,34 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { useLocation, Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Calendar } from "@/components/ui/calendar";
-import { ImageCropper } from "@/components/ui/image-cropper";
-import DownloadButton from "@/components/DownloadButton.enhanced";
-import { KeywordButton } from "@/components/ui/keyword-button";
 import {
-  FiHeart,
-  FiMessageCircle,
-  FiSend,
-  FiMoreHorizontal,
-  FiCalendar,
   FiEdit,
-  FiTrash2,
   FiX,
   FiUser,
   FiPlus,
-  FiThumbsUp,
-  FiAward,
-  FiStar,
-  FiCamera,
-  FiSmile,
-  FiCoffee,
-  FiMusic,
   FiImage,
-  FiFileText,
   FiPenTool,
   FiSave,
   FiCopy,
 } from "react-icons/fi";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  DialogClose,
-} from "@/components/ui/dialog";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useMutation } from "@tanstack/react-query";
-import { Textarea } from "@/components/ui/textarea";
-import { Skeleton } from "@/components/ui/skeleton";
 import { FloatingButton } from "@/components/ui/floating-button";
 import { useZustandStore } from "@/lib/zustandStore";
+import UserPost from "@/components/UserPost";
 
 interface ImageData {
-  originalName: string;
-  fileName: string;
-  width: number;
-  height: number;
+  imageName: string;
+  imageBase64: {base64:string, mimeType:string} | null;
   url: string;
-  id?: number; // The post ID from the server for draft posts
-  caption?: string; // Caption from server for draft posts
-  headline?: string; // Headline from server for draft posts
-  main_content?: string; // Main content from server for draft posts
-  hashtags?: string; // Hashtags from server for draft posts
-  scheduledFor?: Date | null; // Scheduled date from server
+  postId?: number | null; // The post ID from the server for draft posts
+  headline?: string | null; // Headline from server for draft posts
+  caption?: string | null; // Caption from server for draft posts
+  hashtags?: string | null; // Hashtags from server for draft posts
+  scheduledFor?: Date | undefined; // Scheduled date from server
   isVideo?: boolean; // Whether the file is a video
-  duration?: number | null; // For videos, the length in seconds
   type?: "image" | "video"; // Type of media
 }
 
@@ -92,102 +48,6 @@ interface SharedPromptResponse {
   } | null;
 }
 
-interface AccountPromptResponse {
-  success: boolean;
-  prompt: string | null;
-}
-
-// Function to generate related content based on the image filename and index
-const generateContentForImage = (
-  fileName: string,
-  index: number,
-): { caption: string; hashtags: string[] } => {
-  // Extract categories based on file names
-  const categories = [
-    "travel",
-    "food",
-    "fashion",
-    "nature",
-    "lifestyle",
-    "fitness",
-    "technology",
-  ];
-
-  // Select a category based on the index
-  const category = categories[index % categories.length];
-
-  // Generate captions based on the category
-  const captions = {
-    travel:
-      "Exploring new horizons and creating unforgettable memories. The journey is the destination!",
-    food: "Savoring the flavors of life. Good food, good mood!",
-    fashion:
-      "Style is a way to say who you are without having to speak. Express yourself!",
-    nature:
-      "Connecting with nature's beauty. The earth has music for those who listen.",
-    lifestyle:
-      "Living my best life, one day at a time. Embracing every moment!",
-    fitness:
-      "The only bad workout is the one that didn't happen. Pushing limits!",
-    technology:
-      "Embracing innovation and the future of technology. The possibilities are endless!",
-  };
-
-  // Generate hashtags based on the category
-  const hashtagsByCategory = {
-    travel: [
-      "#wanderlust",
-      "#travelgram",
-      "#adventure",
-      "#explore",
-      "#journey",
-    ],
-    food: ["#foodie", "#tasty", "#instafood", "#delicious", "#healthyeating"],
-    fashion: [
-      "#style",
-      "#fashionista",
-      "#ootd",
-      "#trendsetter",
-      "#fashionweek",
-    ],
-    nature: [
-      "#naturelover",
-      "#outdoors",
-      "#earthfocus",
-      "#natureshot",
-      "#wilderness",
-    ],
-    lifestyle: [
-      "#lifegoals",
-      "#mindfulness",
-      "#inspiration",
-      "#dailylife",
-      "#positive",
-    ],
-    fitness: ["#fitfam", "#workout", "#active", "#strong", "#fitness"],
-    technology: ["#tech", "#innovation", "#digital", "#future", "#gadgets"],
-  };
-
-  return {
-    caption: captions[category as keyof typeof captions],
-    hashtags: hashtagsByCategory[category as keyof typeof hashtagsByCategory],
-  };
-};
-
-// Function to generate specific date for posts
-const generatePostDate = (index: number): string => {
-  const date = new Date();
-  date.setDate(date.getDate() + index); // Each post is one day apart
-
-  return date
-    .toLocaleDateString("en-US", {
-      month: "long",
-      day: "numeric",
-      year: "numeric",
-    })
-    .toUpperCase();
-};
-
 export default function PostPreview() {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
@@ -196,66 +56,26 @@ export default function PostPreview() {
     userImages,
     userAccountName,
     userBusinessName,
-    userBio,
-    userCaptions,
+    userBio
   } = useZustandStore();
-  const [images, setImages] = useState<ImageData[]>([]);
-  const [accountName, setAccountName] = useState<string>("");
+  const [loading, setLoading] = useState(true); //로딩
+  const [images, setImages] = useState<ImageData[]>([]); //사진 이미지
+  const [accountName, setAccountName] = useState<string>(""); //인스타계정
   const [accountBio, setAccountBio] = useState<string>("");
   const [businessName, setBusinessName] = useState<string>("");
+  const [instagramAccountId, setInstagramAccountId] = useState<number | null>(
+    null,
+  );
   const [linkedInstagram, setLinkedInstagram] = useState<boolean>(false);
-  const [loading, setLoading] = useState(true);
-  const [publishingAll, setPublishingAll] = useState(false);
+  const [userInfo, setUserInfo] = useState<any>(null); //사용자 정보
+  const [publishingAll, setPublishingAll] = useState(false); //퍼블리싱
   const [publishingIndices, setPublishingIndices] = useState<number[]>([]);
-  const [imageTitles, setImageTitles] = useState<string[]>([]);
-  const [userId, setUserId] = useState<number | null>(null);
-  const [userInfo, setUserInfo] = useState<any>(null);
-  const [postDates, setPostDates] = useState<Date[]>([]);
-  const [editingDateIndex, setEditingDateIndex] = useState<number | null>(null);
-  const [deleteConfirmIndex, setDeleteConfirmIndex] = useState<number | null>(
-    null,
-  );
-  const [editingImageIndex, setEditingImageIndex] = useState<number | null>(
-    null,
-  );
-  const [menuOpenIndex, setMenuOpenIndex] = useState<number | null>(null);
-  const [editedCaptions, setEditedCaptions] = useState<{
-    [key: number]: string;
-  }>({});
-  const [textGenerateIndex, setTextGenerateIndex] = useState<number | null>(
-    null,
-  );
-  const [selectedKeywords, setSelectedKeywords] = useState<{
-    [key: number]: string[];
-  }>({});
-  const [captionText, setCaptionText] = useState<string>("");
-  const [activeTab, setActiveTab] = useState<"trending" | "related">(
-    "trending",
-  );
-  const [trendingKeywords, setTrendingKeywords] = useState<string[]>([]);
-  const [editingTime, setEditingTime] = useState<{
-    hour: string;
-    minute: string;
-  }>({
-    hour: "10",
-    minute: "00",
-  });
-  const [pendingImages, setPendingImages] = useState<
-    { index: number; files: File[] }[]
-  >([]);
-  const [isProcessingImage, setIsProcessingImage] = useState(false);
-  const [sharedPrompt, setSharedPrompt] = useState<string>("");
-  const [isEditingPrompt, setIsEditingPrompt] = useState(false); //공유프롬프트 편집 상태
-  const [generatingCaptions, setGeneratingCaptions] = useState<{
-    [key: number]: boolean;
-  }>({});
-  const [customPrompt, setCustomPrompt] = useState<string>(""); // Add custom prompt state
-  const [isEditingCustomPrompt, setIsEditingCustomPrompt] = useState(false); // Add custom prompt editing state
-  const [accountPrompt, setAccountPrompt] = useState<string>(""); // Account-specific prompt
-  const [isEditingAccountPrompt, setIsEditingAccountPrompt] = useState(false); // Account prompt editing state
-  const [currentInstagramAccountId, setCurrentInstagramAccountId] = useState<
-    number | null
-  >(null); // Current account ID
+  const [sharedPrompt, setSharedPrompt] = useState<string>(""); //공유 프롬프트
+  const [isEditingPrompt, setIsEditingPrompt] = useState(false);
+  const [customPrompt, setCustomPrompt] = useState<string>(""); // 사용자 프롬프트
+  const [isEditingCustomPrompt, setIsEditingCustomPrompt] = useState(false);
+  const [trendingKeywords, setTrendingKeywords] = useState<string[]>([]); // 트렌드 키워드
+  const [relationKeywords, setRelationKeywords] = useState<string[]>([]); // 연관 키워드
 
   // Fetch trending keywords
   const {
@@ -290,6 +110,182 @@ export default function PostPreview() {
     },
   });
 
+  //trending data를 받아와서 trendingKeywords에 저장
+  useEffect(() => {
+    if (trendingData?.success) {
+      setTrendingKeywords(trendingData.keywords);
+    }
+  }, [trendingData]);
+
+  // Effect to update shared prompt state from query data
+  useEffect(() => {
+    if (sharedPromptData?.success && sharedPromptData.prompt) {
+      setSharedPrompt(sharedPromptData.prompt.promptText);
+    }
+  }, [sharedPromptData]);
+
+  // Fetch account data and draft posts from server
+  useEffect(() => {
+    const imageToBase64 = async (
+      image: string | File | Blob,
+    ): Promise<{ base64: string; mimeType: string } | null> => {
+      try {
+        let blob: Blob;
+        if (typeof image === "string") {
+          const response = await fetch(image);
+          if (!response.ok)
+            throw new Error(`response error - ${response.status}`);
+          blob = await response.blob();
+        } else {
+          blob = image;
+        }
+        if (!blob) throw new Error("blob is null");
+
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.readAsDataURL(blob);
+          reader.onloadend = () => {
+            const base64 = (reader.result as string).split(",")[1];
+            resolve({ base64, mimeType: blob.type });
+          };
+          reader.onerror = reject;
+        });
+      } catch (error) {
+        console.error(`[imageToBase64 Err] - ${error}`);
+        return null; // Return null to satisfy the function return type promise
+      }
+    };
+
+    const fetchDraftPosts = async (userId: number) => {
+      try {
+        const draftResponse = await fetch(`/api/draft-posts/${userId}`);
+        if (!draftResponse.ok)
+          throw new Error(`draftResponse error - ${draftResponse.status}`);
+        const data = await draftResponse.json();
+        if (
+          data.success &&
+          Array.isArray(data.posts) &&
+          data.posts.length > 0
+        ) {
+          const draftImages = await Promise.all(
+            data.posts.map(async (post: any) => {
+              const isVideo = /\.(mp4|mov|webm|avi|mkv)$/i.test(
+                post.imageUrl || "",
+              );
+              return {
+                url: post.imageUrl,
+                imageName: post.imageUrl.split("/").pop() || "media.unknown",
+                imageBase64: await imageToBase64(post.imageUrl),
+                postId: post.id,
+                headline: post.headline,
+                caption: post.caption,
+                hashtags: post.hashtags,
+                scheduledFor: post.scaduledFor,
+                isVideo: isVideo, // Set based on extension
+                type: isVideo ? "video" : ("image" as "video" | "image"), // Set type
+              };
+            }),
+          );
+          setImages(draftImages);
+        }
+      } catch (error) {
+        console.error(`[fetchDraftPosts Err] - ${error}`);
+      }
+      setLoading(false);
+    };
+
+    const fallbackToZustandStore = async () => {
+      console.log("fallbackToZustandStore");
+      if (userImages) {
+        const parsedImages:ImageData[] = await Promise.all(
+          userImages.map(async (image: any) => {
+            // Use Promise.all to handle array of promises
+            const isVideo = /\.(mp4|mov|webm|avi|mkv)$/i.test(image.name || "");
+            const imageBase64Data = await imageToBase64(image);
+            return {
+              url: URL.createObjectURL(image),
+              imageName: image.name || "media.unknown",
+              imageBase64: imageBase64Data, // Use base64 from result
+              postId: null,
+              headline: null,
+              caption: null,
+              hashtags: null,
+              scheduledFor: undefined,
+              isVideo: isVideo,
+              type: isVideo ? "video" : "image",
+            };
+          }),
+        );
+        setImages(parsedImages);
+        setLoading(false);
+      } else {
+        console.log("no userImages in zustandStore");
+      }
+    };
+
+    const checkUserInfo = async () => {
+      try {
+        const userInfoString = sessionStorage.getItem("userInfo");
+        if (userInfoString) {
+          const parsedUserInfo = JSON.parse(userInfoString);
+          const instaAccountResponse = await fetch(
+            `/api/instagram-accounts/${parsedUserInfo.id}`,
+          );
+          if (!instaAccountResponse.ok)
+            throw new Error(
+              `instaAccountResponse error - ${instaAccountResponse.status}`,
+            );
+          const instaAccountResult = await instaAccountResponse.json();
+          const userInfoData = {
+            ...parsedUserInfo,
+            ...instaAccountResult.accounts[0],
+          };
+          setUserInfo(userInfoData);
+          setAccountName(instaAccountResult.accounts[0].accountName);
+          setBusinessName(instaAccountResult.accounts[0].businessName);
+          setAccountBio(instaAccountResult.accounts[0].bio);
+          setInstagramAccountId(instaAccountResult.accounts[0].instagramId);
+          setCustomPrompt(instaAccountResult.accounts[0].customPrompt);
+          instaAccountResult.accounts[0].tokenRefresh
+            ? setLinkedInstagram(true)
+            : setLinkedInstagram(false);
+          await fetchDraftPosts(userInfoData.id);
+        } else {
+          setAccountName(userAccountName);
+          setBusinessName(userBusinessName);
+          setAccountBio(userBio);
+          fallbackToZustandStore();
+        }
+      } catch (error) {
+        console.error(`[checkUserInfo Err] - ${error}`);
+      }
+    };
+
+    checkUserInfo();
+    return () => {
+      if (!userInfo) {
+        images.forEach((img) => URL.revokeObjectURL(img.url));
+      }
+    };
+  }, [t]);
+
+  // Function to save the shared prompt
+  const handleSavePrompt = () => {
+    if (!userInfo) {
+      toast({
+        title: t("sharedPrompt.loginRequired.title", "Login Required"),
+        description: t(
+          "sharedPrompt.loginRequired.description",
+          "Please log in to save a shared prompt.",
+        ),
+        variant: "destructive",
+      });
+      return;
+    }
+
+    saveSharedPromptMutation.mutate(sharedPrompt);
+  };
+
   // Save shared prompt mutation
   const saveSharedPromptMutation = useMutation({
     mutationFn: async (promptText: string) => {
@@ -300,7 +296,7 @@ export default function PostPreview() {
         },
         body: JSON.stringify({
           promptText,
-          lastUpdatedBy: userId,
+          lastUpdatedBy: userInfo.id,
         }),
       });
 
@@ -334,657 +330,47 @@ export default function PostPreview() {
     },
   });
 
-  useEffect(() => {
-    if (trendingData?.success) {
-      setTrendingKeywords(trendingData.keywords);
-    }
-  }, [trendingData]);
-
-  // Effect to update shared prompt state from query data
-  useEffect(() => {
-    if (sharedPromptData?.success && sharedPromptData.prompt) {
-      setSharedPrompt(sharedPromptData.prompt.promptText);
-    }
-  }, [sharedPromptData]);
-
-  // Fetch account data and draft posts from server
-  useEffect(() => {
-    const fetchDraftPosts = async (userId: number) => {
-      try {
-        const accountsResponse = await fetch(
-          `/api/instagram-accounts/${userId}`,
+  // Helper function to render prompt text with variable highlighting
+  const renderPromptWithVariables = (text: string) => {
+    const parts = text.split(/(\%subject\%|\%summary\%|\%business\%)/g);
+    return parts.map((part, index) => {
+      if (part === "%subject%") {
+        return (
+          <span
+            key={index}
+            className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded-sm font-medium mx-0.5"
+          >
+            {accountName || t("sharedPrompt.variable.subject", "Account Name")}
+          </span>
         );
-        if (!accountsResponse.ok)
-          throw new Error(`accountResponse error - ${accountsResponse.status}`);
-        const accountsData = await accountsResponse.json();
-        if (accountsData.success && accountsData.accounts.length > 0) {
-          const instagramAccount = accountsData.accounts[0];
-          setAccountName(instagramAccount.accountName || "");
-          setBusinessName(instagramAccount.businessName || "");
-          setAccountBio(instagramAccount.bio || "");
-          instagramAccount.tokenRefresh
-            ? setLinkedInstagram(true)
-            : setLinkedInstagram(false);
-        }
-
-        const draftResponse = await fetch(`/api/draft-posts/${userId}`);
-        if (!draftResponse.ok)
-          throw new Error(`draftResponse error - ${draftResponse.status}`);
-        const data = await draftResponse.json();
-        if (
-          data.success &&
-          Array.isArray(data.posts) &&
-          data.posts.length > 0
-        ) {
-          const draftImages = data.posts.map((post: any) => {
-            const isVideo = /\.(mp4|mov|webm|avi|mkv)$/i.test(
-              post.imageUrl || "",
-            );
-            return {
-              url: post.imageUrl,
-              originalName: post.imageUrl.split("/").pop() || "media.unknown", // More generic default
-              fileName: post.imageUrl.split("/").pop() || "media.unknown", // More generic default
-              width: 500, // Placeholder, ideally backend provides this
-              height: 500, // Placeholder, ideally backend provides this
-              id: post.id,
-              caption: post.caption,
-              headline: post.headline,
-              main_content: post.main_content,
-              hashtags: post.hashtags,
-              scheduledFor: post.scheduledFor
-                ? new Date(post.scheduledFor)
-                : null,
-              isVideo: isVideo, // Set based on extension
-              type: isVideo ? "video" : ("image" as "video" | "image"), // Set type
-              // duration: null, // Ideally backend provides this for videos
-            };
-          });
-          setImages(draftImages);
-          setImageTitles(
-            draftImages.map(
-              (post: any, index: number) =>
-                post.headline || t("imageTitleDefault", { index: index + 1 }),
-            ),
-          );
-        }
-      } catch (error) {
-        console.error(`[fetchDraftPosts Err] - ${error}`);
-      }
-      setLoading(false);
-    };
-
-    const fallbackToZustandStore = () => {
-      console.log("fallbackToZustandStore");
-      const savedImages = userImages;
-      if (savedImages) {
-        const parsedImages = savedImages.map((image: any, idx: number) => {
-          const isVideo = /\.(mp4|mov|webm|avi|mkv)$/i.test(image.name || "");
-          return {
-            url: URL.createObjectURL(image),
-            originalName: image.name || "media.unknown", // More generic default
-            fileName: image.name || "media.unknown", // More generic default
-            width: 500, // Placeholder, ideally backend provides this
-            height: 500, // Placeholder, ideally backend provides this
-            id: idx,
-            caption: userCaptions[idx].mainContent,
-            headline: userCaptions[idx].headLine,
-            main_content: userCaptions[idx].mainContent,
-            hashtags: userCaptions[idx].hashTags,
-            scheduledFor: null,
-            isVideo: isVideo, // Set based on extension
-            type: isVideo ? "video" : ("image" as "video" | "image"), // Set type
-            // duration: null, // Ideally backend provides this for videos
-          };
-        });
-        const titles = parsedImages.map(
-          (image: any, index: number) =>
-            image.headline || t("imageTitleDefault", { index: index + 1 }),
+      } else if (part === "%summary%") {
+        return (
+          <span
+            key={index}
+            className="bg-green-100 text-green-800 px-1 py-0.5 rounded-sm font-medium mx-0.5"
+          >
+            {accountBio || t("sharedPrompt.variable.summary", "Bio/Summary")}
+          </span>
         );
-        const initialDates = parsedImages.map((_: any, index: number) => {
-          const date = new Date();
-          date.setDate(date.getDate() + index);
-          const kstOffset = 9 * 60;
-          const localOffset = date.getTimezoneOffset();
-          const totalOffsetMinutes = kstOffset + localOffset;
-          date.setHours(10, 0, 0, 0);
-          date.setMinutes(date.getMinutes() + totalOffsetMinutes);
-          return date;
-        });
-        setImages(parsedImages);
-        setImageTitles(titles);
-        setPostDates(initialDates);
-        setLoading(false);
+      } else if (part === "%business%") {
+        return (
+          <span
+            key={index}
+            className="bg-amber-100 text-amber-800 px-1 py-0.5 rounded-sm font-medium mx-0.5"
+          >
+            {businessName ||
+              t("sharedPrompt.variable.business", "Business Name")}
+          </span>
+        );
       } else {
-        console.log("no userImages in zustandStore");
+        return part; // Return plain text part
       }
-    };
-
-    const userInfoString = sessionStorage.getItem("userInfo");
-    if (userInfoString) {
-      const parsedUserInfo = JSON.parse(userInfoString);
-      const userId: number = parsedUserInfo.id;
-      setUserInfo(parsedUserInfo);
-      setUserId(userId);
-      fetchDraftPosts(userId);
-    } else {
-      fallbackToZustandStore();
-    }
-    return () => {
-      if (!userInfoString) {
-        images.forEach((img) => URL.revokeObjectURL(img.url));
-      }
-    };
-  }, [t]);
-
-  // Effect to auto-resize textareas when they are first rendered or when titles change
-  useEffect(() => {
-    const textareas = document.querySelectorAll("textarea");
-    textareas.forEach((textarea) => {
-      textarea.style.height = "auto";
-      textarea.style.height = `${textarea.scrollHeight}px`;
     });
-  }, [imageTitles]);
-
-  // Effect to set editingTime when editingDateIndex changes
-  useEffect(() => {
-    if (editingDateIndex !== null && postDates[editingDateIndex]) {
-      const currentDate = postDates[editingDateIndex];
-      setEditingTime({
-        hour: currentDate.getHours().toString().padStart(2, "0"),
-        minute: currentDate.getMinutes().toString().padStart(2, "0"),
-      });
-    }
-  }, [editingDateIndex, postDates]);
-
-  // --- Caption Generation Effect ---
-  useEffect(() => {
-    const generateInitialCaptions = async () => {
-      if (images.length > 0 && userInfo) {
-        console.log("Starting initial caption generation check...");
-
-        // Create context from user/account info
-        const context = `Business Name: ${userInfo?.businessName || "N/A"}, Bio: ${userInfo?.bio || "N/A"}`;
-
-        // Prepare indices that need caption generation
-        const indicesToGenerate = images.reduce((acc, img, index) => {
-          // Check if the image already has a main_content or caption from the database
-          const hasExistingContent =
-            (img.main_content && img.main_content.trim() !== "") ||
-            (img.caption && img.caption.trim() !== "");
-
-          // Only generate captions for images without content from database and not already generating
-          if (
-            !hasExistingContent &&
-            (editedCaptions[index] === undefined ||
-              editedCaptions[index] === "") &&
-            !generatingCaptions[index]
-          ) {
-            acc.push(index);
-          } else if (
-            hasExistingContent &&
-            (editedCaptions[index] === undefined ||
-              editedCaptions[index] === "")
-          ) {
-            // If image has content from database but not in state, update state without generating
-            const updatedCaptions = { ...editedCaptions };
-            // Prefer main_content if available, otherwise use caption
-            updatedCaptions[index] = img.main_content || img.caption || ""; // Add fallback empty string to satisfy TypeScript
-            setEditedCaptions(updatedCaptions);
-          }
-          return acc;
-        }, [] as number[]);
-
-        if (indicesToGenerate.length === 0) {
-          console.log("No captions need generation.");
-          return; // All captions exist or are being generated
-        }
-
-        // Set loading state for relevant indices
-        setGeneratingCaptions((prev) => {
-          const newState = { ...prev };
-          indicesToGenerate.forEach((idx) => {
-            newState[idx] = true;
-          });
-          return newState;
-        });
-
-        // Map over indices and generate captions concurrently
-        const captionPromises = indicesToGenerate.map(async (index) => {
-          // --- Start Variable Data Gathering ---
-          console.log("---- Debug: Instagram Account Info ----");
-          console.log("UserInfo object:", userInfo);
-          console.log("Business Name:", businessName);
-          console.log("Account Bio:", accountBio);
-          console.log("Account Name:", accountName);
-          console.log("-----------------------------------");
-
-          const currentImage = images[index];
-          // Use state variables that should have been populated from Instagram account
-          const variables = {
-            businessName: businessName || "", // This should have been set from Instagram account
-            accountName: accountName || "", // This should have been set from Instagram account
-            accountBio: accountBio || "", // This should have been set from Instagram account
-            imageDescription: currentImage?.originalName || "image", // Simple description for now
-            selectedKeywords: selectedKeywords[index]?.join(", ") || "", // Join selected keywords
-            imageTitle: imageTitles[index] || "", // Use the specific image title if set
-          };
-
-          // Add the same style of debug logs as in generateCaptionWithCollaborativePrompt
-          console.log("--- Generating Caption from PostPreview Page ---");
-          console.log("Variables being sent to generate-preview-caption:");
-          console.log(
-            `  Business Name: ${variables.businessName || "(empty)"}`,
-          );
-          console.log(`  Account Name: ${variables.accountName || "(empty)"}`);
-          console.log(`  Account Bio: ${variables.accountBio || "(empty)"}`);
-          console.log(`  Image Description: ${variables.imageDescription}`);
-          console.log(
-            `  Selected Keywords: ${variables.selectedKeywords || "(none)"}`,
-          );
-          console.log(`  Image Title: ${variables.imageTitle || "(none)"}`);
-          // --- End Variable Data Gathering ---
-
-          try {
-            console.log(
-              `Generating caption for image index ${index} with variables:`,
-              variables,
-            ); // Log variables
-            const response = await fetch("/api/ai/generate-preview-caption", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              // Send the structured variable data instead of just imageContext
-              body: JSON.stringify({ variables: variables }),
-            });
-
-            if (!response.ok) {
-              const errorData = await response.json().catch(() => ({})); // Catch JSON parse errors too
-              throw new Error(
-                errorData.error || `HTTP error! status: ${response.status}`,
-              );
-            }
-
-            const data = await response.json();
-            console.log(
-              `Generated caption for image index ${index}: ${data.caption}`,
-            );
-            return { index, caption: data.caption };
-          } catch (error) {
-            console.error(
-              `Failed to generate caption for image index ${index}:`,
-              error,
-            );
-            toast({
-              title: t("error.captionGenerationFailed.title"),
-              description: `${t("error.captionGenerationFailed.description")} ${error instanceof Error ? error.message : ""}`,
-              variant: "destructive",
-            });
-            return { index, caption: "" }; // Set empty caption on error
-          } finally {
-            // Loading state for this specific index will be turned off after Promise.all
-          }
-        });
-
-        // Wait for all promises
-        const results = await Promise.all(captionPromises);
-
-        // Update captions state and turn off loading indicators
-        const loadingUpdates: { [key: number]: boolean } = {}; // Store updates here
-        const newCaptionsData: { [key: number]: string } = {}; // Store new captions here
-
-        results.forEach((result) => {
-          if (result) {
-            // Ensure result is not undefined
-            newCaptionsData[result.index] = result.caption; // Update with generated or empty caption
-            loadingUpdates[result.index] = false; // Mark this index as done loading
-          }
-        });
-
-        // Update captions state once with all results
-        setEditedCaptions((prevCaptions) => ({
-          ...prevCaptions,
-          ...newCaptionsData,
-        }));
-
-        // Save generated captions to server
-        for (const result of results) {
-          // Check if result is valid and has a post ID
-          if (result && images[result.index]?.id) {
-            try {
-              const postId = images[result.index].id;
-              console.log(`Saving generated caption for post ID ${postId}`);
-              // Use the caption directly from the result for saving
-              await fetch(`/api/draft-posts/${postId}`, {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ caption: result.caption }),
-              });
-            } catch (error) {
-              console.error(
-                `Error saving caption to server for index ${result.index}:`,
-                error,
-              );
-            }
-          }
-        }
-
-        // Update loading state for all processed indices at once
-        setGeneratingCaptions((prevLoading) => {
-          // Create a new object combining previous state and updates
-          return { ...prevLoading, ...loadingUpdates };
-        });
-
-        console.log("Caption generation attempt finished.");
-      }
-    };
-
-    // Check conditions before running
-    // Let it run whenever images/userInfo are ready
-    if (images.length > 0 && userInfo) {
-      generateInitialCaptions();
-    }
-    // Dependencies: Run when images, userInfo, account info change
-  }, [
-    images,
-    userInfo,
-    t,
-    toast,
-    editedCaptions,
-    businessName,
-    accountName,
-    accountBio,
-  ]);
-
-  // Effect to load account prompt data when available
-  useEffect(() => {
-    if (currentInstagramAccountId) {
-      // Fetch account prompt data from server
-      fetch(`/api/account-prompt/${currentInstagramAccountId}`)
-        .then((response) => {
-          if (!response.ok) {
-            throw new Error("Failed to fetch account prompt");
-          }
-          return response.json();
-        })
-        .then((data) => {
-          if (data.success && data.prompt) {
-            // Set both customPrompt and accountPrompt to the same value
-            setCustomPrompt(data.prompt);
-
-            console.log("Loaded account-specific prompt:", data.prompt);
-          }
-        })
-        .catch((error) => {
-          console.error("Error fetching account prompt:", error);
-        });
-    }
-  }, [currentInstagramAccountId]);
-
-  // Effect to update caption text when keywords change
-  useEffect(() => {
-    if (textGenerateIndex !== null) {
-      const keywords = selectedKeywords[textGenerateIndex] || [];
-      const keywordText = keywords.map((k) => `#${k}`).join(" ");
-      setCaptionText(keywordText);
-    } else {
-      setCaptionText("");
-    }
-  }, [selectedKeywords, textGenerateIndex]);
-
-  // Function to handle title text changes
-  const handleTitleChange = (index: number, newTitle: string) => {
-    const newTitles = [...imageTitles];
-    newTitles[index] = newTitle;
-    setImageTitles(newTitles);
-  };
-
-  // Function to handle caption text changes
-  const handleCaptionChange = (index: number, newCaption: string) => {
-    const updatedCaptions = { ...editedCaptions };
-    updatedCaptions[index] = newCaption;
-    setEditedCaptions(updatedCaptions);
-  };
-
-  // Function to save caption changes to the server
-  const saveCaptionToServer = async (index: number) => {
-    const image = images[index];
-    if (!image || !image.id) {
-      console.log(t("log.noPostIdCaption"));
-      return;
-    }
-    const postId = image.id;
-
-    // Get the raw caption text that the user entered
-    const rawCaptionText = editedCaptions[index] || "";
-
-    // Format the caption with the proper tags for parsing on the server
-    // Put the entire content in <main_content> tags
-    const formattedCaption = `<main_content>${rawCaptionText}</main_content>`;
-
-    console.log(
-      `Saving formatted caption for post ID ${postId}:`,
-      formattedCaption,
-    );
-
-    try {
-      const response = await fetch(`/api/draft-posts/${postId}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ caption: formattedCaption }),
-      });
-
-      if (!response.ok) {
-        console.error(t("error.updateCaptionServer"));
-      } else {
-        // Update our local image state with the returned post data
-        const data = await response.json();
-        if (data.success && data.post) {
-          // Create a new images array with the updated post data
-          const updatedImages = [...images];
-          updatedImages[index] = {
-            ...images[index],
-            caption: data.post.caption,
-            headline: data.post.headline,
-            main_content: data.post.main_content,
-            hashtags: data.post.hashtags,
-          };
-          setImages(updatedImages);
-
-          // Log the updates
-          console.log(
-            `Updated post at index ${index} with main_content: "${data.post.main_content?.substring(0, 30)}..."`,
-          );
-
-          // Toast to confirm the change was saved
-          toast({
-            title: "Caption Updated",
-            description: "Your caption has been saved.",
-            duration: 2000,
-          });
-        }
-      }
-    } catch (error) {
-      console.error(t("error.updateCaptionServerError"), error);
-      toast({
-        title: "Error",
-        description: "Failed to save caption. Please try again.",
-        variant: "destructive",
-      });
-    }
-  };
-
-  // Function to handle keyword selection
-  const handleKeywordSelect = (index: number, keyword: string) => {
-    // Update selected keywords for this post
-    const updatedKeywords = { ...selectedKeywords };
-    if (!updatedKeywords[index]) {
-      updatedKeywords[index] = [];
-    }
-
-    // Add keyword if not already selected, remove if already there (toggle)
-    if (updatedKeywords[index].includes(keyword)) {
-      updatedKeywords[index] = updatedKeywords[index].filter(
-        (k) => k !== keyword,
-      );
-    } else {
-      updatedKeywords[index].push(keyword);
-    }
-
-    setSelectedKeywords(updatedKeywords);
-  };
-
-  // Function to handle caption text input change
-  const handleCaptionTextChange = (
-    e: React.ChangeEvent<HTMLTextAreaElement>,
-  ) => {
-    setCaptionText(e.target.value);
-  };
-
-  // Function to apply selected keywords to caption
-  const applyKeywordsToCaption = (index: number) => {
-    const currentCaption = editedCaptions[index] || "";
-    const newCaption =
-      currentCaption + (currentCaption ? " " : "") + captionText;
-    const updatedCaptions = { ...editedCaptions };
-    updatedCaptions[index] = newCaption;
-    setEditedCaptions(updatedCaptions);
-    saveCaptionToServer(index);
-    setTextGenerateIndex(null);
-    toast({
-      title: t("toast.magicComplete.title"),
-      description: t("toast.magicComplete.description"),
-    });
-  };
-
-  // Function to handle date changes
-  const handleDateChange = (index: number, date: Date | undefined) => {
-    if (date) {
-      const newDates = [...postDates];
-
-      // Keep the time from the original date if it exists
-      if (postDates[index]) {
-        date.setHours(postDates[index].getHours());
-        date.setMinutes(postDates[index].getMinutes());
-      }
-
-      newDates[index] = date;
-      setPostDates(newDates);
-
-      // Set the editing time to match the selected date's time
-      setEditingTime({
-        hour: date.getHours().toString().padStart(2, "0"),
-        minute: date.getMinutes().toString().padStart(2, "0"),
-      });
-    }
-  };
-
-  // Function to handle time changes
-  const handleTimeChange = (index: number) => {
-    const hour = parseInt(editingTime.hour, 10);
-    const minute = parseInt(editingTime.minute, 10);
-    if (
-      isNaN(hour) ||
-      hour < 0 ||
-      hour > 23 ||
-      isNaN(minute) ||
-      minute < 0 ||
-      minute > 59
-    ) {
-      toast({
-        title: t("toast.invalidTime.title"),
-        description: t("toast.invalidTime.description"),
-        variant: "destructive",
-      });
-      return;
-    }
-    const newDates = [...postDates];
-    const date = new Date(postDates[index]);
-    date.setHours(hour);
-    date.setMinutes(minute);
-    newDates[index] = date;
-    setPostDates(newDates);
-    setEditingDateIndex(null);
-    saveScheduleToServer(index, date);
-    toast({
-      title: t("toast.scheduleUpdated.title"),
-      description: t("toast.scheduleUpdated.description", {
-        index: index + 1,
-        date: date.toLocaleDateString("en-US"),
-        time: date.toLocaleTimeString([], {
-          hour: "numeric",
-          minute: "2-digit",
-          hour12: true,
-        }),
-      }),
-    });
-  };
-
-  // Function to save schedule to server
-  const saveScheduleToServer = async (index: number, scheduledDate: Date) => {
-    const image = images[index];
-    if (!image || !image.id) {
-      console.log(t("log.noPostIdSchedule"));
-      return;
-    }
-    const postId = image.id;
-    try {
-      const response = await fetch(`/api/draft-posts/${postId}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ scheduledFor: scheduledDate.toISOString() }),
-      });
-      if (!response.ok) console.error(t("error.updateScheduleServer"));
-    } catch (error) {
-      console.error(t("error.updateScheduleServerError"), error);
-    }
-  };
-
-  // Function to handle shared prompt editing
-  const handleEditPrompt = () => {
-    setIsEditingPrompt(true);
-  };
-
-  // Function to save the shared prompt
-  const handleSavePrompt = () => {
-    if (!userId) {
-      toast({
-        title: t("sharedPrompt.loginRequired.title", "Login Required"),
-        description: t(
-          "sharedPrompt.loginRequired.description",
-          "Please log in to save a shared prompt.",
-        ),
-        variant: "destructive",
-      });
-      return;
-    }
-
-    saveSharedPromptMutation.mutate(sharedPrompt);
-  };
-
-  // Function to handle prompt text changes
-  const handlePromptChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setSharedPrompt(e.target.value);
-  };
-
-  // Function to handle account prompt changes
-  const handleAccountPromptChange = (
-    e: React.ChangeEvent<HTMLTextAreaElement>,
-  ) => {
-    setAccountPrompt(e.target.value);
-  };
-
-  // Function to handle custom prompt editing
-  const handleEditCustomPrompt = () => {
-    setIsEditingCustomPrompt(true);
-  };
-
-  // Function to handle custom prompt cancellation
-  const handleCancelCustomPrompt = () => {
-    setIsEditingCustomPrompt(false);
   };
 
   // Function to save the custom prompt
   const handleSaveCustomPrompt = () => {
-    if (!currentInstagramAccountId) {
+    if (!instagramAccountId) {
       toast({
         title: t("customPrompt.error.title", "No Account Selected"),
         description: t(
@@ -997,7 +383,7 @@ export default function PostPreview() {
     }
 
     // Save to server using the account-prompt endpoint
-    fetch(`/api/account-prompt/${currentInstagramAccountId}`, {
+    fetch(`/api/account-prompt/${instagramAccountId}`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -1039,55 +425,10 @@ export default function PostPreview() {
       });
   };
 
-  // Function to handle custom prompt text changes
-  const handleCustomPromptChange = (
-    e: React.ChangeEvent<HTMLTextAreaElement>,
-  ) => {
-    setCustomPrompt(e.target.value);
-  };
-
-  // Helper function to render prompt text with variable highlighting
-  const renderPromptWithVariables = (text: string) => {
-    const parts = text.split(/(\%subject\%|\%summary\%|\%business\%)/g);
-    return parts.map((part, index) => {
-      if (part === "%subject%") {
-        return (
-          <span
-            key={index}
-            className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded-sm font-medium mx-0.5"
-          >
-            {accountName || t("sharedPrompt.variable.subject", "Account Name")}
-          </span>
-        );
-      } else if (part === "%summary%") {
-        return (
-          <span
-            key={index}
-            className="bg-green-100 text-green-800 px-1 py-0.5 rounded-sm font-medium mx-0.5"
-          >
-            {accountBio || t("sharedPrompt.variable.summary", "Bio/Summary")}
-          </span>
-        );
-      } else if (part === "%business%") {
-        return (
-          <span
-            key={index}
-            className="bg-amber-100 text-amber-800 px-1 py-0.5 rounded-sm font-medium mx-0.5"
-          >
-            {businessName ||
-              t("sharedPrompt.variable.business", "Business Name")}
-          </span>
-        );
-      } else {
-        return part; // Return plain text part
-      }
-    });
-  };
-
   // Function to delete a post
   const handleDeletePost = async (index: number) => {
     const image = images[index];
-    const postId = image?.id;
+    const postId = image?.postId;
     if (postId) {
       try {
         const response = await fetch(`/api/draft-posts/${postId}`, {
@@ -1107,87 +448,13 @@ export default function PostPreview() {
           variant: "destructive",
         });
       }
+    } else {
+      setImages((images) => images.filter((_, i) => i !== index));
     }
-    // const newImages = [...images];
-    // newImages.splice(index, 1);
-    // setImages(newImages);
-    // const newTitles = [...imageTitles];
-    // newTitles.splice(index, 1);
-    // setImageTitles(newTitles);
-    // const newDates = [...postDates];
-    // newDates.splice(index, 1);
-    // setPostDates(newDates);
-    // sessionStorage.setItem("uploadedImages", JSON.stringify(newImages));
     toast({
       title: t("toast.postDeleted.title"),
       description: t("toast.postDeleted.description", { index: index + 1 }),
     });
-    setDeleteConfirmIndex(null);
-  };
-
-  // Function to handle temporary image change
-  const handleImageSelect = (newImages: File[]) => {
-    if (newImages && newImages.length > 0) {
-      setPendingImages([
-        { index: editingImageIndex as number, files: newImages },
-      ]);
-
-      // Auto-process the image when selected
-      if (editingImageIndex !== null) {
-        handleImageChange(editingImageIndex);
-      }
-    }
-  };
-
-  // Function to process and replace the image
-  const handleImageChange = (index: number) => {
-    const pendingImage = pendingImages.find((p) => p.index === index);
-    if (!pendingImage || !pendingImage.files.length) return;
-    setIsProcessingImage(true);
-    const formData = new FormData();
-    formData.append("images", pendingImage.files[0]);
-    toast({
-      title: t("toast.processingImage.title"),
-      description: t("toast.processingImage.description"),
-    });
-    fetch("/api/upload-images", { method: "POST", body: formData })
-      .then((response) => response.json())
-      .then((data) => {
-        if (data.success && data.images.length > 0) {
-          const newImagesArray = [...images];
-          newImagesArray[index] = data.images[0];
-          setImages(newImagesArray);
-          sessionStorage.setItem(
-            "uploadedImages",
-            JSON.stringify(newImagesArray),
-          );
-          toast({
-            title: t("toast.imageUpdated.title"),
-            description: t("toast.imageUpdated.description", {
-              index: index + 1,
-            }),
-          });
-          setPendingImages(pendingImages.filter((p) => p.index !== index));
-        } else {
-          toast({
-            title: t("toast.imageError.title"),
-            description: t("toast.imageError.description"),
-            variant: "destructive",
-          });
-        }
-      })
-      .catch((error) => {
-        console.error(t("error.uploadImageError"), error);
-        toast({
-          title: t("toast.uploadError.title"),
-          description: t("toast.uploadError.description"),
-          variant: "destructive",
-        });
-      })
-      .finally(() => {
-        setIsProcessingImage(false);
-        setEditingImageIndex(null);
-      });
   };
 
   // Function to publish a single post
@@ -1205,7 +472,7 @@ export default function PostPreview() {
 
     setPublishingIndices((prev) => [...prev, index]);
 
-    const { id: postId } = images[index];
+    const { postId } = images[index];
     // fetch publish-post
     try {
       const response = await fetch(`/api/publish-post/${postId}`, {
@@ -1236,6 +503,7 @@ export default function PostPreview() {
     }
   };
 
+  // Function to publish all post
   const publishAllPosts = async () => {
     const userInfo = sessionStorage.getItem("userInfo");
     if (!userInfo) {
@@ -1330,18 +598,6 @@ export default function PostPreview() {
       </div>
     );
   }
-
-  const iconComponents = [
-    FiCamera,
-    FiStar,
-    FiAward,
-    FiThumbsUp,
-    FiSmile,
-    FiCoffee,
-    FiMusic,
-  ];
-
-  console.log("images : ", images);
 
   return (
     <div className="container mx-auto px-4 py-6 md:py-8 max-w-4xl">
@@ -1445,7 +701,7 @@ export default function PostPreview() {
             <Button
               size="sm"
               variant="outline"
-              onClick={handleEditPrompt}
+              onClick={() => setIsEditingPrompt(true)}
               className="text-pink-600 border-pink-300 hover:bg-pink-50"
             >
               <FiEdit className="w-4 h-4 mr-1" />
@@ -1485,7 +741,7 @@ export default function PostPreview() {
           <>
             <textarea
               value={sharedPrompt}
-              onChange={handlePromptChange}
+              onChange={(e) => setSharedPrompt(e.target.value)}
               className="w-full border border-gray-300 rounded-md p-3 focus:ring-2 focus:ring-pink-500 focus:border-transparent min-h-[100px] text-sm"
               placeholder={t(
                 "sharedPrompt.placeholder",
@@ -1589,7 +845,7 @@ export default function PostPreview() {
               <Button
                 size="sm"
                 variant="ghost"
-                onClick={handleCancelCustomPrompt}
+                onClick={() => setIsEditingCustomPrompt(false)}
                 className="text-gray-500"
               >
                 <FiX className="w-4 h-4 mr-1" />
@@ -1609,7 +865,7 @@ export default function PostPreview() {
             <Button
               size="sm"
               variant="outline"
-              onClick={handleEditCustomPrompt}
+              onClick={() => setIsEditingCustomPrompt(true)}
               className="text-purple-600 border-purple-300 hover:bg-purple-50"
             >
               <FiEdit className="w-4 h-4 mr-1" />
@@ -1622,7 +878,7 @@ export default function PostPreview() {
           <>
             <textarea
               value={customPrompt}
-              onChange={handleCustomPromptChange}
+              onChange={(e) => setCustomPrompt(e.target.value)}
               className="w-full border border-gray-300 rounded-md p-3 focus:ring-2 focus:ring-pink-500 focus:border-transparent min-h-[100px] text-sm"
               placeholder={t(
                 "customPrompt.placeholder",
@@ -1728,536 +984,24 @@ export default function PostPreview() {
 
       {/* Existing Post Grid */}
       <div className="grid grid-cols-2 xl:grid-cols-3 gap-4 xl:gap-8">
-        {images.map((image, index) => {
-          const { caption, hashtags } = generateContentForImage(
-            image.fileName,
-            index,
-          );
-          const IconComponent = iconComponents[index % iconComponents.length];
-
+        {images.map((image, index: number) => {
           return (
-            <Card
+            <UserPost
               key={index}
-              className="overflow-hidden h-full flex flex-col relative"
-            >
-              {/* card-header */}
-              <div className="p-2 md:p-3 flex items-center justify-between">
-                {/* account-name & icon */}
-                <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 md:w-8 md:h-8 bg-gradient-to-r from-pink-500 to-orange-500 rounded-full flex items-center justify-center">
-                    <div className="w-6 h-6 md:w-7 md:h-7 bg-white rounded-full flex items-center justify-center">
-                      {index % 2 === 0 ? (
-                        <span className="text-xs font-bold">
-                          {accountName.charAt(0).toUpperCase()}
-                        </span>
-                      ) : (
-                        <IconComponent className="w-3 h-3 md:w-4 md:h-4 text-gray-700" />
-                      )}
-                    </div>
-                  </div>
-                  <span className="font-semibold text-sm md:text-base">
-                    {accountName}
-                  </span>
-                </div>
-                {/* delete post */}
-                <div className="relative">
-                  <button
-                    onClick={() =>
-                      setMenuOpenIndex(menuOpenIndex === index ? null : index)
-                    }
-                    className="hover:bg-gray-100 rounded-full p-1"
-                    aria-label={t("aria.moreOptions")}
-                  >
-                    <FiMoreHorizontal className="w-5 h-5 md:w-6 md:h-6" />
-                  </button>
-
-                  {menuOpenIndex === index && (
-                    <div className="absolute right-0 top-full mt-1 bg-white shadow-md rounded-md py-1 z-20 w-32">
-                      <button
-                        onClick={() => {
-                          setMenuOpenIndex(null);
-                          setDeleteConfirmIndex(index);
-                        }}
-                        className="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-gray-100 flex items-center gap-2"
-                      >
-                        <FiTrash2 className="w-4 h-4" />
-                        {t("deletePostButton")}
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* image-area */}
-              <div
-                className="flex-shrink-0 relative flex justify-center bg-gray-100"
-                style={{ minHeight: "200px", maxHeight: "450px" }}
-              >
-                {image.isVideo ||
-                image.type === "video" ||
-                image.fileName.match(/\.(mp4|mov|webm|avi|mkv)$/i) ? (
-                  <video
-                    src={image.url || `/uploads/${image.fileName}`}
-                    className="w-auto h-auto object-contain max-w-full max-h-full"
-                    style={{ maxHeight: "450px" }}
-                    controls
-                    preload="metadata"
-                  />
-                ) : (
-                  <img
-                    src={image.url || `/uploads/${image.fileName}`}
-                    alt={image.originalName}
-                    className="w-auto h-auto object-contain max-w-full max-h-full"
-                    style={{ maxHeight: "450px" }}
-                  />
-                )}
-
-                <button
-                  onClick={() => setEditingImageIndex(index)}
-                  className="absolute top-2 right-2 bg-white/80 hover:bg-white text-blue-500 hover:text-blue-700 rounded-full p-2 shadow-md"
-                  aria-label={t("aria.changeImage")}
-                >
-                  <FiEdit className="w-4 h-4" />
-                </button>
-
-                <div className="absolute bottom-0 left-0 right-0 flex justify-center mb-2 sm:mb-3 md:mb-4 px-2">
-                  <div className="bg-black/70 px-2 sm:px-3 py-1 rounded max-w-[90%]">
-                    <textarea
-                      value={imageTitles[index]}
-                      onChange={(e) => handleTitleChange(index, e.target.value)}
-                      className="bg-transparent text-white text-center font-medium resize-none overflow-hidden focus:outline-none w-full placeholder-white/70"
-                      style={{ fontSize: "20px", lineHeight: "1.3" }}
-                      placeholder={t("imageTitlePlaceholder")}
-                      aria-label={t("aria.imageTitle", { index: index + 1 })}
-                      spellCheck="false"
-                      rows={1}
-                      onInput={(e) => {
-                        const target = e.target as HTMLTextAreaElement;
-                        target.style.height = "auto";
-                        target.style.height = `${target.scrollHeight}px`;
-                      }}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* iconbtn & caption-area */}
-              <div className="p-2 md:p-3 flex-grow">
-                <div className="flex justify-between mb-2">
-                  <div className="flex gap-3 md:gap-4">
-                    <FiHeart className="w-5 h-5 md:w-6 md:h-6" />
-                    <FiMessageCircle className="w-5 h-5 md:w-6 md:h-6" />
-                    <FiSend className="w-5 h-5 md:w-6 md:h-6" />
-                  </div>
-
-                  {/* keywordsDialog */}
-                  <Dialog
-                    open={textGenerateIndex === index}
-                    onOpenChange={(open) => !open && setTextGenerateIndex(null)}
-                  >
-                    <DialogTrigger asChild>
-                      <button
-                        onClick={() => setTextGenerateIndex(index)}
-                        className="focus:outline-none"
-                      >
-                        <FiFileText className="w-5 h-5 md:w-6 md:h-6 hover:text-pink-500 transition-colors" />
-                      </button>
-                    </DialogTrigger>
-
-                    <DialogContent className="w-full overflow-x-auto overflow-y-auto p-6">
-                      <DialogHeader>
-                        <DialogTitle>{t("keywordsDialog.title")}</DialogTitle>
-                        <DialogDescription>
-                          {t("keywordsDialog.description")}
-                        </DialogDescription>
-                      </DialogHeader>
-
-                      {/* Tab Navigation */}
-                      <div className="flex border-b space-x-2 mt-4">
-                        {["trending", "related"].map((tab) => (
-                          <button
-                            key={tab}
-                            onClick={() =>
-                              setActiveTab(tab as "trending" | "related")
-                            }
-                            className={`px-4 py-2 text-sm font-medium transition-colors relative ${
-                              activeTab === tab
-                                ? "text-gray-900"
-                                : "text-gray-500 hover:text-gray-900"
-                            }`}
-                          >
-                            {t(
-                              `keywordsDialog.tab${tab.charAt(0).toUpperCase() + tab.slice(1)}`,
-                            )}
-                            {activeTab === tab && (
-                              <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-pink-500"></span>
-                            )}
-                          </button>
-                        ))}
-                      </div>
-
-                      {/* Keyword Selection */}
-                      <div className="flex flex-wrap gap-2 mt-4">
-                        {activeTab === "trending" ? (
-                          isLoadingTrends ? (
-                            <div className="flex justify-center py-4">
-                              <div className="w-6 h-6 border-2 border-gray-300 border-t-black rounded-full animate-spin" />
-                            </div>
-                          ) : trendsError ? (
-                            <div className="text-center text-red-500 py-4">
-                              {t("keywordsDialog.trendingError")}
-                            </div>
-                          ) : trendingKeywords.length > 0 ? (
-                            trendingKeywords.map((keyword, idx) => (
-                              <KeywordButton
-                                key={idx}
-                                keyword={keyword}
-                                index={index}
-                                selectedKeywords={selectedKeywords}
-                                handleKeywordSelect={handleKeywordSelect}
-                              />
-                            ))
-                          ) : (
-                            <div className="text-center text-gray-500 py-4">
-                              {t("keywordsDialog.noTrendingKeywords")}
-                            </div>
-                          )
-                        ) : (
-                          [
-                            "압구정",
-                            "레이어드컷",
-                            "여성 레이어드컷",
-                            "남성 히피펌",
-                            "C컬",
-                            "남주혁 머리",
-                            "바바샵",
-                            "글램웨이브",
-                            "발레아쥬",
-                          ].map((keyword, idx) => (
-                            <KeywordButton
-                              key={idx}
-                              keyword={keyword}
-                              index={index}
-                              selectedKeywords={selectedKeywords}
-                              handleKeywordSelect={handleKeywordSelect}
-                            />
-                          ))
-                        )}
-                      </div>
-
-                      {/* Caption Input */}
-                      <div className="mt-6">
-                        <textarea
-                          value={captionText}
-                          onChange={handleCaptionTextChange}
-                          className="w-full p-3 border border-gray-300 rounded-lg min-h-[100px] text-sm resize-none overflow-auto"
-                          placeholder={t("keywordsDialog.captionPlaceholder")}
-                        />
-                      </div>
-
-                      <DialogFooter className="mt-4">
-                        <Button
-                          onClick={() => applyKeywordsToCaption(index)}
-                          className="w-full bg-gradient-to-r from-pink-500 to-purple-500"
-                        >
-                          {t("keywordsDialog.applyButton")}
-                        </Button>
-                      </DialogFooter>
-                    </DialogContent>
-                  </Dialog>
-                </div>
-
-                {/* caption area */}
-                <div className="mt-1 text-xs md:text-sm line-clamp-3 md:line-clamp-none whitespace-pre">
-                  <span className="font-semibold mr-1">{accountName}</span>
-                  {generatingCaptions[index] ? (
-                    <div className="space-y-2 mt-2">
-                      <Skeleton className="h-4 w-full" />
-                      <Skeleton className="h-4 w-full" />
-                      <Skeleton className="h-4 w-3/4" />
-                    </div>
-                  ) : (
-                    <Textarea
-                      value={image.caption! ?? ""}
-                      onChange={(e) =>
-                        handleCaptionChange(index, e.target.value)
-                      }
-                      placeholder={t("captionPlaceholder")}
-                      className="w-full min-h-[80px] text-sm resize-none bg-gray-50 border-gray-200 focus:ring-purple-500 focus:border-purple-500"
-                      disabled={
-                        publishingAll || publishingIndices.includes(index)
-                      }
-                    />
-                  )}
-                </div>
-
-                {/* hashTag area */}
-                <div className="mt-1 text-xs md:text-sm text-blue-500 whitespace-pre">
-                  <Textarea
-                    value={image.hashtags!.replaceAll(/\\n/g, "\n") ?? ""}
-                    className="w-full min-h-[80px] text-sm resize-none bg-gray-50 border-gray-200 focus:ring-purple-500 focus:border-purple-500"
-                    disabled={
-                      publishingAll || publishingIndices.includes(index)
-                    }
-                  />
-                </div>
-
-                {/* date area */}
-                <div className="flex items-center justify-between mt-1">
-                  <div className="flex items-center gap-1 w-full">
-                    {editingDateIndex === index ? (
-                      <p className="text-gray-500 text-xs">
-                        {t("schedule.selectDateTime")}
-                      </p>
-                    ) : (
-                      <button
-                        onClick={() => setEditingDateIndex(index)}
-                        className="text-gray-500 hover:text-gray-700 hover:bg-gray-50 text-xs text-left flex items-center group w-full rounded px-1 py-0.5 transition-colors"
-                        aria-label={t("aria.editSchedule")}
-                      >
-                        {postDates[index] ? (
-                          <div className="flex items-center flex-wrap">
-                            <span className="uppercase">
-                              {postDates[index].toLocaleDateString("en-US", {
-                                month: "long",
-                                day: "numeric",
-                                year: "numeric",
-                              })}
-                            </span>
-                            <span className="ml-1">
-                              at{" "}
-                              {postDates[index].toLocaleTimeString("en-US", {
-                                hour: "numeric",
-                                minute: "2-digit",
-                                hour12: true,
-                              })}
-                            </span>
-                            <span className="ml-1 text-xs text-blue-500">
-                              {t("schedule.timezone")}
-                            </span>
-                            <FiCalendar className="w-3 h-3 ml-1 text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity" />
-                          </div>
-                        ) : (
-                          <div className="flex items-center">
-                            <span>{t("schedule.fallbackDate")}</span>
-                            <FiCalendar className="w-3 h-3 ml-1 text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity" />
-                          </div>
-                        )}
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* Download Image & publishSinglePost */}
-              <div className="px-2 md:px-3 pb-2 md:pb-3 mt-auto flex flex-col gap-2">
-                {/* Download Image */}
-                <div className="bg-gradient-to-r from-pink-500 to-purple-500 rounded-md p-0.5">
-                  <DownloadButton
-                    mediaUrl={image.url}
-                    mediaType={image.isVideo ? "video" : "image"}
-                    overlayText={
-                      imageTitles[index] ||
-                      t("imageTitleDefault", { index: index + 1 })
-                    }
-                    caption={
-                      editedCaptions[index] ||
-                      image.main_content ||
-                      image.caption ||
-                      ""
-                    }
-                    className="w-full text-xs md:text-sm h-8 md:h-9 bg-white text-pink-600 hover:bg-gray-50"
-                  />
-                </div>
-
-                {/* publishSinglePost */}
-                <Button
-                  onClick={() => publishSinglePost(index)}
-                  className="w-full text-xs md:text-sm h-8 md:h-9"
-                  variant="outline"
-                  size="sm"
-                  disabled={publishingIndices.includes(index) || publishingAll}
-                >
-                  {publishingIndices.includes(index) ? (
-                    <span className="flex items-center justify-center">
-                      <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin mr-2"></div>
-                      {t("publishingButton.publishing")}
-                    </span>
-                  ) : (
-                    t("publishSingleButton")
-                  )}
-                </Button>
-              </div>
-
-              {/* Schedule Overlay */}
-              {editingDateIndex === index && (
-                <div className="absolute inset-0 bg-black/70 flex items-center justify-center z-10">
-                  <div className="bg-white rounded-md p-3 w-[90%] max-w-xs">
-                    <div className="flex justify-between items-center mb-2">
-                      <h3 className="font-semibold text-base">
-                        {t("scheduleDialog.title")}
-                      </h3>
-                      <button
-                        onClick={() => setEditingDateIndex(null)}
-                        className="text-gray-500 hover:text-gray-700 p-1 rounded-full"
-                      >
-                        <FiX className="w-4 h-4" />
-                      </button>
-                    </div>
-                    <p className="text-xs text-gray-600 mb-2">
-                      {t("scheduleDialog.description")}
-                    </p>
-                    <Calendar
-                      mode="single"
-                      selected={postDates[index]}
-                      onSelect={(date) => handleDateChange(index, date)}
-                      className="rounded border p-1 mb-3"
-                      disabled={(date) => date < new Date()}
-                    />
-                    <div className="mb-3">
-                      <label className="block text-sm font-medium mb-1 text-gray-700">
-                        {t("scheduleDialog.timeLabel")}
-                      </label>
-                      <div className="flex items-center gap-2">
-                        <div className="relative">
-                          <input
-                            type="text"
-                            value={editingTime.hour}
-                            onChange={(e) =>
-                              setEditingTime({
-                                ...editingTime,
-                                hour: e.target.value,
-                              })
-                            }
-                            className="w-16 p-2 border rounded-md text-center"
-                            placeholder={t("scheduleDialog.hourPlaceholder")}
-                            maxLength={2}
-                            aria-label={t("aria.hour")}
-                          />
-                          <span className="text-xs text-gray-500 absolute -bottom-5 left-0 right-0 text-center">
-                            {t("scheduleDialog.hourLabel")}
-                          </span>
-                        </div>
-                        <span className="text-xl">:</span>
-                        <div className="relative">
-                          <input
-                            type="text"
-                            value={editingTime.minute}
-                            onChange={(e) =>
-                              setEditingTime({
-                                ...editingTime,
-                                minute: e.target.value,
-                              })
-                            }
-                            className="w-16 p-2 border rounded-md text-center"
-                            placeholder={t("scheduleDialog.minutePlaceholder")}
-                            maxLength={2}
-                            aria-label={t("aria.minute")}
-                          />
-                          <span className="text-xs text-gray-500 absolute -bottom-5 left-0 right-0 text-center">
-                            {t("scheduleDialog.minuteLabel")}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="text-xs text-gray-600 mt-4 mb-2 pt-2 border-t">
-                      <span className="font-medium text-blue-500">
-                        {t("scheduleDialog.notePrefix")}
-                      </span>{" "}
-                      {t("scheduleDialog.noteSuffix")}
-                    </div>
-                    <div className="flex justify-end mt-3 gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setEditingDateIndex(null)}
-                        className="text-xs"
-                      >
-                        {t("common:cancel")}
-                      </Button>
-                      <Button
-                        variant="default"
-                        size="sm"
-                        onClick={() => handleTimeChange(index)}
-                        className="text-xs"
-                      >
-                        {t("scheduleDialog.saveButton")}
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {editingImageIndex === index && (
-                <div className="absolute inset-0 bg-black/70 flex items-center justify-center z-10">
-                  <div className="bg-white rounded-md p-3 w-[90%] max-w-xs">
-                    <div className="flex justify-between items-center mb-2">
-                      <h3 className="font-semibold text-base">
-                        {t("editImageDialog.title")}
-                      </h3>
-                      <button
-                        onClick={() => {
-                          setEditingImageIndex(null);
-                          setPendingImages(
-                            pendingImages.filter((p) => p.index !== index),
-                          );
-                        }}
-                        className="text-gray-500 hover:text-gray-700 p-1 rounded-full"
-                      >
-                        <FiX className="w-4 h-4" />
-                      </button>
-                    </div>
-                    <p className="text-xs text-gray-600 mb-2">
-                      {t("editImageDialog.description")}
-                    </p>
-                    <ImageCropper
-                      onImagesChange={handleImageSelect}
-                      maxFiles={1}
-                      allowVideos={true}
-                    />
-                  </div>
-                </div>
-              )}
-
-              {deleteConfirmIndex === index && (
-                <div className="absolute inset-0 bg-black/70 flex items-center justify-center z-10">
-                  <div className="bg-white rounded-md p-3 w-[90%] max-w-xs">
-                    <div className="flex justify-between items-center">
-                      <h3 className="font-semibold text-base">
-                        {t("deleteDialog.title")}
-                      </h3>
-                      <button
-                        onClick={() => setDeleteConfirmIndex(null)}
-                        className="text-gray-500 hover:text-gray-700 p-1 rounded-full"
-                      >
-                        <FiX className="w-4 h-4" />
-                      </button>
-                    </div>
-                    <p className="text-xs text-gray-600 my-3">
-                      {t("deleteDialog.description")}
-                    </p>
-                    <div className="flex justify-end gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setDeleteConfirmIndex(null)}
-                        className="text-xs"
-                      >
-                        {t("deleteDialog.cancelButton")}
-                      </Button>
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => handleDeletePost(index)}
-                        className="text-xs"
-                      >
-                        {t("deleteDialog.confirmButton")}
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </Card>
+              userInfo={userInfo}
+              image={image}
+              index={index}
+              accountName={accountName}
+              accountBio={accountBio}
+              businessName={businessName}
+              publishSinglePost={publishSinglePost}
+              publishingIndices={publishingIndices}
+              publishingAll={publishingAll}
+              handleDeletePost={handleDeletePost}
+              trendingKeywords={trendingKeywords}
+              isLoadingTrends={isLoadingTrends}
+              trendsError={trendsError}
+            />
           );
         })}
       </div>

@@ -106,7 +106,7 @@ export async function generateCaptionWithCollaborativePrompt(
   accountName: string = '',
   accountBio: string = '',
   businessName: string = '',
-  selectedKeywords: string[] = [],
+  selectedKeywords: string = '',
 ): Promise<string> {
   console.log('--- Generating Caption with Collaborative Prompt ---');
   console.log('Inputs:');
@@ -119,9 +119,6 @@ export async function generateCaptionWithCollaborativePrompt(
   console.log(`  SelectedKeywords : ${selectedKeywords}`);
 
   try {
-    // Instead of sending to /api/ai/generate-caption, we'll use the same endpoint
-    // that works well in PostPreview: /api/ai/generate-preview-caption
-
     const imageDescription = await analyzeImage(imageContext.base64, imageContext.mimeType);
     
     // Create a variables object in the same structure used by PostPreview
@@ -132,7 +129,7 @@ export async function generateCaptionWithCollaborativePrompt(
       accountName: accountName || '',
       accountBio: accountBio || '',
       businessName: businessName || '',
-      selectedKeywords: selectedKeywords.join(", ") || '',
+      selectedKeywords: selectedKeywords || '',
     };
     
     console.log('Using the successful PostPreview approach with variables object:');
@@ -142,12 +139,14 @@ export async function generateCaptionWithCollaborativePrompt(
     const response = await axios.post('/api/ai/generate-preview-caption', {
       variables: variables
     });
-    
+    if (!response?.data?.caption) {
+      throw new Error('No caption returned from API.');
+    }
     console.log('--- Caption Generation Successful ---');
     return response.data.caption;
   } catch (error) {
     console.error('Error generating caption with collaborative prompt:', error);
     console.log('--- Caption Generation Failed ---');
-    throw new Error('Failed to generate caption with collaborative prompt');
+    throw new Error(`Failed to generate caption with collaborative prompt : \n${error}\n\n`);
   }
 }

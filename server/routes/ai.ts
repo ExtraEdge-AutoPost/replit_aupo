@@ -190,16 +190,16 @@ function fillPromptVariables(promptTemplate: string, variables: Record<string, s
     '%business%': variables.businessName || '',
     '%summary%': variables.accountBio || '',
     '%subject%': variables.accountName || '',
-    '%imageDescription%': variables.imageDescription || '',
-    '%selectedKeywords%': variables.selectedKeywords || '',
-    '%collaborativePrompt%': variables.collaborativePrompt || '',
+    // '%imageDescription%': variables.imageDescription || '',
+    // '%selectedKeywords%': variables.selectedKeywords || '',
+    // '%collaborativePrompt%': variables.collaborativePrompt || '',
     // Add direct {{}} mappings if needed as fallback/alternative
     '{{businessName}}': variables.businessName || '',
     '{{accountBio}}': variables.accountBio || '',
     '{{accountName}}': variables.accountName || '',
-    '{{imageDescription}}': variables.imageDescription || '',
-    '{{selectedKeywords}}': variables.selectedKeywords || '',
-    '{{collaborativePrompt}}': variables.collaborativePrompt || '',
+    // '{{imageDescription}}': variables.imageDescription || '',
+    // '{{selectedKeywords}}': variables.selectedKeywords || '',
+    // '{{collaborativePrompt}}': variables.collaborativePrompt || '',
   };
 
   // --- Replace Known Variables ---

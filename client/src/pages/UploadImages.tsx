@@ -335,46 +335,6 @@ export default function UploadImages() {
       const userInfo = JSON.parse(userInfoJson);
       userId = userInfo.id;
 
-      // make posts array to save draft posts
-      let captions: Caption[] = [];
-      const BATCH_SIZE = 1;
-      for (let i = 0; i < imageData.images.length; i += BATCH_SIZE) {
-        const batch = imageData.images.slice(i, i + BATCH_SIZE);
-        const batchPromises = batch.map(async (image: any) => {
-          const imageDescription = image.originalName
-            .split(".")[0]
-            .replace(/[_-]/g, " ");
-          // Add a small delay to avoid hitting rate limits
-          if (i > 0) await new Promise((resolve) => setTimeout(resolve, 1000));
-          const caption = await generateCaptionWithCollaborativePrompt(
-            imageDescription,
-            "instagram",
-            accountName,
-            accountBio,
-            businessName,
-          );
-          return caption;
-        });
-        const batchResults = await Promise.all(batchPromises);
-        const headline = extractTagContent(
-          "headline",
-          JSON.stringify(batchResults),
-        );
-        const maincontent = extractTagContent(
-          "main_content",
-          JSON.stringify(batchResults),
-        );
-        const hashtags = extractTagContent(
-          "hashtags",
-          JSON.stringify(batchResults),
-        );
-        captions.push({
-          headLine: headline.replaceAll(/\\n/g, "\n").trim(),
-          mainContent: maincontent.replaceAll(/\\n/g, "\n"),
-          hashTags: hashtags.replaceAll(/\\n/g, "\n"),
-        });
-      }
-
       const draftPostResponse = await fetch("/api/draft-posts/batch", {
         method: "POST",
         headers: {
@@ -382,11 +342,8 @@ export default function UploadImages() {
         },
         body: JSON.stringify({
           userId,
-          posts: imageData.images.map((image: any, idx: number) => ({
+          posts: imageData.images.map((image: any) => ({
             imageUrl: image.url,
-            caption: captions[idx].mainContent,
-            hashtags: captions[idx].hashTags,
-            headline: captions[idx].headLine,
           })),
           instagramAccountName: accountName,
           instagramBusinessName: businessName,
@@ -404,11 +361,7 @@ export default function UploadImages() {
           description: `We've safeguarded ${draftResult.posts.length} of your creative works. Your inspiration is valuable to us!`,
         });
       }
-
-      // Redirect to post preview to see all images after a short delay
-      setTimeout(() => {
-        setLocation("/post-preview");
-      }, 1000); // 2-second delay
+      setLocation("/post-preview");
     } catch (error) {
       console.error("Error uploading images:", error);
       toast({
@@ -427,11 +380,6 @@ export default function UploadImages() {
       fileInputRef.current.click();
     }
   };
-
-  console.log(`selectedFiles: ${selectedFiles}`);
-  console.log(`accountName: ${JSON.stringify(accountName)}`);
-  console.log(`businessName: ${JSON.stringify(businessName)}`);
-  console.log(`accountBio: ${JSON.stringify(accountBio)}`);
 
   return (
     <div className="container mx-auto px-4 py-6 md:py-8 max-w-4xl">
