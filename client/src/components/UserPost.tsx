@@ -180,8 +180,8 @@ function UserPost({
     if (pendingImage.length < 1) return;
     setIsProcessingImage(true);
     const formData = new FormData();
+    formData.append("original", image.url);
     formData.append("image", pendingImage[0]);
-    formData.append("type", "change");
     toast({
       title: t("toast.processingImage.title"),
       description: t("toast.processingImage.description"),
@@ -219,6 +219,7 @@ function UserPost({
       })
       .finally(() => {
         setIsProcessingImage(false);
+        setEditImage(false);
       });
   };
   
@@ -409,6 +410,9 @@ function UserPost({
   //   setCaptionText(e.target.value);
   // };
 
+  console.log("UserPost rendered with image:", image);
+  console.log("pending image:", JSON.stringify(pendingImage));
+
   return (
     <Card className="overflow-hidden h-full flex flex-col relative">
       {/* card-header */}
@@ -539,35 +543,7 @@ function UserPost({
           <FiEdit className="w-4 h-4" />
         </button>
         
-        {/* 이미지 교체 창 */}
-        {editImage && (
-          <div className="absolute inset-0 bg-black/70 flex items-center justify-center z-10">
-            <div className="bg-white rounded-md p-3 w-[90%] max-w-xs">
-              <div className="flex justify-between items-center mb-2">
-                <h3 className="font-semibold text-base">
-                  {t("editImageDialog.title")}
-                </h3>
-                <button
-                  onClick={() => {
-                    setEditImage(false);
-                    setPendingImage(() => []);
-                  }}
-                  className="text-gray-500 hover:text-gray-700 p-1 rounded-full"
-                >
-                  <FiX className="w-4 h-4" />
-                </button>
-              </div>
-              <p className="text-xs text-gray-600 mb-2">
-                {t("editImageDialog.description")}
-              </p>
-              <ImageCropper
-                onImagesChange={handleImageSelect}
-                maxFiles={1}
-                allowVideos={true}
-              />
-            </div>
-          </div>
-        )}
+        
 
         <div className="absolute bottom-0 left-0 right-0 flex justify-center mb-2 sm:mb-3 md:mb-4 px-2">
           <div className="bg-black/70 px-2 sm:px-3 py-1 rounded max-w-[90%]">
@@ -798,6 +774,8 @@ function UserPost({
           </div>
         </div>
       </div>
+
+      
       {/* Schedule Overlay */}
       {editingDate && (
         <div className="absolute inset-0 bg-black/70 flex items-center justify-center z-10">
@@ -893,6 +871,36 @@ function UserPost({
                 {t("scheduleDialog.saveButton")}
               </Button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* 이미지 교체 창 */}
+      {editImage && (
+        <div className="absolute inset-0 bg-black/70 flex items-center justify-center z-10">
+          <div className="bg-white rounded-md p-3 w-[90%] max-w-xs">
+            <div className="flex justify-between items-center mb-2">
+              <h3 className="font-semibold text-base">
+                {t("editImageDialog.title")}
+              </h3>
+              <button
+                onClick={() => {
+                  setEditImage(false);
+                  setPendingImage(() => []);
+                }}
+                className="text-gray-500 hover:text-gray-700 p-1 rounded-full"
+              >
+                <FiX className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs text-gray-600 mb-2">
+              {t("editImageDialog.description")}
+            </p>
+            <ImageCropper
+              onImagesChange={handleImageSelect}
+              maxFiles={1}
+              allowVideos={true}
+            />
           </div>
         </div>
       )}

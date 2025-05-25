@@ -2,6 +2,7 @@ import { Router, Request, Response } from "express";
 import { storage } from "../storage";
 import { upload } from "../utils/multer-config";
 import { processImage } from "../utils/image-processor";
+import fs from 'fs';
 
 const router = Router();
 
@@ -57,16 +58,22 @@ router.post('/upload-images', upload.array('images', 10), async (req: Request, r
 });
 
 // API route for image change
-router.post('/upload-change', upload.array('images', 1), async (req: Request, res: Response) => {
+router.post('/upload-change', upload.array('image', 1), async (req: Request, res: Response) => {
   try {
     const files = req.files as Express.Multer.File[];
+    const prevImageUrl = req.body.original;
     
     if (!files) {
       console.error("Upload error: No files provided upload change."); // Added error log
       return res.status(400).json({ error: 'No files were upload change.' });
     }
-
     console.log(`Received ${files.length} files for upload.`); // Added info log
+
+    fs.unlink(prevImageUrl, (err) => {
+      if (err) throw new Error(`Failed to delete previous image: ${err.message}`);
+    });
+
+    storage.updatePost(req.body.postId, {imageUrl: `/uploads/${files[0].filename}`});
 
     // Process each media file (image or video)
     const processedMedia = await Promise.all(
@@ -76,14 +83,7 @@ router.post('/upload-change', upload.array('images', 1), async (req: Request, re
           const result = await processImage(file.path);
           console.log(`Successfully processed ${result.isVideo ? 'video' : 'image'}: ${result.fileName}`); // Added info log
           return {
-            originalName: file.originalname,
-            fileName: result.fileName,
-            width: result.width,
-            height: result.height,
             url: `/uploads/${result.fileName}`,
-            isVideo: result.isVideo,
-            duration: result.duration || null,
-            type: result.isVideo ? 'video' : 'image'
           };
         } catch (error) {
           console.error(`Error processing file ${file.originalname}:`, error); 

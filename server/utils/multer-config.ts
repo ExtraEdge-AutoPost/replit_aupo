@@ -17,8 +17,7 @@ const storage = multer.diskStorage({
   filename: (req, file, cb) => {
     // Generate a unique name to avoid filename collisions
     const uniqueName = `${uuidv4()}${path.extname(file.originalname)}`;
-    if(!req.body.type) cb(null, uniqueName);
-    else  cb(null, file.originalname);
+    cb(null, uniqueName);
   }
 });
 
