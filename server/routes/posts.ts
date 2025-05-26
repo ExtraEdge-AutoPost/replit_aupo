@@ -6,7 +6,6 @@ import {
   type InsertPost,
 } from "../../shared/schema";
 import { ZodError } from "zod";
-import { parseTaggedContent } from "../utils/contentParser";
 
 const router = Router();
 
@@ -51,71 +50,6 @@ router.get("/draft-posts/:userId", async (req: Request, res: Response) => {
     }
   }
 });
-
-// POST create single draft post
-// router.post("/draft-posts", async (req: Request, res: Response) => {
-//   try {
-//     const {
-//       userId,
-//       instagramAccountId,
-//       imageUrl,
-//       headline,
-//       caption,
-//       hashtags,
-//       scheduledFor,
-//     } = req.body;
-
-//     // Basic check for required IDs
-//     if (!userId || !instagramAccountId) {
-//       console.error(
-//         "Create draft error: Missing userId or instagramAccountId.",
-//       ); // Error log
-//       return res.status(400).json({
-//         success: false,
-//         error: "User ID and Instagram account ID are required.",
-//       });
-//     }
-
-//     // Parse the caption to extract tagged content if available
-//     const captionText = caption || "";
-//     const parsedContent = parseTaggedContent(captionText);
-
-//     // Validate with zod schema
-//     const postData = insertPostSchema.parse({
-//       userId,
-//       instagramAccountId,
-//       imageUrl,
-//       caption: captionText,
-//       headline: parsedContent.headline,
-//       hashtags: parsedContent.hashtags || hashtags || "",
-//       scheduledFor: scheduledFor ? new Date(scheduledFor) : undefined,
-//       status: "draft", // Explicitly set status
-//     });
-
-//     console.log(
-//       `Creating draft post for user ID: ${userId}, account ID: ${instagramAccountId}`,
-//     ); // Info log
-//     const post = await storage.createDraftPost(postData);
-//     console.log(`Successfully created draft post ID: ${post.id}`); // Info log
-
-//     res.status(200).json({ success: true, post });
-//   } catch (error) {
-//     console.error("Error saving draft post:", error); // Error log
-//     if (error instanceof ZodError) {
-//       res.status(400).json({
-//         success: false,
-//         error: "Invalid post data provided.",
-//         details: error.errors,
-//       });
-//     } else {
-//       res.status(500).json({
-//         success: false,
-//         error: "Failed to save draft post",
-//         details: error instanceof Error ? error.message : "Unknown error",
-//       });
-//     }
-//   }
-// });
 
 // POST create multiple draft posts
 router.post("/draft-posts/batch", async (req: Request, res: Response) => {
@@ -174,20 +108,24 @@ router.post("/draft-posts/batch", async (req: Request, res: Response) => {
 
     // 포스팅 스케쥴을 얻기위해 유저 포스팅의 최근 예약 날짜를 얻어옴
     const scheduledPosts = await storage.getDraftPostsLatestScheduledFor(parsedUserId);
+    console.log(`scheduledPosts: ${JSON.stringify(scheduledPosts)}`);
     let latestScheduledFor = scheduledPosts.length > 0 ? new Date(`${scheduledPosts[0].scheduledFor}`) : new Date();
+    console.log(`latestScheduledFor 1: ${latestScheduledFor}`);
     // 포스팅 스케쥴이 이미 지난 날짜라면 오늘 날짜로 대체
     if(latestScheduledFor < new Date()) latestScheduledFor = new Date();
+     console.log(`latestScheduledFor 2: ${latestScheduledFor}`);
 
     // Create each draft post
     const creationPromises = postsData.map(
       async (postData: any, index: number) => {
         try {
-          const scheduledFor = latestScheduledFor.setDate(latestScheduledFor.getDate() + 2 * index);
+          const scheduledFor = latestScheduledFor.setDate(latestScheduledFor.getDate() + 2 * (index + 1));
+          console.log(`scheduledFor: ${scheduledFor}`);
           const validPostData = insertPostSchema.parse({
             userId: parsedUserId,
             instagramAccountId: accountId, // Use the determined account ID
             imageUrl: postData.imageUrl,
-            scheduledFor: instagramConnected ? scheduledFor : null, //인스타 계정 연결되어 있으면 스케쥴 할당 그렇지 않으면 null;
+            scheduledFor: instagramConnected ? new Date(scheduledFor) : null, //인스타 계정 연결되어 있으면 스케쥴 할당 그렇지 않으면 null;
             status: "draft",
           });
           const createdPost = await storage.createDraftPost(validPostData);
@@ -253,7 +191,7 @@ router.put("/draft-posts/:postId", async (req: Request, res: Response) => {
   const { postId: postIdParam } = req.params;
   try {
     const postId = parseIdParam(postIdParam);
-    const { caption, hashtags, scheduledFor } = req.body;
+    const { headline, caption, hashtags, scheduledFor } = req.body;
 
     console.log(`Attempting to update draft post ID: ${postId}`); // Info log
 
@@ -277,26 +215,11 @@ router.put("/draft-posts/:postId", async (req: Request, res: Response) => {
     // Prepare update data - only include fields that are actually provided
     const updateData: Partial<InsertPost> = {};
 
-    // Parse caption to extract tags if caption is being updated
-    if (caption !== undefined) {
-      updateData.caption = caption;
-
-      // Extract tagged content from the new caption
-      const parsedContent = parseTaggedContent(caption);
-      updateData.headline = parsedContent.headline;
-
-      // Only update hashtags from parsed content if no explicit hashtags provided
-      if (hashtags === undefined && parsedContent.hashtags) {
-        updateData.hashtags = parsedContent.hashtags;
-      }
-    }
-
-    // Explicit hashtags override parsed ones
+    // Explicit data override parsed ones
+    if (headline !== undefined) updateData.headline = headline;
+    if (caption !== undefined) updateData.caption = caption;
     if (hashtags !== undefined) updateData.hashtags = hashtags;
-
-    // Allow clearing scheduled time by passing null or undefined
-    if (scheduledFor !== undefined)
-      updateData.scheduledFor = scheduledFor ? new Date(scheduledFor) : null;
+    if (scheduledFor !== undefined) updateData.scheduledFor = new Date(scheduledFor);
 
     // Check if there's anything to update
     if (Object.keys(updateData).length === 0) {

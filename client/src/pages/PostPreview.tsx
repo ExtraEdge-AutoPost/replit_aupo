@@ -180,7 +180,7 @@ export default function PostPreview() {
                 headline: post.headline,
                 caption: post.caption,
                 hashtags: post.hashtags,
-                scheduledFor: post.scaduledFor,
+                scheduledFor: post.scheduledFor ? new Date(post.scheduledFor) : undefined,
                 isVideo: isVideo, // Set based on extension
                 type: isVideo ? "video" : ("image" as "video" | "image"), // Set type
               };
@@ -282,7 +282,6 @@ export default function PostPreview() {
       });
       return;
     }
-
     saveSharedPromptMutation.mutate(sharedPrompt);
   };
 
@@ -389,7 +388,7 @@ export default function PostPreview() {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        promptText: customPrompt,
+        customPrompt: customPrompt,
       }),
     })
       .then((response) => {
@@ -424,6 +423,11 @@ export default function PostPreview() {
         });
       });
   };
+
+  const handleCancelCustomPrompt = () => {
+    setCustomPrompt(userInfo.customPrompt || "");
+    setIsEditingCustomPrompt(false);
+  }
 
   // Function to delete a post
   const handleDeletePost = async (index: number) => {
@@ -845,7 +849,7 @@ export default function PostPreview() {
               <Button
                 size="sm"
                 variant="ghost"
-                onClick={() => setIsEditingCustomPrompt(false)}
+                onClick={handleCancelCustomPrompt}
                 className="text-gray-500"
               >
                 <FiX className="w-4 h-4 mr-1" />

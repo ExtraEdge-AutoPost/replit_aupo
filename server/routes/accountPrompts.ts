@@ -61,7 +61,7 @@ router.post('/account-prompt/:accountId', async (req: Request, res: Response) =>
     
     // Validate request body
     const schema = z.object({
-      promptText: z.string().min(1).max(2000)
+      customPrompt: z.string().min(1).max(2000)
     });
     
     const validationResult = schema.safeParse(req.body);
@@ -74,7 +74,7 @@ router.post('/account-prompt/:accountId', async (req: Request, res: Response) =>
       });
     }
     
-    const { promptText } = validationResult.data;
+    const { customPrompt } = validationResult.data;
     
     // Check if account exists
     const account = await storage.getInstagramAccount(accountId);
@@ -90,7 +90,7 @@ router.post('/account-prompt/:accountId', async (req: Request, res: Response) =>
     
     // Update account prompt
     const updatedAccount = await storage.updateInstagramAccount(accountId, {
-      promptText
+      customPrompt
     });
     
     res.json({

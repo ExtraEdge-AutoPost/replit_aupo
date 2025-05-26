@@ -4,15 +4,15 @@ import fs from 'fs';
 import { v4 as uuidv4 } from 'uuid';
 
 // Create temporary upload directory if it doesn't exist
-const TEMP_DIR = path.join(process.cwd(), 'temp');
-if (!fs.existsSync(TEMP_DIR)) {
-  fs.mkdirSync(TEMP_DIR, { recursive: true });
+const UPLOAD_DIR = path.join(process.cwd(), 'uploads');
+if (!fs.existsSync(UPLOAD_DIR)) {
+  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 }
 
 // Configure storage
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, TEMP_DIR);
+    cb(null, UPLOAD_DIR);
   },
   filename: (req, file, cb) => {
     // Generate a unique name to avoid filename collisions

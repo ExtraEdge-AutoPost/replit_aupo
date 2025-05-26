@@ -81,6 +81,7 @@ function UserPost({
 }: UserPostProps) {
   const { toast } = useToast();
   const { t } = useTranslation("postPreview");
+  const [imageData, setImageData] = useState<ImageData>(image);
   const [delOpen, setDelOpen] = useState<boolean>(false);
   const [delConfirm, setDelConfirm] = useState<boolean>(false);
   const [editImage, setEditImage] = useState<boolean>(false);
@@ -118,10 +119,25 @@ function UserPost({
           businessName,
           keywordText,
         );
-        
         const headLineResult = extractTagContent("headline", postDatas);
         const captionResult = extractTagContent("main_content", postDatas);
         const hashTagResult = extractTagContent("hashtags", postDatas);
+        
+        if(userInfo.id) {
+          const response = await fetch(`api/draft-posts/${image.postId}`,{
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              headline: headLineResult,
+              caption: captionResult,
+              hashtags: hashTagResult,
+            }),
+          });
+          if (!response.ok) throw new Error(`draft-posts-captions response not ok ${response.status}`);
+          const result = await response.json();
+          if (!result.success) throw new Error(`draft-posts-captions not success ${response.status}`);
+          console.log(`draft-posts-captions result : ${JSON.stringify(result)}`);
+        }
         setHeadLine(headLineResult);
         setCaption(captionResult);
         setHashTag(hashTagResult);
@@ -166,7 +182,7 @@ function UserPost({
   // Function to handle temporary image change
   const handleImageSelect = (newImage: File[]) => {
     if (newImage) {
-      setPendingImage((prev) => [...prev, newImage[0]]);
+      setPendingImage(() => [newImage[0]]);
 
       // Auto-process the image when selected
       if (editImage) {
@@ -180,7 +196,8 @@ function UserPost({
     if (pendingImage.length < 1) return;
     setIsProcessingImage(true);
     const formData = new FormData();
-    formData.append("original", image.url);
+    formData.append("prevImageUrl", imageData.url);
+    formData.append("postId", imageData.postId!.toString());
     formData.append("image", pendingImage[0]);
     toast({
       title: t("toast.processingImage.title"),
@@ -190,17 +207,15 @@ function UserPost({
       .then((response) => response.json())
       .then((data) => {
         if (data.success && data.images.length > 0) {
-          const newImage = {...image, ...data.images[0]};
-          image = newImage;
+          const newImageData = {...imageData, url : data.images[0].url};
+          setImageData(newImageData);
+          setPendingImage(() => []);
           toast({
             title: t("toast.imageUpdated.title"),
             description: t("toast.imageUpdated.description", {
               index: index + 1,
             }),
           });
-          const newPending = [...pendingImage];
-          newPending.splice(0);
-          setPendingImage(newPending);
         } else {
           toast({
             title: t("toast.imageError.title"),
@@ -250,61 +265,7 @@ function UserPost({
   //   // Get the raw caption text that the user entered
   //   const rawCaptionText = editedCaptions[index] || "";
 
-  //   // Format the caption with the proper tags for parsing on the server
-  //   // Put the entire content in <main_content> tags
-  //   const formattedCaption = `<main_content>${rawCaptionText}</main_content>`;
-
-  //   console.log(
-  //     `Saving formatted caption for post ID ${postId}:`,
-  //     formattedCaption,
-  //   );
-
-  //   try {
-  //     const response = await fetch(`/api/draft-posts/${postId}`, {
-  //       method: "PUT",
-  //       headers: { "Content-Type": "application/json" },
-  //       body: JSON.stringify({ caption: formattedCaption }),
-  //     });
-
-  //     if (!response.ok) {
-  //       console.error(t("error.updateCaptionServer"));
-  //     } else {
-  //       // Update our local image state with the returned post data
-  //       const data = await response.json();
-  //       if (data.success && data.post) {
-  //         // Create a new images array with the updated post data
-  //         const updatedImages = [...images];
-  //         updatedImages[index] = {
-  //           ...images[index],
-  //           caption: data.post.caption,
-  //           headline: data.post.headline,
-  //           main_content: data.post.main_content,
-  //           hashtags: data.post.hashtags,
-  //         };
-  //         setImages(updatedImages);
-
-  //         // Log the updates
-  //         console.log(
-  //           `Updated post at index ${index} with main_content: "${data.post.main_content?.substring(0, 30)}..."`,
-  //         );
-
-  //         // Toast to confirm the change was saved
-  //         toast({
-  //           title: "Caption Updated",
-  //           description: "Your caption has been saved.",
-  //           duration: 2000,
-  //         });
-  //       }
-  //     }
-  //   } catch (error) {
-  //     console.error(t("error.updateCaptionServerError"), error);
-  //     toast({
-  //       title: "Error",
-  //       description: "Failed to save caption. Please try again.",
-  //       variant: "destructive",
-  //     });
-  //   }
-  // };
+  
 
   // Function to handle keyword selection
   const handleKeywordSelect = (index: number, keyword: string) => {
@@ -390,7 +351,7 @@ function UserPost({
 
   // Function to save schedule to server
   const saveScheduleToServer = async (scheduledDate: Date) => {
-    const postId = image.postId;
+    const postId = imageData.postId;
     try {
       const response = await fetch(`/api/draft-posts/${postId}`, {
         method: "PUT",
@@ -403,15 +364,8 @@ function UserPost({
     }
   };
 
-  // // Function to handle caption text input change
-  // const handleCaptionTextChange = (
-  //   e: React.ChangeEvent<HTMLTextAreaElement>,
-  // ) => {
-  //   setCaptionText(e.target.value);
-  // };
-
-  console.log("UserPost rendered with image:", image);
-  console.log("pending image:", JSON.stringify(pendingImage));
+  console.log("scheduledFor : ", postDate);
+  console.log("imageData : ", imageData);
 
   return (
     <Card className="overflow-hidden h-full flex flex-col relative">
@@ -515,11 +469,11 @@ function UserPost({
         className="flex-shrink-0 relative flex justify-center bg-gray-100"
         style={{ minHeight: "200px", maxHeight: "450px" }}
       >
-        {image.isVideo ||
-        image.type === "video" ||
-        image.imageName.match(/\.(mp4|mov|webm|avi|mkv)$/i) ? (
+        {imageData.isVideo ||
+        imageData.type === "video" ||
+        imageData.imageName.match(/\.(mp4|mov|webm|avi|mkv)$/i) ? (
           <video
-            src={image.url || `/uploads/${image.imageName}`}
+            src={imageData.url || `/uploads/${imageData.imageName}`}
             className="w-auto h-auto object-contain max-w-full max-h-full"
             style={{ maxHeight: "450px" }}
             controls
@@ -527,8 +481,8 @@ function UserPost({
           />
         ) : (
           <img
-            src={image.url || `/uploads/${image.imageName}`}
-            alt={image.imageName}
+            src={imageData.url || `/uploads/${imageData.imageName}`}
+            alt={imageData.imageName}
             className="w-auto h-auto object-contain max-w-full max-h-full"
             style={{ maxHeight: "450px" }}
           />
@@ -545,22 +499,18 @@ function UserPost({
         
         
 
+        {/* 헤드라인 */}
         <div className="absolute bottom-0 left-0 right-0 flex justify-center mb-2 sm:mb-3 md:mb-4 px-2">
           <div className="bg-black/70 px-2 sm:px-3 py-1 rounded max-w-[90%]">
             <textarea
               value={headLine ?? ""}
               onChange={(e) => setHeadLine(e.target.value)}
               className="bg-transparent text-white text-center font-medium resize-none overflow-hidden focus:outline-none w-full placeholder-white/70"
-              style={{ fontSize: "20px", lineHeight: "1.3" }}
+              style={{ fontSize: "14px", lineHeight: "1.3" }}
               placeholder={t("imageTitlePlaceholder")}
               aria-label={t("aria.imageTitle", { index: index + 1 })}
               spellCheck="false"
               rows={1}
-              onInput={(e) => {
-                const target = e.target as HTMLTextAreaElement;
-                target.style.height = "auto";
-                target.style.height = `${target.scrollHeight}px`;
-              }}
             />
           </div>
         </div>
@@ -694,7 +644,7 @@ function UserPost({
         <div className="mt-1 text-xs md:text-sm line-clamp-3 md:line-clamp-none whitespace-pre">
           <span className="font-semibold mr-1">{accountName}</span>
           {captionsGenerate ? (
-            <div className="space-y-2 mt-2">
+            <div className="min-h-[120px] space-y-2 mt-2 border-gray-200">
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-4 w-3/4" />
@@ -713,7 +663,7 @@ function UserPost({
         {/* hashTag area */}
         <div className="mt-1 text-xs md:text-sm text-blue-500 whitespace-pre">
           {captionsGenerate ? (
-            <div className="space-y-2 mt-2">
+            <div className="min-h-[80px] space-y-2 mt-2 border-gray-200">
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-4 w-3/4" />
@@ -721,6 +671,7 @@ function UserPost({
           ) : (
             <Textarea
               value={hashTag ?? ""}
+              onChange={(e) => setHashTag(e.target.value)}
               className="w-full min-h-[80px] text-sm resize-none bg-gray-50 border-gray-200 focus:ring-purple-500 focus:border-purple-500"
               disabled={publishingAll || publishingIndices.includes(index)}
             />
@@ -910,8 +861,8 @@ function UserPost({
         {/* Download Image */}
         <div className="bg-gradient-to-r from-pink-500 to-purple-500 rounded-md p-0.5">
           <DownloadButton
-            mediaUrl={image.url}
-            mediaType={image.isVideo ? "video" : "image"}
+            mediaUrl={imageData.url}
+            mediaType={imageData.isVideo ? "video" : "image"}
             overlayText={
               headLine || t("imageTitleDefault", { index: index + 1 })
             }

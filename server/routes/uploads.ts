@@ -3,6 +3,8 @@ import { storage } from "../storage";
 import { upload } from "../utils/multer-config";
 import { processImage } from "../utils/image-processor";
 import fs from 'fs';
+import path from 'path';
+import { exists } from "i18next";
 
 const router = Router();
 
@@ -61,7 +63,10 @@ router.post('/upload-images', upload.array('images', 10), async (req: Request, r
 router.post('/upload-change', upload.array('image', 1), async (req: Request, res: Response) => {
   try {
     const files = req.files as Express.Multer.File[];
-    const prevImageUrl = req.body.original;
+    const prevImageUrl = req.body.prevImageUrl;
+    const postId = Number(req.body.postId);
+    const rootPath = process.cwd();
+    const unlinkPath = path.join(rootPath, prevImageUrl);
     
     if (!files) {
       console.error("Upload error: No files provided upload change."); // Added error log
@@ -69,18 +74,19 @@ router.post('/upload-change', upload.array('image', 1), async (req: Request, res
     }
     console.log(`Received ${files.length} files for upload.`); // Added info log
 
-    fs.unlink(prevImageUrl, (err) => {
-      if (err) throw new Error(`Failed to delete previous image: ${err.message}`);
-    });
-
-    storage.updatePost(req.body.postId, {imageUrl: `/uploads/${files[0].filename}`});
-
+    if(fs.existsSync(unlinkPath)){
+      fs.unlink(unlinkPath, (err) => {
+        if (err) throw new Error(`Failed to delete previous image: ${err.message}`);
+      });
+    }
+    
     // Process each media file (image or video)
     const processedMedia = await Promise.all(
       files.map(async (file) => {
         try {
           console.log(`Processing file: ${file.originalname} (${file.mimetype})`); // Added info log
           const result = await processImage(file.path);
+          await storage.updatePost(postId, {imageUrl: `/uploads/${result.fileName}`});
           console.log(`Successfully processed ${result.isVideo ? 'video' : 'image'}: ${result.fileName}`); // Added info log
           return {
             url: `/uploads/${result.fileName}`,
