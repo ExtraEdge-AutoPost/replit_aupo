@@ -998,6 +998,7 @@ export default function PostPreview() {
               accountName={accountName}
               accountBio={accountBio}
               businessName={businessName}
+              linkedInstagram={linkedInstagram}
               publishSinglePost={publishSinglePost}
               publishingIndices={publishingIndices}
               publishingAll={publishingAll}
