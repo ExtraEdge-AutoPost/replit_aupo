@@ -18,6 +18,7 @@ import { useMutation } from "@tanstack/react-query";
 import { FloatingButton } from "@/components/ui/floating-button";
 import { useZustandStore } from "@/lib/zustandStore";
 import UserPost from "@/components/UserPost";
+import { v4 as uuidv4 } from 'uuid';
 
 export interface ImageData {
   imageName: string;
@@ -443,7 +444,7 @@ export default function PostPreview() {
           throw new Error(
             `deletePost response : ${response.status} - ${response.statusText}`,
           );
-        setImages((images) => images.filter((_, i) => i !== index));
+        setImages(images.filter((_, i) => i !== index));
       } catch (error) {
         console.error(t("error.deletePostServerError"), error);
         toast({
@@ -453,7 +454,7 @@ export default function PostPreview() {
         });
       }
     } else {
-      setImages((images) => images.filter((_, i) => i !== index));
+      setImages(images.filter((_, i) => i !== index));
     }
     toast({
       title: t("toast.postDeleted.title"),
@@ -991,7 +992,7 @@ export default function PostPreview() {
         {images.map((image, index: number) => {
           return (
             <UserPost
-              key={index}
+              key={uuidv4()}
               userInfo={userInfo}
               image={image}
               index={index}
