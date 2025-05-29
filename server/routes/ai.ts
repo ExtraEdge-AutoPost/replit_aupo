@@ -371,8 +371,7 @@ router.post('/generate-account-keywords', async (req: Request, res: Response) =>
       출력 형식: 키워드 리스트 (예: keyword1, keyword2, ..., keyword10)
     `;
     const result = await generateTextContent(prompt);
-    const keywords = result.split(',').map((keyword: string) => keyword.trim());
-    res.json({success: true, keywords});
+    res.json({success: true, keywords: result});
   } catch(error) {
     console.error(`[generate-account-keywords Err] - ${error}`);
     res.status(500).json({success: false, error: `[generate-account-keywords Err] - ${error}`});

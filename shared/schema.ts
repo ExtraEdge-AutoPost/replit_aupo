@@ -25,6 +25,7 @@ export const instagramAccounts = pgTable("instagram_accounts", {
   tokenRefresh: timestamp("token_refresh"),
   connectedAt: timestamp("connected_at").defaultNow().notNull(),
   customPrompt: text("custom_prompt"),
+  relationKeywords: varchar("relation_keywords", {length: 255}),
 });
 
 // Content template model
@@ -125,6 +126,7 @@ export const insertInstagramAccountSchema = createInsertSchema(instagramAccounts
   accessToken: true,
   tokenRefresh: true,
   customPrompt: true,
+  relationKeywords: true,
 }).partial({
   accountName: true,
   businessName: true,
@@ -133,7 +135,8 @@ export const insertInstagramAccountSchema = createInsertSchema(instagramAccounts
   profilePicture: true,
   accessToken: true,
   tokenRefresh: true,
-  customPrompt: true
+  customPrompt: true,
+  relationKeywords: true,
 });
 
 // Schema for inserting content templates

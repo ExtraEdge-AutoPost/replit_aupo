@@ -120,23 +120,6 @@ router.get("/instagram-refresh-token", async (req: Request, res: Response) => {
   }
 });
 
-// GET request a Instagram user profile -
-// router.get("/instagram-profile", async (req: Request, res: Response) => {
-//   const { access_token, user_id } = req.query;
-//   const reqUri = `https://graph.instagram.com/v22.0/${user_id}
-//   ?fields=username,name,biography,profile_picture_url
-//   &access_token=${access_token}
-//   `;
-//   try {
-//     const response = await fetch(reqUri.replaceAll(" ", ""));
-//     if (!response.ok) throw new Error(`res.status error: ${response.status}`);
-//     const result = await response.json();
-//     res.json({ success: true, data: result });
-//   } catch (error) {
-//     res.json({ success: false, error: `[Err instagram-profile] ${error}` });
-//   }
-// });
-
 // GET request a Instagram user media
 router.get("/instagram-media", async (req: Request, res: Response) => {
   const { access_token, user_id } = req.query;
@@ -312,6 +295,7 @@ router.put(
         accessToken,
         tokenRefresh,
         customPrompt,
+        relationKeywords,
       } = req.body;
 
       console.log(
@@ -328,7 +312,8 @@ router.put(
         profilePicture === undefined &&
         accessToken === undefined &&
         tokenRefresh === undefined &&
-        customPrompt === undefined
+        customPrompt === undefined &&
+        relationKeywords === undefined
       ) {
         console.warn(
           `Update IG account info: No fields provided for update for ID: ${accountId}`,
@@ -364,6 +349,7 @@ router.put(
       if (accessToken !== undefined) updateData.access_token = accessToken;
       if (tokenRefresh !== undefined) updateData.token_refresh = tokenRefresh;
       if (customPrompt !== undefined) updateData.custom_prompt = customPrompt;
+      if (relationKeywords !== undefined) updateData.relation_keywords = relationKeywords;
 
       // Convert the generic update data to the proper format for the storage layer
       // by mapping the snake_case database field names to the camelCase properties
@@ -385,6 +371,8 @@ router.put(
         formattedUpdateData.tokenRefresh = updateData.token_refresh;
       if (updateData.custom_prompt !== undefined)
         formattedUpdateData.customPrompt = updateData.custom_prompt;
+      if (updateData.relation_keywords !== undefined) 
+        formattedUpdateData.relationKeywords = updateData.relation_keywords;
 
       // Prevent sending empty update
       if (Object.keys(formattedUpdateData).length === 0) {

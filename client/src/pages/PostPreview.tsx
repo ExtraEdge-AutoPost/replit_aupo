@@ -38,6 +38,11 @@ interface TrendingResponse {
   keywords: string[];
 }
 
+interface RelationKeywordsResponse {
+  success: boolean;
+  accounts: any[];
+}
+
 interface SharedPromptResponse {
   success: boolean;
   prompt: {
@@ -94,6 +99,22 @@ export default function PostPreview() {
     },
   });
 
+  // Fetch relation keywords
+  const {
+    data: relationKeywordsData,
+    isLoading: isLoadingRelationKeywords,
+    error: relationKeywordsError,
+  } = useQuery<RelationKeywordsResponse>({
+    queryKey: ["relation-keywords"],
+    queryFn: async () => {
+      const response = await fetch(`/api/instagram-accounts/${userInfo.id}`);
+      if (!response.ok) {
+        throw new Error(t("error.fetchSharedPrompt"));
+      }
+      return response.json();
+    },
+  });
+
   // Fetch shared prompt
   const {
     data: sharedPromptData,
@@ -117,6 +138,14 @@ export default function PostPreview() {
       setTrendingKeywords(trendingData.keywords);
     }
   }, [trendingData]);
+
+  //relationKeyword data를 받아와서 relationKeywords에 저장
+  useEffect(() => {
+    if (relationKeywordsData?.success && relationKeywordsData?.accounts[0].length > 0) {
+      const result = relationKeywordsData.accounts[0].relationKeywords.split(',').map((keyword: string) => keyword.trim());
+      setRelationKeywords(result);
+    }
+  }, [relationKeywordsData]);
 
   // Effect to update shared prompt state from query data
   useEffect(() => {
@@ -196,7 +225,6 @@ export default function PostPreview() {
     };
 
     const fallbackToZustandStore = async () => {
-      console.log("fallbackToZustandStore");
       if (userImages) {
         const parsedImages:ImageData[] = await Promise.all(
           userImages.map(async (image: any) => {
@@ -1007,6 +1035,9 @@ export default function PostPreview() {
               trendingKeywords={trendingKeywords}
               isLoadingTrends={isLoadingTrends}
               trendsError={trendsError}
+              relationKeywords={relationKeywords}
+              isLoadingRelationKeywords={isLoadingRelationKeywords}
+              relationKeywordsError={relationKeywordsError}
             />
           );
         })}
