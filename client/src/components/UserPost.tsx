@@ -32,7 +32,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { Calendar } from "@/components/ui/calendar";
 import { ImageCropper } from "@/components/ui/image-cropper";
@@ -115,8 +115,12 @@ function UserPost({
     "trending",
   );
   const [showKeyWordDialog, setShowKeyWordDialog] = useState<boolean>(false);
-  const [selectedKeywords, setSelectedKeywords] = useState<string[]>([]);
+  const [selectedKeywords, setSelectedKeywords] = useState<{
+    [key: number]: string[];
+  }>({ [index]: [] });
   const [keywordText, setKeywordText] = useState<string>("");
+  const captionRef = useRef("");
+  const hashTagsRef = useRef("");
 
   useEffect(() => {
     const getPostDatas = async () => {
@@ -190,10 +194,15 @@ function UserPost({
 
   // Effect to update keyword text when keywords change
   useEffect(() => {
-    if (showKeyWordDialog) {
-      const keywords = selectedKeywords || [];
-      const keywordText = keywords.map((k) => `#${k}`).join(" ");
-      setKeywordText(keywordText);
+    if (editCaptions) {
+      const keywords:string[] = [...selectedKeywords[index]];
+      const keywordtxt = keywords.join(", ");
+      console.log(
+        "\n\n\nshowKeyWordDialog keywordtxt: ",
+        keywordtxt,
+        "\n\n\n",
+      );
+      setKeywordText(keywordtxt);
     } else {
       setKeywordText("");
     }
@@ -282,17 +291,78 @@ function UserPost({
   //   setEditedCaptions(updatedCaptions);
   // };
 
-  // // Function to save caption changes to the server
-  // const saveCaptionToServer = async (index: number) => {
-  //   const image = images[index];
-  //   if (!image || !image.id) {
-  //     console.log(t("log.noPostIdCaption"));
-  //     return;
-  //   }
-  //   const postId = image.id;
-
-  //   // Get the raw caption text that the user entered
-  //   const rawCaptionText = editedCaptions[index] || "";
+  // Function to save caption changes to the server
+  const saveCaptionsToServer = () => {
+    const postId = imageData.postId;
+    fetch(`/api/draft-posts/${postId}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        caption: caption,
+        hashtags: hashTag,
+      }),
+    }).then(response => {
+      if (!response.ok) throw new Error(`saveCaptionsToServer response not ok ${response.status}`);
+      return response.json();
+    }).then(result => {
+      if (!result.success) throw new Error(`saveCaptionsToServer not success`);
+      setCaption(result.post.caption);
+      setHashTag(result.post.hashtags);
+      toast({
+        title: t("toast.captionsSaved.title"),
+        description: t("toast.captionsSaved.description"),
+      });
+    }).catch(error =>{
+      setCaption(captionRef.current);
+      setHashTag(hashTagsRef.current);
+      console.error("saveCaptionsServer Error : ", error);
+      toast({
+        title: t("toast.captionsSaveError.title"),
+        description: t("toast.captionsSaveError.description"),
+      });
+    }).finally(() => {
+      setEditCaptions(false);
+      captionRef.current = "";
+      hashTagsRef.current = "";
+    });
+    // try {
+    //   const response = await fetch(`/api/draft-posts/${postId}`, {
+    //     method: "PUT",
+    //     headers: { "Content-Type": "application/json" },
+    //     body: JSON.stringify({
+    //       caption: caption,
+    //       hashtags: hashTag,
+    //     }),
+    //   });
+    //   if (!response.ok)
+    //     throw new Error(
+    //       `saveCaptionsToServer response not ok ${response.status}`,
+    //     );
+    //   const result = await response.json();
+    //   if (!result.success)
+    //     throw new Error(
+    //       `saveCaptionsToServer not success ${response.status}`,
+    //     );
+    //   setCaption(() => result.post.caption);
+    //   setHashTag(() => result.post.hashtags);
+    //   toast({
+    //     title: t("toast.captionsSaved.title"),
+    //     description: t("toast.captionsSaved.description"),
+    //   });
+    // } catch (error) {
+    //   setCaption(() => captionRef.current);
+    //   setHashTag(() => hashTagsRef.current);
+    //   console.error("saveCaptionsServer Error : ", error);
+    //   toast({
+    //     title: t("toast.captionsSaveError.title"),
+    //     description: t("toast.captionsSaveError.description"),
+    //   });
+    // } finally {
+    //   setEditCaptions(false);
+    //   captionRef.current = "";
+    //   hashTagsRef.current = "";
+    // }
+  };
 
   // 싱글 퍼블리싱 버튼을 눌렀을때 가입유저는 인스타 계정 연결 여부 확인, 미가입 유저는 로그인으로
   const handlePublishSinglePostClick = () => {
@@ -308,15 +378,20 @@ function UserPost({
   };
 
   // Function to handle keyword selection
-  const handleKeywordSelect = (keyword: string) => {
+  const handleKeywordSelect = (index: number, keyword: string) => {
+    console.log(`handleKeywordSelect keyword : ${keyword}`);
     let updatedKeywords = { ...selectedKeywords };
-    if (updatedKeywords.includes(keyword)) {
-      updatedKeywords = updatedKeywords.filter(
+
+    if (updatedKeywords[index].includes(keyword)) {
+      updatedKeywords[index] = updatedKeywords[index].filter(
         (k) => k !== keyword,
       );
     } else {
-      updatedKeywords.push(keyword);
+      updatedKeywords[index].push(keyword);
     }
+    console.log(
+      `handleKeywordSelect updatedKeywords : ${JSON.stringify(updatedKeywords[index])}`,
+    );
     setSelectedKeywords(updatedKeywords);
   };
 
@@ -685,7 +760,11 @@ function UserPost({
           <span className="font-semibold mr-1">{accountName}</span>
           <Button
             className="text-xs h-[25px] pt-[3px] pb-[5px] pl-[8px] pr-[8px]"
-            onClick={() => setEditCaptions(true)}
+            onClick={() => {
+              setEditCaptions(true);
+              captionRef.current = caption ?? "";
+              hashTagsRef.current = hashTag ?? "";
+            }}
             disabled={
               editCaptions ||
               captionsGenerate ||
@@ -701,7 +780,13 @@ function UserPost({
         {editCaptions && (
           <Dialog
             open={editCaptions}
-            onOpenChange={() => setEditCaptions(false)}
+            onOpenChange={() => {
+              setEditCaptions(false);
+              setCaption(captionRef.current);
+              setHashTag(hashTagsRef.current);
+              captionRef.current = "";
+              hashTagsRef.current = "";
+            }}
           >
             <DialogContent className="max-w-[850px]">
               <DialogHeader>
@@ -713,7 +798,11 @@ function UserPost({
               <div className="pt-[10px]">
                 {/* 키워드 아코디언 */}
                 <div className="mb-[20px]">
-                  <Accordion type="single" collapsible  className="border border-black-700 rounded-lg p-[15px]">
+                  <Accordion
+                    type="single"
+                    collapsible
+                    className="border border-black-700 rounded-lg p-[15px]"
+                  >
                     <AccordionItem value="item-1" className="border-[0px]">
                       <AccordionTrigger className="p-[0px]">
                         캡션이 마음에 들지 않나요? 다시 생성해 보세요!
@@ -760,8 +849,8 @@ function UserPost({
                                   key={idx}
                                   keyword={keyword}
                                   index={index}
-                                  selectedKeywords={selectedKeywords.includes(keyword) ? true : false}
-                                  handleKeywordSelect={() => handleKeywordSelect(keyword)}
+                                  selectedKeywords={selectedKeywords}
+                                  handleKeywordSelect={handleKeywordSelect}
                                 />
                               ))
                             ) : (
@@ -822,11 +911,6 @@ function UserPost({
                   <Textarea
                     value={caption ?? ""}
                     onChange={(e) => setCaption(e.target.value)}
-                    onInput={(e) => {
-                      const target = e.target as HTMLTextAreaElement;
-                      target.style.height = "auto";
-                      target.style.height = `${target.scrollHeight}px`;
-                    }}
                     placeholder={t("captionPlaceholder")}
                     className="w-full min-h-[80px] text-sm resize-none bg-gray-50 border-gray-200 focus:ring-purple-500 focus:border-purple-500"
                   />
@@ -846,7 +930,13 @@ function UserPost({
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setEditCaptions(false)}
+                  onClick={() => {
+                    setEditCaptions(false);
+                    setCaption(captionRef.current);
+                    setHashTag(hashTagsRef.current);
+                    captionRef.current = "";
+                    hashTagsRef.current = "";
+                  }}
                   className="text-xs"
                 >
                   Cancel
@@ -854,7 +944,7 @@ function UserPost({
                 <Button
                   variant="default"
                   size="sm"
-                  onClick={() => {}}
+                  onClick={saveCaptionsToServer}
                   className="text-xs"
                 >
                   Save Changes
@@ -875,10 +965,9 @@ function UserPost({
           ) : (
             <Textarea
               value={caption ?? ""}
-              onChange={(e) => setCaption(e.target.value)}
+              onChange={() => {}}
               placeholder={t("captionPlaceholder")}
-              className="w-full min-h-[80px] text-sm resize-none bg-gray-50 border-gray-200 focus:ring-purple-500 focus:border-purple-500"
-              disabled={publishingAll || publishingIndices.includes(index)}
+              className="w-full min-h-[80px] text-sm resize-none bg-gray-50 border-gray-200 focus:ring-purple-500 focus:border-purple-500 overflow-hidden"
             />
           )}
         </div>
@@ -894,7 +983,7 @@ function UserPost({
           ) : (
             <Textarea
               value={hashTag ?? ""}
-              onChange={(e) => setHashTag(e.target.value)}
+              onChange={() => {}}
               className="w-full min-h-[80px] text-sm resize-none bg-gray-50 border-gray-200 focus:ring-purple-500 focus:border-purple-500"
               disabled={publishingAll || publishingIndices.includes(index)}
             />

@@ -109,7 +109,7 @@ export default function PostPreview() {
     queryFn: async () => {
       const response = await fetch(`/api/instagram-accounts/${userInfo.id}`);
       if (!response.ok) {
-        throw new Error(t("error.fetchSharedPrompt"));
+        throw new Error(t("error.relationKeywords"));
       }
       return response.json();
     },
