@@ -95,10 +95,9 @@ function UserPost({
   const [isCaptionsSaving, setIsCaptionsSaving] = useState<boolean>(false);
   const [editCaptions, setEditCaptions] = useState<boolean>(false);
   const [captionsGenerate, setCaptionsGenerate] = useState<boolean>(false);
-  const [postDate, setPostDate] = useState<Date | undefined>(
-    image.scheduledFor || undefined,
-  );
-  const [editingDate, setEditingDate] = useState<boolean>(false);
+
+  const [editingSchedule, setEditingSchedule] = useState<boolean>(false);
+  const [editingDate, setEditingDate] = useState<Date | undefined>(undefined);
   const [editingTime, setEditingTime] = useState<{
     hour: string;
     minute: string;
@@ -356,7 +355,7 @@ function UserPost({
   };
 
   // 날짜수정 버튼을 눌렸을때 가입유저는 인스타 계정 연결 여부 확인, 미가입 유저는 로그인으로
-  const handleEditDateClick = () => {
+  const handleEditScheduleClick = () => {
     if (!userInfo.id) {
       setLocation(`/auth?returnUrl=${encodeURIComponent("/post-preview")}`);
       return;
@@ -365,33 +364,30 @@ function UserPost({
       setLocation(`/profile`);
       return;
     }
-    setEditingDate(true);
+    setEditingDate(imageData.scheduledFor);
+    const timeHour = imageData
+      .scheduledFor!.getHours()
+      .toString()
+      .padStart(2, "0");
+    const timeMinute = imageData
+      .scheduledFor!.getMinutes()
+      .toString()
+      .padStart(2, "0");
+    setEditingTime({ ...editingTime, hour: timeHour, minute: timeMinute });
+    setEditingSchedule(true);
   };
 
   // Function to handle date changes
-  const handleDateChange = (date: Date | undefined) => {
-    if (date) {
-      let newDate = postDate;
-
-      // Keep the time from the original date if it exists
-      if (postDate) {
-        date.setHours(postDate.getHours());
-        date.setMinutes(postDate.getMinutes());
-      }
-
-      newDate = date;
-      setPostDate(newDate);
-
-      // Set the editing time to match the selected date's time
-      setEditingTime({
-        hour: date.getHours().toString().padStart(2, "0"),
-        minute: date.getMinutes().toString().padStart(2, "0"),
-      });
-    }
+  const handleDateChange = (date: Date) => {
+    setEditingDate(date);
+    setEditingTime({
+      hour: "10",
+      minute: "00",
+    });
   };
 
   // Function to handle time changes
-  const handleTimeChange = () => {
+  const handleScheduleChange = () => {
     const hour = parseInt(editingTime.hour, 10);
     const minute = parseInt(editingTime.minute, 10);
     if (
@@ -409,26 +405,11 @@ function UserPost({
       });
       return;
     }
-    let newDate = postDate;
-    const date = new Date(postDate!);
+    const date = new Date(editingDate!);
     date.setHours(hour);
     date.setMinutes(minute);
-    newDate = date;
-    setPostDate(newDate);
-    setEditingDate(false);
+    setEditingSchedule(false);
     saveScheduleToServer(date);
-    toast({
-      title: t("toast.scheduleUpdated.title"),
-      description: t("toast.scheduleUpdated.description", {
-        index: index + 1,
-        date: date.toLocaleDateString("en-US"),
-        time: date.toLocaleTimeString([], {
-          hour: "numeric",
-          minute: "2-digit",
-          hour12: true,
-        }),
-      }),
-    });
   };
 
   // Function to save schedule to server
@@ -441,11 +422,26 @@ function UserPost({
         body: JSON.stringify({ scheduledFor: scheduledDate.toISOString() }),
       });
       if (!response.ok) console.error(t("error.updateScheduleServer"));
+      const result = await response.json();
+      setImageData({ ...imageData, scheduledFor: new Date(result.post.scheduledFor) });
+      toast({
+        title: t("toast.scheduleUpdated.title"),
+        description: t("toast.scheduleUpdated.description", {
+          index: index + 1,
+          date: scheduledDate.toLocaleDateString("en-US"),
+          time: scheduledDate.toLocaleTimeString([], {
+            hour: "numeric",
+            minute: "2-digit"
+          }),
+        }),
+      });
     } catch (error) {
       console.error(t("error.updateScheduleServerError"), error);
     }
   };
-  
+
+  console.log(`\n\n imageData : ${JSON.stringify(imageData)} \n`);
+
   return (
     <Card className="overflow-hidden h-full flex flex-col relative">
       {/* card-header */}
@@ -830,20 +826,20 @@ function UserPost({
         {/* date area */}
         <div className="flex items-center justify-between mt-1">
           <div className="flex items-center gap-1 w-full">
-            {editingDate ? (
+            {editingSchedule ? (
               <p className="text-gray-500 text-xs">
                 {t("schedule.selectDateTime")}
               </p>
             ) : (
               <button
-                onClick={handleEditDateClick}
+                onClick={handleEditScheduleClick}
                 className="text-gray-500 hover:text-gray-700 hover:bg-gray-50 text-xs text-left flex items-center group w-full rounded px-1 py-0.5 transition-colors"
                 aria-label={t("aria.editSchedule")}
               >
-                {postDate ? (
+                {imageData.scheduledFor ? (
                   <div className="flex items-center flex-wrap">
                     <span className="uppercase">
-                      {postDate.toLocaleDateString("en-US", {
+                      {imageData.scheduledFor.toLocaleDateString("en-US", {
                         month: "long",
                         day: "numeric",
                         year: "numeric",
@@ -851,7 +847,7 @@ function UserPost({
                     </span>
                     <span className="ml-1">
                       at{" "}
-                      {postDate.toLocaleTimeString("en-US", {
+                      {imageData.scheduledFor.toLocaleTimeString("en-US", {
                         hour: "numeric",
                         minute: "2-digit",
                         hour12: true,
@@ -875,7 +871,7 @@ function UserPost({
       </div>
 
       {/* Schedule Overlay */}
-      {editingDate && (
+      {editingSchedule && (
         <div className="absolute inset-0 bg-black/70 flex items-center justify-center z-10">
           <div className="bg-white rounded-md p-3 w-[90%] max-w-xs">
             <div className="flex justify-between items-center mb-2">
@@ -883,7 +879,7 @@ function UserPost({
                 {t("scheduleDialog.title")}
               </h3>
               <button
-                onClick={() => setEditingDate(false)}
+                onClick={() => setEditingSchedule(false)}
                 className="text-gray-500 hover:text-gray-700 p-1 rounded-full"
               >
                 <FiX className="w-4 h-4" />
@@ -894,8 +890,8 @@ function UserPost({
             </p>
             <Calendar
               mode="single"
-              selected={postDate}
-              onSelect={(date) => handleDateChange(date)}
+              selected={editingDate}
+              onSelect={(date) => handleDateChange(date!)}
               className="rounded border p-1 mb-3"
               disabled={(date) => date < new Date()}
             />
@@ -955,7 +951,7 @@ function UserPost({
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setEditingDate(false)}
+                onClick={() => setEditingSchedule(false)}
                 className="text-xs"
               >
                 {t("common:cancel")}
@@ -963,7 +959,7 @@ function UserPost({
               <Button
                 variant="default"
                 size="sm"
-                onClick={() => handleTimeChange()}
+                onClick={() => handleScheduleChange()}
                 className="text-xs"
               >
                 {t("scheduleDialog.saveButton")}
