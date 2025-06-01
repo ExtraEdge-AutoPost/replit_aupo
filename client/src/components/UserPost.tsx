@@ -5,8 +5,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
-  DialogClose,
 } from "@/components/ui/dialog";
 import {
   FiHeart,
@@ -17,8 +15,6 @@ import {
   FiEdit,
   FiTrash2,
   FiX,
-  FiFileText,
-  FiRefreshCcw,
 } from "react-icons/fi";
 import {
   Accordion,
@@ -93,11 +89,10 @@ function UserPost({
   const [editImage, setEditImage] = useState<boolean>(false);
   const [pendingImage, setPendingImage] = useState<File[]>([]);
   const [isProcessingImage, setIsProcessingImage] = useState(false);
-  const [headLine, setHeadLine] = useState<string | null>(
-    image.headline || null,
-  );
-  const [caption, setCaption] = useState<string | null>(image.caption || null);
-  const [hashTag, setHashTag] = useState<string | null>(image.hashtags || null);
+
+  const [dialogCaption, setDialogCaption] = useState<string | null>(null);
+  const [dialogHashTag, setDialogHashTag] = useState<string | null>(null);
+  const [isCaptionsSaving, setIsCaptionsSaving] = useState<boolean>(false);
   const [editCaptions, setEditCaptions] = useState<boolean>(false);
   const [captionsGenerate, setCaptionsGenerate] = useState<boolean>(false);
   const [postDate, setPostDate] = useState<Date | undefined>(
@@ -114,15 +109,13 @@ function UserPost({
   const [activeTab, setActiveTab] = useState<"trending" | "related">(
     "trending",
   );
-  const [showKeyWordDialog, setShowKeyWordDialog] = useState<boolean>(false);
   const [selectedKeywords, setSelectedKeywords] = useState<{
     [key: number]: string[];
   }>({ [index]: [] });
   const [keywordText, setKeywordText] = useState<string>("");
-  const captionRef = useRef("");
-  const hashTagsRef = useRef("");
 
   useEffect(() => {
+    console.log(`\n\n UserPost ${index} : load \n\n`);
     const getPostDatas = async () => {
       try {
         const postDatas = await generateCaptionWithCollaborativePrompt(
@@ -157,13 +150,13 @@ function UserPost({
             throw new Error(
               `draft-posts-captions not success ${response.status}`,
             );
-          console.log(
-            `draft-posts-captions result : ${JSON.stringify(result)}`,
-          );
+          setImageData({
+            ...imageData,
+            headline: result.post.headline,
+            caption: result.post.caption,
+            hashtags: result.post.hashtags,
+          });
         }
-        setHeadLine(headLineResult);
-        setCaption(captionResult);
-        setHashTag(hashTagResult);
       } catch (error) {
         console.error(`[getPostDatas Err] - ${error}`);
         toast({
@@ -175,7 +168,7 @@ function UserPost({
         setCaptionsGenerate(false);
       }
     };
-    if (!headLine && !caption && !hashTag) {
+    if (!image.headline && !image.caption && !image.hashtags) {
       setCaptionsGenerate(true);
       getPostDatas();
     }
@@ -190,18 +183,14 @@ function UserPost({
         textarea.style.height = `${textarea.scrollHeight}px`;
       });
     });
-  }, [headLine, caption, hashTag, editCaptions]);
+  }, [imageData, editCaptions]);
 
   // Effect to update keyword text when keywords change
   useEffect(() => {
     if (editCaptions) {
-      const keywords:string[] = [...selectedKeywords[index]];
+      const keywords: string[] = [...selectedKeywords[index]];
       const keywordtxt = keywords.join(", ");
-      console.log(
-        "\n\n\nshowKeyWordDialog keywordtxt: ",
-        keywordtxt,
-        "\n\n\n",
-      );
+      console.log("\n\n\nshowKeyWordDialog keywordtxt: ", keywordtxt, "\n\n\n");
       setKeywordText(keywordtxt);
     } else {
       setKeywordText("");
@@ -292,76 +281,47 @@ function UserPost({
   // };
 
   // Function to save caption changes to the server
-  const saveCaptionsToServer = () => {
+  const saveCaptionsToServer = async () => {
+    setIsCaptionsSaving(true);
     const postId = imageData.postId;
-    fetch(`/api/draft-posts/${postId}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        caption: caption,
-        hashtags: hashTag,
-      }),
-    }).then(response => {
-      if (!response.ok) throw new Error(`saveCaptionsToServer response not ok ${response.status}`);
-      return response.json();
-    }).then(result => {
-      if (!result.success) throw new Error(`saveCaptionsToServer not success`);
-      setCaption(result.post.caption);
-      setHashTag(result.post.hashtags);
+    try {
+      const response = await fetch(`/api/draft-posts/${postId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          caption: dialogCaption,
+          hashtags: dialogHashTag,
+        }),
+      });
+      if (!response.ok)
+        throw new Error(
+          `saveCaptionsToServer response not ok ${response.status}`,
+        );
+      const result = await response.json();
+      if (!result.success)
+        throw new Error(`saveCaptionsToServer not success ${response.status}`);
+      const newImageData = {
+        ...imageData,
+        caption: result.post.caption,
+        hashtags: result.post.hashtags,
+      };
+      setImageData(newImageData);
+      console.log(`myServerResult - caption : ${result.post.caption}`);
       toast({
         title: t("toast.captionsSaved.title"),
         description: t("toast.captionsSaved.description"),
       });
-    }).catch(error =>{
-      setCaption(captionRef.current);
-      setHashTag(hashTagsRef.current);
+    } catch (error) {
       console.error("saveCaptionsServer Error : ", error);
       toast({
         title: t("toast.captionsSaveError.title"),
         description: t("toast.captionsSaveError.description"),
+        variant: "destructive",
       });
-    }).finally(() => {
+    } finally {
       setEditCaptions(false);
-      captionRef.current = "";
-      hashTagsRef.current = "";
-    });
-    // try {
-    //   const response = await fetch(`/api/draft-posts/${postId}`, {
-    //     method: "PUT",
-    //     headers: { "Content-Type": "application/json" },
-    //     body: JSON.stringify({
-    //       caption: caption,
-    //       hashtags: hashTag,
-    //     }),
-    //   });
-    //   if (!response.ok)
-    //     throw new Error(
-    //       `saveCaptionsToServer response not ok ${response.status}`,
-    //     );
-    //   const result = await response.json();
-    //   if (!result.success)
-    //     throw new Error(
-    //       `saveCaptionsToServer not success ${response.status}`,
-    //     );
-    //   setCaption(() => result.post.caption);
-    //   setHashTag(() => result.post.hashtags);
-    //   toast({
-    //     title: t("toast.captionsSaved.title"),
-    //     description: t("toast.captionsSaved.description"),
-    //   });
-    // } catch (error) {
-    //   setCaption(() => captionRef.current);
-    //   setHashTag(() => hashTagsRef.current);
-    //   console.error("saveCaptionsServer Error : ", error);
-    //   toast({
-    //     title: t("toast.captionsSaveError.title"),
-    //     description: t("toast.captionsSaveError.description"),
-    //   });
-    // } finally {
-    //   setEditCaptions(false);
-    //   captionRef.current = "";
-    //   hashTagsRef.current = "";
-    // }
+      setIsCaptionsSaving(false);
+    }
   };
 
   // 싱글 퍼블리싱 버튼을 눌렀을때 가입유저는 인스타 계정 연결 여부 확인, 미가입 유저는 로그인으로
@@ -485,7 +445,7 @@ function UserPost({
       console.error(t("error.updateScheduleServerError"), error);
     }
   };
-
+  
   return (
     <Card className="overflow-hidden h-full flex flex-col relative">
       {/* card-header */}
@@ -616,8 +576,10 @@ function UserPost({
         <div className="absolute bottom-0 left-0 right-0 flex justify-center mb-2 sm:mb-3 md:mb-4 px-2">
           <div className="bg-black/70 px-2 sm:px-3 py-1 rounded max-w-[90%]">
             <textarea
-              value={headLine ?? ""}
-              onChange={(e) => setHeadLine(e.target.value)}
+              value={imageData.headline ?? ""}
+              onChange={(e) =>
+                setImageData({ ...imageData, headline: e.target.value })
+              }
               className="bg-transparent text-white text-center font-medium resize-none overflow-hidden focus:outline-none w-full placeholder-white/70"
               style={{ fontSize: "14px", lineHeight: "1.3" }}
               placeholder={t("imageTitlePlaceholder")}
@@ -637,133 +599,13 @@ function UserPost({
             <FiMessageCircle className="w-5 h-5 md:w-6 md:h-6" />
             <FiSend className="w-5 h-5 md:w-6 md:h-6" />
           </div>
-
-          {/* keywordsDialog */}
-          {/* <Dialog
-            open={showKeyWordDialog}
-            onOpenChange={(open) => !open && setShowKeyWordDialog(false)}
-          >
-            <DialogTrigger asChild>
-              <button
-                onClick={() => setShowKeyWordDialog(true)}
-                className="focus:outline-none"
-              >
-                <FiFileText className="w-5 h-5 md:w-6 md:h-6 hover:text-pink-500 transition-colors" />
-              </button>
-            </DialogTrigger>
-
-            <DialogContent className="w-full overflow-x-auto overflow-y-auto p-6">
-              <DialogHeader>
-                <DialogTitle>{t("keywordsDialog.title")}</DialogTitle>
-                <DialogDescription>
-                  {t("keywordsDialog.description")}
-                </DialogDescription>
-              </DialogHeader>
-
-              
-              <div className="flex border-b space-x-2 mt-4">
-                {["trending", "related"].map((tab) => (
-                  <button
-                    key={tab}
-                    onClick={() => setActiveTab(tab as "trending" | "related")}
-                    className={`px-4 py-2 text-sm font-medium transition-colors relative ${
-                      activeTab === tab
-                        ? "text-gray-900"
-                        : "text-gray-500 hover:text-gray-900"
-                    }`}
-                  >
-                    {t(
-                      `keywordsDialog.tab${tab.charAt(0).toUpperCase() + tab.slice(1)}`,
-                    )}
-                    {activeTab === tab && (
-                      <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-pink-500"></span>
-                    )}
-                  </button>
-                ))}
-              </div>
-
-              
-              <div className="flex flex-wrap gap-2 mt-4">
-                {activeTab === "trending" ? (
-                  isLoadingTrends ? (
-                    <div className="flex justify-center py-4">
-                      <div className="w-6 h-6 border-2 border-gray-300 border-t-black rounded-full animate-spin" />
-                    </div>
-                  ) : trendsError ? (
-                    <div className="text-center text-red-500 py-4">
-                      {t("keywordsDialog.trendingError")}
-                    </div>
-                  ) : trendingKeywords.length > 0 ? (
-                    trendingKeywords.map((keyword, idx) => (
-                      <KeywordButton
-                        key={idx}
-                        keyword={keyword}
-                        index={index}
-                        selectedKeywords={selectedKeywords}
-                        handleKeywordSelect={handleKeywordSelect}
-                      />
-                    ))
-                  ) : (
-                    <div className="text-center text-gray-500 py-4">
-                      {t("keywordsDialog.noTrendingKeywords")}
-                    </div>
-                  )
-                ) : isLoadingRelationKeywords ? (
-                  <div className="flex justify-center py-4">
-                    <div className="w-6 h-6 border-2 border-gray-300 border-t-black rounded-full animate-spin" />
-                  </div>
-                ) : relationKeywordsError ? (
-                  <div className="text-center text-red-500 py-4">
-                    {t("keywordsDialog.relationKeywordsError")}
-                  </div>
-                ) : relationKeywords.length > 0 ? (
-                  relationKeywords.map((keyword, idx) => (
-                    <KeywordButton
-                      key={idx}
-                      keyword={keyword}
-                      index={index}
-                      selectedKeywords={selectedKeywords}
-                      handleKeywordSelect={handleKeywordSelect}
-                    />
-                  ))
-                ) : (
-                  <div className="flex flex-col justify-center items-center w-full text-gray-500 py-4">
-                    {t("keywordsDialog.noRelationKeywords")}
-                  </div>
-                )}
-              </div>
-
-              
-              <div className="mt-6">
-                <textarea
-                  value={keywordText}
-                  onChange={(e) => setKeywordText(e.target.value)}
-                  className="w-full p-3 border border-gray-300 rounded-lg min-h-[100px] text-sm resize-none overflow-auto"
-                  placeholder={t("keywordsDialog.captionPlaceholder")}
-                />
-              </div>
-
-              <DialogFooter className="mt-4">
-                <Button
-                  onClick={() => applyKeywordsToCaption()}
-                  className="w-full bg-gradient-to-r from-pink-500 to-purple-500"
-                >
-                  {t("keywordsDialog.applyButton")}
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog> */}
-        </div>
-
-        {/* 계정이름, 캡션수정버튼 area */}
-        <div className="flex justify-between items-center text-xs p-[5px]">
-          <span className="font-semibold mr-1">{accountName}</span>
+          {/* 캡션 수정버튼 */}
           <Button
             className="text-xs h-[25px] pt-[3px] pb-[5px] pl-[8px] pr-[8px]"
             onClick={() => {
               setEditCaptions(true);
-              captionRef.current = caption ?? "";
-              hashTagsRef.current = hashTag ?? "";
+              setDialogCaption(imageData.caption ?? "");
+              setDialogHashTag(imageData.hashtags ?? "");
             }}
             disabled={
               editCaptions ||
@@ -776,17 +618,16 @@ function UserPost({
           </Button>
         </div>
 
+        {/* 계정이름 area */}
+        <div className="flex justify-between items-center text-xs p-[5px]">
+          <span className="font-semibold mr-1">{accountName}</span>
+        </div>
+
         {/* 키워드, 캡션, 해시태그 수정창 */}
         {editCaptions && (
           <Dialog
             open={editCaptions}
-            onOpenChange={() => {
-              setEditCaptions(false);
-              setCaption(captionRef.current);
-              setHashTag(hashTagsRef.current);
-              captionRef.current = "";
-              hashTagsRef.current = "";
-            }}
+            onOpenChange={(open) => !open && setEditCaptions(false)}
           >
             <DialogContent className="max-w-[850px]">
               <DialogHeader>
@@ -909,8 +750,8 @@ function UserPost({
                 <div className="mb-[10px] ml-[5px]">caption</div>
                 <div className="mb-[20px]">
                   <Textarea
-                    value={caption ?? ""}
-                    onChange={(e) => setCaption(e.target.value)}
+                    value={dialogCaption ?? ""}
+                    onChange={(e) => setDialogCaption(e.target.value)}
                     placeholder={t("captionPlaceholder")}
                     className="w-full min-h-[80px] text-sm resize-none bg-gray-50 border-gray-200 focus:ring-purple-500 focus:border-purple-500"
                   />
@@ -920,8 +761,8 @@ function UserPost({
                 <div className="mb-[10px] ml-[5px]">hash tags</div>
                 <div className="mb-[20px]">
                   <Textarea
-                    value={hashTag ?? ""}
-                    onChange={(e) => setHashTag(e.target.value)}
+                    value={dialogHashTag ?? ""}
+                    onChange={(e) => setDialogHashTag(e.target.value)}
                     className="w-full min-h-[80px] text-sm resize-none bg-gray-50 border-gray-200 focus:ring-purple-500 focus:border-purple-500"
                   />
                 </div>
@@ -930,22 +771,18 @@ function UserPost({
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => {
-                    setEditCaptions(false);
-                    setCaption(captionRef.current);
-                    setHashTag(hashTagsRef.current);
-                    captionRef.current = "";
-                    hashTagsRef.current = "";
-                  }}
                   className="text-xs"
+                  disabled={isCaptionsSaving}
+                  onClick={() => setEditCaptions(false)}
                 >
                   Cancel
                 </Button>
                 <Button
                   variant="default"
                   size="sm"
-                  onClick={saveCaptionsToServer}
                   className="text-xs"
+                  disabled={isCaptionsSaving}
+                  onClick={saveCaptionsToServer}
                 >
                   Save Changes
                 </Button>
@@ -964,7 +801,7 @@ function UserPost({
             </div>
           ) : (
             <Textarea
-              value={caption ?? ""}
+              value={imageData.caption ?? ""}
               onChange={() => {}}
               placeholder={t("captionPlaceholder")}
               className="w-full min-h-[80px] text-sm resize-none bg-gray-50 border-gray-200 focus:ring-purple-500 focus:border-purple-500 overflow-hidden"
@@ -982,7 +819,7 @@ function UserPost({
             </div>
           ) : (
             <Textarea
-              value={hashTag ?? ""}
+              value={imageData.hashtags ?? ""}
               onChange={() => {}}
               className="w-full min-h-[80px] text-sm resize-none bg-gray-50 border-gray-200 focus:ring-purple-500 focus:border-purple-500"
               disabled={publishingAll || publishingIndices.includes(index)}
@@ -1174,9 +1011,9 @@ function UserPost({
             mediaUrl={imageData.url}
             mediaType={imageData.isVideo ? "video" : "image"}
             overlayText={
-              headLine || t("imageTitleDefault", { index: index + 1 })
+              imageData.headline || t("imageTitleDefault", { index: index + 1 })
             }
-            caption={caption || ""}
+            caption={imageData.caption || ""}
             className="w-full text-xs md:text-sm h-8 md:h-9 bg-white text-pink-600 hover:bg-gray-50"
           />
         </div>

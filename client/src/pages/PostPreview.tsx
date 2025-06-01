@@ -18,7 +18,6 @@ import { useMutation } from "@tanstack/react-query";
 import { FloatingButton } from "@/components/ui/floating-button";
 import { useZustandStore } from "@/lib/zustandStore";
 import UserPost from "@/components/UserPost";
-import { v4 as uuidv4 } from 'uuid';
 
 export interface ImageData {
   imageName: string;
@@ -134,6 +133,7 @@ export default function PostPreview() {
 
   //trending data를 받아와서 trendingKeywords에 저장
   useEffect(() => {
+    console.log(`\n\nPostPreview useEffect : trendingData\n\n`);
     if (trendingData?.success) {
       setTrendingKeywords(trendingData.keywords);
     }
@@ -156,6 +156,7 @@ export default function PostPreview() {
 
   // Fetch account data and draft posts from server
   useEffect(() => {
+    console.log(`\n\nPostPreview useEffect : load\n\n`)
     // const imageToBase64 = async (
     //   image: string | File | Blob,
     // ): Promise<{ base64: string; mimeType: string } | null> => {
@@ -296,7 +297,7 @@ export default function PostPreview() {
         images.forEach((img) => URL.revokeObjectURL(img.url));
       }
     };
-  }, [t]);
+  }, []);
 
   // Function to save the shared prompt
   const handleSavePrompt = () => {
@@ -1020,7 +1021,7 @@ export default function PostPreview() {
         {images.map((image, index: number) => {
           return (
             <UserPost
-              key={uuidv4()}
+              key={image.postId}
               userInfo={userInfo}
               image={image}
               index={index}
