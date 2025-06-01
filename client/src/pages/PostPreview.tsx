@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useLocation, Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -57,12 +57,8 @@ export default function PostPreview() {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
   const { t } = useTranslation("postPreview");
-  const {
-    userImages,
-    userAccountName,
-    userBusinessName,
-    userBio
-  } = useZustandStore();
+  const { userImages, userAccountName, userBusinessName, userBio } =
+    useZustandStore();
   const [loading, setLoading] = useState(true); //로딩
   const [images, setImages] = useState<ImageData[]>([]); //사진 이미지
   const [accountName, setAccountName] = useState<string>(""); //인스타계정
@@ -98,22 +94,6 @@ export default function PostPreview() {
     },
   });
 
-  // Fetch relation keywords
-  const {
-    data: relationKeywordsData,
-    isLoading: isLoadingRelationKeywords,
-    error: relationKeywordsError,
-  } = useQuery<RelationKeywordsResponse>({
-    queryKey: ["relation-keywords"],
-    queryFn: async () => {
-      const response = await fetch(`/api/instagram-accounts/${userInfo.id}`);
-      if (!response.ok) {
-        throw new Error(t("error.relationKeywords"));
-      }
-      return response.json();
-    },
-  });
-
   // Fetch shared prompt
   const {
     data: sharedPromptData,
@@ -131,21 +111,58 @@ export default function PostPreview() {
     },
   });
 
+  // Regererate relation keywords
+  const createRelationKeywords = useCallback(async (userInfoData: any) => {
+    console.log(`createRelationKeywords : ${JSON.stringify(userInfoData)}`);
+    try {
+      const response = await fetch(`/api/ai/generate-account-keywords`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          accountName: userInfoData.accountName,
+          accountBio: userInfoData.bio,
+          businessName: userInfoData.businessName,
+        }),
+      });
+      if (!response.ok) throw new Error(`${response.status}`);
+      const result = await response.json();
+      if (!result.success) throw new Error(`${result.error}`);
+
+      const updateResponse = await fetch(
+        `/api/instagram-accounts/${userInfoData.instagramId}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            relationKeywords: result.keywords,
+          }),
+        },
+      );
+      if (!updateResponse.ok) throw new Error(`${updateResponse.status}`);
+      const updateResult = await updateResponse.json();
+      if (!updateResult.success) throw new Error(`${updateResult.error}`);
+      console.log(
+        `createRelationKeywords success : ${updateResult.relationKeywords}`,
+      );
+      const keywords = updateResult.account.relationKeywords
+        .split(",")
+        .map((keyword: string) => keyword.trim());
+      setRelationKeywords(keywords);
+    } catch (error) {
+      console.error(`[createRelationKeywords Err] - ${error}`);
+    }
+  }, []);
+
   // trending data를 받아와서 trendingKeywords에 저장
   useEffect(() => {
-    console.log(`\n\nPostPreview useEffect trending keywords :\n ${JSON.stringify(trendingData)}\n\n`);
     if (trendingData?.success) {
       setTrendingKeywords(trendingData.keywords);
     }
   }, [trendingData]);
-
-  //relationKeyword data를 받아와서 relationKeywords에 저장
-  useEffect(() => {
-    if (relationKeywordsData?.success && relationKeywordsData?.accounts[0].length > 0) {
-      const result = relationKeywordsData.accounts[0].relationKeywords.split(',').map((keyword: string) => keyword.trim());
-      setRelationKeywords(result);
-    }
-  }, [relationKeywordsData]);
 
   // Effect to update shared prompt state from query data
   useEffect(() => {
@@ -210,7 +227,9 @@ export default function PostPreview() {
                 headline: post.headline,
                 caption: post.caption,
                 hashtags: post.hashtags,
-                scheduledFor: post.scheduledFor ? new Date(post.scheduledFor) : undefined,
+                scheduledFor: post.scheduledFor
+                  ? new Date(post.scheduledFor)
+                  : undefined,
                 isVideo: isVideo, // Set based on extension
                 type: isVideo ? "video" : ("image" as "video" | "image"), // Set type
               };
@@ -226,7 +245,7 @@ export default function PostPreview() {
 
     const fallbackToZustandStore = async () => {
       if (userImages) {
-        const parsedImages:ImageData[] = await Promise.all(
+        const parsedImages: ImageData[] = await Promise.all(
           userImages.map(async (image: any) => {
             // Use Promise.all to handle array of promises
             const isVideo = /\.(mp4|mov|webm|avi|mkv)$/i.test(image.name || "");
@@ -270,14 +289,22 @@ export default function PostPreview() {
             ...instaAccountResult.accounts[0],
           };
           setUserInfo(userInfoData);
-          setAccountName(instaAccountResult.accounts[0].accountName);
-          setBusinessName(instaAccountResult.accounts[0].businessName);
-          setAccountBio(instaAccountResult.accounts[0].bio);
-          setInstagramAccountId(instaAccountResult.accounts[0].instagramId);
-          setCustomPrompt(instaAccountResult.accounts[0].customPrompt);
-          instaAccountResult.accounts[0].tokenRefresh
+          setAccountName(userInfoData.accountName);
+          setBusinessName(userInfoData.businessName);
+          setAccountBio(userInfoData.bio);
+          setInstagramAccountId(userInfoData.instagramId);
+          setCustomPrompt(userInfoData.customPrompt);
+          userInfoData.tokenRefresh
             ? setLinkedInstagram(true)
             : setLinkedInstagram(false);
+          if (
+            !userInfoData.relationKeywords &&
+            typeof createRelationKeywords === "function"
+          ) {
+            await createRelationKeywords(userInfoData);
+          } else {
+            setRelationKeywords(userInfoData.relationKeywords.split(","));
+          }
           await fetchDraftPosts(userInfoData.id);
         } else {
           setAccountName(userAccountName);
@@ -456,7 +483,7 @@ export default function PostPreview() {
   const handleCancelCustomPrompt = () => {
     setCustomPrompt(userInfo.customPrompt || "");
     setIsEditingCustomPrompt(false);
-  }
+  };
 
   // Function to delete a post
   const handleDeletePost = async (index: number) => {
@@ -573,7 +600,6 @@ export default function PostPreview() {
       setPublishingAll(false);
     }
   };
-
 
   if (loading) {
     return (
@@ -1037,8 +1063,7 @@ export default function PostPreview() {
               isLoadingTrends={isLoadingTrends}
               trendsError={trendsError}
               relationKeywords={relationKeywords}
-              isLoadingRelationKeywords={isLoadingRelationKeywords}
-              relationKeywordsError={relationKeywordsError}
+              createRelationKeywords={createRelationKeywords}
             />
           );
         })}

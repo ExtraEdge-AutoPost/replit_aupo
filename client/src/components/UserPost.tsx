@@ -15,6 +15,7 @@ import {
   FiEdit,
   FiTrash2,
   FiX,
+  FiRefreshCcw,
 } from "react-icons/fi";
 import {
   Accordion,
@@ -57,8 +58,7 @@ interface UserPostProps {
   isLoadingTrends: boolean;
   trendsError: Error | null;
   relationKeywords: string[];
-  isLoadingRelationKeywords: boolean;
-  relationKeywordsError: Error | null;
+  createRelationKeywords: (userInfo:any) => Promise<void>;
 }
 
 function UserPost({
@@ -77,8 +77,7 @@ function UserPost({
   isLoadingTrends,
   trendsError,
   relationKeywords,
-  isLoadingRelationKeywords,
-  relationKeywordsError,
+  createRelationKeywords,
 }: UserPostProps) {
   const { toast } = useToast();
   const { t } = useTranslation("postPreview");
@@ -416,7 +415,10 @@ function UserPost({
       });
       if (!response.ok) console.error(t("error.updateScheduleServer"));
       const result = await response.json();
-      setImageData({ ...imageData, scheduledFor: new Date(result.post.scheduledFor) });
+      setImageData({
+        ...imageData,
+        scheduledFor: new Date(result.post.scheduledFor),
+      });
       toast({
         title: t("toast.scheduleUpdated.title"),
         description: t("toast.scheduleUpdated.description", {
@@ -424,7 +426,7 @@ function UserPost({
           date: scheduledDate.toLocaleDateString("en-US"),
           time: scheduledDate.toLocaleTimeString([], {
             hour: "numeric",
-            minute: "2-digit"
+            minute: "2-digit",
           }),
         }),
       });
@@ -660,6 +662,18 @@ function UserPost({
                           ))}
                         </div>
 
+                        {/* 키워드 재생성 버튼 - 탭이 연관키워드 일때만 */}
+                        {activeTab === "related" && (
+                          <div className="flex justify-end mt-4">
+                            <button 
+                              className='flex justify-center items-center rounded-[5px] text-xs py-2  px-3.5  border border-gray-700'
+                              onClick={() => createRelationKeywords(userInfo)}
+                            >
+                              <FiRefreshCcw /> 키워드 재생성
+                            </button>
+                          </div>
+                        )}
+
                         {/* Keyword Selection */}
                         <div className="flex flex-wrap gap-2 mt-4">
                           {activeTab === "trending" ? (
@@ -686,14 +700,6 @@ function UserPost({
                                 {t("keywordsDialog.noTrendingKeywords")}
                               </div>
                             )
-                          ) : isLoadingRelationKeywords ? (
-                            <div className="flex justify-center py-4">
-                              <div className="w-6 h-6 border-2 border-gray-300 border-t-black rounded-full animate-spin" />
-                            </div>
-                          ) : relationKeywordsError ? (
-                            <div className="text-center text-red-500 py-4">
-                              {t("keywordsDialog.relationKeywordsError")}
-                            </div>
                           ) : relationKeywords.length > 0 ? (
                             relationKeywords.map((keyword, idx) => (
                               <KeywordButton

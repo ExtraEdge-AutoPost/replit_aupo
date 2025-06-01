@@ -366,12 +366,13 @@ router.post('/generate-account-keywords', async (req: Request, res: Response) =>
   
       이 정보를 바탕으로 이 계정에 어울리는 트렌디하고 관련성 높은 키워드 10개를 생성해 주세요.
       이 키워드는 이후 인스타그램 캡션 생성에 활용할 예정입니다.
-      각 키워드는 짧고 간결하며, 해시태그로도 사용 가능해야 합니다.
+      각 키워드는 짧고 간결하며, 한글로 된 키워드가 5개 이상 있어야 합니다.
   
       출력 형식: 키워드 리스트 (예: keyword1, keyword2, ..., keyword10)
     `;
     const result = await generateTextContent(prompt);
-    res.json({success: true, keywords: result});
+    const keywords = result.replaceAll("#","");
+    res.json({success: true, keywords});
   } catch(error) {
     console.error(`[generate-account-keywords Err] - ${error}`);
     res.status(500).json({success: false, error: `[generate-account-keywords Err] - ${error}`});
