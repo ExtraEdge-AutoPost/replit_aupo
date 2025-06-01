@@ -131,9 +131,9 @@ export default function PostPreview() {
     },
   });
 
-  //trending data를 받아와서 trendingKeywords에 저장
+  // trending data를 받아와서 trendingKeywords에 저장
   useEffect(() => {
-    console.log(`\n\nPostPreview useEffect : trendingData\n\n`);
+    console.log(`\n\nPostPreview useEffect trending keywords :\n ${JSON.stringify(trendingData)}\n\n`);
     if (trendingData?.success) {
       setTrendingKeywords(trendingData.keywords);
     }
@@ -156,7 +156,6 @@ export default function PostPreview() {
 
   // Fetch account data and draft posts from server
   useEffect(() => {
-    console.log(`\n\nPostPreview useEffect : load\n\n`)
     // const imageToBase64 = async (
     //   image: string | File | Blob,
     // ): Promise<{ base64: string; mimeType: string } | null> => {
@@ -574,6 +573,7 @@ export default function PostPreview() {
       setPublishingAll(false);
     }
   };
+
 
   if (loading) {
     return (

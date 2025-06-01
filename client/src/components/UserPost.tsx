@@ -114,7 +114,6 @@ function UserPost({
   const [keywordText, setKeywordText] = useState<string>("");
 
   useEffect(() => {
-    console.log(`\n\n UserPost ${index} : load \n\n`);
     const getPostDatas = async () => {
       try {
         const postDatas = await generateCaptionWithCollaborativePrompt(
@@ -189,7 +188,6 @@ function UserPost({
     if (editCaptions) {
       const keywords: string[] = [...selectedKeywords[index]];
       const keywordtxt = keywords.join(", ");
-      console.log("\n\n\nshowKeyWordDialog keywordtxt: ", keywordtxt, "\n\n\n");
       setKeywordText(keywordtxt);
     } else {
       setKeywordText("");
@@ -305,7 +303,6 @@ function UserPost({
         hashtags: result.post.hashtags,
       };
       setImageData(newImageData);
-      console.log(`myServerResult - caption : ${result.post.caption}`);
       toast({
         title: t("toast.captionsSaved.title"),
         description: t("toast.captionsSaved.description"),
@@ -338,7 +335,6 @@ function UserPost({
 
   // Function to handle keyword selection
   const handleKeywordSelect = (index: number, keyword: string) => {
-    console.log(`handleKeywordSelect keyword : ${keyword}`);
     let updatedKeywords = { ...selectedKeywords };
 
     if (updatedKeywords[index].includes(keyword)) {
@@ -348,9 +344,6 @@ function UserPost({
     } else {
       updatedKeywords[index].push(keyword);
     }
-    console.log(
-      `handleKeywordSelect updatedKeywords : ${JSON.stringify(updatedKeywords[index])}`,
-    );
     setSelectedKeywords(updatedKeywords);
   };
 
@@ -439,8 +432,6 @@ function UserPost({
       console.error(t("error.updateScheduleServerError"), error);
     }
   };
-
-  console.log(`\n\n imageData : ${JSON.stringify(imageData)} \n`);
 
   return (
     <Card className="overflow-hidden h-full flex flex-col relative">

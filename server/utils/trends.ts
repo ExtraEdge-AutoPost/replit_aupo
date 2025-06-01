@@ -1,4 +1,12 @@
 import { log } from '../vite';
+import Parser from 'rss-parser';
+
+
+const parser: Parser = new Parser();
+interface TrendItem {
+  title: string;
+  link: string;
+}
 
 // --- Constants --- //
 
@@ -55,30 +63,38 @@ const SIMULATED_DELAY_MS = 300;
  * @returns Promise resolving to an array of trending keywords.
  */
 export async function getTrendingKeywords(): Promise<string[]> {
-  const operation = 'getTrendingKeywords';
-  log(`[${operation}] Starting fetch...`);
+  // const operation = 'getTrendingKeywords';
+  // log(`[${operation}] Starting fetch...`);
   
-  try {
-    // Simulate API delay
-    log(`[${operation}] Simulating API delay of ${SIMULATED_DELAY_MS}ms.`);
-    await new Promise(resolve => setTimeout(resolve, SIMULATED_DELAY_MS));
+  // try {
+  //   // Simulate API delay
+  //   log(`[${operation}] Simulating API delay of ${SIMULATED_DELAY_MS}ms.`);
+  //   await new Promise(resolve => setTimeout(resolve, SIMULATED_DELAY_MS));
     
-    // Randomly shuffle the predefined array and select the top N keywords
-    // The spread operator `[...]` creates a shallow copy before sorting
-    const shuffledKeywords = [...PREDEFINED_TRENDING_KEYWORDS].sort(() => Math.random() - 0.5);
-    const trendingKeywords = shuffledKeywords.slice(0, TRENDING_COUNT);
+  //   // Randomly shuffle the predefined array and select the top N keywords
+  //   // The spread operator `[...]` creates a shallow copy before sorting
+  //   const shuffledKeywords = [...PREDEFINED_TRENDING_KEYWORDS].sort(() => Math.random() - 0.5);
+  //   const trendingKeywords = shuffledKeywords.slice(0, TRENDING_COUNT);
     
-    log(`[${operation}] Successfully retrieved ${trendingKeywords.length} trending keywords.`);
-    return trendingKeywords;
+  //   log(`[${operation}] Successfully retrieved ${trendingKeywords.length} trending keywords.`);
+  //   return trendingKeywords;
 
-  } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    log(`[${operation}] Error fetching trending keywords: ${errorMessage}`, 'error'); // Use log function with error level
+  // } catch (error) {
+  //   const errorMessage = error instanceof Error ? error.message : String(error);
+  //   log(`[${operation}] Error fetching trending keywords: ${errorMessage}`, 'error'); // Use log function with error level
     
-    // Provide a fallback list in case of errors
-    log(`[${operation}] Providing fallback list of ${FALLBACK_COUNT} keywords.`);
-    return PREDEFINED_TRENDING_KEYWORDS.slice(0, FALLBACK_COUNT);
-  }
+  //   // Provide a fallback list in case of errors
+  //   log(`[${operation}] Providing fallback list of ${FALLBACK_COUNT} keywords.`);
+  //   return PREDEFINED_TRENDING_KEYWORDS.slice(0, FALLBACK_COUNT);
+  // }
+  const feed = await parser.parseURL('https://trends.google.co.kr/trending/rss?geo=KR');
+  const trends: TrendItem[] = feed.items.map(item => ({
+    title: item.title ?? "",
+    link: item.link ?? "",
+  }));
+
+  const keywords = trends.map(item => item.title);
+  return keywords;
 }
 
 // Note: The `log` function imported from '../vite' might need adjustment
