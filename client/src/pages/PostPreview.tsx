@@ -1064,6 +1064,7 @@ export default function PostPreview() {
               trendsError={trendsError}
               relationKeywords={relationKeywords}
               createRelationKeywords={createRelationKeywords}
+              customPrompt={customPrompt}
             />
           );
         })}

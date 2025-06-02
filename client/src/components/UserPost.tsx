@@ -59,6 +59,7 @@ interface UserPostProps {
   trendsError: Error | null;
   relationKeywords: string[];
   createRelationKeywords: (userInfo:any) => Promise<void>;
+  customPrompt: string;
 }
 
 function UserPost({
@@ -78,6 +79,7 @@ function UserPost({
   trendsError,
   relationKeywords,
   createRelationKeywords,
+  customPrompt,
 }: UserPostProps) {
   const { toast } = useToast();
   const { t } = useTranslation("postPreview");
@@ -113,61 +115,8 @@ function UserPost({
   const [keywordText, setKeywordText] = useState<string>("");
 
   useEffect(() => {
-    const getPostDatas = async () => {
-      try {
-        const postDatas = await generateCaptionWithCollaborativePrompt(
-          "", //image.imageBase64!
-          "",
-          "instagram",
-          accountName,
-          accountBio,
-          businessName,
-          keywordText,
-        );
-        const headLineResult = extractTagContent("headline", postDatas);
-        const captionResult = extractTagContent("main_content", postDatas);
-        const hashTagResult = extractTagContent("hashtags", postDatas);
-
-        if (userInfo.id) {
-          const response = await fetch(`api/draft-posts/${image.postId}`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              headline: headLineResult,
-              caption: captionResult,
-              hashtags: hashTagResult,
-            }),
-          });
-          if (!response.ok)
-            throw new Error(
-              `draft-posts-captions response not ok ${response.status}`,
-            );
-          const result = await response.json();
-          if (!result.success)
-            throw new Error(
-              `draft-posts-captions not success ${response.status}`,
-            );
-          setImageData({
-            ...imageData,
-            headline: result.post.headline,
-            caption: result.post.caption,
-            hashtags: result.post.hashtags,
-          });
-        }
-      } catch (error) {
-        console.error(`[getPostDatas Err] - ${error}`);
-        toast({
-          title: t("toast.captionGenerateError.title"),
-          description: t(`toast.captionGenerateError.description : ${error}`),
-          variant: "destructive",
-        });
-      } finally {
-        setCaptionsGenerate(false);
-      }
-    };
     if (!image.headline && !image.caption && !image.hashtags) {
-      setCaptionsGenerate(true);
-      getPostDatas();
+      createNewCaptions();
     }
   }, []);
 
@@ -192,6 +141,61 @@ function UserPost({
       setKeywordText("");
     }
   }, [selectedKeywords]);
+
+  const createNewCaptions = async () => {
+    setCaptionsGenerate(true);
+    try {
+      const postDatas = await generateCaptionWithCollaborativePrompt(
+        "", //image.imageBase64!
+        customPrompt,
+        "instagram",
+        accountName,
+        accountBio,
+        businessName,
+        keywordText,
+      );
+      const headLineResult = extractTagContent("headline", postDatas);
+      const captionResult = extractTagContent("main_content", postDatas);
+      const hashTagResult = extractTagContent("hashtags", postDatas);
+
+      if (userInfo.id) {
+        const response = await fetch(`api/draft-posts/${image.postId}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            headline: headLineResult,
+            caption: captionResult,
+            hashtags: hashTagResult,
+          }),
+        });
+        if (!response.ok)
+          throw new Error(
+            `draft-posts-captions response not ok ${response.status}`,
+          );
+        const result = await response.json();
+        if (!result.success)
+          throw new Error(
+            `draft-posts-captions not success ${response.status}`,
+          );
+        setImageData({
+          ...imageData,
+          headline: result.post.headline,
+          caption: result.post.caption,
+          hashtags: result.post.hashtags,
+        });
+      }
+    } catch (error) {
+      console.error(`[getPostDatas Err] - ${error}`);
+      toast({
+        title: t("toast.captionGenerateError.title"),
+        description: t(`toast.captionGenerateError.description : ${error}`),
+        variant: "destructive",
+      });
+    } finally {
+      if(editCaptions) setEditCaptions(false);
+      setCaptionsGenerate(false);
+    }
+  };
 
   // 이미지 변경 버튼 클릭시 가입유저는 변경 창 띄우기, 미가입 유저는 로그인으로
   const handleImageChangeBtnClick = () => {
@@ -260,21 +264,6 @@ function UserPost({
         setEditImage(false);
       });
   };
-
-  //Function to apply selected keywords to caption
-  const applyKeywordsToCaption = () => {
-    toast({
-      title: t("toast.magicComplete.title"),
-      description: t("toast.magicComplete.description"),
-    });
-  };
-
-  // // Function to handle caption text changes
-  // const handleCaptionChange = (index: number, newCaption: string) => {
-  //   const updatedCaptions = { ...editedCaptions };
-  //   updatedCaptions[index] = newCaption;
-  //   setEditedCaptions(updatedCaptions);
-  // };
 
   // Function to save caption changes to the server
   const saveCaptionsToServer = async () => {
@@ -722,13 +711,15 @@ function UserPost({
                           <textarea
                             value={keywordText}
                             onChange={(e) => setKeywordText(e.target.value)}
+                            disabled={isCaptionsSaving || captionsGenerate}
                             className="w-full p-3 border border-gray-300 rounded-lg min-h-[100px] text-sm resize-none overflow-auto"
                             placeholder={t("keywordsDialog.captionPlaceholder")}
                           />
                         </div>
                         <div className="my-[10px]">
                           <Button
-                            onClick={() => applyKeywordsToCaption()}
+                            onClick={() => createNewCaptions()}
+                            disabled={captionsGenerate}
                             className="w-full bg-gradient-to-r from-pink-500 to-purple-500"
                           >
                             {t("keywordsDialog.applyButton")}
@@ -745,6 +736,7 @@ function UserPost({
                   <Textarea
                     value={dialogCaption ?? ""}
                     onChange={(e) => setDialogCaption(e.target.value)}
+                    disabled={isCaptionsSaving || captionsGenerate}
                     placeholder={t("captionPlaceholder")}
                     className="w-full min-h-[80px] text-sm resize-none bg-gray-50 border-gray-200 focus:ring-purple-500 focus:border-purple-500"
                   />
@@ -756,6 +748,8 @@ function UserPost({
                   <Textarea
                     value={dialogHashTag ?? ""}
                     onChange={(e) => setDialogHashTag(e.target.value)}
+                    disabled={isCaptionsSaving || captionsGenerate}
+                    placeholder={t("hashTagsPlaceholder")}
                     className="w-full min-h-[80px] text-sm resize-none bg-gray-50 border-gray-200 focus:ring-purple-500 focus:border-purple-500"
                   />
                 </div>
@@ -765,7 +759,7 @@ function UserPost({
                   variant="outline"
                   size="sm"
                   className="text-xs"
-                  disabled={isCaptionsSaving}
+                  disabled={isCaptionsSaving || captionsGenerate}
                   onClick={() => setEditCaptions(false)}
                 >
                   Cancel
@@ -774,7 +768,7 @@ function UserPost({
                   variant="default"
                   size="sm"
                   className="text-xs"
-                  disabled={isCaptionsSaving}
+                  disabled={isCaptionsSaving || captionsGenerate}
                   onClick={saveCaptionsToServer}
                 >
                   Save Changes

@@ -124,7 +124,7 @@ export async function generateCaptionWithCollaborativePrompt(
     // Create a variables object in the same structure used by PostPreview
     const variables = {
       imageDescription: imageContext,
-      collaborativePrompt: collaborativePrompt,
+      collaborativePrompt: collaborativePrompt || '',
       targetPlatform: targetPlatform,
       accountName: accountName || '',
       accountBio: accountBio || '',
