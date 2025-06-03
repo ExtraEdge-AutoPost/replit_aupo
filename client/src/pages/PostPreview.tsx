@@ -518,7 +518,7 @@ export default function PostPreview() {
   };
 
   // Function to publish a single post
-  const publishSinglePost = async (index: number) => {
+  const handlePublishSinglePost = async (index: number) => {
     if (!userInfo) {
       setLocation(`/auth?returnUrl=${encodeURIComponent("/post-preview")}`);
       return;
@@ -564,31 +564,36 @@ export default function PostPreview() {
   };
 
   // Function to publish all post
-  const publishAllPosts = async () => {
+  const handlePublishAllPosts = async () => {
     const userInfo = sessionStorage.getItem("userInfo");
     if (!userInfo) {
       setLocation(`/auth?returnUrl=${encodeURIComponent("/post-preview")}`);
       return;
     }
-
-    // Redirect to Connect Meta account page instead of publishing
-    setLocation("/connect-meta");
-    return;
-
-    // The code below is now unreachable, kept for reference
+    if (!linkedInstagram) {
+      setLocation("/profile");
+      return;
+    }
+    
     setPublishingAll(true);
     try {
-      // const response = await fetch("/api/publish-all-posts", { method: "POST", headers: {"Content-Type": "application/json"} }); // Assuming endpoint exists
-      // Mock success for now
-      await new Promise((resolve) => setTimeout(resolve, 2000)); // Simulate network delay
-      // if (response.ok) { const data = await response.json();
+      const response = await fetch("/api/publish-all-posts", { 
+        method: "POST", 
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({userId: JSON.parse(userInfo).id}),
+      });
+      if(!response.ok) throw new Error(`Failed to publish all posts response : ${response.status}`);
+      const result = await response.json();
+      if(!result.success) throw new Error(`Failed to publish all posts : ${result.error}`);
+      console.log(`\n\npublishAllPosts success : ${JSON.stringify(result)}\n\n`);
+      const newImages = images.filter((image, index) => image.postId !== result.published[index].id);
+      setImages(newImages);
       toast({
         title: t("toast.publishAllSuccess.title"),
         description: t("toast.publishAllSuccess.description", {
           count: images.length,
         }),
       });
-      // } else { throw new Error("Failed to publish posts"); }
     } catch (error) {
       console.error(t("error.publishAllError"), error);
       toast({
@@ -600,6 +605,8 @@ export default function PostPreview() {
       setPublishingAll(false);
     }
   };
+
+ 
 
   if (loading) {
     return (
@@ -705,7 +712,7 @@ export default function PostPreview() {
       </p>
       <div className="flex justify-center mb-6 md:mb-8">
         <Button
-          onClick={publishAllPosts}
+          onClick={handlePublishAllPosts}
           className="bg-gradient-to-r from-pink-500 to-purple-500 text-sm md:text-base h-10 md:h-11 w-full max-w-xs"
           disabled={publishingAll || publishingIndices.length > 0}
         >
@@ -1055,7 +1062,7 @@ export default function PostPreview() {
               accountBio={accountBio}
               businessName={businessName}
               linkedInstagram={linkedInstagram}
-              publishSinglePost={publishSinglePost}
+              handlePublishSinglePost={handlePublishSinglePost}
               publishingIndices={publishingIndices}
               publishingAll={publishingAll}
               handleDeletePost={handleDeletePost}

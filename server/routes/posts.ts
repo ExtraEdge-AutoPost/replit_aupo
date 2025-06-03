@@ -7,6 +7,12 @@ import {
 } from "../../shared/schema";
 import { ZodError } from "zod";
 
+type Post = {
+  imageUrl: string;
+  caption: string;
+  hashtags: string;
+}
+
 const router = Router();
 
 // Helper function to parse ID from request params
@@ -17,6 +23,66 @@ const parseIdParam = (param: string): number => {
   }
   return id;
 };
+
+// 인스타에 포스팅을 여러개 올릴때 약간의 지연 시간 생성
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+//포스팅 미디어 생성 (인스타 업데이트전 이미지를 가상의 컨테이너에 넣음 : 인스타 강요사항)
+async function createMediaContainer(post:Post, instagramBusinessId:string, accessToken:string):Promise<string> {
+  const url = `https://graph.instagram.com/v22.0/${instagramBusinessId}/media`;
+  const payload = {
+    image_url: `${process.env.VITE_SERVER_URL}${post.imageUrl}`,
+    caption: `${post.caption} ${post.hashtags}`,
+    access_token: accessToken,
+  }
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) throw new Error(`responseContainer not ok ${response.status}`);
+  const result = await response.json();
+  return result.id;
+}
+
+//포스팅 미디어 게시 요청
+async function publishMediaContainer(containerId:string, instagramBusinessId:string, accessToken:string, maxRetries = 3, delayMs= 3000):Promise<any> {
+  const url = `https://graph.instagram.com/v22.0/${instagramBusinessId}/media_publish`;
+  for(let attempt = 1; attempt < maxRetries; attempt++) {
+    if(attempt > 1) await delay(delayMs);
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        creation_id: containerId,
+        access_token: accessToken,
+      })
+    });
+    if (response.ok) {
+      const result = await response.json();
+      return result;
+    }
+  }
+  throw new Error("Failed to publish media container after multiple attempts");
+}
+
+//싱글 포스트 처리
+async function publishPost(post:Post, instagramBusinessId:string, accessToken:string, index = 1):Promise<any> {
+  const mediaContainerId = await createMediaContainer(post, instagramBusinessId, accessToken);
+  const resultPublish = await publishMediaContainer(mediaContainerId, instagramBusinessId, accessToken);
+  if(!resultPublish.id) throw new Error(`resultPublish.id not found ${resultPublish}`);
+  return resultPublish;
+}
+
+//인스타 업데이트 후 DB post 정보 업데이트
+async function updatePostData(postId:number):Promise<any> {
+  const updateData: Partial<InsertPost> = {};
+  updateData.status = 'published';
+  updateData.publishedAt = new Date();
+  return await storage.updatePost(postId, updateData);
+}
 
 // --- Draft Post Routes --- //
 
@@ -343,50 +409,9 @@ router.post("/publish-post/:postId", async (req: Request, res: Response) => {
         .status(404)
         .json({ success: false, error: "Instagram Account not found" });
     }
-
-    // Create a Instagram media Container
-    const responseContainer = await fetch(
-      `https://graph.instagram.com/v22.0/${instagramAccount.businessId}/media`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          image_url: `${process.env.VITE_SERVER_URL}${post.imageUrl}`,
-          caption: `${post.caption} ${post.hashtags}`,
-          access_token: instagramAccount.accessToken,
-        }),
-      },
-    );
-
-    console.log(`\n`);
-    console.log(`image_url : ${process.env.VITE_SERVER_URL}${post.imageUrl}`);
-    console.log(`\n`);
-    console.log(`caption : ${post.caption} ${post.hashtags}`);
-    console.log(`\n`);
-    console.log(`access_token : ${instagramAccount.accessToken}`);
-    console.log(`\n`);
-
-    if (!responseContainer.ok) throw new Error(`responseContainer not ok ${responseContainer.status}`);
-    const resultContainer = await responseContainer.json();
-    console.log(`resultContainer : ${JSON.stringify(resultContainer)}`);
-    const containerId = resultContainer.id;
-    // Publish the media Container
-    const responsePublish = await fetch(
-      `https://graph.instagram.com/v22.0/${instagramAccount.businessId}/media_publish`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          creation_id: containerId,
-          access_token: instagramAccount.accessToken,
-        }),
-      },
-    );
-    if (!responsePublish.ok) throw new Error("responsePublish not ok");
-    const resultPublish = await responsePublish.json();
-    console.log(`resultPublish : ${JSON.stringify(resultPublish)}`);
-    // Update the post status to published
-    const updatedPost = await storage.updatePostStatus(postId, "published");
+    const postData:Post = {imageUrl: post.imageUrl ?? '', caption: post.caption ?? '', hashtags: post.hashtags ?? ''};
+    await publishPost(postData, instagramAccount.businessId!, instagramAccount.accessToken!);
+    const updatedPost = await updatePostData(postId);
     console.log(`Successfully marked post ID ${postId} as published in DB.`); // Info log
     res.status(200).json({ success: true, post: updatedPost });
   } catch (error) {
@@ -410,75 +435,48 @@ router.post("/publish-post/:postId", async (req: Request, res: Response) => {
 
 // POST publish all (queued/draft) posts for a user (Example: uses first user found)
 router.post("/publish-all-posts", async (req: Request, res: Response) => {
-  // TODO: This needs proper user identification (e.g., from auth middleware)
-  // The current implementation is a placeholder/simplification.
   try {
-    console.log(
-      "Attempting to publish all posts (using first user - placeholder logic)",
-    ); // Info log
-    const users = await storage.getAllUsers();
-    const user = users.length > 0 ? users[0] : null;
-
-    if (!user) {
-      console.error("Publish all error: No users found in the system."); // Error log
-      return res
-        .status(404)
-        .json({ success: false, error: "No user found to publish posts for" });
-    }
-
-    console.log(`Publishing all posts for placeholder user ID: ${user.id}`); // Info log
-    const posts = await storage.getPostsByUserId(user.id);
-
+    const {userId} = req.body;
+    const posts = await storage.getDraftPostsByUserId(userId);
     if (!posts || posts.length === 0) {
-      console.log(`Publish all info: No posts found for user ID: ${user.id}`); // Info log
-      return res
-        .status(404)
-        .json({ success: false, error: "No posts found for this user" });
+      return res.json({ success: false, error: "No posts found for this user" });
     }
-
-    const publishablePosts = posts.filter(
-      (p) => p.status === "draft" || p.status === "queued",
-    );
-    console.log(
-      `Found ${publishablePosts.length} publishable posts for user ID: ${user.id}`,
-    ); // Info log
-
-    if (publishablePosts.length === 0) {
-      return res.status(200).json({
-        success: true,
-        message: "No posts in draft or queued state to publish.",
-        postsPublished: 0,
-      });
+    const instagramAccount = await storage.getInstagramAccountsByUserId(userId);
+    if (!instagramAccount || instagramAccount.length === 0) {
+      return res.json({ success: false, error: "No instagram account found for this user" });
     }
-
-    // Update all publishable posts to published status
-    const updatePromises = publishablePosts.map((post) =>
-      storage.updatePostStatus(post.id, "published"),
-    );
-    const results = await Promise.allSettled(updatePromises);
-
-    const successfulUpdates = results.filter(
-      (r) => r.status === "fulfilled",
-    ).length;
-    const failedUpdates = results.filter((r) => r.status === "rejected").length;
-
-    console.log(
-      `Publish all complete for user ${user.id}: ${successfulUpdates} succeeded, ${failedUpdates} failed.`,
-    ); // Info log
-
-    // TODO: Implement actual batch Instagram API publishing logic here
-
-    res.status(200).json({
-      success: true,
-      postsPublished: successfulUpdates,
-      postsFailed: failedUpdates,
+    const instagramBusinessId = instagramAccount[0].businessId;
+    const instagramAccessToken = instagramAccount[0].accessToken;
+    
+    const publishTask = posts.map((post, index) => {
+      const postData:Post = {
+        imageUrl: post.imageUrl ?? '', 
+        caption: post.caption ?? '', 
+        hashtags: post.hashtags ?? '',
+      };
+      return publishPost(postData, instagramBusinessId!, instagramAccessToken!, index);
+    });
+    const publishResults = await Promise.allSettled(publishTask);
+    
+    const updatePostTask = posts.map((posts, index) => {
+      const postId = posts.id;
+      const result = publishResults[index];
+      if (result.status === "fulfilled" && result.value.id) {
+        return updatePostData(postId);
+      }
+    });
+    const updatePostResults = await Promise.allSettled(updatePostTask);
+    const published = updatePostResults.map(r => {
+      if(r.status === 'fulfilled') return r.value;
+    });
+    res.json({
+      success: true, 
+      published: published,
     });
   } catch (error) {
-    console.error("Error in /api/publish-all-posts route:", error); // Error log
-    res.status(500).json({
+    res.json({
       success: false,
-      error: "Failed to publish all posts",
-      details: error instanceof Error ? error.message : "Unknown error",
+      error: `Failed to publish all posts : ${error}`,
     });
   }
 });

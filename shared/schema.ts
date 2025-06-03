@@ -159,6 +159,7 @@ export const insertPostSchema = createInsertSchema(posts).pick({
   hashtags: true,
   status: true,
   scheduledFor: true,
+  publishedAt: true,
 });
 
 // Schema for inserting shared prompts

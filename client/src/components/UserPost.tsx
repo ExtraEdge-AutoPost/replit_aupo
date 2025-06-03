@@ -50,7 +50,7 @@ interface UserPostProps {
   accountBio: string;
   businessName: string;
   linkedInstagram: boolean;
-  publishSinglePost: (index: number) => void;
+  handlePublishSinglePost: (index: number) => void;
   publishingIndices: number[];
   publishingAll: boolean;
   handleDeletePost: (index: number) => void;
@@ -70,7 +70,7 @@ function UserPost({
   accountBio,
   businessName,
   linkedInstagram,
-  publishSinglePost,
+  handlePublishSinglePost,
   publishingIndices,
   publishingAll,
   handleDeletePost,
@@ -318,7 +318,7 @@ function UserPost({
       setLocation(`/profile`);
       return;
     }
-    publishSinglePost(index);
+    handlePublishSinglePost(index);
   };
 
   // Function to handle keyword selection
