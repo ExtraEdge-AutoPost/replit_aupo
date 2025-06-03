@@ -212,6 +212,15 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(posts.scheduledFor))
       .limit(1);
   }
+
+  async getScheduledPosts(): Promise<Post[]> {
+    return await db.select()
+      .from(posts)
+      .where(and(
+        eq(posts.status, "draft"),
+        lte(posts.scheduledFor, new Date())
+      ));
+  }
   
   async createPost(post: InsertPost): Promise<Post> {
     const [newPost] = await db.insert(posts).values(post).returning();

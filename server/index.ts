@@ -6,6 +6,8 @@ import { setupVite, serveStatic, log } from "./vite";
 import { initializeDatabase } from "./db";
 import path from 'path';
 import fs from 'fs';
+import cron from 'node-cron';
+import { uploadScheduledPost } from './utils/schedule';
 
 // Constants
 const PORT = 5000;
@@ -171,6 +173,12 @@ async function startServer() {
   } else {
     serveStatic(app);
   }
+
+  // Schedule cron job
+  cron.schedule('*/10 * * * * *', async () => {
+    // uploadScheduledPost()
+  });
+  
   
   // Start server
   server.listen({
