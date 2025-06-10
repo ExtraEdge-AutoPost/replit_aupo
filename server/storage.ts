@@ -17,7 +17,7 @@ import {
   postStatusEnum,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and, lte, gte, desc } from "drizzle-orm";
+import { eq, and, lte, gte, desc, not, isNull } from "drizzle-orm";
 import { deleteMediaFile } from "./utils/image-processor";
 
 export interface IStorage {
@@ -48,6 +48,8 @@ export interface IStorage {
   
   // Posts operations
   getPost(id: number): Promise<Post | undefined>;
+  getScheduledPosts(): Promise<Post[]>;
+  getDraftPostsLatestScheduledFor(userId: number): Promise<Post[]>;
   getPostsByUserId(userId: number): Promise<Post[]>;
   getPostsByInstagramAccountId(accountId: number): Promise<Post[]>;
   getDraftPostsByUserId(userId: number): Promise<Post[]>;
@@ -213,11 +215,13 @@ export class DatabaseStorage implements IStorage {
       .limit(1);
   }
 
-  async getScheduledPosts(): Promise<Post[]> {
+  async getScheduledPosts(): Promise<any[]> {
     return await db.select()
       .from(posts)
+      .innerJoin(instagramAccounts, eq(posts.instagramAccountId, instagramAccounts.id))
       .where(and(
         eq(posts.status, "draft"),
+        not(isNull(posts.scheduledFor)),
         lte(posts.scheduledFor, new Date())
       ));
   }

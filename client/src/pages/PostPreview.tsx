@@ -574,19 +574,27 @@ export default function PostPreview() {
       setLocation("/profile");
       return;
     }
-    
+
     setPublishingAll(true);
     try {
-      const response = await fetch("/api/publish-all-posts", { 
-        method: "POST", 
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({userId: JSON.parse(userInfo).id}),
+      const response = await fetch("/api/publish-all-posts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: JSON.parse(userInfo).id }),
       });
-      if(!response.ok) throw new Error(`Failed to publish all posts response : ${response.status}`);
+      if (!response.ok)
+        throw new Error(
+          `Failed to publish all posts response : ${response.status}`,
+        );
       const result = await response.json();
-      if(!result.success) throw new Error(`Failed to publish all posts : ${result.error}`);
-      console.log(`\n\npublishAllPosts success : ${JSON.stringify(result)}\n\n`);
-      const newImages = images.filter((image, index) => image.postId !== result.published[index].id);
+      if (!result.success)
+        throw new Error(`Failed to publish all posts : ${result.error}`);
+      console.log(
+        `\n\npublishAllPosts success : ${JSON.stringify(result)}\n\n`,
+      );
+      const newImages = images.filter(
+        (image, index) => image.postId !== result.published[index].id,
+      );
       setImages(newImages);
       toast({
         title: t("toast.publishAllSuccess.title"),
@@ -605,8 +613,6 @@ export default function PostPreview() {
       setPublishingAll(false);
     }
   };
-
- 
 
   if (loading) {
     return (
@@ -672,7 +678,7 @@ export default function PostPreview() {
         <Link href={userInfo ? "/post-preview" : "/"}>
           <div className="text-2xl font-semibold flex items-center cursor-pointer">
             <div className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">
-              {t("common:appName")}
+              Auto Post
             </div>
           </div>
         </Link>
@@ -732,7 +738,7 @@ export default function PostPreview() {
         <div className="flex justify-between items-center mb-3">
           <h3 className="text-lg font-medium text-gray-800 flex items-center">
             <FiPenTool className="mr-2 text-pink-500" />
-            {t("sharedPrompt.title", "Collaborative Prompt")}
+            {t("promptCustomeBox.title")}
           </h3>
           {isEditingPrompt ? (
             <div className="flex gap-2">
@@ -791,14 +797,11 @@ export default function PostPreview() {
             <div className="text-xs text-gray-500 mb-2">
               {sharedPromptData?.prompt ? (
                 <>
-                  {t("sharedPrompt.lastUpdated", "Last updated")}:{" "}
+                  {t("promptCustomeBox.lastUpdated")}:{" "}
                   {new Date(sharedPromptData.prompt.updatedAt).toLocaleString()}
                 </>
               ) : (
-                t(
-                  "sharedPrompt.noPromptYet",
-                  "No shared prompt yet. Be the first to create one!",
-                )
+                t("promptCustomeBox.noPromp")
               )}
             </div>
           )}
@@ -916,7 +919,7 @@ export default function PostPreview() {
                 className="text-gray-500"
               >
                 <FiX className="w-4 h-4 mr-1" />
-                {t("customPrompt.cancel", "Cancel")}
+                {t("promptCustomeBox.cancelBtn")}
               </Button>
               <Button
                 size="sm"
@@ -925,7 +928,7 @@ export default function PostPreview() {
               >
                 {/* Add loading state if needed */}
                 <FiSave className="w-4 h-4 mr-1" />
-                {t("customPrompt.save", "Save")}
+                {t("promptCustomeBox.saveBtn")}
               </Button>
             </div>
           ) : (
@@ -936,7 +939,7 @@ export default function PostPreview() {
               className="text-purple-600 border-purple-300 hover:bg-purple-50"
             >
               <FiEdit className="w-4 h-4 mr-1" />
-              {t("customPrompt.edit", "Edit")}
+              {t("promptCustomeBox.edit")}
             </Button>
           )}
         </div>
@@ -954,17 +957,14 @@ export default function PostPreview() {
             />
             <div className="mt-2 p-2 bg-blue-50 border border-blue-100 rounded text-xs text-gray-600">
               <p className="font-medium mb-1">
-                {t(
-                  "customPrompt.variableHelp.title",
-                  "You can use these variables in your prompt:",
-                )}
+                {t("promptCustomeBox.variables.editHint")}
               </p>
               <ul className="list-disc pl-5 space-y-1">
                 <li>
                   <span className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded-sm font-medium">
                     %subject%
                   </span>{" "}
-                  - {t("customPrompt.variableHelp.subject", "Account name")}
+                  - {t("promptCustomeBox.variables.subject")}
                 </li>
                 <li>
                   <span className="bg-green-100 text-green-800 px-1 py-0.5 rounded-sm font-medium">

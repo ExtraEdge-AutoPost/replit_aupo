@@ -1,11 +1,27 @@
 {
-  "pageTitle": "당신의 창의적인 순간을 완성하세",
-  "pageSubtitle": "{count}개의 게시물에 캡션, 해시태그를 추가하고 예약하세요.",
-  "captionEditHint": "캡션이나 해시태그를 클릭하여 수정하세요.",
-  "captionEditHintEnter": "변경 사항을 저장하려면 Enter 키를 누르세요.",
-  "shareStoryButton": "더 많은 스토리 공유",
+  "pageTitle": "당신의 창의적인 순간을 완성하세요",
+  "pageSubtitle": "{{count}}개의 게시물에 캡션, 해시태그를 추가하고 예약하세요.",
+  "captionEditHint": "1. 캡션이나 해시태그를 클릭하여 수정하세요.",
+  "captionEditHintEnter": "2. 변경 사항을 저장하려면 Enter 키를 누르세요.",
+  "shareStoryButton": "사진 추가하기",
   "profileLink": "프로필",
   "publishAllButton": "모두 지금 게시",
+  
+  "promptCustomeBox": {
+    "title": "나의 제시어",
+    "lastUpdated": "마지막 업데이트",
+    "editBtn": "수정",
+    "cancelBtn": "취소",
+    "saveBtn": "저장",
+    "noPrompt": "아직 공유 제시어가 없습니다. 가장 먼저 제시어를 만들어 보세요!",
+    "variables": {
+      "hint": "제시어를 계정 정보로 대체됩니다.",
+      "editHint": "해당 제시어를 사용할 수 있습니다:"
+      "subject": "계정 이름",
+      "summary": "요약",
+      "business": "업종"
+  },
+  
   "deletePostButton": "게시물 삭제",
   "confirmDelete": {
     "title": "삭제 확인",

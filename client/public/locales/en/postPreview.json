@@ -124,5 +124,8 @@
       "moreOptions": "More Options",
       "changeImage": "Change Image"
     }
+  },
+  prompt: {
+    "title": "나의 규칙"
   }
 }
