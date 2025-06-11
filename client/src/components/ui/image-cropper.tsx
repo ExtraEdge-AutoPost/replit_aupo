@@ -5,6 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 import { useZustandStore } from "@/lib/zustandStore";
 import { useTranslation } from "react-i18next";
+import { dragDropManager } from "@/lib/dragDropManager";
 
 interface ImageCropperProps {
   onImagesChange: (files: File[]) => void;
@@ -28,6 +29,7 @@ export function ImageCropper({
   const { toast } = useToast();
   const { t } = useTranslation("ui");
   const { setUserImages } = useZustandStore();
+  const dropZoneId = useRef(`dropzone-${Math.random().toString(36).substr(2, 9)}`).current;
   const isVideoFile = (file: File): boolean => {
     return file.type.startsWith("video/");
   };
