@@ -216,7 +216,14 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getScheduledPosts(): Promise<any[]> {
-    return await db.select()
+    return await db.select({
+      id: posts.id,
+      imageUrl: posts.imageUrl,
+      caption: posts.caption,
+      hashtags: posts.hashtags,
+      businessId: instagramAccounts.businessId,
+      accessToken: instagramAccounts.accessToken
+    })
       .from(posts)
       .innerJoin(instagramAccounts, eq(posts.instagramAccountId, instagramAccounts.id))
       .where(and(

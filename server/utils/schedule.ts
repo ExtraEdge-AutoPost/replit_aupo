@@ -69,16 +69,16 @@ export async function uploadScheduledPost() {
   try {
     //스케줄링된 포스트 가져오기
     const scheduledPosts = await storage.getScheduledPosts();
-    console.log(`\n\nscheduledPosts : ${JSON.stringify(scheduledPosts)}\n\n`);
+    // console.log(`\n\nscheduledPosts : ${JSON.stringify(scheduledPosts)}\n\n`);
     
     if(scheduledPosts.length === 0) {
-      console.log(`[node cron : uploadScheduledPost] - no scheduled posts`);
+      // console.log(`\n\n[node cron : uploadScheduledPost] - no scheduled posts\n\n`);
       return `[node cron : uploadScheduledPost] - no scheduled posts`;
     }
     //스케줄링된 포스트를 순차적으로 처리
     const publishTask = scheduledPosts.map(async (post) => limit(() => publishPost(post)));
     const publishResult = await Promise.allSettled(publishTask);
-    console.log(`\n\npublishResult : ${JSON.stringify(publishResult)}\n\n`);
+    console.log(`\n\npublishResult : ${JSON.stringify(publishResult)}`);
 
     //퍼블리쉬된 포스트 정보 업데이트 순차처리
     const updatePostTask = scheduledPosts.map((post, index) => {
@@ -87,9 +87,9 @@ export async function uploadScheduledPost() {
       if(result.status === 'fulfilled' && result.value.id) return limit(() => updatePostData(postId));
     });
     const updatePostResult = await Promise.allSettled(updatePostTask);
-    return {scheduledPosts: scheduledPosts, publishResult: publishResult, updatePostResult: updatePostResult};
+    console.log(`\nupdatePostResult : ${JSON.stringify(updatePostResult)}\n\n`);
   } catch (error) {
-    console.error(`[node cron : uploadScheduledPost Err] - ${error}`);
+    console.error(`\n\n[node cron : uploadScheduledPost Err] - ${error}\n\n`);
     return error;
   }
 }

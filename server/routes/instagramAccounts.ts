@@ -27,7 +27,7 @@ router.get("/instagram-token", async (req: Request, res: Response) => {
     });
     if (!response.ok) throw new Error(`res.status error: ${response.status}`);
     const result = await response.json();
-    const { access_token, user_id } = result;
+    const { access_token, user_id, permissions } = result;
 
     //단기토큰을 장기토큰으로 교환하기
     const req_longToken_Uri = `${process.env.VITE_INSTAGRAM_LONG_TOKEN_URL}
@@ -46,14 +46,14 @@ router.get("/instagram-token", async (req: Request, res: Response) => {
     const longToken = resultLongToken.access_token;
 
     //인스타그램에서 프로필 정보 받아오기
-    const req_profile_Uri = `https://graph.instagram.com/v22.0/${user_id}
+    const req_profile_Uri = `https://graph.instagram.com/${process.env.VITE_INSTAGRAM_API_VERSION}/${user_id}
     ?fields=username,name,biography,profile_picture_url
     &access_token=${longToken}
     `;
     const responseProfile = await fetch(req_profile_Uri.replaceAll(" ", ""));
     if (!responseProfile.ok)
       throw new Error(
-        `responseProfile.status error: ${responseProfile.status}`,
+        `responseProfile.status error: ${responseProfile.status} \n user_id : ${user_id} \n long_token : ${longToken} \n permissions: ${permissions}`,
       );
     const resultProfile = await responseProfile.json();
     const {
@@ -123,7 +123,7 @@ router.get("/instagram-refresh-token", async (req: Request, res: Response) => {
 // GET request a Instagram user media
 router.get("/instagram-media", async (req: Request, res: Response) => {
   const { access_token, user_id } = req.query;
-  const reqUri = `https://graph.instagram.com/v22.0/${user_id}/media
+  const reqUri = `https://graph.instagram.com/${process.env.VITE_INSTAGRAM_API_VERSION}/${user_id}/media
   ?fields=id,caption,media_type,media_url,permalink,timestamp,username
   &access_token=${access_token}
   `;

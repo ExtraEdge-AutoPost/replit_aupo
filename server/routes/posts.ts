@@ -32,7 +32,7 @@ function delay(ms: number): Promise<void> {
 
 //포스팅 미디어 생성 (인스타 업데이트전 이미지를 가상의 컨테이너에 넣음 : 인스타 강요사항)
 async function createMediaContainer(post:Post, instagramBusinessId:string, accessToken:string):Promise<string> {
-  const url = `https://graph.instagram.com/v22.0/${instagramBusinessId}/media`;
+  const url = `https://graph.instagram.com/${process.env.VITE_INSTAGRAM_API_VERSION}/${instagramBusinessId}/media`;
   const payload = {
     image_url: `${process.env.VITE_SERVER_URL}${post.imageUrl}`,
     caption: `${post.caption} ${post.hashtags}`,
@@ -50,7 +50,7 @@ async function createMediaContainer(post:Post, instagramBusinessId:string, acces
 
 //포스팅 미디어 게시 요청
 async function publishMediaContainer(containerId:string, instagramBusinessId:string, accessToken:string, maxRetries = 3, delayMs= 3000):Promise<any> {
-  const url = `https://graph.instagram.com/v22.0/${instagramBusinessId}/media_publish`;
+  const url = `https://graph.instagram.com/${process.env.VITE_INSTAGRAM_API_VERSION}/${instagramBusinessId}/media_publish`;
   for(let attempt = 1; attempt < maxRetries; attempt++) {
     if(attempt > 1) await delay(delayMs);
     const response = await fetch(url, {
@@ -286,9 +286,7 @@ router.put("/draft-posts/:postId", async (req: Request, res: Response) => {
     if (headline !== undefined) updateData.headline = headline;
     if (caption !== undefined) updateData.caption = caption;
     if (hashtags !== undefined) updateData.hashtags = hashtags;
-    if (scheduledFor !== undefined) {
-      updateData.scheduledFor = scheduledFor === null ? null : new Date(scheduledFor);
-    }
+    if (scheduledFor !== undefined) updateData.scheduledFor = new Date(scheduledFor);
 
     // Check if there's anything to update
     if (Object.keys(updateData).length === 0) {

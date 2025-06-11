@@ -738,7 +738,7 @@ export default function PostPreview() {
         <div className="flex justify-between items-center mb-3">
           <h3 className="text-lg font-medium text-gray-800 flex items-center">
             <FiPenTool className="mr-2 text-pink-500" />
-            {t("promptCustomeBox.title")}
+            {t("promptCustomBox.title")}
           </h3>
           {isEditingPrompt ? (
             <div className="flex gap-2">
@@ -797,7 +797,7 @@ export default function PostPreview() {
             <div className="text-xs text-gray-500 mb-2">
               {sharedPromptData?.prompt ? (
                 <>
-                  {t("promptCustomeBox.lastUpdated")}:{" "}
+                  {t("promptCustomBox.lastUpdated")}:{" "}
                   {new Date(sharedPromptData.prompt.updatedAt).toLocaleString()}
                 </>
               ) : (
@@ -807,42 +807,36 @@ export default function PostPreview() {
           )}
         </div>
 
+        {/* Global Prompt */}
         {isEditingPrompt ? (
           <>
             <textarea
               value={sharedPrompt}
               onChange={(e) => setSharedPrompt(e.target.value)}
               className="w-full border border-gray-300 rounded-md p-3 focus:ring-2 focus:ring-pink-500 focus:border-transparent min-h-[100px] text-sm"
-              placeholder={t(
-                "sharedPrompt.placeholder",
-                "Enter a prompt that others can use and build upon...",
-              )}
             />
             <div className="mt-2 p-2 bg-blue-50 border border-blue-100 rounded text-xs text-gray-600">
               <p className="font-medium mb-1">
-                {t(
-                  "sharedPrompt.variableHelp.title",
-                  "You can use these variables in your prompt:",
-                )}
+                {t("promptCustomBox.variables.editHint")}
               </p>
               <ul className="list-disc pl-5 space-y-1">
                 <li>
                   <span className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded-sm font-medium">
                     %subject%
                   </span>{" "}
-                  - {t("sharedPrompt.variableHelp.subject", "Account name")}
+                  - {t("promptCustomBox.variables.subject")}
                 </li>
                 <li>
                   <span className="bg-green-100 text-green-800 px-1 py-0.5 rounded-sm font-medium">
                     %summary%
                   </span>{" "}
-                  - {t("sharedPrompt.variableHelp.summary", "Bio/Summary")}
+                  - {t("promptCustomBox.variables.summary")}
                 </li>
                 <li>
                   <span className="bg-amber-100 text-amber-800 px-1 py-0.5 rounded-sm font-medium">
                     %business%
                   </span>{" "}
-                  - {t("sharedPrompt.variableHelp.business", "Business name")}
+                  - {t("promptCustomBox.variables.business")}
                 </li>
               </ul>
             </div>
@@ -853,7 +847,7 @@ export default function PostPreview() {
               renderPromptWithVariables(sharedPrompt)
             ) : (
               <span className="text-gray-400 italic">
-                {t("sharedPrompt.empty", "No prompt has been shared yet.")}
+                {t("promptCustomBox.noPrompt")}
               </span>
             )}
           </div>
@@ -862,12 +856,7 @@ export default function PostPreview() {
         {!isEditingPrompt && sharedPrompt && (
           <>
             <div className="mt-2 text-xs text-gray-500 border-t border-gray-200 pt-2">
-              <span className="italic">
-                {t(
-                  "sharedPrompt.variables.hint",
-                  "Variables in the prompt will be replaced with your account information:",
-                )}
-              </span>{" "}
+              <span className="italic">{t("customPrompt.variables.hint")}</span>{" "}
               <span className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">
                 %subject%
               </span>{" "}
@@ -919,7 +908,7 @@ export default function PostPreview() {
                 className="text-gray-500"
               >
                 <FiX className="w-4 h-4 mr-1" />
-                {t("promptCustomeBox.cancelBtn")}
+                {t("promptCustomBox.cancelBtn")}
               </Button>
               <Button
                 size="sm"
@@ -928,7 +917,7 @@ export default function PostPreview() {
               >
                 {/* Add loading state if needed */}
                 <FiSave className="w-4 h-4 mr-1" />
-                {t("promptCustomeBox.saveBtn")}
+                {t("promptCustomBox.saveBtn")}
               </Button>
             </div>
           ) : (
@@ -939,44 +928,41 @@ export default function PostPreview() {
               className="text-purple-600 border-purple-300 hover:bg-purple-50"
             >
               <FiEdit className="w-4 h-4 mr-1" />
-              {t("promptCustomeBox.edit")}
+              {t("promptCustomBox.editBtn")}
             </Button>
           )}
         </div>
 
+        {/* Custom Prompt */}
         {isEditingCustomPrompt ? (
           <>
             <textarea
               value={customPrompt}
               onChange={(e) => setCustomPrompt(e.target.value)}
               className="w-full border border-gray-300 rounded-md p-3 focus:ring-2 focus:ring-pink-500 focus:border-transparent min-h-[100px] text-sm"
-              placeholder={t(
-                "customPrompt.placeholder",
-                "Enter your custom prompt...",
-              )}
             />
             <div className="mt-2 p-2 bg-blue-50 border border-blue-100 rounded text-xs text-gray-600">
               <p className="font-medium mb-1">
-                {t("promptCustomeBox.variables.editHint")}
+                {t("promptCustomBox.variables.editHint")}
               </p>
               <ul className="list-disc pl-5 space-y-1">
                 <li>
                   <span className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded-sm font-medium">
                     %subject%
                   </span>{" "}
-                  - {t("promptCustomeBox.variables.subject")}
+                  - {t("promptCustomBox.variables.subject")}
                 </li>
                 <li>
                   <span className="bg-green-100 text-green-800 px-1 py-0.5 rounded-sm font-medium">
                     %summary%
                   </span>{" "}
-                  - {t("customPrompt.variableHelp.summary", "Bio/Summary")}
+                  - {t("promptCustomBox.variables.summary")}
                 </li>
                 <li>
                   <span className="bg-amber-100 text-amber-800 px-1 py-0.5 rounded-sm font-medium">
                     %business%
                   </span>{" "}
-                  - {t("customPrompt.variableHelp.business", "Business name")}
+                  - {t("promptCustomBox.variables.business")}
                 </li>
               </ul>
             </div>
@@ -987,7 +973,7 @@ export default function PostPreview() {
               renderPromptWithVariables(customPrompt)
             ) : (
               <span className="text-gray-400 italic">
-                {t("customPrompt.empty", "Enter your custom prompt here.")}
+                {t("promptCustomBox.noPrompt")}
               </span>
             )}
           </div>
@@ -996,12 +982,7 @@ export default function PostPreview() {
         {!isEditingCustomPrompt && customPrompt && (
           <>
             <div className="mt-2 text-xs text-gray-500 border-t border-gray-200 pt-2">
-              <span className="italic">
-                {t(
-                  "customPrompt.variables.hint",
-                  "Variables in the prompt will be replaced with your account information:",
-                )}
-              </span>{" "}
+              <span className="italic">{t("customPrompt.variables.hint")}</span>{" "}
               <span className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">
                 %subject%
               </span>{" "}
