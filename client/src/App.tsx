@@ -21,6 +21,7 @@ import AdminLogin from "@/admin/AdminLogin";
 import { onAuthStateChanged, signOut, User } from "firebase/auth";
 import { auth } from "./pages/Firebase";
 import { useTranslation } from "react-i18next";
+import { DragDropProvider } from "@/contexts/DragDropContext";
 
 /**
  * Routes configuration component
@@ -131,8 +132,10 @@ function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Router user={user} />
-      <Toaster />
+      <DragDropProvider>
+        <Router user={user} />
+        <Toaster />
+      </DragDropProvider>
     </QueryClientProvider>
   );
 }

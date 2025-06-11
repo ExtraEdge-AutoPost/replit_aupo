@@ -1,5 +1,6 @@
 import { QueryClient, QueryFunction, DefaultOptions } from "@tanstack/react-query";
 import { toast } from "@/hooks/use-toast";
+import { localDB } from "./drizzleLocal";
 
 /**
  * HTTP methods type

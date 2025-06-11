@@ -271,7 +271,7 @@ function UserPost({
     const postId = imageData.postId;
     try {
       // Wrap user-edited caption in main_content tags for proper server processing
-      const captionText = dialogCaption || '';
+      const captionText = dialogCaption ?? '';
       const formattedCaption = captionText.includes('<main_content>') 
         ? captionText 
         : `<main_content>${captionText}</main_content>`;
