@@ -187,12 +187,15 @@ export function ImageCropper({
     }
   }, [files, onImagesChange, toast, setLocation]);
 
-  // Clean up URL objects when component unmounts
+  // Clean up URL objects when component unmounts and manage drag-drop
   useEffect(() => {
+    const registered = dragDropManager.registerDropZone(dropZoneId);
+    
     return () => {
       previews.forEach((preview) => URL.revokeObjectURL(preview.url));
+      dragDropManager.unregisterDropZone(dropZoneId);
     };
-  }, [previews]);
+  }, [previews, dropZoneId]);
 
   return (
     <div className="w-full">

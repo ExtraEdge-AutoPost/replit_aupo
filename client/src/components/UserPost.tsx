@@ -270,11 +270,17 @@ function UserPost({
     setIsCaptionsSaving(true);
     const postId = imageData.postId;
     try {
+      // Wrap user-edited caption in main_content tags for proper server processing
+      const captionText = dialogCaption || '';
+      const formattedCaption = captionText.includes('<main_content>') 
+        ? captionText 
+        : `<main_content>${captionText}</main_content>`;
+        
       const response = await fetch(`/api/draft-posts/${postId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          caption: dialogCaption,
+          caption: formattedCaption,
           hashtags: dialogHashTag,
         }),
       });
@@ -292,8 +298,8 @@ function UserPost({
       };
       setImageData(newImageData);
       toast({
-        title: t("toast.captionsSaved.title"),
-        description: t("toast.captionsSaved.description"),
+        title: t("toast.captionsSaved.title", "Caption Saved"),
+        description: t("toast.captionsSaved.description", "Your caption changes have been saved successfully."),
       });
     } catch (error) {
       console.error("saveCaptionsServer Error : ", error);
