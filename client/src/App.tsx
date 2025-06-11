@@ -73,6 +73,7 @@ function App() {
   // Load user from cache if available
   const loadCachedUser = useCallback(() => {
     const cachedUser = sessionStorage.getItem("userInfo");
+    console.log(`Cached user: ${cachedUser}`);
     if (cachedUser) {
       try {
         const parsedUser = JSON.parse(cachedUser);

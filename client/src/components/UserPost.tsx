@@ -345,15 +345,26 @@ function UserPost({
       setLocation(`/profile`);
       return;
     }
-    setEditingDate(imageData.scheduledFor);
-    const timeHour = imageData
-      .scheduledFor!.getHours()
-      .toString()
-      .padStart(2, "0");
-    const timeMinute = imageData
-      .scheduledFor!.getMinutes()
-      .toString()
-      .padStart(2, "0");
+    // Set initial date and time for editing
+    let timeHour = editingTime.hour;
+    let timeMinute = editingTime.minute;
+    
+    if(imageData.scheduledFor) {
+      setEditingDate(imageData.scheduledFor);
+      timeHour = imageData
+        .scheduledFor!.getHours()
+        .toString()
+        .padStart(2, "0");
+      timeMinute = imageData
+        .scheduledFor!.getMinutes()
+        .toString()
+        .padStart(2, "0");
+    } else {
+      const now = new Date();
+      const setDay = now.setDate(now.getDate() + 2);
+      setEditingDate(new Date(setDay));
+    }
+    
     setEditingTime({ ...editingTime, hour: timeHour, minute: timeMinute });
     setEditingSchedule(true);
   };

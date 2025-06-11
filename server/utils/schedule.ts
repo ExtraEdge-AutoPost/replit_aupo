@@ -73,7 +73,7 @@ export async function uploadScheduledPost() {
     
     if(scheduledPosts.length === 0) {
       console.log(`[node cron : uploadScheduledPost] - no scheduled posts`);
-      return;
+      return `[node cron : uploadScheduledPost] - no scheduled posts`;
     }
     //스케줄링된 포스트를 순차적으로 처리
     const publishTask = scheduledPosts.map(async (post) => limit(() => publishPost(post)));
@@ -87,7 +87,9 @@ export async function uploadScheduledPost() {
       if(result.status === 'fulfilled' && result.value.id) return limit(() => updatePostData(postId));
     });
     const updatePostResult = await Promise.allSettled(updatePostTask);
+    return {scheduledPosts: scheduledPosts, publishResult: publishResult, updatePostResult: updatePostResult};
   } catch (error) {
     console.error(`[node cron : uploadScheduledPost Err] - ${error}`);
+    return error;
   }
 }

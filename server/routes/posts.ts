@@ -1,5 +1,6 @@
 import { Router, Request, Response } from "express";
 import { storage } from "../storage";
+import { uploadScheduledPost } from "../utils/schedule";
 import {
   insertPostSchema,
   insertInstagramAccountSchema,
@@ -477,6 +478,21 @@ router.post("/publish-all-posts", async (req: Request, res: Response) => {
     res.json({
       success: false,
       error: `Failed to publish all posts : ${error}`,
+    });
+  }
+});
+
+router.get("/scheduled-posts", async (req: Request, res: Response) =>{
+  try {
+    const result = await uploadScheduledPost();
+    res.json({
+      success: true,
+      result: result,
+    });
+  } catch(error) {
+    res.json({
+      success: false,
+      error: `Failed to get scheduled posts : ${error}`,
     });
   }
 });
