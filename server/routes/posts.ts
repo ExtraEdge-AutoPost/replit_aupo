@@ -286,7 +286,9 @@ router.put("/draft-posts/:postId", async (req: Request, res: Response) => {
     if (headline !== undefined) updateData.headline = headline;
     if (caption !== undefined) updateData.caption = caption;
     if (hashtags !== undefined) updateData.hashtags = hashtags;
-    if (scheduledFor !== undefined) updateData.scheduledFor = new Date(scheduledFor);
+    if (scheduledFor !== undefined) {
+      updateData.scheduledFor = scheduledFor === null ? null : new Date(scheduledFor);
+    }
 
     // Check if there's anything to update
     if (Object.keys(updateData).length === 0) {

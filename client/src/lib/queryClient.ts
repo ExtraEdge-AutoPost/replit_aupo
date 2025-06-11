@@ -179,8 +179,7 @@ export async function apiRequest<T = any>(
 /**
  * Generic query function for React Query
  */
-export const getQueryFn: <T>() => QueryFunction<T> =
-  () =>
+export const getQueryFn = <T = any>(): QueryFunction<T> =>
   async ({ queryKey, signal }) => {
     const url = queryKey[0] as string;
     return apiRequest<T>('GET', url, undefined, { signal });
