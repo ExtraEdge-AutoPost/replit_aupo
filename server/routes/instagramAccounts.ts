@@ -171,10 +171,15 @@ router.get(
         `Found ${accounts.length} Instagram accounts for user ID: ${userId}`,
       ); // Info log
 
-      const account = accounts.map((list) => ({ instagramId : list.id, ...list }));
-      const [{id, userId:insta_user_id, businessId, accessToken, ...enhancedAccounts }] = account;
+      // accounts 배열이 비었는지 먼저 확인
+      if (accounts.length === 0) {
+        res.status(200).json({ sucess: true, accounts: []});
+      } else {
+        const account = accounts.map((list) => ({ instagramId : list.id, ...list}));
+        const [{id, userId:insta_user_id, businessId, accessToken, ...enhancedAccounts }] = account;
 
-      res.status(200).json({ success: true, accounts: [enhancedAccounts] });
+        res.status(200).json({ success: true, accounts: enhancedAccounts });
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown error";
       console.error(
