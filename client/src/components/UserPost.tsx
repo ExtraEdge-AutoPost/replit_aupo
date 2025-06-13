@@ -58,7 +58,7 @@ interface UserPostProps {
   isLoadingTrends: boolean;
   trendsError: Error | null;
   relationKeywords: string[];
-  createRelationKeywords: (userInfo:any) => Promise<void>;
+  createRelationKeywords: (userInfo: any) => Promise<void>;
   customPrompt: string;
 }
 
@@ -114,11 +114,70 @@ function UserPost({
   }>({ [index]: [] });
   const [keywordText, setKeywordText] = useState<string>("");
 
+  // 신규 캡션 생성
+  const createNewCaptions = async () => {
+    setCaptionsGenerate(true);
+    try {
+      const postDatas = await generateCaptionWithCollaborativePrompt(
+        "", //image.imageBase64!
+        customPrompt,
+        "instagram",
+        accountName,
+        accountBio,
+        businessName,
+        keywordText,
+      );
+
+      console.log(`postDatas - ${JSON.stringify(postDatas)}`);
+
+      const headLineResult = extractTagContent("headline", postDatas);
+      const captionResult = extractTagContent("main_content", postDatas);
+      const hashTagResult = extractTagContent("hashtags", postDatas);
+
+      if (userInfo) {
+        const response = await fetch(`api/draft-posts/${image.postId}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            headline: headLineResult,
+            caption: captionResult,
+            hashtags: hashTagResult,
+          }),
+        });
+        if (!response.ok)
+          throw new Error(
+            `draft-posts-captions response not ok ${response.status}`,
+          );
+        const result = await response.json();
+        if (!result.success)
+          throw new Error(
+            `draft-posts-captions not success ${response.status}`,
+          );
+      }
+      setImageData({
+        ...imageData,
+        headline: headLineResult,
+        caption: captionResult,
+        hashtags: hashTagResult,
+      });
+    } catch (error) {
+      console.error(`[getPostDatas Err] - ${error}`);
+      toast({
+        title: t("toast.captionGenerateError.title"),
+        description: t(`toast.captionGenerateError.description : ${error}`),
+        variant: "destructive",
+      });
+    } finally {
+      if (editCaptions) setEditCaptions(false);
+      setCaptionsGenerate(false);
+    }
+  };
+
   useEffect(() => {
-    if (!image.headline && !image.caption && !image.hashtags) {
+    if (!image.headline && !image.caption && !image.hashtags && accountName && accountBio && businessName) {
       createNewCaptions();
     }
-  }, []);
+  }, [accountName, accountBio, businessName,]);
 
   // Effect to auto-resize textareas when they are first rendered or when headLine, caption, hashTag change
   useEffect(() => {
@@ -142,60 +201,7 @@ function UserPost({
     }
   }, [selectedKeywords]);
 
-  const createNewCaptions = async () => {
-    setCaptionsGenerate(true);
-    try {
-      const postDatas = await generateCaptionWithCollaborativePrompt(
-        "", //image.imageBase64!
-        customPrompt,
-        "instagram",
-        accountName,
-        accountBio,
-        businessName,
-        keywordText,
-      );
-      const headLineResult = extractTagContent("headline", postDatas);
-      const captionResult = extractTagContent("main_content", postDatas);
-      const hashTagResult = extractTagContent("hashtags", postDatas);
-
-      if (userInfo.id) {
-        const response = await fetch(`api/draft-posts/${image.postId}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            headline: headLineResult,
-            caption: captionResult,
-            hashtags: hashTagResult,
-          }),
-        });
-        if (!response.ok)
-          throw new Error(
-            `draft-posts-captions response not ok ${response.status}`,
-          );
-        const result = await response.json();
-        if (!result.success)
-          throw new Error(
-            `draft-posts-captions not success ${response.status}`,
-          );
-        setImageData({
-          ...imageData,
-          headline: result.post.headline,
-          caption: result.post.caption,
-          hashtags: result.post.hashtags,
-        });
-      }
-    } catch (error) {
-      console.error(`[getPostDatas Err] - ${error}`);
-      toast({
-        title: t("toast.captionGenerateError.title"),
-        description: t(`toast.captionGenerateError.description : ${error}`),
-        variant: "destructive",
-      });
-    } finally {
-      if(editCaptions) setEditCaptions(false);
-      setCaptionsGenerate(false);
-    }
-  };
+  
 
   // 이미지 변경 버튼 클릭시 가입유저는 변경 창 띄우기, 미가입 유저는 로그인으로
   const handleImageChangeBtnClick = () => {
@@ -271,11 +277,11 @@ function UserPost({
     const postId = imageData.postId;
     try {
       // Wrap user-edited caption in main_content tags for proper server processing
-      const captionText = dialogCaption ?? '';
-      const formattedCaption = captionText.includes('<main_content>') 
-        ? captionText 
+      const captionText = dialogCaption ?? "";
+      const formattedCaption = captionText.includes("<main_content>")
+        ? captionText
         : `<main_content>${captionText}</main_content>`;
-        
+
       const response = await fetch(`/api/draft-posts/${postId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -299,7 +305,10 @@ function UserPost({
       setImageData(newImageData);
       toast({
         title: t("toast.captionsSaved.title", "Caption Saved"),
-        description: t("toast.captionsSaved.description", "Your caption changes have been saved successfully."),
+        description: t(
+          "toast.captionsSaved.description",
+          "Your caption changes have been saved successfully.",
+        ),
       });
     } catch (error) {
       console.error("saveCaptionsServer Error : ", error);
@@ -316,7 +325,7 @@ function UserPost({
 
   // 싱글 퍼블리싱 버튼을 눌렀을때 가입유저는 인스타 계정 연결 여부 확인, 미가입 유저는 로그인으로
   const handlePublishSinglePostClick = () => {
-    if (!userInfo.id) {
+    if (!userInfo) {
       setLocation(`/auth?returnUrl=${encodeURIComponent("/post-preview")}`);
       return;
     }
@@ -343,7 +352,7 @@ function UserPost({
 
   // 날짜수정 버튼을 눌렸을때 가입유저는 인스타 계정 연결 여부 확인, 미가입 유저는 로그인으로
   const handleEditScheduleClick = () => {
-    if (!userInfo.id) {
+    if (!userInfo) {
       setLocation(`/auth?returnUrl=${encodeURIComponent("/post-preview")}`);
       return;
     }
@@ -354,13 +363,10 @@ function UserPost({
     // Set initial date and time for editing
     let timeHour = editingTime.hour;
     let timeMinute = editingTime.minute;
-    
-    if(imageData.scheduledFor) {
+
+    if (imageData.scheduledFor) {
       setEditingDate(imageData.scheduledFor);
-      timeHour = imageData
-        .scheduledFor!.getHours()
-        .toString()
-        .padStart(2, "0");
+      timeHour = imageData.scheduledFor!.getHours().toString().padStart(2, "0");
       timeMinute = imageData
         .scheduledFor!.getMinutes()
         .toString()
@@ -370,7 +376,7 @@ function UserPost({
       const setDay = now.setDate(now.getDate() + 2);
       setEditingDate(new Date(setDay));
     }
-    
+
     setEditingTime({ ...editingTime, hour: timeHour, minute: timeMinute });
     setEditingSchedule(true);
   };
@@ -671,8 +677,8 @@ function UserPost({
                         {/* 키워드 재생성 버튼 - 탭이 연관키워드 일때만 */}
                         {activeTab === "related" && (
                           <div className="flex justify-end mt-4">
-                            <button 
-                              className='flex justify-center items-center rounded-[5px] text-xs py-2  px-3.5  border border-gray-700'
+                            <button
+                              className="flex justify-center items-center rounded-[5px] text-xs py-2  px-3.5  border border-gray-700"
                               onClick={() => createRelationKeywords(userInfo)}
                             >
                               <FiRefreshCcw /> 키워드 재생성

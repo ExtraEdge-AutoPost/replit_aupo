@@ -6,13 +6,11 @@
   "shareStoryButton": "사진 추가하기",
   "profileLink": "프로필",
   "publishAllButton": "모두 지금 게시",
-
-  "promptCustomBox": {
-    "title": "나의 제시어",
+  
+  "promptBox": {
+    "global.title": "기본 프롬프트",
+    "custom.title": "개인 맞춤형 프롬프트",
     "lastUpdated": "마지막 업데이트",
-    "editBtn": "수정",
-    "cancelBtn": "취소",
-    "saveBtn": "저장",
     "noPrompt": "아직 공유 제시어가 없습니다. 가장 먼저 제시어를 만들어 보세요!",
     "variables": {
       "hint": "제시어가 계정 정보로 대체됩니다.",
@@ -20,6 +18,21 @@
       "subject": "계정 이름",
       "summary": "업체 설명",
       "business": "업종"
+    },
+    "buttons": {
+      "edit": "수정",
+      "save": "저장",
+      "cancel": "취소",
+      "saving": "저장 중..."
+    },
+    "copy": {
+      "title": "복사 성공!",
+      "description": "클립보드에 복사되었습니다.",
+      "button": "내용 복사",
+      "error": {
+        "title": "복사 실패",
+        "description": "클립보드에 복사할 수 없습니다. 다시 시도해 주세요."
+      }
     }
   },
 

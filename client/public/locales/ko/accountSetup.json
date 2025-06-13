@@ -1,0 +1,28 @@
+{
+  "title": "계정 설정",
+  "subtitle": "계정 정보를 입력하세요",
+  "uploadStatus": "업로드 현황",
+  "fields": {
+    "accountName": {
+      "label": "계정 이름",
+      "placeholder": "계정 이름을 입력하세요"
+    },
+    "businessName": {
+      "label": "업체 이름",
+      "placeholder": "업체 이름을 입력하세요"
+    },
+    "accountBio": {
+      "label": "업체 설명",
+      "placeholder": "업체 설명을 입력하세요"
+    }
+  },
+  "buttons": {
+    "default": "다음",
+    "loading": "저장 중...",
+    "back": "뒤로가기"
+  },
+  "issue": {
+    "noImages": "업로드된 이미지가 없거나,",
+    "noAccount": "등록된 계정이 없습니다. 다시 로그인해주세요."
+  }
+}

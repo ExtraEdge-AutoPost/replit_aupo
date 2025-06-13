@@ -171,15 +171,21 @@ router.get(
         `Found ${accounts.length} Instagram accounts for user ID: ${userId}`,
       ); // Info log
 
-      // accounts 배열이 비었는지 먼저 확인
-      if (accounts.length === 0) {
-        res.status(200).json({ sucess: true, accounts: []});
-      } else {
-        const account = accounts.map((list) => ({ instagramId : list.id, ...list}));
-        const [{id, userId:insta_user_id, businessId, accessToken, ...enhancedAccounts }] = account;
+      const account = accounts.map((list) => ({
+        instagramId: list.id,
+        ...list,
+      }));
+      const [
+        {
+          id,
+          userId: insta_user_id,
+          businessId,
+          accessToken,
+          ...enhancedAccounts
+        },
+      ] = account;
 
-        res.status(200).json({ success: true, accounts: enhancedAccounts });
-      }
+      res.status(200).json({ success: true, accounts: [enhancedAccounts] });
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown error";
       console.error(
@@ -354,7 +360,8 @@ router.put(
       if (accessToken !== undefined) updateData.access_token = accessToken;
       if (tokenRefresh !== undefined) updateData.token_refresh = tokenRefresh;
       if (customPrompt !== undefined) updateData.custom_prompt = customPrompt;
-      if (relationKeywords !== undefined) updateData.relation_keywords = relationKeywords;
+      if (relationKeywords !== undefined)
+        updateData.relation_keywords = relationKeywords;
 
       // Convert the generic update data to the proper format for the storage layer
       // by mapping the snake_case database field names to the camelCase properties
@@ -376,7 +383,7 @@ router.put(
         formattedUpdateData.tokenRefresh = updateData.token_refresh;
       if (updateData.custom_prompt !== undefined)
         formattedUpdateData.customPrompt = updateData.custom_prompt;
-      if (updateData.relation_keywords !== undefined) 
+      if (updateData.relation_keywords !== undefined)
         formattedUpdateData.relationKeywords = updateData.relation_keywords;
 
       // Prevent sending empty update

@@ -9,7 +9,6 @@ import { useTranslation } from "react-i18next";
 import { FloatingButton } from "@/components/ui/floating-button";
 import { useZustandStore } from "@/lib/zustandStore";
 
-
 function AccountSetup() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
@@ -71,33 +70,43 @@ function AccountSetup() {
     setUserBusinessName(businessName);
     setUserBio(accountBio);
 
-    if(userInstaAccountId === 0) {
+    if (userInstaAccountId === 0) {
       setLocation("/post-preview");
       setIsSubmitting(false);
-    }
-    else {
+    } else {
       try {
-        const response = await fetch(`/api/instagram-accounts/${userInstaAccountId}`, {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
+        const response = await fetch(
+          `/api/instagram-accounts/${userInstaAccountId}`,
+          {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              accountName,
+              businessName,
+              bio: accountBio,
+            }),
           },
-          body: JSON.stringify({
-            accountName,
-            businessName,
-            bio: accountBio,
-          }),
-        });
-        if(!response.ok) throw new Error(`Failed to create Instagram account: ${response.statusText}`);
+        );
+        if (!response.ok)
+          throw new Error(
+            `Failed to create Instagram account: ${response.statusText}`,
+          );
         const result = await response.json();
-        if(!result.success) throw new Error(`Failed to create Instagram account: ${result.error}`);
+        if (!result.success)
+          throw new Error(
+            `Failed to create Instagram account: ${result.error}`,
+          );
         setLocation("/upload-images");
       } catch (error) {
         console.error("Error setting up account:", error);
         toast({
           title: t("toast.error.title"),
           description:
-            error instanceof Error ? error.message : t("toast.error.description"),
+            error instanceof Error
+              ? error.message
+              : t("toast.error.description"),
           variant: "destructive",
         });
       } finally {
@@ -105,8 +114,6 @@ function AccountSetup() {
       }
     }
   };
-
-  
 
   return (
     <section className="py-8 sm:py-12 md:py-16 px-4 sm:px-6 md:px-8 max-w-4xl mx-auto">
@@ -117,9 +124,8 @@ function AccountSetup() {
         className="w-full"
       >
         <h1 className="text-2xl sm:text-3xl md:text-4xl font-light text-center mb-2">
-          {t("title.prefix")}{" "}
           <span className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent font-normal">
-            {t("title.highlight")}
+            {t("title")}
           </span>
         </h1>
         <p className="text-gray-500 text-sm sm:text-base text-center mb-6 md:mb-8">
@@ -128,12 +134,6 @@ function AccountSetup() {
 
         {userImages.length > 0 ? (
           <>
-            <div className="text-center text-sm sm:text-base mb-6 md:mb-8">
-              <p className="text-gray-600">
-                {t("uploadStatus", { count: userImages.length })}
-              </p>
-            </div>
-
             <form
               onSubmit={handleSubmit}
               className="space-y-4 sm:space-y-5 md:space-y-6 max-w-xl mx-auto"
@@ -143,11 +143,11 @@ function AccountSetup() {
                   htmlFor="accountName"
                   className="block text-sm font-medium text-gray-700 mb-1"
                 >
-                  {t("form.accountName.label")}
+                  {t("fields.accountName.label")}
                 </label>
                 <Input
                   id="accountName"
-                  placeholder={t("form.accountName.placeholder")}
+                  placeholder={t("fields.accountName.placeholder")}
                   value={accountName}
                   onChange={(e) => setAccountName(e.target.value)}
                   className="w-full h-10 md:h-11 text-sm md:text-base"
@@ -160,14 +160,11 @@ function AccountSetup() {
                   htmlFor="businessName"
                   className="block text-sm font-medium text-gray-700 mb-1"
                 >
-                  {t("form.businessName.label", "Business Name")}
+                  {t("fields.businessName.label")}
                 </label>
                 <Input
                   id="businessName"
-                  placeholder={t(
-                    "form.businessName.placeholder",
-                    "Enter your business name",
-                  )}
+                  placeholder={t("fields.businessName.placeholder")}
                   value={businessName}
                   onChange={(e) => setBusinessName(e.target.value)}
                   className="w-full h-10 md:h-11 text-sm md:text-base"
@@ -179,11 +176,11 @@ function AccountSetup() {
                   htmlFor="accountBio"
                   className="block text-sm font-medium text-gray-700 mb-1"
                 >
-                  {t("form.bio.label")}
+                  {t("fields.accountBio.label")}
                 </label>
                 <Textarea
                   id="accountBio"
-                  placeholder={t("form.bio.placeholder")}
+                  placeholder={t("fields.accountBio.placeholder")}
                   value={accountBio}
                   onChange={(e) => setAccountBio(e.target.value)}
                   className="w-full min-h-[80px] sm:min-h-[100px] text-sm md:text-base"
@@ -217,10 +214,10 @@ function AccountSetup() {
                         d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                       ></path>
                     </svg>
-                    {t("form.button.loading")}
+                    {t("buttons.loading")}
                   </span>
                 ) : (
-                  t("form.button.default")
+                  t("buttons.default")
                 )}
               </Button>
             </form>
@@ -228,13 +225,14 @@ function AccountSetup() {
         ) : (
           <div className="text-center py-8 sm:py-10">
             <p className="text-gray-500 text-sm md:text-base mb-4">
-              {t("noImages")}
+              {t("issue.noImages")} <br />
+              {t("issue.noAccount")}
             </p>
             <Button
               onClick={() => setLocation("/")}
               className="px-5 sm:px-6 py-2 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:opacity-90 text-sm md:text-base"
             >
-              {t("backButton")}
+              {t("buttons.back")}
             </Button>
           </div>
         )}
@@ -242,6 +240,6 @@ function AccountSetup() {
       <FloatingButton />
     </section>
   );
-};
+}
 
 export default AccountSetup;

@@ -18,6 +18,7 @@ import { useMutation } from "@tanstack/react-query";
 import { FloatingButton } from "@/components/ui/floating-button";
 import { useZustandStore } from "@/lib/zustandStore";
 import UserPost from "@/components/UserPost";
+import { v4 as uuidv4 } from 'uuid';
 
 export interface ImageData {
   imageName: string;
@@ -113,7 +114,6 @@ export default function PostPreview() {
 
   // Regererate relation keywords
   const createRelationKeywords = useCallback(async (userInfoData: any) => {
-    console.log(`createRelationKeywords : ${JSON.stringify(userInfoData)}`);
     try {
       const response = await fetch(`/api/ai/generate-account-keywords`, {
         method: "POST",
@@ -122,7 +122,7 @@ export default function PostPreview() {
         },
         body: JSON.stringify({
           accountName: userInfoData.accountName,
-          accountBio: userInfoData.bio,
+          accountBio: userInfoData.bio ?? 'my instagram business stories',
           businessName: userInfoData.businessName,
         }),
       });
@@ -291,7 +291,7 @@ export default function PostPreview() {
           setUserInfo(userInfoData);
           setAccountName(userInfoData.accountName);
           setBusinessName(userInfoData.businessName);
-          setAccountBio(userInfoData.bio);
+          setAccountBio(userInfoData.bio ?? 'my business stories');
           setInstagramAccountId(userInfoData.instagramId);
           setCustomPrompt(userInfoData.customPrompt);
           userInfoData.tokenRefresh
@@ -738,7 +738,7 @@ export default function PostPreview() {
         <div className="flex justify-between items-center mb-3">
           <h3 className="text-lg font-medium text-gray-800 flex items-center">
             <FiPenTool className="mr-2 text-pink-500" />
-            {t("promptCustomBox.title")}
+            {t("promptBox.global.title")}
           </h3>
           {isEditingPrompt ? (
             <div className="flex gap-2">
@@ -749,7 +749,7 @@ export default function PostPreview() {
                 className="text-gray-500"
               >
                 <FiX className="w-4 h-4 mr-1" />
-                {t("sharedPrompt.cancel", "Cancel")}
+                {t("promptBox.buttons.cancel")}
               </Button>
               <Button
                 size="sm"
@@ -760,12 +760,12 @@ export default function PostPreview() {
                 {saveSharedPromptMutation.isPending ? (
                   <span className="flex items-center">
                     <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-1"></div>
-                    {t("sharedPrompt.saving", "Saving...")}
+                    {t("promptBox.buttons.saving")}
                   </span>
                 ) : (
                   <>
                     <FiSave className="w-4 h-4 mr-1" />
-                    {t("sharedPrompt.save", "Save")}
+                    {t("promptBox.buttons.save")}
                   </>
                 )}
               </Button>
@@ -778,7 +778,7 @@ export default function PostPreview() {
               className="text-pink-600 border-pink-300 hover:bg-pink-50"
             >
               <FiEdit className="w-4 h-4 mr-1" />
-              {t("sharedPrompt.edit", "Edit")}
+              {t("promptBox.buttons.edit")}
             </Button>
           )}
         </div>
@@ -797,7 +797,7 @@ export default function PostPreview() {
             <div className="text-xs text-gray-500 mb-2">
               {sharedPromptData?.prompt ? (
                 <>
-                  {t("promptCustomBox.lastUpdated")}:{" "}
+                  {t("promptBox.lastUpdated")}:{" "}
                   {new Date(sharedPromptData.prompt.updatedAt).toLocaleString()}
                 </>
               ) : (
@@ -817,26 +817,26 @@ export default function PostPreview() {
             />
             <div className="mt-2 p-2 bg-blue-50 border border-blue-100 rounded text-xs text-gray-600">
               <p className="font-medium mb-1">
-                {t("promptCustomBox.variables.editHint")}
+                {t("promptBox.variables.editHint")}
               </p>
               <ul className="list-disc pl-5 space-y-1">
                 <li>
                   <span className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded-sm font-medium">
                     %subject%
                   </span>{" "}
-                  - {t("promptCustomBox.variables.subject")}
+                  - {t("promptBox.variables.subject")}
                 </li>
                 <li>
                   <span className="bg-green-100 text-green-800 px-1 py-0.5 rounded-sm font-medium">
                     %summary%
                   </span>{" "}
-                  - {t("promptCustomBox.variables.summary")}
+                  - {t("promptBox.variables.summary")}
                 </li>
                 <li>
                   <span className="bg-amber-100 text-amber-800 px-1 py-0.5 rounded-sm font-medium">
                     %business%
                   </span>{" "}
-                  - {t("promptCustomBox.variables.business")}
+                  - {t("promptBox.variables.business")}
                 </li>
               </ul>
             </div>
@@ -847,7 +847,7 @@ export default function PostPreview() {
               renderPromptWithVariables(sharedPrompt)
             ) : (
               <span className="text-gray-400 italic">
-                {t("promptCustomBox.noPrompt")}
+                {t("promptBox.noPrompt")}
               </span>
             )}
           </div>
@@ -856,7 +856,7 @@ export default function PostPreview() {
         {!isEditingPrompt && sharedPrompt && (
           <>
             <div className="mt-2 text-xs text-gray-500 border-t border-gray-200 pt-2">
-              <span className="italic">{t("customPrompt.variables.hint")}</span>{" "}
+              <span className="italic">{t("promptBox.variables.hint")}</span>{" "}
               <span className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">
                 %subject%
               </span>{" "}
@@ -875,17 +875,14 @@ export default function PostPreview() {
                   // Copy prompt to clipboard
                   navigator.clipboard.writeText(sharedPrompt);
                   toast({
-                    title: t("sharedPrompt.copied.title", "Copied!"),
-                    description: t(
-                      "sharedPrompt.copied.description",
-                      "Prompt copied to clipboard",
-                    ),
+                    title: t("promptBox.copy.title"),
+                    description: t("promptBox.copy.description"),
                   });
                 }}
                 className="text-xs"
               >
                 <FiCopy className="w-3 h-3 mr-1" />
-                {t("sharedPrompt.copy", "Copy to clipboard")}
+                {t("promptBox.copy.button")}
               </Button>
             </div>
           </>
@@ -897,7 +894,7 @@ export default function PostPreview() {
         <div className="flex justify-between items-center mb-3">
           <h3 className="text-lg font-medium text-gray-800 flex items-center">
             <FiPenTool className="mr-2 text-purple-500" />
-            {t("customPrompt.title", "Custom Prompt")}
+            {t("promptBox.custom.title")}
           </h3>
           {isEditingCustomPrompt ? (
             <div className="flex gap-2">
@@ -908,7 +905,7 @@ export default function PostPreview() {
                 className="text-gray-500"
               >
                 <FiX className="w-4 h-4 mr-1" />
-                {t("promptCustomBox.cancelBtn")}
+                {t("promptBox.buttons.cancel")}
               </Button>
               <Button
                 size="sm"
@@ -917,7 +914,7 @@ export default function PostPreview() {
               >
                 {/* Add loading state if needed */}
                 <FiSave className="w-4 h-4 mr-1" />
-                {t("promptCustomBox.saveBtn")}
+                {t("promptBox.buttons.save")}
               </Button>
             </div>
           ) : (
@@ -928,7 +925,7 @@ export default function PostPreview() {
               className="text-purple-600 border-purple-300 hover:bg-purple-50"
             >
               <FiEdit className="w-4 h-4 mr-1" />
-              {t("promptCustomBox.editBtn")}
+              {t("promptBox.buttons.edit")}
             </Button>
           )}
         </div>
@@ -943,26 +940,26 @@ export default function PostPreview() {
             />
             <div className="mt-2 p-2 bg-blue-50 border border-blue-100 rounded text-xs text-gray-600">
               <p className="font-medium mb-1">
-                {t("promptCustomBox.variables.editHint")}
+                {t("promptBox.variables.editHint")}
               </p>
               <ul className="list-disc pl-5 space-y-1">
                 <li>
                   <span className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded-sm font-medium">
                     %subject%
                   </span>{" "}
-                  - {t("promptCustomBox.variables.subject")}
+                  - {t("promptBox.variables.subject")}
                 </li>
                 <li>
                   <span className="bg-green-100 text-green-800 px-1 py-0.5 rounded-sm font-medium">
                     %summary%
                   </span>{" "}
-                  - {t("promptCustomBox.variables.summary")}
+                  - {t("promptBox.variables.summary")}
                 </li>
                 <li>
                   <span className="bg-amber-100 text-amber-800 px-1 py-0.5 rounded-sm font-medium">
                     %business%
                   </span>{" "}
-                  - {t("promptCustomBox.variables.business")}
+                  - {t("promptBox.variables.business")}
                 </li>
               </ul>
             </div>
@@ -973,7 +970,7 @@ export default function PostPreview() {
               renderPromptWithVariables(customPrompt)
             ) : (
               <span className="text-gray-400 italic">
-                {t("promptCustomBox.noPrompt")}
+                {t("promptBox.noPrompt")}
               </span>
             )}
           </div>
@@ -982,7 +979,7 @@ export default function PostPreview() {
         {!isEditingCustomPrompt && customPrompt && (
           <>
             <div className="mt-2 text-xs text-gray-500 border-t border-gray-200 pt-2">
-              <span className="italic">{t("customPrompt.variables.hint")}</span>{" "}
+              <span className="italic">{t("promptBox.variables.hint")}</span>{" "}
               <span className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">
                 %subject%
               </span>{" "}
@@ -1001,21 +998,15 @@ export default function PostPreview() {
                   try {
                     navigator.clipboard.writeText(customPrompt);
                     toast({
-                      title: t("customPrompt.copied.title", "Copied!"),
-                      description: t(
-                        "customPrompt.copied.description",
-                        "Custom prompt copied to clipboard",
-                      ),
+                      title: t("promptBox.copy.title"),
+                      description: t("promptBox.copy.description"),
                     });
                     console.log("Custom prompt copied to clipboard."); // Add log
                   } catch (err) {
                     console.error("Failed to copy custom prompt: ", err); // Add error log
                     toast({
-                      title: t("customPrompt.copyError.title", "Copy Failed"),
-                      description: t(
-                        "customPrompt.copyError.description",
-                        "Could not copy the custom prompt to clipboard.",
-                      ),
+                      title: t("promptBox.copy.error.title"),
+                      description: t("promptBox.copy.error.description"),
                       variant: "destructive",
                     });
                   }
@@ -1023,7 +1014,7 @@ export default function PostPreview() {
                 className="text-xs"
               >
                 <FiCopy className="w-3 h-3 mr-1" />
-                {t("customPrompt.copy", "Copy to clipboard")}
+                {t("promptBox.copy.button")}
               </Button>
             </div>
           </>
@@ -1035,7 +1026,7 @@ export default function PostPreview() {
         {images.map((image, index: number) => {
           return (
             <UserPost
-              key={image.postId}
+              key={image.postId ?? index}
               userInfo={userInfo}
               image={image}
               index={index}

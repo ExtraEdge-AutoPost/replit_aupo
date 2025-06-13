@@ -104,7 +104,7 @@ export async function generateCaptionWithCollaborativePrompt(
   collaborativePrompt: string = '',
   targetPlatform: string = 'Instagram',
   accountName: string = '',
-  accountBio: string = '',
+  accountBio: string = 'my instagram business stories',
   businessName: string = '',
   selectedKeywords: string = '',
 ): Promise<string> {

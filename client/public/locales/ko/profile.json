@@ -43,6 +43,7 @@
   "buttons": {
     "connect": "연결하기",
     "logout": "로그아웃",
-    "deleteAccount": "계정 삭제"
+    "deleteAccount": "계정 삭제",
+    "IGconnect": "인스타그램 연결"
   }
 }
