@@ -13,6 +13,12 @@ export default function ConnectMetaPage() {
   const { t } = useTranslation("common");
 
   useEffect(() => {
+    console.log(`
+    instagram auth Url : ${import.meta.env.VITE_INSTAGRAM_AUTH_URL}\n
+    client_id : ${import.meta.env.VITE_INSTAGRAM_CLIENT_ID}\n
+    redirect_uri=${import.meta.env.VITE_INSTAGRAM_REDIRECT_URI}\n
+    scope=${import.meta.env.VITE_INSTAGRAM_SCOPE}\n
+    `);
     const codeParam = new URLSearchParams(window.location.search).get("code");
     if (codeParam && window.opener) {
       window.opener.postMessage({ type: "READY" }, window.location.origin);
@@ -62,8 +68,9 @@ export default function ConnectMetaPage() {
     &redirect_uri=${import.meta.env.VITE_INSTAGRAM_REDIRECT_URI}
     &response_type=code
     &scope=${import.meta.env.VITE_INSTAGRAM_SCOPE}`;
-    window.location.href = oauthUrl.replaceAll(" ", "");
-    console.log("ConnectMetaPage handleConnectAccount: ", oauthUrl);
+    console.log(`ConnectMetaPage handleConnectAccount: ${oauthUrl}`);
+    const linkUrl = oauthUrl.replaceAll(" ", "");
+    window.location.href = linkUrl;
   };
 
   return (
