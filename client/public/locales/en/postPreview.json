@@ -1,131 +1,156 @@
 {
-  "postPreview": {
-    
-    "pageTitle": "Enhance Your Creative Moments",
-    "pageSubtitle": "Add captions and hashtags to {count} posts and schedule them.",
-    "captionEditHint": "Click captions or hashtags to edit.",
-    "captionEditHintEnter": "Press Enter to save changes.",
-    "shareStoryButton": "Share More Stories",
-    "profileLink": "Profile",
-    "publishAllButton": "Publish All Now",
-    "deletePostButton": "Delete Post",
-    
-    "confirmDelete": {
-      "title": "Confirm Deletion",
-      "message": "Are you sure you want to delete this draft? This action cannot be undone.",
-      "confirm": "Yes, Delete",
-      "cancel": "Cancel"
+  "pageTitle": "Complete Your Creative Moment",
+  "pageSubtitle": "Add captions and hashtags to {{count}} posts and schedule them.",
+  "captionEditHint": "1. Click on captions or hashtags to edit.",
+  "captionEditHintEnter": "2. Press Enter to save your changes.",
+  "shareStoryButton": "Add Photo",
+  "profileLink": "Profile",
+  "publishAllButton": "Publish All Now",
+
+  "promptBox": {
+    "global.title": "Default Prompt",
+    "custom.title": "Custom Prompt",
+    "lastUpdated": "Last Updated",
+    "noPrompt": "No shared prompts yet. Be the first to create one!",
+    "variables": {
+      "hint": "Prompts will be replaced with your account information.",
+      "editHint": "You can use the following variables:",
+      "subject": "Account Name",
+      "summary": "Business Description",
+      "business": "Industry"
     },
-    
-    "publishingButton": {
-      "publishing": "Publishing...",
-      "publish": "Publish Now",
-      "scheduled": "Scheduled"
+    "buttons": {
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saving": "Saving..."
     },
-    
-    "caption": {
-      "placeholder": "Write a creative caption..."
-    },
-    
-    "hashtags": {
-      "placeholder": "#add #hashtags"
-    },
-    
-    "keywords": {
-      "title": "Suggested Keywords",
-      "refresh": "Refresh",
-      "apply": "Apply All",
-      
-      "toast": {
-        
-        "applied": {
-          "title": "Keywords Added",
-          "description": "Suggested keywords added to your caption. Feel free to edit!"
-        },
-        
-        "error": {
-          "title": "Unable to Fetch Keywords",
-          "description": "There was an issue fetching keyword suggestions. Please try again."
-        }
-        
+    "copy": {
+      "title": "Copied!",
+      "description": "Copied to clipboard.",
+      "button": "Copy Content",
+      "error": {
+        "title": "Copy Failed",
+        "description": "Unable to copy to clipboard. Please try again."
       }
-    },
-    
-    "schedule": {
-      "title": "Schedule Post",
-      "unschedule": "Cancel Schedule",
-      "save": "Save Schedule",
-      
-      "toast": {
-        
-        "saved": {
-          "title": "Post Scheduled",
-          "description": "Your post is scheduled for {dateTime}."
-        },
-        "unscheduled": {
-          "title": "Post Unscheduled",
-          "description": "Click 'Publish Now' to publish immediately."
-        },
-        
-        "error": {
-          "title": "Schedule Failed",
-          "description": "Could not save schedule. Please try again."
-        }
-        
-      }
-    },
-    
-    "publish": {
-      "toast": {
-        
-        "success": {
-          "title": "Post Published!",
-          "description": "Your creative moment is now live!"
-        },
-        
-        "successAll": {
-          "title": "All Posts Published!",
-          "description": "All your moments are now live!"
-        },
-        
-        "error": {
-          "title": "Publish Failed",
-          "description": "Could not publish the post. Try again or check your connection."
-        },
-        
-        "errorAll": {
-          "title": "Some Posts Failed",
-          "description": "Some posts couldn't be published. Check and retry."
-        }
-      }
-      
-    },
-    
-    "emptyState": {
-      "title": "Ready to Share Your Vision?",
-      "description": "Upload photos or videos and let us help with captions and hashtags.",
-      "button": "Upload First Moment"
-    },
-    
-    "delete": {
-      "toast": {
-        "success": {
-          "title": "Post Deleted",
-          "description": "Draft post removed successfully."
-        },
-        "error": {
-          "title": "Delete Failed",
-          "description": "Could not delete the post. Please try again."
-        }
-      }
-    },
-    
-    "aria": {
-      "moreOptions": "More Options",
-      "changeImage": "Change Image"
     }
   },
-  prompt: {
-    "title": "나의 규칙"
+
+  "deletePostButton": "Delete Post",
+  "confirmDelete": {
+    "title": "Confirm Deletion",
+    "message": "Are you sure you want to delete this draft post? This action cannot be undone.",
+    "confirm": "Yes, delete it",
+    "cancel": "Cancel"
+  },
+  "publishingButton": {
+    "publishing": "Publishing...",
+    "publish": "Publish Now",
+    "scheduled": "Scheduled"
+  },
+  "caption": {
+    "placeholder": "Enter a creative caption..."
+  },
+  "hashtags": {
+    "placeholder": "#hashtag #add"
+  },
+  "keywords": {
+    "title": "Recommended Keywords",
+    "refresh": "Refresh",
+    "apply": "Apply All",
+    "toast": {
+      "applied": {
+        "title": "Keywords Added",
+        "description": "Recommended keywords have been added to your caption. Feel free to edit!"
+      },
+      "error": {
+        "title": "Unable to Fetch Keywords",
+        "description": "There was a problem fetching recommended keywords. Please try again."
+      }
+    }
+  },
+  "schedule": {
+    "title": "Schedule Post",
+    "unschedule": "Cancel Schedule",
+    "save": "Save Schedule",
+    "toast": {
+      "saved": {
+        "title": "Post Scheduled",
+        "description": "Your post is scheduled for {dateTime}."
+      },
+      "unscheduled": {
+        "title": "Post Unscheduling",
+        "description": "Click 'Publish Now' to post immediately."
+      },
+      "error": {
+        "title": "Scheduling Failed",
+        "description": "Unable to save the schedule. Please try again."
+      }
+    }
+  },
+  "publish": {
+    "toast": {
+      "success": {
+        "title": "Post Published!",
+        "description": "Your creative moment is now live!"
+      },
+      "successAll": {
+        "title": "All Posts Published!",
+        "description": "All your creative moments are now live!"
+      },
+      "error": {
+        "title": "Publish Failed",
+        "description": "Unable to publish the post. Please try again or check your connection."
+      },
+      "errorAll": {
+        "title": "Some Posts Failed",
+        "description": "Not all posts could be published. Please check each one and try again."
+      }
+    }
+  },
+
+  "emptyState": {
+    "title": "Ready to Share Your Vision?",
+    "description": "Upload photos or videos and we'll help you create compelling captions and hashtags.",
+    "button": "Upload Your First Moment"
+  },
+
+  "delete": {
+    "toast": {
+      "success": {
+        "title": "Post Deleted",
+        "description": "Draft post successfully removed."
+      },
+      "error": {
+        "title": "Deletion Failed",
+        "description": "Unable to delete the post. Please try again."
+      }
+    }
+  },
+  "aria": {
+    "moreOptions": "More Options",
+    "changeImage": "Change Image"
+  },
+
+  "userPost": {
+    "buttons": {
+      "editCaptions": "Edit Captions",
+      "publishSingle": "Publish This Post Only",
+      "publishing": "Publishing...",
+      "download": {
+        "initializing": "Initializing...",
+        "processing": "Processing...",
+        "downloadWithText": "Download {{mediaType}} (with text)",
+        "mediaType": {
+          "video": "Video",
+          "image": "Image"
+        }
+      }
+    },
+    "editImage": {
+      "title": "Change Image",
+      "description": "Please upload a new image."
+    },
+    "scheduleDate": "Scheduled Time"
   }
 }

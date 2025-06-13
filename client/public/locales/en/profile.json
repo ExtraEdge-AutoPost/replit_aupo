@@ -2,16 +2,16 @@
   "defaultUsername": "User",
   "toast": {
     "logout": {
-      "title": "See You Again",
-      "description": "You’ve been logged out. We'll be here when you're ready to create again."
+      "title": "See you again",
+      "description": "You have been logged out. We'll be here when you're ready to create again."
     },
     "logoutError": {
       "title": "Logout Error",
-      "description": "Something went wrong during logout. Please try again."
+      "description": "There was a problem logging out. Please try again."
     }
   },
   "AP_accountInfo": {
-    "title": "Account Info",
+    "title": "Account Information",
     "email": "Email",
     "instagram": "Instagram Account",
     "connected": "Connected",
@@ -19,11 +19,11 @@
     "details": "Account Details",
     "bio": {
       "notSetByInstagram": "Not set on Instagram",
-      "setYours": "Set Your Bio"
+      "setYours": "Enter your bio"
     },
     "instagramIdName": {
       "notSetByInstagram": "Not set on Instagram",
-      "setYours": "Set Business Name"
+      "setYours": "Set your business name"
     }
   },
   "fields": {
@@ -31,18 +31,19 @@
     "bio": "Bio"
   },
   "IG_accountInfo": {
-    "title": "Instagram Account Setting",
-    "name": "Instagram User Name (from IG)",
+    "title": "Instagram Account Settings",
+    "name": "Instagram Username (IG)",
     "businessName": {
-      "title": "Display Name/ID (Your Business Name) : ",
-      "notSetByInstagram": "Not set by Instagram",
-      "setYours": "Set Business Name"
+      "title": "Business Name/ID: ",
+      "notSetByInstagram": "Not set on Instagram",
+      "setYours": "Set your business name"
     },
-    "bio": "Bio/Summary (For your posts)"
+    "bio": "Bio/Summary (for posts)"
   },
   "buttons": {
     "connect": "Connect",
     "logout": "Logout",
-    "deleteAccount": "Delete Account"
+    "deleteAccount": "Delete Account",
+    "IGconnect": "Connect Instagram"
   }
 }
