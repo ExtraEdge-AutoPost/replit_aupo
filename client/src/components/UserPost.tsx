@@ -174,10 +174,17 @@ function UserPost({
   };
 
   useEffect(() => {
-    if (!image.headline && !image.caption && !image.hashtags && accountName && accountBio && businessName) {
+    if (
+      !image.headline &&
+      !image.caption &&
+      !image.hashtags &&
+      accountName &&
+      accountBio &&
+      businessName
+    ) {
       createNewCaptions();
     }
-  }, [accountName, accountBio, businessName,]);
+  }, [accountName, accountBio, businessName]);
 
   // Effect to auto-resize textareas when they are first rendered or when headLine, caption, hashTag change
   useEffect(() => {
@@ -200,8 +207,6 @@ function UserPost({
       setKeywordText("");
     }
   }, [selectedKeywords]);
-
-  
 
   // 이미지 변경 버튼 클릭시 가입유저는 변경 창 띄우기, 미가입 유저는 로그인으로
   const handleImageChangeBtnClick = () => {
@@ -615,7 +620,7 @@ function UserPost({
               publishingIndices.includes(index)
             }
           >
-            {t("buttons.editCaptions")}
+            {t("userPost.buttons.editCaptions")}
           </Button>
         </div>
 
@@ -874,7 +879,7 @@ function UserPost({
                   </div>
                 ) : (
                   <div className="flex items-center">
-                    <span>{t("schedule.fallbackDate")}</span>
+                    <span>{t("userPost.scheduleDate")}</span>
                     <FiCalendar className="w-3 h-3 ml-1 text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity" />
                   </div>
                 )}
@@ -989,7 +994,7 @@ function UserPost({
           <div className="bg-white rounded-md p-3 w-[90%] max-w-xs">
             <div className="flex justify-between items-center mb-2">
               <h3 className="font-semibold text-base">
-                {t("editImageDialog.title")}
+                {t("userPost.editImage.title")}
               </h3>
               <button
                 onClick={() => {
@@ -1002,7 +1007,7 @@ function UserPost({
               </button>
             </div>
             <p className="text-xs text-gray-600 mb-2">
-              {t("editImageDialog.description")}
+              {t("userPost.editImage.description")}
             </p>
             <ImageCropper
               onImagesChange={handleImageSelect}
@@ -1039,10 +1044,10 @@ function UserPost({
           {publishingIndices.includes(index) ? (
             <span className="flex items-center justify-center">
               <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin mr-2"></div>
-              {t("publishingButton.publishing")}
+              {t("userPost.buttons.publishing")}
             </span>
           ) : (
-            t("publishSingleButton")
+            t("userPost.buttons.publishSingle")
           )}
         </Button>
       </div>
