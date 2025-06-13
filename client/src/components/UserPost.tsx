@@ -615,7 +615,7 @@ function UserPost({
               publishingIndices.includes(index)
             }
           >
-            Edit Captions
+            {t("buttons.editCaptions")}
           </Button>
         </div>
 
