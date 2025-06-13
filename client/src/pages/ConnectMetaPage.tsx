@@ -63,7 +63,7 @@ export default function ConnectMetaPage() {
     &response_type=code
     &scope=${import.meta.env.VITE_INSTAGRAM_SCOPE}`;
     window.location.href = oauthUrl.replaceAll(" ", "");
-    console.log("ConnectMetaPage handleConnectAccount: ", oauthUrl)
+    console.log("ConnectMetaPage handleConnectAccount: ", oauthUrl);
   };
 
   return (
