@@ -1,0 +1,28 @@
+{
+  "title": "Account Settings",
+  "subtitle": "Enter your account information",
+  "uploadStatus": "Upload Status",
+  "fields": {
+    "accountName": {
+      "label": "Account Name",
+      "placeholder": "Enter your account name"
+    },
+    "businessName": {
+      "label": "Business Name",
+      "placeholder": "Enter your business name"
+    },
+    "accountBio": {
+      "label": "Business Description",
+      "placeholder": "Enter your business description"
+    }
+  },
+  "buttons": {
+    "default": "Next",
+    "loading": "Saving...",
+    "back": "Go Back"
+  },
+  "issue": {
+    "noImages": "No images have been uploaded, or",
+    "noAccount": "No account is registered. Please log in again."
+  }
+}
