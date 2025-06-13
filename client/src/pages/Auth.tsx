@@ -53,9 +53,9 @@ export default function Auth() {
   const signFormSchema = z.object({
     email: z.string().email({ message: t("validation.email") }),
     password: z.string().min(6, { message: t("validation.password") }),
-    accountName: z.string() || null,
-    businessName: z.string() || null,
-    bio: z.string() || null,
+    accountName: z.string(),
+    businessName: z.string(),
+    bio: z.string(),
   });
 
   const searchParams = new URLSearchParams(window.location.search);
@@ -67,7 +67,7 @@ export default function Auth() {
   });
 
   const signupForm = useForm<z.infer<typeof signFormSchema>>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(signFormSchema),
     defaultValues: {
       email: "",
       password: "",
@@ -148,12 +148,6 @@ export default function Auth() {
           description: t("toast.loginSuccess.description"),
         });
 
-        // 테스트용 임시
-        if (JSON.parse(sessionStorage.getItem("userInfo")!).id === 178) {
-          setLocation("/admin");
-          return;
-        }
-
         returnUrl ? setLocation(returnUrl) : setLocation("/post-preview");
       } else {
         const errorData = await response.json();
@@ -181,20 +175,15 @@ export default function Auth() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
       });
-
-      if (response.ok) {
-        const data = await response.json();
-        sessionStorage.setItem("userInfo", JSON.stringify(data.user));
-        await transferUnsavedPosts(data.user.id);
-        toast({
-          title: t("toast.signupSuccess.title"),
-          description: t("toast.signupSuccess.description"),
-        });
-        setLocation("/post-preview");
-      } else {
-        const errorData = await response.json();
-        throw new Error(errorData.error || "Signup failed");
-      }
+      if (!response.ok) throw new Error(`Signup response failed : ${response.statusText}`);
+      const data = await response.json();
+      sessionStorage.setItem("userInfo", JSON.stringify(data.user));
+      await transferUnsavedPosts(data.user.id);
+      toast({
+        title: t("toast.signupSuccess.title"),
+        description: t("toast.signupSuccess.description"),
+      });
+      setLocation("/post-preview");
     } catch (error) {
       toast({
         title: t("toast.signupError.title"),
@@ -245,7 +234,7 @@ export default function Auth() {
       });
     }
   };
-
+  
   return (
     <div className="container max-w-2xl mx-auto px-4 py-8">
       <Card className="w-full">
