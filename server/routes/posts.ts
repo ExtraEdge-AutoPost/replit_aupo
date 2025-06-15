@@ -32,6 +32,7 @@ function delay(ms: number): Promise<void> {
 
 //포스팅 미디어 생성 (인스타 업데이트전 이미지를 가상의 컨테이너에 넣음 : 인스타 강요사항)
 async function createMediaContainer(post:Post, instagramBusinessId:string, accessToken:string):Promise<string> {
+  console.log(`createMediaContainer post : ${JSON.stringify(post)}`);
   const url = `https://graph.instagram.com/${process.env.VITE_INSTAGRAM_API_VERSION}/${instagramBusinessId}/media`;
   const payload = {
     image_url: `${process.env.VITE_SERVER_URL}${post.imageUrl}`,
@@ -45,6 +46,7 @@ async function createMediaContainer(post:Post, instagramBusinessId:string, acces
   });
   if (!response.ok) throw new Error(`responseContainer not ok ${response.status}`);
   const result = await response.json();
+  console.log(`createMediaContainer resultContainer : ${JSON.stringify(result)}`);
   return result.id;
 }
 
@@ -63,6 +65,7 @@ async function publishMediaContainer(containerId:string, instagramBusinessId:str
     });
     if (response.ok) {
       const result = await response.json();
+      console.log(`publishMediaContainer result : ${JSON.stringify(result)}`);
       return result;
     }
   }
