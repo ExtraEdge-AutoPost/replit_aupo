@@ -39,6 +39,7 @@ async function createMediaContainer(post:Post, instagramBusinessId:string, acces
     caption: `${post.caption} ${post.hashtags}`,
     access_token: accessToken,
   }
+  console.log(`createMediaContainer payload : ${JSON.stringify(payload)}`);
   const response = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -69,12 +70,15 @@ async function publishMediaContainer(containerId:string, instagramBusinessId:str
       return result;
     }
   }
+  console.error(`Failed to publish media container after ${maxRetries} attempts`);
   throw new Error("Failed to publish media container after multiple attempts");
 }
 
 //싱글 포스트 처리
 async function publishPost(post:Post, instagramBusinessId:string, accessToken:string, index = 1):Promise<any> {
   const mediaContainerId = await createMediaContainer(post, instagramBusinessId, accessToken);
+  console.log(`mediaContainerId : ${mediaContainerId}`);
+  if(!mediaContainerId) throw new Error(`mediaContainerId not found ${mediaContainerId}`);
   const resultPublish = await publishMediaContainer(mediaContainerId, instagramBusinessId, accessToken);
   if(!resultPublish.id) throw new Error(`resultPublish.id not found ${resultPublish}`);
   return resultPublish;
