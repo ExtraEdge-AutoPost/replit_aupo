@@ -4,7 +4,7 @@ import pLimit from "p-limit";
 
 //포스팅 미디어 생성
 async function createMediaContainer(post:any):Promise<string> {
-  const url = `https://graph.instagram.com/v22.0/${post.businessId}/media`;
+  const url = `https://graph.instagram.com/${process.env.VITE_INSTAGRAM_API_VERSION}/${post.businessId}/media`;
   const payload = {
     image_url: `${process.env.VITE_SERVER_URL}${post.imageUrl}`,
     caption: post.caption,
@@ -27,7 +27,7 @@ async function createMediaContainer(post:any):Promise<string> {
 
 //포스팅 미디어 게시 요청
 async function publishMediaContainer(container:any, maxRetries = 3, delayMs = 3000):Promise<any> {
-  const url = `https://graph.instagram.com/v22.0/${container.businessId}/media_publish`;
+  const url = `https://graph.instagram.com/${process.env.VITE_INSTAGRAM_API_VERSION}/${container.businessId}/media_publish`;
   for(let attempt = 1; attempt < maxRetries; attempt++) {
     if(attempt > 1) await new Promise((resolve) => setTimeout(resolve, delayMs));
     const response = await fetch(url, {
