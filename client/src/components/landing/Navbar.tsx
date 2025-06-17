@@ -90,14 +90,13 @@ const Navbar = () => {
             </a>
           ))}
         </div>
+        <LanguageSwitcher />
 
         <div className="hidden md:flex items-center space-x-4">
           {userInfo ? (
             <Link href="/post-preview">
               <div className="flex items-center space-x-2 group cursor-pointer">
                 <div className="w-8 h-8 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full flex items-center justify-center transition-transform group-hover:scale-110">
-                  <LanguageSwitcher />
-
                   {userInfo.profilePicture ? (
                     <img
                       src={userInfo.profilePicture}
@@ -112,6 +111,7 @@ const Navbar = () => {
                     </div>
                   )}
                 </div>
+
                 <span className="text-sm font-medium group-hover:text-pink-600">
                   {userInfo.username || "My Profile"}
                 </span>
