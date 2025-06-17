@@ -152,5 +152,26 @@
       "description": "Please upload a new image."
     },
     "scheduleDate": "Scheduled Time"
+  },
+
+  "captionsDialog": {
+    "title": "Edit Captions",
+    "description": "Edit your headlines, captions, and hashtags!",
+    "regeneratePrompt": "Not happy with the caption? Try generating again!",
+    "regenerateKeywords": "Regenerate Keywords",
+    "trendingError": "Failed to load trending keywords.",
+    "noTrendingKeywords": "No trending keywords available.",
+    "noRelationKeywords": "No related keywords available.",
+    "captionPlaceholder": "Enter your caption here.",
+    "hashTagsPlaceholder": "Enter hashtags separated by commas.",
+    "applyButton": "Apply",
+    "captionLabel": "Caption",
+    "hashtagLabel": "Hashtags",
+    "cancel": "Cancel",
+    "save": "Save Changes"
+  },
+  "keywordsDialog": {
+    "tabTrending": "Trending",
+    "tabRelated": "Related"
   }
 }

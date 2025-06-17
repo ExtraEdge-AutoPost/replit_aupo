@@ -6,7 +6,7 @@
   "shareStoryButton": "사진 추가하기",
   "profileLink": "프로필",
   "publishAllButton": "모두 지금 게시",
-  
+
   "promptBox": {
     "global.title": "기본 프롬프트",
     "custom.title": "개인 맞춤형 프롬프트",
@@ -131,7 +131,7 @@
     "moreOptions": "더 많은 옵션",
     "changeImage": "이미지 변경"
   },
-  
+
   "userPost": {
     "buttons": {
       "editCaptions": "캡션 수정",
@@ -152,5 +152,27 @@
       "description": "새로운 이미지를 넣어주세요."
     },
     "scheduleDate": "예약 시간"
+  },
+
+  "captionsDialog": {
+    "title": "캡션 편집",
+    "description": "헤드라인, 캡션, 해시태그들을 수정해 보아요~!",
+    "regeneratePrompt": "캡션이 마음에 들지 않나요? 다시 생성해 보세요!",
+    "regenerateKeywords": "키워드 재생성",
+    "trendingError": "트렌딩 키워드를 불러오지 못했어요.",
+    "noTrendingKeywords": "트렌딩 키워드가 없습니다.",
+    "noRelationKeywords": "연관 키워드가 없습니다.",
+    "captionPlaceholder": "여기에 캡션을 입력하세요.",
+    "hashTagsPlaceholder": "해시태그를 쉼표로 구분하여 입력하세요.",
+    "applyButton": "적용하기",
+    "captionLabel": "캡션",
+    "hashtagLabel": "해시태그",
+    "cancel": "취소",
+    "save": "저장"
+  },
+
+  "keywordsDialog": {
+    "tabTrending": "트렌딩",
+    "tabRelated": "연관"
   }
 }

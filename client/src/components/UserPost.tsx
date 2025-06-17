@@ -504,13 +504,14 @@ function UserPost({
             </div>
           )}
         </div>
+
         {/* 취소|삭제 확인창 */}
         {delConfirm && (
           <div className="absolute inset-0 bg-black/70 flex items-center justify-center z-10">
             <div className="bg-white rounded-md p-3 w-[90%] max-w-xs">
               <div className="flex justify-between items-center">
                 <h3 className="font-semibold text-base">
-                  {t("deleteDialog.title")}
+                  {t("confirmDelete.title")}
                 </h3>
                 <button
                   onClick={() => setDelConfirm(false)}
@@ -520,7 +521,7 @@ function UserPost({
                 </button>
               </div>
               <p className="text-xs text-gray-600 my-3">
-                {t("deleteDialog.description")}
+                {t("confirmDelete.message")}
               </p>
               <div className="flex justify-end gap-2">
                 <Button
@@ -529,7 +530,7 @@ function UserPost({
                   onClick={() => setDelConfirm(false)}
                   className="text-xs"
                 >
-                  {t("deleteDialog.cancelButton")}
+                  {t("confirmDelete.cancel")}
                 </Button>
                 <Button
                   variant="destructive"
@@ -537,7 +538,7 @@ function UserPost({
                   onClick={() => handleDeletePost(index)}
                   className="text-xs"
                 >
-                  {t("deleteDialog.confirmButton")}
+                  {t("confirmDelete.confirm")}
                 </Button>
               </div>
             </div>
@@ -629,7 +630,6 @@ function UserPost({
           <span className="font-semibold mr-1">{accountName}</span>
         </div>
 
-        {/* 키워드, 캡션, 해시태그 수정창 */}
         {editCaptions && (
           <Dialog
             open={editCaptions}
@@ -637,9 +637,9 @@ function UserPost({
           >
             <DialogContent className="max-w-[850px]">
               <DialogHeader>
-                <DialogTitle>Edit Captions</DialogTitle>
+                <DialogTitle>{t("captionsDialog.title")}</DialogTitle>
                 <DialogDescription>
-                  헤드라인, 캡션, 해시태그들을 수정해 보아요~!
+                  {t("captionsDialog.description")}
                 </DialogDescription>
               </DialogHeader>
               <div className="pt-[10px]">
@@ -652,7 +652,7 @@ function UserPost({
                   >
                     <AccordionItem value="item-1" className="border-[0px]">
                       <AccordionTrigger className="p-[0px]">
-                        캡션이 마음에 들지 않나요? 다시 생성해 보세요!
+                        {t("captionsDialog.regeneratePrompt")}
                       </AccordionTrigger>
                       <AccordionContent className="p-[0px]">
                         {/* Tab Navigation */}
@@ -683,10 +683,11 @@ function UserPost({
                         {activeTab === "related" && (
                           <div className="flex justify-end mt-4">
                             <button
-                              className="flex justify-center items-center rounded-[5px] text-xs py-2  px-3.5  border border-gray-700"
+                              className="flex justify-center items-center rounded-[5px] text-xs py-2 px-3.5 border border-gray-700"
                               onClick={() => createRelationKeywords(userInfo)}
                             >
-                              <FiRefreshCcw /> 키워드 재생성
+                              <FiRefreshCcw />{" "}
+                              {t("captionsDialog.regenerateKeywords")}
                             </button>
                           </div>
                         )}
@@ -700,7 +701,7 @@ function UserPost({
                               </div>
                             ) : trendsError ? (
                               <div className="text-center text-red-500 py-4">
-                                {t("keywordsDialog.trendingError")}
+                                {t("captionsDialog.trendingError")}
                               </div>
                             ) : trendingKeywords.length > 0 ? (
                               trendingKeywords.map((keyword, idx) => (
@@ -714,7 +715,7 @@ function UserPost({
                               ))
                             ) : (
                               <div className="text-center text-gray-500 py-4">
-                                {t("keywordsDialog.noTrendingKeywords")}
+                                {t("captionsDialog.noTrendingKeywords")}
                               </div>
                             )
                           ) : relationKeywords.length > 0 ? (
@@ -729,7 +730,7 @@ function UserPost({
                             ))
                           ) : (
                             <div className="flex flex-col justify-center items-center w-full text-gray-500 py-4">
-                              {t("keywordsDialog.noRelationKeywords")}
+                              {t("captionsDialog.noRelationKeywords")}
                             </div>
                           )}
                         </div>
@@ -741,7 +742,7 @@ function UserPost({
                             onChange={(e) => setKeywordText(e.target.value)}
                             disabled={isCaptionsSaving || captionsGenerate}
                             className="w-full p-3 border border-gray-300 rounded-lg min-h-[100px] text-sm resize-none overflow-auto"
-                            placeholder={t("keywordsDialog.captionPlaceholder")}
+                            placeholder={t("captionsDialog.captionPlaceholder")}
                           />
                         </div>
                         <div className="my-[10px]">
@@ -750,7 +751,7 @@ function UserPost({
                             disabled={captionsGenerate}
                             className="w-full bg-gradient-to-r from-pink-500 to-purple-500"
                           >
-                            {t("keywordsDialog.applyButton")}
+                            {t("captionsDialog.applyButton")}
                           </Button>
                         </div>
                       </AccordionContent>
@@ -759,25 +760,29 @@ function UserPost({
                 </div>
 
                 {/* 캡션 */}
-                <div className="mb-[10px] ml-[5px]">caption</div>
+                <div className="mb-[10px] ml-[5px]">
+                  {t("captionsDialog.captionLabel")}
+                </div>
                 <div className="mb-[20px]">
                   <Textarea
                     value={dialogCaption ?? ""}
                     onChange={(e) => setDialogCaption(e.target.value)}
                     disabled={isCaptionsSaving || captionsGenerate}
-                    placeholder={t("captionPlaceholder")}
+                    placeholder={t("captionsDialog.captionPlaceholder")}
                     className="w-full min-h-[80px] text-sm resize-none bg-gray-50 border-gray-200 focus:ring-purple-500 focus:border-purple-500"
                   />
                 </div>
 
                 {/* 해시태그 */}
-                <div className="mb-[10px] ml-[5px]">hash tags</div>
+                <div className="mb-[10px] ml-[5px]">
+                  {t("captionsDialog.hashtagLabel")}
+                </div>
                 <div className="mb-[20px]">
                   <Textarea
                     value={dialogHashTag ?? ""}
                     onChange={(e) => setDialogHashTag(e.target.value)}
                     disabled={isCaptionsSaving || captionsGenerate}
-                    placeholder={t("hashTagsPlaceholder")}
+                    placeholder={t("captionsDialog.hashTagsPlaceholder")}
                     className="w-full min-h-[80px] text-sm resize-none bg-gray-50 border-gray-200 focus:ring-purple-500 focus:border-purple-500"
                   />
                 </div>
@@ -790,7 +795,7 @@ function UserPost({
                   disabled={isCaptionsSaving || captionsGenerate}
                   onClick={() => setEditCaptions(false)}
                 >
-                  Cancel
+                  {t("captionsDialog.cancel")}
                 </Button>
                 <Button
                   variant="default"
@@ -799,7 +804,7 @@ function UserPost({
                   disabled={isCaptionsSaving || captionsGenerate}
                   onClick={saveCaptionsToServer}
                 >
-                  Save Changes
+                  {t("captionsDialog.save")}
                 </Button>
               </DialogFooter>
             </DialogContent>
@@ -818,7 +823,7 @@ function UserPost({
             <Textarea
               value={imageData.caption ?? ""}
               onChange={() => {}}
-              placeholder={t("captionPlaceholder")}
+              placeholder={t("captionsDialog.captionPlaceholder")}
               className="w-full min-h-[80px] text-sm resize-none bg-gray-50 border-gray-200 focus:ring-purple-500 focus:border-purple-500 overflow-hidden"
             />
           )}
