@@ -62,13 +62,10 @@ export default function ConnectMetaPage() {
 
   const handleConnectAccount = () => {
     const oauthUrl = `${import.meta.env.VITE_INSTAGRAM_AUTH_URL}
-    ?enable_fb_login=0
-    &force_authentication=1
-    &client_id=${import.meta.env.VITE_INSTAGRAM_CLIENT_ID}
+    ?client_id=${import.meta.env.VITE_INSTAGRAM_CLIENT_ID}
     &redirect_uri=${import.meta.env.VITE_INSTAGRAM_REDIRECT_URI}
     &response_type=code
     &scope=${import.meta.env.VITE_INSTAGRAM_SCOPE}`;
-    console.log(`ConnectMetaPage handleConnectAccount: ${oauthUrl}`);
     const linkUrl = oauthUrl.replaceAll(" ", "");
     window.location.href = linkUrl;
   };

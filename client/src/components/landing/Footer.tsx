@@ -2,11 +2,10 @@ import { Link } from "wouter";
 import { motion } from "framer-motion";
 import { Twitter, Instagram, Facebook } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import LanguageSwitcher from "../common/LanguageSwitcher";
 
 const Footer = () => {
   const { t } = useTranslation();
-  
+
   const footerLinks = [
     {
       title: t("footer.solutions"),
@@ -95,7 +94,6 @@ const Footer = () => {
           </div>
 
           <div className="flex items-center space-x-6">
-            <LanguageSwitcher />
             {socialLinks.map((link, index) => (
               <a
                 key={index}
