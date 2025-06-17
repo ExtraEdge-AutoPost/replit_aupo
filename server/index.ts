@@ -136,23 +136,6 @@ function configureErrorHandling(app: express.Express) {
 }
 
 /**
- * Find an available port starting from the given port
- */
-async function findAvailablePort(startPort: number): Promise<number> {
-  const { createServer } = await import('net');
-  return new Promise((resolve) => {
-    const server = createServer();
-    server.listen(startPort, '0.0.0.0', () => {
-      server.close(() => resolve(startPort));
-    });
-    server.on('error', async () => {
-      const nextPort = await findAvailablePort(startPort + 1);
-      resolve(nextPort);
-    });
-  });
-}
-
-/**
  * Initialize and start the server
  */
 async function startServer() {
@@ -196,37 +179,14 @@ async function startServer() {
     uploadScheduledPost()
   });
   
-  // Find available port and start server
-  const availablePort = await findAvailablePort(PORT);
-  if (availablePort !== PORT) {
-    log(`Port ${PORT} is busy, using port ${availablePort} instead`);
-  }
   
+  // Start server
   server.listen({
-    port: availablePort,
-    host: "0.0.0.0"
+    port: PORT,
+    host: "0.0.0.0",
+    reusePort: process.env.NODE_ENV === 'production'
   }, () => {
-    log(`Server running at http://0.0.0.0:${availablePort}`);
-  });
-
-  // Handle server errors
-  server.on('error', (error) => {
-    log(`Server error: ${error.message}`);
-  });
-
-  // Prevent the process from exiting
-  process.on('SIGTERM', () => {
-    log('SIGTERM received, shutting down gracefully');
-    server.close(() => {
-      process.exit(0);
-    });
-  });
-
-  process.on('SIGINT', () => {
-    log('SIGINT received, shutting down gracefully');
-    server.close(() => {
-      process.exit(0);
-    });
+    log(`Server running at http://0.0.0.0:${PORT}`);
   });
 }
 
