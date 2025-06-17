@@ -139,15 +139,15 @@ function configureErrorHandling(app: express.Express) {
  * Find an available port starting from the given port
  */
 async function findAvailablePort(startPort: number): Promise<number> {
-  return new Promise(async (resolve) => {
-    const { createServer } = await import('net');
+  const { createServer } = await import('net');
+  return new Promise((resolve) => {
     const server = createServer();
     server.listen(startPort, '0.0.0.0', () => {
-      const port = server.address()?.port;
-      server.close(() => resolve(port));
+      server.close(() => resolve(startPort));
     });
-    server.on('error', () => {
-      resolve(findAvailablePort(startPort + 1));
+    server.on('error', async () => {
+      const nextPort = await findAvailablePort(startPort + 1);
+      resolve(nextPort);
     });
   });
 }
@@ -207,6 +207,26 @@ async function startServer() {
     host: "0.0.0.0"
   }, () => {
     log(`Server running at http://0.0.0.0:${availablePort}`);
+  });
+
+  // Handle server errors
+  server.on('error', (error) => {
+    log(`Server error: ${error.message}`);
+  });
+
+  // Prevent the process from exiting
+  process.on('SIGTERM', () => {
+    log('SIGTERM received, shutting down gracefully');
+    server.close(() => {
+      process.exit(0);
+    });
+  });
+
+  process.on('SIGINT', () => {
+    log('SIGINT received, shutting down gracefully');
+    server.close(() => {
+      process.exit(0);
+    });
   });
 }
 
