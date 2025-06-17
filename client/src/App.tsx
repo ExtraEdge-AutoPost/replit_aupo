@@ -36,7 +36,7 @@ function Router({ user }: { user: User | null }) {
     if (location === "/" && user) {
       setLocation("/post-preview");
     } else {
-      setLocation(location);
+      setLocation("/");
     }
   }, [location, setLocation, user]);
 
