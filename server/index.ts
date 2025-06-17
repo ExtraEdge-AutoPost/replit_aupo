@@ -136,6 +136,23 @@ function configureErrorHandling(app: express.Express) {
 }
 
 /**
+ * Find an available port starting from the given port
+ */
+async function findAvailablePort(startPort: number): Promise<number> {
+  return new Promise(async (resolve) => {
+    const { createServer } = await import('net');
+    const server = createServer();
+    server.listen(startPort, '0.0.0.0', () => {
+      const port = server.address()?.port;
+      server.close(() => resolve(port));
+    });
+    server.on('error', () => {
+      resolve(findAvailablePort(startPort + 1));
+    });
+  });
+}
+
+/**
  * Initialize and start the server
  */
 async function startServer() {
@@ -179,14 +196,17 @@ async function startServer() {
     uploadScheduledPost()
   });
   
+  // Find available port and start server
+  const availablePort = await findAvailablePort(PORT);
+  if (availablePort !== PORT) {
+    log(`Port ${PORT} is busy, using port ${availablePort} instead`);
+  }
   
-  // Start server
   server.listen({
-    port: PORT,
-    host: "0.0.0.0",
-    reusePort: process.env.NODE_ENV === 'production'
+    port: availablePort,
+    host: "0.0.0.0"
   }, () => {
-    log(`Server running at http://0.0.0.0:${PORT}`);
+    log(`Server running at http://0.0.0.0:${availablePort}`);
   });
 }
 
