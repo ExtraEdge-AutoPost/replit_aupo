@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
 import { useTranslation } from "react-i18next";
 import { FloatingButton } from "@/components/ui/floating-button";
-import { useEffect } from "react";
+import { useState, useEffect } from "react";
 
 /**
  * ConnectMetaPage component
@@ -10,6 +10,8 @@ import { useEffect } from "react";
  */
 export default function ConnectMetaPage() {
   const [location, setLocation] = useLocation();
+  const [isConnecting, setIsConnecting] = useState<boolean>(false);
+  const [resResult, setResResult] = useState<any>(null);
   const { t } = useTranslation("common");
 
   useEffect(() => {
@@ -38,6 +40,7 @@ export default function ConnectMetaPage() {
 
   const handleConnectResult = async (codeParam: string, userId: any) => {
     if (window.opener) {
+      setIsConnecting(true);
       try {
         const response = await fetch(
           `/api/instagram-token?code=${codeParam}&userId=${userId}`,
@@ -69,6 +72,14 @@ export default function ConnectMetaPage() {
     const linkUrl = oauthUrl.replaceAll(" ", "");
     window.location.href = linkUrl;
   };
+
+  if(isConnecting) {
+    return(
+      <>
+        connecting...
+      </>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-white to-gray-50 flex flex-col">
