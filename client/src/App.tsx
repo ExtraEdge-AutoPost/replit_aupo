@@ -35,8 +35,6 @@ function Router({ user }: { user: User | null }) {
   useEffect(() => {
     if (location === "/" && user) {
       setLocation("/post-preview");
-    } else {
-      setLocation("/");
     }
   }, [location, setLocation, user]);
 

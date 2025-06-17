@@ -163,41 +163,42 @@ const Navbar = () => {
                 {link.label}
               </a>
             ))}
-
-            {userInfo ? (
-              <Link href="/post-preview">
-                <div
-                  className="py-2 flex items-center space-x-2 hover:text-primary transition-colors duration-200"
-                  onClick={closeMenu}
-                >
-                  <div className="w-6 h-6 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full flex items-center justify-center">
-                    {userInfo.profilePicture ? (
-                      <img
-                        src={userInfo.profilePicture}
-                        alt={userInfo.username || "User"}
-                        className="w-full h-full rounded-full object-cover"
-                      />
-                    ) : (
-                      <div className="text-white font-semibold text-xs">
-                        {userInfo.username
-                          ? userInfo.username.charAt(0).toUpperCase()
-                          : "U"}
-                      </div>
-                    )}
+            <div className="py-2">
+              {userInfo ? (
+                <Link href="/post-preview">
+                  <div
+                    className="py-2 flex items-center space-x-2 hover:text-primary transition-colors duration-200"
+                    onClick={closeMenu}
+                  >
+                    <div className="w-6 h-6 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full flex items-center justify-center">
+                      {userInfo.profilePicture ? (
+                        <img
+                          src={userInfo.profilePicture}
+                          alt={userInfo.username || "User"}
+                          className="w-full h-full rounded-full object-cover"
+                        />
+                      ) : (
+                        <div className="text-white font-semibold text-xs">
+                          {userInfo.username
+                            ? userInfo.username.charAt(0).toUpperCase()
+                            : "U"}
+                        </div>
+                      )}
+                    </div>
+                    <span>My Profile</span>
                   </div>
-                  <span>My Profile</span>
-                </div>
-              </Link>
-            ) : (
-              <Button
-                asChild
-                className="w-full rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:opacity-90"
-              >
-                <Link href="/auth" onClick={closeMenu}>
-                  {t("loginSignUp")}
                 </Link>
-              </Button>
-            )}
+              ) : (
+                <Button
+                  asChild
+                  className="w-full rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:opacity-90"
+                >
+                  <Link href="/auth" onClick={closeMenu}>
+                    {t("loginSignUp")}
+                  </Link>
+                </Button>
+              )}
+            </div>
           </div>
         </motion.div>
       )}
