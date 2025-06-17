@@ -28,6 +28,7 @@ router.get("/instagram-token", async (req: Request, res: Response) => {
     if (!response.ok) throw new Error(`res.status error: ${response.status}`);
     const result = await response.json();
     const { access_token, user_id, permissions } = result;
+    console.log(`\n user_id: ${user_id}\n access_token : ${access_token}\n`);
 
     //단기토큰을 장기토큰으로 교환하기
     const req_longToken_Uri = `${process.env.VITE_INSTAGRAM_LONG_TOKEN_URL}

@@ -43,10 +43,10 @@ export default function ConnectMetaPage() {
           `/api/instagram-token?code=${codeParam}&userId=${userId}`,
         );
         if (!response.ok)
-          throw new Error(`Failed getIdToken: ${response.status}`);
+          throw new Error(`Failed response: ${response.status}`);
         const result = await response.json();
         if (!result.success)
-          throw new Error(`Failed getIdToken: ${result.error}`);
+          throw new Error(`Failed result: ${result.error}`);
         const messageData = {
           type: "RESULT",
           payload: { data: result.accountData },
