@@ -33,10 +33,12 @@ function Router({ user }: { user: User | null }) {
 
   // Redirect to post preview page if user is logged in and on the home page
   useEffect(() => {
-    if (location === "/" && user) {
-      setLocation("/post-preview");
+    if (location === "/") {
+      if (user) {
+        setLocation("/post-preview");
+      }
     }
-  }, [location, setLocation, user]);
+  }, [location, user]);
 
   return (
     <Switch>
