@@ -38,8 +38,8 @@
     },
     "process": {
       "uploading": "Uploading...",
-      "media": "Media",
-      "images": "Images"
+      "media": "Upload medias",
+      "images": "Upload images"
     }
   }
 }
