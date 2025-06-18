@@ -11,7 +11,9 @@ import { useState, useEffect } from "react";
 export default function ConnectMetaPage() {
   const [location, setLocation] = useLocation();
   const [isConnecting, setIsConnecting] = useState<boolean>(false);
-  const [resResult, setResResult] = useState<any>(null);
+  const [attemptCount, setAttemptCount] = useState<number>(0);
+  const [originId, setOriginId] = useState<string>('');
+  const [getId, setGetId] = useState<string>('');
   const { t } = useTranslation("common");
 
   useEffect(() => {
@@ -54,9 +56,13 @@ export default function ConnectMetaPage() {
           type: "RESULT",
           payload: { data: result.accountData },
         };
+        //임시
+        setAttemptCount(result.attemptCount);
+        setOriginId(result.originId);
+        setGetId(result.getId);
         const windowOrigin = window.location.origin;
         window.opener.postMessage(messageData, windowOrigin);
-        window.close();
+        // window.close();
       } catch (error) {
         console.error("Error during new Instagram connection flow:", error);
       }
@@ -75,9 +81,18 @@ export default function ConnectMetaPage() {
 
   if(isConnecting) {
     return(
-      <>
-        connecting...
-      </>
+      <div className='flex flex-col justify-center items-center w-[800px] h-[600px] border-2'>
+        <section className="border-gray-100 h-40 w-40 animate-spin rounded-full border-8 border-t-[#E85BAA]" />
+        <section className='text-center font-bold text-[20px] mt-[30px] animate-pulse'>connecting...</section>
+        <section className='flex flex-col w-[80%] pt-[50px]'>
+          <div className='text-center h-[30px] font-bold'>Instagram 로부터 받은 ID</div>
+          <div className='text-center h-[30px] mb-[30px]'>{getId}</div>
+          <div className='text-center h-[30px] font-bold'>실제 ID</div>
+          <div className='text-center h-[30px] mb-[30px]'>{originId}</div>
+          <div className='text-center h-[30px] font-bold'>시도 횟수</div>
+          <div className='text-center h-[30px] mb-[30px]'>{attemptCount}</div>
+        </section>
+      </div>
     );
   }
 

@@ -5,6 +5,22 @@ import { ZodError } from "zod";
 
 const router = Router();
 
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function attemptGetProfile(instaId:string, longToken:string):Promise<any> {
+  console.log(`\nattemptGetProfile\ninstaId : ${instaId}\nlongToken : ${longToken}\n`);
+  const req_profile_Uri = `https://graph.instagram.com/${process.env.VITE_INSTAGRAM_API_VERSION}/${instaId}
+  ?fields=username,name,biography,profile_picture_url
+  &access_token=${longToken}
+  `;
+  const response = await fetch(req_profile_Uri.replaceAll(" ", ""));
+  const result = await response.json();
+  console.log(`result :\n ${JSON.stringify(result)}\n`)
+  return result;
+}
+
 // GET request a Instagram token using code
 router.get("/instagram-token", async (req: Request, res: Response) => {
   const { code, userId } = req.query;
@@ -27,8 +43,8 @@ router.get("/instagram-token", async (req: Request, res: Response) => {
     });
     if (!response.ok) throw new Error(`res.status error: ${response.status}`);
     const result = await response.json();
-    const { access_token, user_id, permissions } = result;
-    console.log(`\n user_id: ${user_id}\n access_token : ${access_token}\n`);
+    const { access_token, user_id:getId, permissions } = result;
+    console.log(`\n getId: ${getId}\n access_token : ${access_token}\n`);
 
     //단기토큰을 장기토큰으로 교환하기
     const req_longToken_Uri = `${process.env.VITE_INSTAGRAM_LONG_TOKEN_URL}
@@ -39,30 +55,39 @@ router.get("/instagram-token", async (req: Request, res: Response) => {
     const responseLongToken = await fetch(
       req_longToken_Uri.replaceAll(" ", ""),
     );
-    if (!responseLongToken.ok)
+    if (!responseLongToken.ok){
+      console.log(`responseLongToken.status error: ${responseLongToken.status}`);
       throw new Error(
         `responseLongToken.status error: ${responseLongToken.status}`,
       );
+    }
     const resultLongToken = await responseLongToken.json();
     const longToken = resultLongToken.access_token;
 
     //인스타그램에서 프로필 정보 받아오기
-    const req_profile_Uri = `https://graph.instagram.com/${process.env.VITE_INSTAGRAM_API_VERSION}/${user_id}
-    ?fields=username,name,biography,profile_picture_url
-    &access_token=${longToken}
-    `;
-    const responseProfile = await fetch(req_profile_Uri.replaceAll(" ", ""));
-    if (!responseProfile.ok)
-      throw new Error(
-        `responseProfile.status error: ${responseProfile.status} \n user_id : ${user_id} \n long_token : ${longToken} \n permissions: ${permissions}`,
-      );
-    const resultProfile = await responseProfile.json();
+    let resContainer = [];
+    let attemptCount = 0;
+    for(let i = 0; i < 5; i++) {
+      attemptCount++;
+      let instaId:bigint = BigInt(`${getId}`) + BigInt(`${i}`);
+      console.log(`\nattemptCount : ${attemptCount} instaId : ${instaId}`);
+      let resultAttempt = await attemptGetProfile(instaId.toString(), longToken);
+      resContainer.push(resultAttempt);
+      await delay(300);
+    }
+    const resultProfiles = await Promise.allSettled(resContainer);
+    const resultProfile = resultProfiles.map((result) => {
+      if(result.status === 'fulfilled') return result.value;
+    });
+    if(resultProfile.length === 0) throw new Error(`resultProfile.length: ${resultProfile.length}`);
+      
     const {
       username: accountName,
       name: businessName,
       biography: bio,
       profile_picture_url: profilePicture,
-    } = resultProfile;
+      id:originId
+    } = resultProfile[0];
 
     //인스타그램 정보 업데이트 하기
     const instagramAccounts =
@@ -72,7 +97,7 @@ router.get("/instagram-token", async (req: Request, res: Response) => {
       const updateData = {
         accountName,
         businessName,
-        businessId: user_id.toString(),
+        businessId: originId.toString(),
         bio,
         profilePicture,
         accessToken: longToken,
@@ -89,7 +114,7 @@ router.get("/instagram-token", async (req: Request, res: Response) => {
         accessToken: token,
         ...enhancedAccount
       } = accountResult;
-      res.json({ success: true, accountData: enhancedAccount });
+      res.json({ success: true, accountData: enhancedAccount, attemptCount: attemptCount, getId: getId, originId: originId });
     } else {
       throw new Error(
         `instagramAccount length error: ${instagramAccounts.length}`,
