@@ -341,7 +341,9 @@ router.post(
 router.post(
   "/generate-account-keywords",
   async (req: Request, res: Response) => {
-    const { accountName, accountBio, businessName } = req.body;
+    let { accountName, accountBio, businessName } = req.body;
+    if(!accountBio) accountBio = 'my business stories';
+    console.log(`\n\naccountName : ${accountName}\naccountBio : ${accountBio}\nbusinessName : ${businessName}\n\n`);
     try {
       if (!accountName || !accountBio || !businessName)
         throw new Error("Account details are required");

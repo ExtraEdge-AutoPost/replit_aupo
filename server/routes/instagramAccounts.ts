@@ -8,8 +8,8 @@ const router = Router();
 
 async function attemptGetProfile(instaId:string, longToken:string):Promise<any> {
   const targetId:bigint = BigInt(instaId);
-  const targetMax:bigint = targetId + BigInt('5');
-  const targetMin:bigint = targetId - BigInt('5');
+  const targetMax:bigint = targetId + BigInt('8');
+  const targetMin:bigint = targetId - BigInt('8');
   let attempt = 1;
   for(let i=targetId; i <= targetMax; i++) {
     const req_profile_Uri = `https://graph.instagram.com/${process.env.VITE_INSTAGRAM_API_VERSION}/${i}

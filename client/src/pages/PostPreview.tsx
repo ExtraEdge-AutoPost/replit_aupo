@@ -73,6 +73,7 @@ export default function PostPreview() {
   const [publishingAll, setPublishingAll] = useState(false); //퍼블리싱
   const [publishingIndices, setPublishingIndices] = useState<number[]>([]);
   const [sharedPrompt, setSharedPrompt] = useState<string>(""); //공유 프롬프트
+  const [showSharedPrompt, setShowSharedPrompt] = useState<number>(0);
   const [isEditingPrompt, setIsEditingPrompt] = useState(false);
   const [customPrompt, setCustomPrompt] = useState<string>(""); // 사용자 프롬프트
   const [isEditingCustomPrompt, setIsEditingCustomPrompt] = useState(false);
@@ -122,7 +123,7 @@ export default function PostPreview() {
         },
         body: JSON.stringify({
           accountName: userInfoData.accountName,
-          accountBio: userInfoData.bio ?? 'my instagram business stories',
+          accountBio: userInfoData.bio,
           businessName: userInfoData.businessName,
         }),
       });
@@ -622,6 +623,8 @@ export default function PostPreview() {
     );
   }
 
+  console.log(showSharedPrompt);
+
   if (images.length === 0) {
     return (
       <div className="container mx-auto px-4 py-6 md:py-8 max-w-4xl">
@@ -734,7 +737,8 @@ export default function PostPreview() {
       </div>
 
       {/* Shared Prompt Section */}
-      <div className="mb-8 bg-gray-50 rounded-lg p-4 border border-gray-200">
+      { showSharedPrompt >= 10 && (
+        <div className="mb-8 bg-gray-50 rounded-lg p-4 border border-gray-200">
         <div className="flex justify-between items-center mb-3">
           <h3 className="text-lg font-medium text-gray-800 flex items-center">
             <FiPenTool className="mr-2 text-pink-500" />
@@ -888,12 +892,15 @@ export default function PostPreview() {
           </>
         )}
       </div>
+      )}
 
       {/* Custom Prompt Section */}
       <div className="mb-8 bg-gray-50 rounded-lg p-4 border border-gray-200">
         <div className="flex justify-between items-center mb-3">
           <h3 className="text-lg font-medium text-gray-800 flex items-center">
-            <FiPenTool className="mr-2 text-purple-500" />
+            <FiPenTool className="mr-2 text-purple-500"
+              onClick={() => setShowSharedPrompt(n => n + 1)}
+              />
             {t("promptBox.custom.title")}
           </h3>
           {isEditingCustomPrompt ? (
