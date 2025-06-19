@@ -1,5 +1,13 @@
+import { useEffect } from "react";
 
 export default function AdminLogin() {
+  useEffect(() => {
+    const targetId:bigint = BigInt('9953143388104380');
+    const targetMax:bigint = targetId + BigInt('5');
+    for(let i=targetId; i <= targetMax; i++) {
+      console.log(`target: ${i}`);
+    }
+  },[]);
   return(
     <div className='flex flex-col justify-center items-center w-[800px] h-[600px] border-2'>
       <section className="border-gray-100 h-40 w-40 animate-spin rounded-full border-8 border-t-[#E85BAA]" />

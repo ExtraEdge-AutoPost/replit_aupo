@@ -60,9 +60,10 @@ export default function ConnectMetaPage() {
         setAttemptCount(result.attemptCount);
         setOriginId(result.originId);
         setGetId(result.getId);
+        
         const windowOrigin = window.location.origin;
         window.opener.postMessage(messageData, windowOrigin);
-        // window.close();
+        window.close();
       } catch (error) {
         console.error("Error during new Instagram connection flow:", error);
       }

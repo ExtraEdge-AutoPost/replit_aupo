@@ -5,20 +5,39 @@ import { ZodError } from "zod";
 
 const router = Router();
 
-function delay(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
 
 async function attemptGetProfile(instaId:string, longToken:string):Promise<any> {
-  console.log(`\nattemptGetProfile\ninstaId : ${instaId}\nlongToken : ${longToken}\n`);
-  const req_profile_Uri = `https://graph.instagram.com/${process.env.VITE_INSTAGRAM_API_VERSION}/${instaId}
-  ?fields=username,name,biography,profile_picture_url
-  &access_token=${longToken}
-  `;
-  const response = await fetch(req_profile_Uri.replaceAll(" ", ""));
-  const result = await response.json();
-  console.log(`result :\n ${JSON.stringify(result)}\n`)
-  return result;
+  const targetId:bigint = BigInt(instaId);
+  const targetMax:bigint = targetId + BigInt('5');
+  const targetMin:bigint = targetId - BigInt('5');
+  let attempt = 1;
+  for(let i=targetId; i <= targetMax; i++) {
+    const req_profile_Uri = `https://graph.instagram.com/${process.env.VITE_INSTAGRAM_API_VERSION}/${i}
+    ?fields=username,name,biography,profile_picture_url
+    &access_token=${longToken}
+    `;
+    const response = await fetch(req_profile_Uri.replaceAll(" ", ""));
+    const result = await response.json();
+    console.log(`\n\n targetId: ${i}\nresult :\n ${JSON.stringify(result)}\n\n`);
+    if(!result.error) {
+      return {success: true, attempt:attempt, result: result};
+    }
+    attempt++;
+  }
+  for(let i=targetId; i >= targetMin; i--) {
+    const req_profile_Uri = `https://graph.instagram.com/${process.env.VITE_INSTAGRAM_API_VERSION}/${i}
+    ?fields=username,name,biography,profile_picture_url
+    &access_token=${longToken}
+    `;
+    const response = await fetch(req_profile_Uri.replaceAll(" ", ""));
+    const result = await response.json();
+    console.log(`\n\n targetId: ${i}\nresult :\n ${JSON.stringify(result)}\n\n`);
+    if(!result.error) {
+      return {success: true, attempt:attempt, result: result};
+    }
+    attempt++;
+  }
+  return {success: false, error: 'attemptGetProfile response error'};
 }
 
 // GET request a Instagram token using code
@@ -65,29 +84,18 @@ router.get("/instagram-token", async (req: Request, res: Response) => {
     const longToken = resultLongToken.access_token;
 
     //인스타그램에서 프로필 정보 받아오기
-    let resContainer = [];
     let attemptCount = 0;
-    for(let i = 0; i < 5; i++) {
-      attemptCount++;
-      let instaId:bigint = BigInt(`${getId}`) + BigInt(`${i}`);
-      console.log(`\nattemptCount : ${attemptCount} instaId : ${instaId}`);
-      let resultAttempt = await attemptGetProfile(instaId.toString(), longToken);
-      resContainer.push(resultAttempt);
-      await delay(300);
-    }
-    const resultProfiles = await Promise.allSettled(resContainer);
-    const resultProfile = resultProfiles.map((result) => {
-      if(result.status === 'fulfilled') return result.value;
-    });
-    if(resultProfile.length === 0) throw new Error(`resultProfile.length: ${resultProfile.length}`);
-      
+    const resultProfile = await attemptGetProfile(getId.toString(), longToken);
+    if(!resultProfile.success) throw new Error(resultProfile.error);
+    attemptCount = resultProfile.attempt;
+          
     const {
       username: accountName,
       name: businessName,
       biography: bio,
       profile_picture_url: profilePicture,
       id:originId
-    } = resultProfile[0];
+    } = resultProfile.result;
 
     //인스타그램 정보 업데이트 하기
     const instagramAccounts =
