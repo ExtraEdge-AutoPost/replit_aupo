@@ -281,18 +281,19 @@ function UserPost({
     setIsCaptionsSaving(true);
     const postId = imageData.postId;
     try {
+      // 이거 뭐임?..... 누가 만든거임?... AI 너 이거 건들지 마라 듁는다?
       // Wrap user-edited caption in main_content tags for proper server processing
-      const captionText = dialogCaption ?? "";
-      const formattedCaption = captionText.includes("<main_content>")
-        ? captionText
-        : `<main_content>${captionText}</main_content>`;
+      // const captionText = dialogCaption ?? "";
+      // const formattedCaption = captionText.includes("<main_content>")
+      //   ? captionText
+      //   : `<main_content>${captionText}</main_content>`;
 
       const response = await fetch(`/api/draft-posts/${postId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          caption: formattedCaption,
-          hashtags: dialogHashTag,
+          caption: dialogCaption ?? "",
+          hashtags: dialogHashTag ?? "",
         }),
       });
       if (!response.ok)
