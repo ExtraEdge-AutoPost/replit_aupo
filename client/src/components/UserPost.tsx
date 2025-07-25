@@ -636,14 +636,14 @@ function UserPost({
             open={editCaptions}
             onOpenChange={(open) => !open && setEditCaptions(false)}
           >
-            <DialogContent className="max-w-[850px]">
+            <DialogContent className="max-w-[850px] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>{t("captionsDialog.title")}</DialogTitle>
                 <DialogDescription>
                   {t("captionsDialog.description")}
                 </DialogDescription>
               </DialogHeader>
-              <div className="pt-[10px]">
+              <div className="pt-[10px] max-h-[400px] overflow-y-auto">
                 {/* 키워드 아코디언 */}
                 <div className="mb-[20px]">
                   <Accordion
