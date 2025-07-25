@@ -582,7 +582,7 @@ function UserPost({
 
         {/* 헤드라인 */}
         <div className="absolute bottom-0 left-0 right-0 flex justify-center mb-2 sm:mb-3 md:mb-4 px-2">
-          <div className="bg-black/70 px-2 sm:px-3 py-1 rounded max-w-[90%]">
+          <div className="bg-black/70 px-2 sm:px-3 py-1 rounded max-w-[90%] relative">
             <textarea
               value={imageData.headline ?? ""}
               onChange={(e) =>
@@ -595,6 +595,14 @@ function UserPost({
               spellCheck="false"
               rows={1}
             />
+            {/* 헤드라인 삭제 버튼 */}
+            <button
+              onClick={() => setImageData({ ...imageData, headline: "" })}
+              className="absolute -top-1 -right-1 bg-red-500 hover:bg-red-600 text-white rounded-full p-1 shadow-md transition-colors"
+              aria-label={t("aria.deleteHeadline")}
+            >
+              <FiX className="w-3 h-3" />
+            </button>
           </div>
         </div>
       </div>
