@@ -81,6 +81,7 @@ export default function PostPreview() {
   const [isEditingCustomPrompt, setIsEditingCustomPrompt] = useState(false);
   const [trendingKeywords, setTrendingKeywords] = useState<string[]>([]); // 트렌드 키워드
   const [relationKeywords, setRelationKeywords] = useState<string[]>([]); // 연관 키워드
+  const [directPromptEnabled, setDirectPromptEnabled] = useState<boolean>(false); // 프롬프트 직접 적용하기 토글
 
   // Fetch trending keywords
   const {
@@ -751,16 +752,154 @@ export default function PostPreview() {
           <CollapsibleContent className="px-4 pb-4 border-t border-gray-200 bg-white rounded-b-lg">
             <div className="space-y-4 mt-4">
               {/* 프롬프트 직접 적용하기 */}
-              <div className="flex items-center justify-between py-3 border-b border-gray-100">
-                <div className="flex flex-col">
-                  <label className="text-sm font-medium text-gray-700">
-                    프롬프트 직접 적용하기
-                  </label>
-                  <span className="text-xs text-gray-500 mt-1">
-                    #태그 개수, 말투 등등을 직접 설정해보세요
-                  </span>
+              <div className="border-b border-gray-100 pb-3">
+                <div className="flex items-center justify-between py-3">
+                  <div className="flex flex-col">
+                    <label className="text-sm font-medium text-gray-700">
+                      프롬프트 직접 적용하기
+                    </label>
+                    <span className="text-xs text-gray-500 mt-1">
+                      #태그 개수, 말투 등등을 직접 설정해보세요
+                    </span>
+                  </div>
+                  <Switch 
+                    checked={directPromptEnabled}
+                    onCheckedChange={setDirectPromptEnabled}
+                  />
                 </div>
-                <Switch />
+                
+                {/* 개인 맞춤형 프롬프트 - Only show when toggle is enabled */}
+                {directPromptEnabled && (
+                  <div className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                    <div className="flex justify-between items-center mb-3">
+                      <h4 className="text-md font-medium text-gray-800 flex items-center">
+                        <FiPenTool className="mr-2 text-purple-500" />
+                        개인 맞춤형 프롬프트
+                      </h4>
+                      {isEditingCustomPrompt ? (
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={handleCancelCustomPrompt}
+                            className="text-gray-500"
+                          >
+                            <FiX className="w-4 h-4 mr-1" />
+                            {t("promptBox.buttons.cancel")}
+                          </Button>
+                          <Button
+                            size="sm"
+                            onClick={handleSaveCustomPrompt}
+                            className="bg-gradient-to-r from-pink-500 to-purple-500 text-white"
+                          >
+                            <FiSave className="w-4 h-4 mr-1" />
+                            {t("promptBox.buttons.save")}
+                          </Button>
+                        </div>
+                      ) : (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setIsEditingCustomPrompt(true)}
+                          className="text-purple-600 border-purple-300 hover:bg-purple-50"
+                        >
+                          <FiEdit className="w-4 h-4 mr-1" />
+                          {t("promptBox.buttons.edit")}
+                        </Button>
+                      )}
+                    </div>
+
+                    {/* Custom Prompt */}
+                    {isEditingCustomPrompt ? (
+                      <>
+                        <textarea
+                          value={customPrompt}
+                          onChange={(e) => setCustomPrompt(e.target.value)}
+                          className="w-full border border-gray-300 rounded-md p-3 focus:ring-2 focus:ring-pink-500 focus:border-transparent min-h-[100px] text-sm"
+                        />
+                        <div className="mt-2 p-2 bg-blue-50 border border-blue-100 rounded text-xs text-gray-600">
+                          <p className="font-medium mb-1">
+                            {t("promptBox.variables.editHint")}
+                          </p>
+                          <ul className="list-disc pl-5 space-y-1">
+                            <li>
+                              <span className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded-sm font-medium">
+                                %subject%
+                              </span>{" "}
+                              - {t("promptBox.variables.subject")}
+                            </li>
+                            <li>
+                              <span className="bg-green-100 text-green-800 px-1 py-0.5 rounded-sm font-medium">
+                                %summary%
+                              </span>{" "}
+                              - {t("promptBox.variables.summary")}
+                            </li>
+                            <li>
+                              <span className="bg-amber-100 text-amber-800 px-1 py-0.5 rounded-sm font-medium">
+                                %business%
+                              </span>{" "}
+                              - {t("promptBox.variables.business")}
+                            </li>
+                          </ul>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="bg-white border border-gray-200 rounded-md p-3 text-sm min-h-[80px] max-h-[150px] overflow-y-auto whitespace-pre-wrap">
+                        {customPrompt ? (
+                          renderPromptWithVariables(customPrompt)
+                        ) : (
+                          <span className="text-gray-400 italic">
+                            {t("promptBox.noPrompt")}
+                          </span>
+                        )}
+                      </div>
+                    )}
+
+                    {!isEditingCustomPrompt && customPrompt && (
+                      <>
+                        <div className="mt-2 text-xs text-gray-500 border-t border-gray-200 pt-2">
+                          <span className="italic">{t("promptBox.variables.hint")}</span>{" "}
+                          <span className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">
+                            %subject%
+                          </span>{" "}
+                          <span className="bg-green-100 text-green-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">
+                            %summary%
+                          </span>{" "}
+                          <span className="bg-amber-100 text-amber-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">
+                            %business%
+                          </span>
+                        </div>
+                        <div className="mt-3 flex justify-end">
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => {
+                              try {
+                                navigator.clipboard.writeText(customPrompt);
+                                toast({
+                                  title: t("promptBox.copy.title"),
+                                  description: t("promptBox.copy.description"),
+                                });
+                                console.log("Custom prompt copied to clipboard.");
+                              } catch (err) {
+                                console.error("Failed to copy custom prompt: ", err);
+                                toast({
+                                  title: t("promptBox.copy.error.title"),
+                                  description: t("promptBox.copy.error.description"),
+                                  variant: "destructive",
+                                });
+                              }
+                            }}
+                            className="text-xs"
+                          >
+                            <FiCopy className="w-3 h-3 mr-1" />
+                            {t("promptBox.copy.button")}
+                          </Button>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )}
               </div>
               
               {/* 사진 위 글 올리기 */}
@@ -951,139 +1090,7 @@ export default function PostPreview() {
       </div>
       )}
 
-      {/* Custom Prompt Section */}
-      <div className="mb-8 bg-gray-50 rounded-lg p-4 border border-gray-200">
-        <div className="flex justify-between items-center mb-3">
-          <h3 className="text-lg font-medium text-gray-800 flex items-center">
-            <FiPenTool className="mr-2 text-purple-500"
-              onClick={() => setShowSharedPrompt(n => n + 1)}
-              />
-            {t("promptBox.custom.title")}
-          </h3>
-          {isEditingCustomPrompt ? (
-            <div className="flex gap-2">
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={handleCancelCustomPrompt}
-                className="text-gray-500"
-              >
-                <FiX className="w-4 h-4 mr-1" />
-                {t("promptBox.buttons.cancel")}
-              </Button>
-              <Button
-                size="sm"
-                onClick={handleSaveCustomPrompt}
-                className="bg-gradient-to-r from-pink-500 to-purple-500 text-white"
-              >
-                {/* Add loading state if needed */}
-                <FiSave className="w-4 h-4 mr-1" />
-                {t("promptBox.buttons.save")}
-              </Button>
-            </div>
-          ) : (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => setIsEditingCustomPrompt(true)}
-              className="text-purple-600 border-purple-300 hover:bg-purple-50"
-            >
-              <FiEdit className="w-4 h-4 mr-1" />
-              {t("promptBox.buttons.edit")}
-            </Button>
-          )}
-        </div>
-
-        {/* Custom Prompt */}
-        {isEditingCustomPrompt ? (
-          <>
-            <textarea
-              value={customPrompt}
-              onChange={(e) => setCustomPrompt(e.target.value)}
-              className="w-full border border-gray-300 rounded-md p-3 focus:ring-2 focus:ring-pink-500 focus:border-transparent min-h-[100px] text-sm"
-            />
-            <div className="mt-2 p-2 bg-blue-50 border border-blue-100 rounded text-xs text-gray-600">
-              <p className="font-medium mb-1">
-                {t("promptBox.variables.editHint")}
-              </p>
-              <ul className="list-disc pl-5 space-y-1">
-                <li>
-                  <span className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded-sm font-medium">
-                    %subject%
-                  </span>{" "}
-                  - {t("promptBox.variables.subject")}
-                </li>
-                <li>
-                  <span className="bg-green-100 text-green-800 px-1 py-0.5 rounded-sm font-medium">
-                    %summary%
-                  </span>{" "}
-                  - {t("promptBox.variables.summary")}
-                </li>
-                <li>
-                  <span className="bg-amber-100 text-amber-800 px-1 py-0.5 rounded-sm font-medium">
-                    %business%
-                  </span>{" "}
-                  - {t("promptBox.variables.business")}
-                </li>
-              </ul>
-            </div>
-          </>
-        ) : (
-          <div className="bg-white border border-gray-200 rounded-md p-3 text-sm min-h-[80px] max-h-[150px] overflow-y-auto whitespace-pre-wrap">
-            {customPrompt ? (
-              renderPromptWithVariables(customPrompt)
-            ) : (
-              <span className="text-gray-400 italic">
-                {t("promptBox.noPrompt")}
-              </span>
-            )}
-          </div>
-        )}
-
-        {!isEditingCustomPrompt && customPrompt && (
-          <>
-            <div className="mt-2 text-xs text-gray-500 border-t border-gray-200 pt-2">
-              <span className="italic">{t("promptBox.variables.hint")}</span>{" "}
-              <span className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">
-                %subject%
-              </span>{" "}
-              <span className="bg-green-100 text-green-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">
-                %summary%
-              </span>{" "}
-              <span className="bg-amber-100 text-amber-800 px-1 py-0.5 rounded-sm font-medium mx-0.5">
-                %business%
-              </span>
-            </div>
-            <div className="mt-3 flex justify-end">
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => {
-                  try {
-                    navigator.clipboard.writeText(customPrompt);
-                    toast({
-                      title: t("promptBox.copy.title"),
-                      description: t("promptBox.copy.description"),
-                    });
-                    console.log("Custom prompt copied to clipboard."); // Add log
-                  } catch (err) {
-                    console.error("Failed to copy custom prompt: ", err); // Add error log
-                    toast({
-                      title: t("promptBox.copy.error.title"),
-                      description: t("promptBox.copy.error.description"),
-                      variant: "destructive",
-                    });
-                  }
-                }}
-                className="text-xs"
-              >
-                <FiCopy className="w-3 h-3 mr-1" />
-                {t("promptBox.copy.button")}
-              </Button>
-            </div>
-          </>
-        )}
-      </div>
+      
 
       {/* Existing Post Grid */}
       <div className="grid grid-cols-2 xl:grid-cols-3 gap-4 xl:gap-8">
