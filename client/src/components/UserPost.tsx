@@ -612,13 +612,13 @@ function UserPost({
       <div className="p-2 md:p-3 flex-grow">
         <div className="flex justify-between mb-2">
           <div className="flex gap-3 md:gap-4">
-            <FiHeart className="w-5 h-5 md:w-6 md:h-6" />
             <button 
               onClick={() => setShowCommentMessagePopup(true)}
-              className="flex items-center gap-1 hover:bg-gray-100 rounded-full p-1 transition-colors"
+              className="flex items-center gap-2 px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg border border-gray-300 transition-all duration-200 hover:shadow-sm"
             >
-              <FiMessageCircle className="w-5 h-5 md:w-6 md:h-6" />
+              <FiMessageCircle className="w-4 h-4 md:w-5 md:h-5" />
               <FiSend className="w-4 h-4 md:w-5 md:h-5" />
+              <span className="text-xs md:text-sm font-medium text-gray-700">댓글/메시지</span>
             </button>
           </div>
           {/* 캡션 수정버튼 */}
