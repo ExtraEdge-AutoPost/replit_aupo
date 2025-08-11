@@ -113,6 +113,7 @@ function UserPost({
     [key: number]: string[];
   }>({ [index]: [] });
   const [keywordText, setKeywordText] = useState<string>("");
+  const [showCommentMessagePopup, setShowCommentMessagePopup] = useState(false);
 
   // 신규 캡션 생성
   const createNewCaptions = async () => {
@@ -612,8 +613,13 @@ function UserPost({
         <div className="flex justify-between mb-2">
           <div className="flex gap-3 md:gap-4">
             <FiHeart className="w-5 h-5 md:w-6 md:h-6" />
-            <FiMessageCircle className="w-5 h-5 md:w-6 md:h-6" />
-            <FiSend className="w-5 h-5 md:w-6 md:h-6" />
+            <button 
+              onClick={() => setShowCommentMessagePopup(true)}
+              className="flex items-center gap-1 hover:bg-gray-100 rounded-full p-1 transition-colors"
+            >
+              <FiMessageCircle className="w-5 h-5 md:w-6 md:h-6" />
+              <FiSend className="w-4 h-4 md:w-5 md:h-5" />
+            </button>
           </div>
           {/* 캡션 수정버튼 */}
           <Button
@@ -1065,6 +1071,25 @@ function UserPost({
           )}
         </Button>
       </div>
+
+      {/* Comment Message Popup */}
+      <Dialog open={showCommentMessagePopup} onOpenChange={setShowCommentMessagePopup}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-center text-lg font-semibold">
+              댓글이 달리면 메세지가 자동으로 보내져요!
+            </DialogTitle>
+          </DialogHeader>
+          <div className="flex justify-center pt-4">
+            <Button
+              onClick={() => setShowCommentMessagePopup(false)}
+              className="bg-gradient-to-r from-pink-500 to-purple-500 text-white"
+            >
+              확인
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }
