@@ -627,7 +627,7 @@ function UserPost({
             >
               <FiMessageCircle className="w-4 h-4 md:w-5 md:h-5" />
               <FiSend className="w-4 h-4 md:w-5 md:h-5" />
-              <span className="text-xs md:text-sm font-medium">댓글/메시지</span>
+              <span className="text-xs md:text-sm font-medium">자동메시지</span>
             </button>
           </div>
           {/* 캡션 수정버튼 */}
