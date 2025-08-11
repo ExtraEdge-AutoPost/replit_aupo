@@ -619,7 +619,7 @@ function UserPost({
           <div className="flex gap-3 md:gap-4">
             <button 
               onClick={() => setShowCommentMessagePopup(true)}
-              className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-all duration-200 hover:shadow-sm ${
+              className={`flex items-center gap-2 px-3 rounded-lg border transition-all duration-200 hover:shadow-sm h-[25px] ${
                 isCommentMessageActive 
                   ? "bg-gradient-to-r from-pink-500 to-purple-500 text-white border-pink-500 hover:from-pink-600 hover:to-purple-600" 
                   : "bg-gray-100 hover:bg-gray-200 border-gray-300 text-gray-700"
