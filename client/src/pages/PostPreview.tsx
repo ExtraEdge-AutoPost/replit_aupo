@@ -932,17 +932,17 @@ export default function PostPreview() {
                 
                 {/* Font customization options - Only show when toggle is enabled */}
                 {textOverlayEnabled && (
-                  <div className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200 space-y-4">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200 space-y-3">
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                       {/* Font Selection */}
-                      <div className="space-y-2">
-                        <Label className="text-sm font-medium text-gray-700">폰트 선택</Label>
+                      <div className="space-y-1">
+                        <Label className="text-xs font-medium text-gray-700">폰트</Label>
                         <Select 
                           value={textOverlaySettings.font}
                           onValueChange={(value) => setTextOverlaySettings(prev => ({...prev, font: value}))}
                         >
-                          <SelectTrigger className="w-full">
-                            <SelectValue placeholder="폰트를 선택하세요" />
+                          <SelectTrigger className="w-full h-8 text-xs">
+                            <SelectValue placeholder="폰트 선택" />
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="Arial">Arial</SelectItem>
@@ -962,14 +962,14 @@ export default function PostPreview() {
                       </div>
 
                       {/* Font Size */}
-                      <div className="space-y-2">
-                        <Label className="text-sm font-medium text-gray-700">글자 크기</Label>
+                      <div className="space-y-1">
+                        <Label className="text-xs font-medium text-gray-700">크기</Label>
                         <Select 
                           value={textOverlaySettings.fontSize}
                           onValueChange={(value) => setTextOverlaySettings(prev => ({...prev, fontSize: value}))}
                         >
-                          <SelectTrigger className="w-full">
-                            <SelectValue placeholder="크기를 선택하세요" />
+                          <SelectTrigger className="w-full h-8 text-xs">
+                            <SelectValue placeholder="크기" />
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="12">12px</SelectItem>
@@ -989,74 +989,74 @@ export default function PostPreview() {
                         </Select>
                       </div>
 
+                      {/* Text Location */}
+                      <div className="space-y-1">
+                        <Label className="text-xs font-medium text-gray-700">위치</Label>
+                        <Select 
+                          value={textOverlaySettings.location}
+                          onValueChange={(value) => setTextOverlaySettings(prev => ({...prev, location: value}))}
+                        >
+                          <SelectTrigger className="w-full h-8 text-xs">
+                            <SelectValue placeholder="위치" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="top">상단</SelectItem>
+                            <SelectItem value="middle">중앙</SelectItem>
+                            <SelectItem value="bottom">하단</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
                       {/* Font Color */}
-                      <div className="space-y-2">
-                        <Label className="text-sm font-medium text-gray-700">글자 색상</Label>
-                        <div className="flex items-center space-x-2">
+                      <div className="space-y-1">
+                        <Label className="text-xs font-medium text-gray-700">글자 색상</Label>
+                        <div className="flex items-center space-x-1">
                           <Input
                             type="text"
                             value={textOverlaySettings.fontColor}
                             onChange={(e) => setTextOverlaySettings(prev => ({...prev, fontColor: e.target.value}))}
                             placeholder="#000000"
-                            className="flex-1"
+                            className="flex-1 h-8 text-xs"
                           />
                           <div 
-                            className="w-10 h-10 rounded-md border border-gray-300"
+                            className="w-8 h-8 rounded border border-gray-300 flex-shrink-0"
                             style={{ backgroundColor: textOverlaySettings.fontColor }}
                           />
                         </div>
                       </div>
 
                       {/* Background Color */}
-                      <div className="space-y-2">
-                        <Label className="text-sm font-medium text-gray-700">배경 색상</Label>
-                        <div className="flex items-center space-x-2">
+                      <div className="space-y-1">
+                        <Label className="text-xs font-medium text-gray-700">배경 색상</Label>
+                        <div className="flex items-center space-x-1">
                           <Input
                             type="text"
                             value={textOverlaySettings.backgroundColor}
                             onChange={(e) => setTextOverlaySettings(prev => ({...prev, backgroundColor: e.target.value}))}
                             placeholder="#FFFFFF"
-                            className="flex-1"
+                            className="flex-1 h-8 text-xs"
                           />
                           <div 
-                            className="w-10 h-10 rounded-md border border-gray-300"
+                            className="w-8 h-8 rounded border border-gray-300 flex-shrink-0"
                             style={{ backgroundColor: textOverlaySettings.backgroundColor }}
                           />
                         </div>
                       </div>
                     </div>
 
-                    {/* Text Location */}
-                    <div className="space-y-2">
-                      <Label className="text-sm font-medium text-gray-700">텍스트 위치</Label>
-                      <Select 
-                        value={textOverlaySettings.location}
-                        onValueChange={(value) => setTextOverlaySettings(prev => ({...prev, location: value}))}
-                      >
-                        <SelectTrigger className="w-full">
-                          <SelectValue placeholder="위치를 선택하세요" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="top">상단 (Top)</SelectItem>
-                          <SelectItem value="middle">중앙 (Middle)</SelectItem>
-                          <SelectItem value="bottom">하단 (Bottom)</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-
                     {/* Preview */}
-                    <div className="mt-4 p-3 bg-white rounded-lg border border-gray-200">
-                      <Label className="text-sm font-medium text-gray-700 block mb-2">미리보기</Label>
-                      <div className="relative bg-gray-100 rounded-md h-20 flex items-center justify-center overflow-hidden">
+                    <div className="p-2 bg-white rounded border border-gray-200">
+                      <Label className="text-xs font-medium text-gray-700 block mb-1">미리보기</Label>
+                      <div className="relative bg-gray-100 rounded h-16 flex items-center justify-center overflow-hidden">
                         <div 
-                          className={`px-2 py-1 rounded ${
-                            textOverlaySettings.location === 'top' ? 'absolute top-2' :
+                          className={`px-2 py-1 rounded text-xs ${
+                            textOverlaySettings.location === 'top' ? 'absolute top-1' :
                             textOverlaySettings.location === 'middle' ? 'absolute top-1/2 -translate-y-1/2' :
-                            'absolute bottom-2'
+                            'absolute bottom-1'
                           }`}
                           style={{
                             fontFamily: textOverlaySettings.font,
-                            fontSize: `${parseInt(textOverlaySettings.fontSize) * 0.8}px`, // Scaled down for preview
+                            fontSize: `${Math.max(10, parseInt(textOverlaySettings.fontSize) * 0.6)}px`,
                             color: textOverlaySettings.fontColor,
                             backgroundColor: textOverlaySettings.backgroundColor,
                             left: '50%',
