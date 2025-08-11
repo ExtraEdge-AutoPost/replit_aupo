@@ -114,6 +114,8 @@ function UserPost({
   }>({ [index]: [] });
   const [keywordText, setKeywordText] = useState<string>("");
   const [showCommentMessagePopup, setShowCommentMessagePopup] = useState(false);
+  const [commentKeywords, setCommentKeywords] = useState<string>("");
+  const [autoMessage, setAutoMessage] = useState<string>("");
 
   // 신규 캡션 생성
   const createNewCaptions = async () => {
@@ -1074,18 +1076,53 @@ function UserPost({
 
       {/* Comment Message Popup */}
       <Dialog open={showCommentMessagePopup} onOpenChange={setShowCommentMessagePopup}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle className="text-center text-lg font-semibold">
               댓글이 달리면 메세지가 자동으로 보내져요!
             </DialogTitle>
           </DialogHeader>
-          <div className="flex justify-center pt-4">
+          <div className="space-y-4 pt-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                댓글에 이 단어가 포함되어 있으면
+              </label>
+              <Input
+                value={commentKeywords}
+                onChange={(e) => setCommentKeywords(e.target.value)}
+                placeholder="키워드를 입력하세요"
+                className="w-full"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                이 내용을 메세지로 보낼게요
+              </label>
+              <Textarea
+                value={autoMessage}
+                onChange={(e) => setAutoMessage(e.target.value)}
+                placeholder="자동으로 보낼 메시지 내용을 입력하세요"
+                className="w-full min-h-[100px] resize-none"
+              />
+            </div>
+          </div>
+          <div className="flex justify-center gap-3 pt-4">
             <Button
+              variant="outline"
               onClick={() => setShowCommentMessagePopup(false)}
+            >
+              취소
+            </Button>
+            <Button
+              onClick={() => {
+                // Here you can add logic to save the keywords and message
+                console.log("Keywords:", commentKeywords);
+                console.log("Auto message:", autoMessage);
+                setShowCommentMessagePopup(false);
+              }}
               className="bg-gradient-to-r from-pink-500 to-purple-500 text-white"
             >
-              확인
+              저장
             </Button>
           </div>
         </DialogContent>
