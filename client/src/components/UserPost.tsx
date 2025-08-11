@@ -7,7 +7,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
+
 import {
   FiHeart,
   FiMessageCircle,
@@ -1092,11 +1092,12 @@ function UserPost({
           <div className="space-y-4 pt-4">
             {/* Activation Toggle */}
             <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
-              <Checkbox
+              <input
+                type="checkbox"
                 id="activate-feature"
                 checked={isCommentMessageActive}
-                onCheckedChange={(checked) => setIsCommentMessageActive(checked as boolean)}
-                className="data-[state=checked]:bg-pink-500 data-[state=checked]:border-pink-500"
+                onChange={(e) => setIsCommentMessageActive(e.target.checked)}
+                className="w-4 h-4 text-pink-600 bg-gray-100 border-gray-300 rounded focus:ring-pink-500 focus:ring-2"
               />
               <label
                 htmlFor="activate-feature"
