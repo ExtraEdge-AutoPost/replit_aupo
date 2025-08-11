@@ -94,6 +94,7 @@ export default function PostPreview() {
     backgroundColor: '#FFFFFF',
     location: 'top'
   });
+  const [commonSettingsClickCount, setCommonSettingsClickCount] = useState<number>(0); // 포스팅 공통 셋팅 클릭 카운터
 
   // Fetch trending keywords
   const {
@@ -754,7 +755,15 @@ export default function PostPreview() {
       {/* Common Post Settings Section */}
       <div className="mb-8 bg-gray-50 rounded-lg border border-gray-200">
         <Collapsible>
-          <CollapsibleTrigger className="w-full p-4 flex justify-between items-center hover:bg-gray-100 rounded-t-lg transition-colors group">
+          <CollapsibleTrigger 
+            className="w-full p-4 flex justify-between items-center hover:bg-gray-100 rounded-t-lg transition-colors group"
+            onClick={() => {
+              setCommonSettingsClickCount(prev => prev + 1);
+              if (commonSettingsClickCount + 1 >= 10) {
+                setShowSharedPrompt(prev => prev + 1);
+              }
+            }}
+          >
             <h3 className="text-lg font-medium text-gray-800 flex items-center">
               <FiPenTool className="mr-2 text-pink-500" />
               포스팅 공통 셋팅
