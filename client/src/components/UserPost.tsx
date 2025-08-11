@@ -7,6 +7,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   FiHeart,
   FiMessageCircle,
@@ -117,6 +118,7 @@ function UserPost({
   const [showCommentMessagePopup, setShowCommentMessagePopup] = useState(false);
   const [commentKeywords, setCommentKeywords] = useState<string>("");
   const [autoMessage, setAutoMessage] = useState<string>("");
+  const [isCommentMessageActive, setIsCommentMessageActive] = useState<boolean>(false);
 
   // 신규 캡션 생성
   const createNewCaptions = async () => {
@@ -617,11 +619,15 @@ function UserPost({
           <div className="flex gap-3 md:gap-4">
             <button 
               onClick={() => setShowCommentMessagePopup(true)}
-              className="flex items-center gap-2 px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg border border-gray-300 transition-all duration-200 hover:shadow-sm"
+              className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-all duration-200 hover:shadow-sm ${
+                isCommentMessageActive 
+                  ? "bg-gradient-to-r from-pink-500 to-purple-500 text-white border-pink-500 hover:from-pink-600 hover:to-purple-600" 
+                  : "bg-gray-100 hover:bg-gray-200 border-gray-300 text-gray-700"
+              }`}
             >
               <FiMessageCircle className="w-4 h-4 md:w-5 md:h-5" />
               <FiSend className="w-4 h-4 md:w-5 md:h-5" />
-              <span className="text-xs md:text-sm font-medium text-gray-700">댓글/메시지</span>
+              <span className="text-xs md:text-sm font-medium">댓글/메시지</span>
             </button>
           </div>
           {/* 캡션 수정버튼 */}
@@ -1084,28 +1090,49 @@ function UserPost({
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 pt-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                댓글에 이 단어가 포함되어 있으면
-              </label>
-              <Input
-                value={commentKeywords}
-                onChange={(e) => setCommentKeywords(e.target.value)}
-                placeholder="키워드를 입력하세요"
-                className="w-full"
+            {/* Activation Toggle */}
+            <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+              <Checkbox
+                id="activate-feature"
+                checked={isCommentMessageActive}
+                onCheckedChange={(checked) => setIsCommentMessageActive(checked as boolean)}
+                className="data-[state=checked]:bg-pink-500 data-[state=checked]:border-pink-500"
               />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                이 내용을 메세지로 보낼게요
+              <label
+                htmlFor="activate-feature"
+                className="text-sm font-medium text-gray-900 cursor-pointer"
+              >
+                댓글을 달면 DM을 보내고싶어요
               </label>
-              <Textarea
-                value={autoMessage}
-                onChange={(e) => setAutoMessage(e.target.value)}
-                placeholder="자동으로 보낼 메시지 내용을 입력하세요"
-                className="w-full min-h-[100px] resize-none"
-              />
             </div>
+
+            {/* Keywords Input - Only show when activated */}
+            {isCommentMessageActive && (
+              <>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    댓글에 이 단어가 포함되어 있으면
+                  </label>
+                  <Input
+                    value={commentKeywords}
+                    onChange={(e) => setCommentKeywords(e.target.value)}
+                    placeholder="키워드를 입력하세요"
+                    className="w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    이 내용을 메세지로 보낼게요
+                  </label>
+                  <Textarea
+                    value={autoMessage}
+                    onChange={(e) => setAutoMessage(e.target.value)}
+                    placeholder="자동으로 보낼 메시지 내용을 입력하세요"
+                    className="w-full min-h-[100px] resize-none"
+                  />
+                </div>
+              </>
+            )}
           </div>
           <div className="flex justify-center gap-3 pt-4">
             <Button
@@ -1116,7 +1143,7 @@ function UserPost({
             </Button>
             <Button
               onClick={() => {
-                // Here you can add logic to save the keywords and message
+                console.log("Active:", isCommentMessageActive);
                 console.log("Keywords:", commentKeywords);
                 console.log("Auto message:", autoMessage);
                 setShowCommentMessagePopup(false);
