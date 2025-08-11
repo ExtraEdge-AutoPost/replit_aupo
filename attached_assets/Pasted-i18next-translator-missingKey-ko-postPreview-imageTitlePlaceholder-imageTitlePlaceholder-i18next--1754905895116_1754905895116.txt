@@ -1,0 +1,28 @@
+i18next::translator: missingKey ko postPreview imageTitlePlaceholder imageTitlePlaceholder
+i18next::translator: missingKey ko postPreview aria.imageTitle aria.imageTitle
+i18next::translator: missingKey ko postPreview aria.deleteHeadline aria.deleteHeadline
+i18next::translator: missingKey ko postPreview aria.editSchedule aria.editSchedule
+i18next::translator: missingKey ko postPreview schedule.timezone schedule.timezone
+i18next::translator: missingKey ko postPreview imageTitlePlaceholder imageTitlePlaceholder
+i18next::translator: missingKey ko postPreview aria.imageTitle aria.imageTitle
+i18next::translator: missingKey ko postPreview aria.deleteHeadline aria.deleteHeadline
+i18next::translator: missingKey ko postPreview aria.editSchedule aria.editSchedule
+i18next::translator: missingKey ko postPreview schedule.timezone schedule.timezone
+Input is not defined
+The above error occurred in the <UserPost> component:
+
+    at UserPost (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/src/components/UserPost.tsx:59:3)
+    at div
+    at div
+    at PostPreview (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/src/pages/PostPreview.tsx:40:35)
+    at Route (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/node_modules/.vite/deps/wouter.js?v=3b97266e:280:16)
+    at Switch (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/node_modules/.vite/deps/wouter.js?v=3b97266e:336:17)
+    at Router (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/src/App.tsx?v=gRiiqhVOf8ciqfbKpo7in:37:19)
+    at DragDropProvider (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/src/contexts/DragDropContext.tsx:25:36)
+    at QueryClientProvider (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/node_modules/.vite/deps/@tanstack_react-query.js?v=3b97266e:2875:3)
+    at App (https://d8f1a05e-e1ae-4420-af47-45215c875af5-00-1smqf3ttnvnen.kirk.replit.dev/src/App.tsx?v=gRiiqhVOf8ciqfbKpo7in:111:27)
+    at Suspense
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+Input is not defined
