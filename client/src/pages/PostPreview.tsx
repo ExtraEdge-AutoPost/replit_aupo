@@ -19,6 +19,8 @@ import { FloatingButton } from "@/components/ui/floating-button";
 import { useZustandStore } from "@/lib/zustandStore";
 import UserPost from "@/components/UserPost";
 import { v4 as uuidv4 } from 'uuid';
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
+import { Switch } from "@/components/ui/switch";
 
 export interface ImageData {
   imageName: string;
@@ -734,6 +736,61 @@ export default function PostPreview() {
             t("publishAllButton")
           )}
         </Button>
+      </div>
+
+      {/* Common Post Settings Section */}
+      <div className="mb-8 bg-gray-50 rounded-lg border border-gray-200">
+        <Collapsible>
+          <CollapsibleTrigger className="w-full p-4 flex justify-between items-center hover:bg-gray-100 rounded-t-lg transition-colors">
+            <h3 className="text-lg font-medium text-gray-800 flex items-center">
+              <FiPenTool className="mr-2 text-pink-500" />
+              포스팅 공통 셋팅
+            </h3>
+            <FiPlus className="h-5 w-5 text-gray-400" />
+          </CollapsibleTrigger>
+          <CollapsibleContent className="px-4 pb-4 border-t border-gray-200 bg-white rounded-b-lg">
+            <div className="space-y-4 mt-4">
+              {/* 프롬프트 직접 적용하기 */}
+              <div className="flex items-center justify-between py-3 border-b border-gray-100">
+                <div className="flex flex-col">
+                  <label className="text-sm font-medium text-gray-700">
+                    프롬프트 직접 적용하기
+                  </label>
+                  <span className="text-xs text-gray-500 mt-1">
+                    #태그 개수, 말투 등등을 직접 설정해보세요
+                  </span>
+                </div>
+                <Switch />
+              </div>
+              
+              {/* 사진 위 글 올리기 */}
+              <div className="flex items-center justify-between py-3 border-b border-gray-100">
+                <div className="flex flex-col">
+                  <label className="text-sm font-medium text-gray-700">
+                    사진 위 글 올리기
+                  </label>
+                  <span className="text-xs text-gray-500 mt-1">
+                    변경 시 신규로 생성하는 포스팅에서만 적용됩니다
+                  </span>
+                </div>
+                <Switch />
+              </div>
+              
+              {/* 스토리 자동 업로드 */}
+              <div className="flex items-center justify-between py-3">
+                <div className="flex flex-col">
+                  <label className="text-sm font-medium text-gray-700">
+                    스토리 자동 업로드
+                  </label>
+                  <span className="text-xs text-gray-500 mt-1">
+                    포스팅 혹은 릴스를 올릴 때 스토리에도 자동으로 올라가요
+                  </span>
+                </div>
+                <Switch />
+              </div>
+            </div>
+          </CollapsibleContent>
+        </Collapsible>
       </div>
 
       {/* Shared Prompt Section */}
