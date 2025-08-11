@@ -289,7 +289,7 @@ export default function UploadImages() {
     });
   };
 
-  const handleUpload = async () => {
+  const handleUpload = async (contentType: "reels" | "posts" = "posts") => {
     if (selectedFiles.length === 0) {
       toast({
         title: t("toast.noImages.title"),
@@ -344,6 +344,7 @@ export default function UploadImages() {
           userId,
           posts: imageData.images.map((image: any) => ({
             imageUrl: image.url,
+            contentType: contentType,
           })),
           instagramAccountName: accountName,
           instagramBusinessName: businessName,
@@ -498,11 +499,30 @@ export default function UploadImages() {
           </div>
         )}
 
-        {/* Upload button - only shows when files are selected */}
+        {/* Upload buttons - only shows when files are selected */}
         {selectedFiles.length > 0 && (
-          <div className="mt-6 flex justify-end">
+          <div className="mt-6 flex justify-end gap-3">
             <Button
-              onClick={handleUpload}
+              onClick={() => handleUpload("reels")}
+              disabled={isUploading}
+              className="bg-gradient-to-r from-purple-500 to-blue-500 text-white"
+            >
+              {isUploading ? (
+                <>
+                  <span className="animate-pulse">
+                    {t("uploadButton.loading")}
+                  </span>
+                  <span className="ml-2">{uploadProgress}%</span>
+                </>
+              ) : (
+                <>
+                  <FiCheck className="h-4 w-4 mr-2" />
+                  Make reels
+                </>
+              )}
+            </Button>
+            <Button
+              onClick={() => handleUpload("posts")}
               disabled={isUploading}
               className="bg-gradient-to-r from-pink-500 to-purple-500 text-white"
             >
@@ -516,7 +536,7 @@ export default function UploadImages() {
               ) : (
                 <>
                   <FiCheck className="h-4 w-4 mr-2" />
-                  {t("uploadButton.default")}
+                  Make posts
                 </>
               )}
             </Button>
