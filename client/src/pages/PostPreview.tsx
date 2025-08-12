@@ -12,6 +12,8 @@ import {
   FiSave,
   FiCopy,
   FiChevronDown,
+  FiCalendar,
+  FiGrid,
 } from "react-icons/fi";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -19,6 +21,7 @@ import { useMutation } from "@tanstack/react-query";
 import { FloatingButton } from "@/components/ui/floating-button";
 import { useZustandStore } from "@/lib/zustandStore";
 import UserPost from "@/components/UserPost";
+import { PostCalendarView } from "@/components/PostCalendarView";
 import { v4 as uuidv4 } from 'uuid';
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
 import { Switch } from "@/components/ui/switch";
@@ -95,6 +98,7 @@ export default function PostPreview() {
     location: 'top'
   });
   const [commonSettingsClickCount, setCommonSettingsClickCount] = useState<number>(0); // 포스팅 공통 셋팅 클릭 카운터
+  const [viewMode, setViewMode] = useState<"grid" | "calendar">("grid"); // 뷰 모드
 
   // Fetch trending keywords
   const {
@@ -701,7 +705,29 @@ export default function PostPreview() {
             </div>
           </div>
         </Link>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 md:gap-4">
+          {/* View Toggle */}
+          <div className="flex items-center border border-gray-200 rounded-lg p-1">
+            <Button
+              variant={viewMode === "grid" ? "default" : "ghost"}
+              size="sm"
+              onClick={() => setViewMode("grid")}
+              className="h-8 px-3 text-xs"
+            >
+              <FiGrid className="h-3 w-3 mr-1" />
+              Grid
+            </Button>
+            <Button
+              variant={viewMode === "calendar" ? "default" : "ghost"}
+              size="sm"
+              onClick={() => setViewMode("calendar")}
+              className="h-8 px-3 text-xs"
+            >
+              <FiCalendar className="h-3 w-3 mr-1" />
+              Calendar
+            </Button>
+          </div>
+          
           <Button
             onClick={() => setLocation("/upload-images")}
             className="bg-gradient-to-r from-pink-500 to-purple-500 text-white text-sm h-9 flex items-center gap-1"
@@ -1259,32 +1285,45 @@ export default function PostPreview() {
       
 
       {/* Existing Post Grid */}
-      <div className="grid grid-cols-2 xl:grid-cols-3 gap-4 xl:gap-8">
-        {images.map((image, index: number) => {
-          return (
-            <UserPost
-              key={image.postId ?? index}
-              userInfo={userInfo}
-              image={image}
-              index={index}
-              accountName={accountName}
-              accountBio={accountBio}
-              businessName={businessName}
-              linkedInstagram={linkedInstagram}
-              handlePublishSinglePost={handlePublishSinglePost}
-              publishingIndices={publishingIndices}
-              publishingAll={publishingAll}
-              handleDeletePost={handleDeletePost}
-              trendingKeywords={trendingKeywords}
-              isLoadingTrends={isLoadingTrends}
-              trendsError={trendsError}
-              relationKeywords={relationKeywords}
-              createRelationKeywords={createRelationKeywords}
-              customPrompt={customPrompt}
-            />
-          );
-        })}
-      </div>
+      {viewMode === "grid" ? (
+        <div className="grid grid-cols-2 xl:grid-cols-3 gap-4 xl:gap-8">
+          {images.map((image, index: number) => {
+            return (
+              <UserPost
+                key={image.postId ?? index}
+                userInfo={userInfo}
+                image={image}
+                index={index}
+                accountName={accountName}
+                accountBio={accountBio}
+                businessName={businessName}
+                linkedInstagram={linkedInstagram}
+                handlePublishSinglePost={handlePublishSinglePost}
+                publishingIndices={publishingIndices}
+                publishingAll={publishingAll}
+                handleDeletePost={handleDeletePost}
+                trendingKeywords={trendingKeywords}
+                isLoadingTrends={isLoadingTrends}
+                trendsError={trendsError}
+                relationKeywords={relationKeywords}
+                createRelationKeywords={createRelationKeywords}
+                customPrompt={customPrompt}
+              />
+            );
+          })}
+        </div>
+      ) : (
+        <PostCalendarView 
+          images={images}
+          onPostClick={(post, index) => {
+            // Scroll to the specific post when clicked from calendar
+            const element = document.querySelector(`[data-post-index="${index}"]`);
+            if (element) {
+              element.scrollIntoView({ behavior: 'smooth' });
+            }
+          }}
+        />
+      )}
       <FloatingButton />
     </div>
   );
