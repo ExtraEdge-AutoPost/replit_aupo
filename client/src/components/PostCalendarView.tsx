@@ -241,9 +241,15 @@ export function PostCalendarView({
                   const dayPosts = postsByDate[dateKey];
                   const firstPost = dayPosts?.posts[0];
                   
+                  const handleClick = (e: React.MouseEvent) => {
+                    e.preventDefault();
+                    handleDateSelect(date);
+                  };
+                  
                   return (
                     <button 
                       {...buttonProps}
+                      onClick={handleClick}
                       className="relative h-10 w-10 p-0 font-normal text-xs hover:opacity-80 transition-opacity overflow-hidden rounded-sm border border-transparent"
                     >
                       {firstPost ? (
