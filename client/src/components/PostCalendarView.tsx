@@ -3,23 +3,57 @@ import { Calendar } from "@/components/ui/calendar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FiCalendar, FiGrid, FiImage, FiVideo } from "react-icons/fi";
 import { ImageData } from "@/pages/PostPreview";
 import { format, isSameDay } from "date-fns";
+import UserPost from "./UserPost";
 
 interface PostCalendarViewProps {
   images: ImageData[];
   onDateSelect?: (date: Date) => void;
   onPostClick?: (post: ImageData, index: number) => void;
+  userInfo?: any;
+  accountName?: string;
+  accountBio?: string;
+  businessName?: string;
+  linkedInstagram?: boolean;
+  handlePublishSinglePost?: (index: number) => void;
+  publishingIndices?: number[];
+  publishingAll?: boolean;
+  handleDeletePost?: (index: number) => void;
+  trendingKeywords?: string[];
+  isLoadingTrends?: boolean;
+  trendsError?: Error | null;
+  relationKeywords?: string[];
+  createRelationKeywords?: (userInfo: any) => Promise<void>;
+  customPrompt?: string;
 }
 
 export function PostCalendarView({ 
   images, 
   onDateSelect,
-  onPostClick 
+  onPostClick,
+  userInfo,
+  accountName = "",
+  accountBio = "",
+  businessName = "",
+  linkedInstagram = false,
+  handlePublishSinglePost = () => {},
+  publishingIndices = [],
+  publishingAll = false,
+  handleDeletePost = () => {},
+  trendingKeywords = [],
+  isLoadingTrends = false,
+  trendsError = null,
+  relationKeywords = [],
+  createRelationKeywords = async () => {},
+  customPrompt = ""
 }: PostCalendarViewProps) {
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [viewMode, setViewMode] = useState<"calendar" | "list">("calendar");
+  const [selectedPost, setSelectedPost] = useState<{ post: ImageData; index: number } | null>(null);
+  const [showPostModal, setShowPostModal] = useState(false);
 
   // Group posts by date
   const postsByDate = useMemo(() => {
@@ -57,6 +91,11 @@ export function PostCalendarView({
     if (date && onDateSelect) {
       onDateSelect(date);
     }
+  };
+
+  const handlePostModalClick = (post: ImageData, index: number) => {
+    setSelectedPost({ post, index });
+    setShowPostModal(true);
   };
 
   // Custom day renderer for calendar to show post thumbnails
@@ -311,7 +350,7 @@ export function PostCalendarView({
                   <div
                     key={`${selectedDatePosts.indices[idx]}-${idx}`}
                     className="flex items-center gap-2 p-2 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors"
-                    onClick={() => onPostClick?.(post, selectedDatePosts.indices[idx])}
+                    onClick={() => handlePostModalClick(post, selectedDatePosts.indices[idx])}
                   >
                     <div className="w-10 h-10 rounded overflow-hidden flex-shrink-0 bg-gray-100">
                       {post.isVideo || post.type === "video" ? (
@@ -341,6 +380,39 @@ export function PostCalendarView({
           </div>
         </div>
       </CardContent>
+
+      {/* Post Detail Modal */}
+      <Dialog open={showPostModal} onOpenChange={setShowPostModal}>
+        <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto p-0">
+          <DialogHeader className="sr-only">
+            <DialogTitle>Post Details</DialogTitle>
+          </DialogHeader>
+          {selectedPost && (
+            <UserPost
+              userInfo={userInfo}
+              image={selectedPost.post}
+              index={selectedPost.index}
+              accountName={accountName}
+              accountBio={accountBio}
+              businessName={businessName}
+              linkedInstagram={linkedInstagram}
+              handlePublishSinglePost={handlePublishSinglePost}
+              publishingIndices={publishingIndices}
+              publishingAll={publishingAll}
+              handleDeletePost={(index) => {
+                handleDeletePost(index);
+                setShowPostModal(false);
+              }}
+              trendingKeywords={trendingKeywords}
+              isLoadingTrends={isLoadingTrends}
+              trendsError={trendsError}
+              relationKeywords={relationKeywords}
+              createRelationKeywords={createRelationKeywords}
+              customPrompt={customPrompt}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }

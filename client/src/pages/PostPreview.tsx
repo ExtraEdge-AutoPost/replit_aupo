@@ -1322,6 +1322,21 @@ export default function PostPreview() {
               element.scrollIntoView({ behavior: 'smooth' });
             }
           }}
+          userInfo={userInfo}
+          accountName={accountName}
+          accountBio={accountBio}
+          businessName={businessName}
+          linkedInstagram={linkedInstagram}
+          handlePublishSinglePost={handlePublishSinglePost}
+          publishingIndices={publishingIndices}
+          publishingAll={publishingAll}
+          handleDeletePost={handleDeletePost}
+          trendingKeywords={trendingKeywords}
+          isLoadingTrends={isLoadingTrends}
+          trendsError={trendsError}
+          relationKeywords={relationKeywords}
+          createRelationKeywords={createRelationKeywords}
+          customPrompt={customPrompt}
         />
       )}
       <FloatingButton />
