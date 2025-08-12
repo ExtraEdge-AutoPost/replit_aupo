@@ -59,16 +59,38 @@ export function PostCalendarView({
     }
   };
 
-  // Custom day renderer for calendar to show post count
+  // Custom day renderer for calendar to show post thumbnails
   const dayRenderer = (date: Date) => {
     const dateKey = format(date, 'yyyy-MM-dd');
     const dayPosts = postsByDate[dateKey];
     
     return (
-      <div className="relative w-full h-full flex items-center justify-center">
-        <span>{format(date, 'd')}</span>
+      <div className="relative w-full h-full flex flex-col items-center justify-center p-0.5">
+        <span className="text-sm">{format(date, 'd')}</span>
         {dayPosts && dayPosts.posts.length > 0 && (
-          <div className="absolute -top-1 -right-1 w-2 h-2 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full"></div>
+          <div className="absolute bottom-0.5 left-0.5 right-0.5 flex gap-0.5 justify-center">
+            {dayPosts.posts.slice(0, 3).map((post, idx) => (
+              <div
+                key={idx}
+                className="w-1.5 h-1.5 rounded-sm overflow-hidden bg-gray-200 flex-shrink-0"
+              >
+                {post.isVideo || post.type === "video" ? (
+                  <div className="w-full h-full bg-gradient-to-r from-pink-500 to-purple-500"></div>
+                ) : (
+                  <img
+                    src={post.url || `/uploads/${post.imageName}`}
+                    alt=""
+                    className="w-full h-full object-cover"
+                  />
+                )}
+              </div>
+            ))}
+            {dayPosts.posts.length > 3 && (
+              <div className="w-1.5 h-1.5 rounded-sm bg-gray-400 flex items-center justify-center">
+                <span className="text-white text-xs">+</span>
+              </div>
+            )}
+          </div>
         )}
       </div>
     );
@@ -210,6 +232,49 @@ export function PostCalendarView({
                   backgroundColor: 'rgb(219 234 254)',
                   color: 'rgb(37 99 235)',
                   fontWeight: '600'
+                }
+              }}
+              components={{
+                Day: (props: any) => {
+                  const { date } = props;
+                  const dateKey = format(date, 'yyyy-MM-dd');
+                  const dayPosts = postsByDate[dateKey];
+                  
+                  return (
+                    <button 
+                      {...props}
+                      className="relative h-9 w-9 p-0 font-normal text-sm hover:bg-accent hover:text-accent-foreground"
+                    >
+                      <div className="relative w-full h-full flex flex-col items-center justify-center">
+                        <span className="text-sm">{format(date, 'd')}</span>
+                        {dayPosts && dayPosts.posts.length > 0 && (
+                          <div className="absolute bottom-0.5 left-0.5 right-0.5 flex gap-0.5 justify-center">
+                            {dayPosts.posts.slice(0, 3).map((post, idx) => (
+                              <div
+                                key={idx}
+                                className="w-1.5 h-1.5 rounded-sm overflow-hidden bg-gray-200 flex-shrink-0"
+                              >
+                                {post.isVideo || post.type === "video" ? (
+                                  <div className="w-full h-full bg-gradient-to-r from-pink-500 to-purple-500"></div>
+                                ) : (
+                                  <img
+                                    src={post.url || `/uploads/${post.imageName}`}
+                                    alt=""
+                                    className="w-full h-full object-cover"
+                                  />
+                                )}
+                              </div>
+                            ))}
+                            {dayPosts.posts.length > 3 && (
+                              <div className="w-1.5 h-1.5 rounded-sm bg-gray-400 flex items-center justify-center">
+                                <span className="text-white text-[8px] leading-none">+</span>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </button>
+                  );
                 }
               }}
             />
