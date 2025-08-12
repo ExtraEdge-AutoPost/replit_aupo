@@ -223,7 +223,7 @@ export function PostCalendarView({
               mode="single"
               selected={selectedDate}
               onSelect={handleDateSelect}
-              className="rounded-md border w-full"
+              className="rounded-md border w-full [&_td]:p-0 [&_button]:h-12 [&_button]:w-12"
               modifiers={{
                 hasPost: scheduledDates
               }}
@@ -239,40 +239,48 @@ export function PostCalendarView({
                   const { date } = props;
                   const dateKey = format(date, 'yyyy-MM-dd');
                   const dayPosts = postsByDate[dateKey];
+                  const firstPost = dayPosts?.posts[0];
                   
                   return (
                     <button 
                       {...props}
-                      className="relative h-9 w-9 p-0 font-normal text-sm hover:bg-accent hover:text-accent-foreground"
+                      className="relative h-12 w-12 p-0 font-normal text-sm hover:opacity-80 transition-opacity overflow-hidden rounded-sm"
                     >
-                      <div className="relative w-full h-full flex flex-col items-center justify-center">
-                        <span className="text-sm">{format(date, 'd')}</span>
-                        {dayPosts && dayPosts.posts.length > 0 && (
-                          <div className="absolute bottom-0.5 left-0.5 right-0.5 flex gap-0.5 justify-center">
-                            {dayPosts.posts.slice(0, 3).map((post, idx) => (
-                              <div
-                                key={idx}
-                                className="w-1.5 h-1.5 rounded-sm overflow-hidden bg-gray-200 flex-shrink-0"
-                              >
-                                {post.isVideo || post.type === "video" ? (
-                                  <div className="w-full h-full bg-gradient-to-r from-pink-500 to-purple-500"></div>
-                                ) : (
-                                  <img
-                                    src={post.url || `/uploads/${post.imageName}`}
-                                    alt=""
-                                    className="w-full h-full object-cover"
-                                  />
-                                )}
-                              </div>
-                            ))}
-                            {dayPosts.posts.length > 3 && (
-                              <div className="w-1.5 h-1.5 rounded-sm bg-gray-400 flex items-center justify-center">
-                                <span className="text-white text-[8px] leading-none">+</span>
-                              </div>
-                            )}
+                      {firstPost ? (
+                        <div className="relative w-full h-full">
+                          {/* Background image/video indicator */}
+                          {firstPost.isVideo || firstPost.type === "video" ? (
+                            <div className="w-full h-full bg-gradient-to-br from-pink-500 to-purple-500"></div>
+                          ) : (
+                            <img
+                              src={firstPost.url || `/uploads/${firstPost.imageName}`}
+                              alt=""
+                              className="w-full h-full object-cover"
+                            />
+                          )}
+                          
+                          {/* Date overlay with semi-transparent background */}
+                          <div className="absolute inset-0 flex items-center justify-center">
+                            <span className="text-white text-sm font-semibold bg-black/50 px-1 py-0.5 rounded text-center leading-none backdrop-blur-sm">
+                              {format(date, 'd')}
+                            </span>
                           </div>
-                        )}
-                      </div>
+                          
+                          {/* Multiple posts indicator */}
+                          {dayPosts.posts.length > 1 && (
+                            <div className="absolute top-0.5 right-0.5 w-2 h-2 bg-blue-500 rounded-full flex items-center justify-center">
+                              <span className="text-white text-[8px] font-bold leading-none">
+                                {dayPosts.posts.length > 9 ? '9+' : dayPosts.posts.length}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        /* Regular date display for days without posts */
+                        <div className="relative w-full h-full flex items-center justify-center hover:bg-accent hover:text-accent-foreground rounded-sm">
+                          <span className="text-sm">{format(date, 'd')}</span>
+                        </div>
+                      )}
                     </button>
                   );
                 }
