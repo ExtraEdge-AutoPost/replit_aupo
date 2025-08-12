@@ -223,7 +223,7 @@ export function PostCalendarView({
               mode="single"
               selected={selectedDate}
               onSelect={handleDateSelect}
-              className="rounded-md border w-full [&_td]:p-0 [&_button]:h-12 [&_button]:w-12"
+              className="rounded-md border w-full [&_td]:p-1 [&_button]:h-10 [&_button]:w-10"
               modifiers={{
                 hasPost: scheduledDates
               }}
@@ -236,15 +236,15 @@ export function PostCalendarView({
               }}
               components={{
                 Day: (props: any) => {
-                  const { date } = props;
+                  const { date, displayMonth, ...buttonProps } = props;
                   const dateKey = format(date, 'yyyy-MM-dd');
                   const dayPosts = postsByDate[dateKey];
                   const firstPost = dayPosts?.posts[0];
                   
                   return (
                     <button 
-                      {...props}
-                      className="relative h-12 w-12 p-0 font-normal text-sm hover:opacity-80 transition-opacity overflow-hidden rounded-sm"
+                      {...buttonProps}
+                      className="relative h-10 w-10 p-0 font-normal text-xs hover:opacity-80 transition-opacity overflow-hidden rounded-sm border border-transparent"
                     >
                       {firstPost ? (
                         <div className="relative w-full h-full">
@@ -261,14 +261,14 @@ export function PostCalendarView({
                           
                           {/* Date overlay with semi-transparent background */}
                           <div className="absolute inset-0 flex items-center justify-center">
-                            <span className="text-white text-sm font-semibold bg-black/50 px-1 py-0.5 rounded text-center leading-none backdrop-blur-sm">
+                            <span className="text-white text-xs font-semibold bg-black/60 px-1 py-0.5 rounded text-center leading-none backdrop-blur-sm">
                               {format(date, 'd')}
                             </span>
                           </div>
                           
                           {/* Multiple posts indicator */}
                           {dayPosts.posts.length > 1 && (
-                            <div className="absolute top-0.5 right-0.5 w-2 h-2 bg-blue-500 rounded-full flex items-center justify-center">
+                            <div className="absolute top-0.5 right-0.5 w-3 h-3 bg-blue-500 rounded-full flex items-center justify-center">
                               <span className="text-white text-[8px] font-bold leading-none">
                                 {dayPosts.posts.length > 9 ? '9+' : dayPosts.posts.length}
                               </span>
@@ -278,7 +278,7 @@ export function PostCalendarView({
                       ) : (
                         /* Regular date display for days without posts */
                         <div className="relative w-full h-full flex items-center justify-center hover:bg-accent hover:text-accent-foreground rounded-sm">
-                          <span className="text-sm">{format(date, 'd')}</span>
+                          <span className="text-xs">{format(date, 'd')}</span>
                         </div>
                       )}
                     </button>
